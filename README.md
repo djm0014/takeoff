@@ -7,6 +7,12 @@ scope and milestones.
 
 ## Status
 
+**Milestone 5 — Survey and job home** (in progress)
+
+- [x] Site survey screen (job page → Site survey): the old Bathroom Site Survey's sections, flags, fan size and copyable report, matching the old tool on 5 recorded surveys (`tests/fixtures/survey-scenarios.json`)
+- [x] On the shared record: contractor, homeowner, address and date are the job's; ceiling height is the room's; length and width come from the floor plan once the room is closed (real floor area for an odd-shaped room); toilet rough-in, tub length, drain side and vanity width come from the floor plan's existing fixtures; "Start the floor plan from this size" draws the room
+- [ ] Job home summary with every screen's open checks
+
 **Milestone 4 — Tile and niche** (ready for field testing)
 
 - [x] Tile tab on the wall screen (from the floor plan's wall menu, a tub or shower card, or the job page), next to the Vanity tab

@@ -9,11 +9,26 @@ import { jobs } from '../data/storage';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { go, href } from '../router';
 import { topbar } from './shell';
+import { surveySummary } from './surveyScreen';
 
 const SCREENS: { title: string; blurb: string; milestone: number }[] = [
-  { title: 'Survey', blurb: 'Field checklist and report.', milestone: 5 },
   { title: 'Sheets', blurb: 'Printable drawings and schedules.', milestone: 5 },
 ];
+
+function surveyCard(doc: JobDoc): HTMLElement {
+  const s = surveySummary(doc);
+  const bad = s.flags.filter((f) => f[0] === 'bad').length;
+  const status = !doc.survey
+    ? 'Not started'
+    : `${s.answered} of ${s.total} answered · ${s.flags.length} flag${s.flags.length === 1 ? '' : 's'}${bad ? ` (${bad} serious)` : ''}`;
+  return h(
+    'a',
+    { class: 'card screen-card link-card', href: href({ name: 'survey', jobId: doc.job.id }) },
+    h('h3', {}, 'Site survey'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Field checklist, flags, fan size and a report to copy.'),
+    h('span', { class: 'status' }, status),
+  );
+}
 
 function floorPlanCard(doc: JobDoc): HTMLElement {
   const room = doc.rooms[0];
@@ -204,6 +219,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     h(
       'div',
       { class: 'screen-grid' },
+      surveyCard(current),
       floorPlanCard(current),
       vanityCard(current),
       tileCard(current),

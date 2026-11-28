@@ -55,7 +55,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   framing), `draw.ts` (tile/framing elevations, sheets A-1 and A-2, exact SVG
   text of the old tool), `fields.ts` (setup steps), `bind.ts` (record ↔ settings),
   `looks.ts` (auto mode: named looks searched under the rules in `docs/tile-looks.md`).
-- `src/screens/` — `jobs`, `jobHome`, `floorPlan`, `wallScreen` (tabs; route
+- `src/survey/` — site survey: `survey.ts` (old tool's fields, flags, fan
+  size, report, ported as is), `bind.ts` (record ↔ answers).
+- `src/screens/` — `jobs`, `jobHome`, `surveyScreen` (`#/job/:id/survey`), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(vanity|tile)`), `vanityTab`, `tileTab`, `shell`.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
@@ -97,7 +99,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 2. Floor plan — done, in field testing.
 3. Vanity wall — built, in field testing.
 4. Tile and niche — built, in field testing (furring/tub-fit rules still open).
-5. Survey and job home. 6. Switch over (import old tools' saved jobs; see
+5. Survey and job home — survey built; job home summary next. 6. Switch over (import old tools' saved jobs; see
    `docs/legacy-tools.md`). 7. Takeoffs. 8. Sync and accounts.
 
 Future, planned with the owner: a 3D / AR presentation view (three.js, AR Quick

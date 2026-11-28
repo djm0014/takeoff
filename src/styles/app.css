@@ -866,3 +866,11 @@ input.kp-fresh { color: var(--accent); }
   body { background: #fff; color: #000; }
   .card { border-color: #999; }
 }
+
+/* ---------- Site survey ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: var(--bg); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+.stat b { font: 600 20px var(--font-head); }
+.stat span { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 420px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+pre.report { margin: 0; white-space: pre-wrap; font: 14px/1.45 ui-monospace, Menlo, monospace; background: var(--bg); border-radius: 8px; padding: 12px; user-select: text; -webkit-user-select: text; }

@@ -70,6 +70,19 @@ Known from building it:
 
 ## Vanity wall (Milestone 3)
 
+Design idea (Nov 28, 2026):
+
+- [ ] **Backsplash height from the tile courses.** "for a backsplash I think we
+  should consider making its vertical dimension correlated to tile height. so
+  in the instance of a 6″ vertical tile, we make the backsplash 6″ + top and
+  bottom grout line. then a cap on top if for instance this extends onto a
+  shower pony wall or something. or say 2 courses tall for horizontally
+  oriented tile. I guess the backsplash should be thought of in terms of course
+  height unless it is some kind of mosaic tile. it could also be a different
+  dimension from the wall tile." Today the vanity's backsplash height is a
+  plain number (`bs`, default 4″). Idea: pick a backsplash tile (or the wall
+  tile) and a number of courses, plus an optional cap; the height follows.
+
 From building it (Nov 26, 2026):
 
 - [ ] Build mode and a dims toggle on the wall screen, like the floor plan: in
@@ -222,6 +235,17 @@ From building it (Nov 27, 2026):
 - [ ] Sheets are hard to read on a phone screen; download opens them full size.
   Consider pinch-zoom on the drawing, and a PDF export of the sheets.
 - [ ] Plumbing wall type and linked walls sharing a first course (from the plan).
+
+## Survey and job home (Milestone 5)
+
+- [x] Site survey on the job record (Nov 28, 2026).
+- [ ] Job home: a summary with the open checks from every screen (survey
+  flags, floor plan checks, vanity checks, tile rules broken).
+- [ ] Survey answers typed before the floor plan existed (tub length, vanity
+  width, toilet rough-in) don't place fixtures in the plan yet; only the room
+  size starts the plan. Decide whether they should.
+- [ ] Old survey's saved answers (on the phone, `survey1`) aren't imported yet:
+  Milestone 6.
 
 ## 3D and presentation (future milestone, after Survey, before Takeoffs)
 
