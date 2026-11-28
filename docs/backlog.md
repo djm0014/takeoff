@@ -70,6 +70,19 @@ Known from building it:
 
 ## Vanity wall (Milestone 3)
 
+Design idea (Nov 28, 2026):
+
+- [ ] **Backsplash height from the tile courses.** "for a backsplash I think we
+  should consider making its vertical dimension correlated to tile height. so
+  in the instance of a 6″ vertical tile, we make the backsplash 6″ + top and
+  bottom grout line. then a cap on top if for instance this extends onto a
+  shower pony wall or something. or say 2 courses tall for horizontally
+  oriented tile. I guess the backsplash should be thought of in terms of course
+  height unless it is some kind of mosaic tile. it could also be a different
+  dimension from the wall tile." Today the vanity's backsplash height is a
+  plain number (`bs`, default 4″). Idea: pick a backsplash tile (or the wall
+  tile) and a number of courses, plus an optional cap; the height follows.
+
 From building it (Nov 26, 2026):
 
 - [ ] Build mode and a dims toggle on the wall screen, like the floor plan: in
