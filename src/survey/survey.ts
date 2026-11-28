@@ -223,12 +223,14 @@ export interface Calc {
   square?: number;
   levelPer10?: number;
 }
-export function calc(D: SurveyD): Calc {
+/** `area` (sq ft) overrides length × width: the floor plan's real floor area for a room that isn't a rectangle. */
+export function calc(D: SurveyD, area?: number): Calc {
   const L = num(D, 'len');
   const W = num(D, 'wid');
   const H = num(D, 'ceil');
   const r: Calc = {};
   if (L && W) r.area = (L * W) / 144;
+  if (area && area > 0) r.area = area;
   if (r.area && H) r.vol = (r.area * H) / 12;
   if (r.area) {
     let cfm: number;

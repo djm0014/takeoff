@@ -236,6 +236,17 @@ From building it (Nov 27, 2026):
   Consider pinch-zoom on the drawing, and a PDF export of the sheets.
 - [ ] Plumbing wall type and linked walls sharing a first course (from the plan).
 
+## Survey and job home (Milestone 5)
+
+- [x] Site survey on the job record (Nov 28, 2026).
+- [ ] Job home: a summary with the open checks from every screen (survey
+  flags, floor plan checks, vanity checks, tile rules broken).
+- [ ] Survey answers typed before the floor plan existed (tub length, vanity
+  width, toilet rough-in) don't place fixtures in the plan yet; only the room
+  size starts the plan. Decide whether they should.
+- [ ] Old survey's saved answers (on the phone, `survey1`) aren't imported yet:
+  Milestone 6.
+
 ## 3D and presentation (future milestone, after Survey, before Takeoffs)
 
 Discussed Nov 27, 2026. For showing clients the design.
