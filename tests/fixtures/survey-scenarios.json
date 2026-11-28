@@ -1,0 +1,429 @@
+{
+  "note": "Site surveys run through the old Bathroom Site Survey. 'D' is its answers; 'expected' is its summary numbers, flags (level, text), copyable report and section counts. Recorded by scripts/record-survey-fixtures.cjs.",
+  "scenarios": [
+    {
+      "name": "empty survey",
+      "D": {},
+      "expected": {
+        "stats": [
+          [
+            "Floor area",
+            "—"
+          ],
+          [
+            "Volume",
+            "—"
+          ],
+          [
+            "Fan size",
+            "—"
+          ],
+          [
+            "Flags",
+            "0"
+          ]
+        ],
+        "flags": [],
+        "report": "BATHROOM SITE SURVEY\n\nROOM\n\nMeasurements for bidding. Verify before ordering or building. Not a licensed inspection or hazard test.",
+        "counts": [
+          "0/5",
+          "0/5",
+          "0/5",
+          "0/7",
+          "0/4",
+          "0/6",
+          "0/6",
+          "0/2",
+          "0/4",
+          "0/1",
+          "0/1"
+        ]
+      }
+    },
+    {
+      "name": "1962 house, 5x8 tub bath, fan into the attic, galvanized and wet",
+      "D": {
+        "contractor": "Moore Remodeling",
+        "homeowner": "Pat Smith",
+        "address": "12 Elm St",
+        "year": "1962",
+        "date": "Nov 28",
+        "len": "96",
+        "wid": "60",
+        "ceil": "96",
+        "door": "28",
+        "window": "shower",
+        "floorOff": "3/8",
+        "floorRun": "48",
+        "plumbOff": "1/2",
+        "diag1": "113 1/4",
+        "diag2": "112 3/4",
+        "bath": "tubshower",
+        "tubLen": "60",
+        "drain": "left",
+        "toilet": "10",
+        "vanity": "30",
+        "valve": "Moen Posi-Temp",
+        "shutoffs": "stiff",
+        "supply": [
+          "galv",
+          "copper"
+        ],
+        "drainPipe": [
+          "cast",
+          "galv"
+        ],
+        "whGal": "40",
+        "whAge": "14",
+        "gfci": "no",
+        "circuit": "no",
+        "fan": "yes",
+        "fanVent": "attic",
+        "fanCfm": "50",
+        "lights": "One ceiling light, switch by the door",
+        "joists": "2x8 16 oc, 12 ft span, run front to back",
+        "subfloor": "3/4",
+        "mTub": "24",
+        "mToilet": "18",
+        "mWindow": "31",
+        "damage": "Soft floor at the toilet",
+        "suspect": [
+          "vinyl",
+          "mastic",
+          "plaster"
+        ],
+        "hazNotes": "Two layers of vinyl",
+        "path": "26",
+        "stairs": "yes",
+        "onlyBath": "yes",
+        "parking": "Driveway, dumpster on the street",
+        "photos": [
+          "walls",
+          "fixtures",
+          "sink"
+        ],
+        "notes": "Homeowner wants a walk-in shower."
+      },
+      "expected": {
+        "stats": [
+          [
+            "Floor area",
+            "40.0 sq ft"
+          ],
+          [
+            "Volume",
+            "320 cu ft"
+          ],
+          [
+            "Fan size",
+            "50 CFM"
+          ],
+          [
+            "Flags",
+            "19"
+          ]
+        ],
+        "flags": [
+          [
+            "bad",
+            "Built 1962: assume lead paint until tested (pre-1978)."
+          ],
+          [
+            "bad",
+            "Suspect asbestos materials in an older house: test before demo."
+          ],
+          [
+            "bad",
+            "Fan vents into the attic: needs ducting to the outside."
+          ],
+          [
+            "bad",
+            "No GFCI protection: add it."
+          ],
+          [
+            "warn",
+            "No dedicated 20A circuit for the bathroom receptacles."
+          ],
+          [
+            "warn",
+            "Galvanized supply lines: consider replacing within the work area."
+          ],
+          [
+            "warn",
+            "Galvanized drain: check for corrosion and flow."
+          ],
+          [
+            "warn",
+            "10″ toilet rough-in: limited toilet choices."
+          ],
+          [
+            "warn",
+            "Shutoffs stiff or leaking: replace."
+          ],
+          [
+            "warn",
+            "Window inside the shower: plan for waterproofing or replacement."
+          ],
+          [
+            "bad",
+            "High moisture at the tub (24%): expect rot or mold behind."
+          ],
+          [
+            "bad",
+            "High moisture at the window (31%): expect rot or mold behind."
+          ],
+          [
+            "warn",
+            "Floor is 15/16″ out of level per 10 ft: plan leveling for tile."
+          ],
+          [
+            "warn",
+            "Room is out of square: diagonals differ by 1/2″."
+          ],
+          [
+            "warn",
+            "A wall is 1/2″ out of plumb over 8 ft: plan shimming or furring."
+          ],
+          [
+            "warn",
+            "Narrowest door on the path is 26″: check that the tub and vanity fit through."
+          ],
+          [
+            "warn",
+            "Stairs on the path: plan for carrying the tub and debris."
+          ],
+          [
+            "warn",
+            "Only bathroom in the house: plan the schedule or a temporary toilet."
+          ],
+          [
+            "warn",
+            "Water heater is 14 years old."
+          ]
+        ],
+        "report": "BATHROOM SITE SURVEY\nContractor: Moore Remodeling\nHomeowner: Pat Smith\nAddress: 12 Elm St\nDate: Nov 28\nBuilt: 1962\n\nROOM\nSize: 96″ × 60″, ceiling 96″\nFloor area: 40.0 sq ft · Volume: 320 cu ft\nFan: 50 CFM recommended (1 CFM per sq ft, minimum 50), about 9 air changes per hour\nDoor: 28″ clear\nWindow: In the shower\nFloor level: 3/8″ over 48″\nWalls: worst 1/2″ out of plumb over 8 ft\nSquare: diagonals 113 1/4″ and 112 3/4″\n\nFIXTURES\nBathing: Tub/shower\nLength: 60″\nDrain: Left\nToilet rough-in: 10″\nVanity: 30″\nValve: Moen Posi-Temp\nShutoffs: Stiff or leaking\n\nPLUMBING\nSupply: Galvanized, Copper\nDrain: Cast iron, Galvanized\nWater heater: 40 gal, 14 years\n\nELECTRICAL AND FAN\nGFCI: No\nDedicated 20A: No\nFan: Yes\nVents to: Attic\nExisting CFM: 50\nLights and switches: One ceiling light, switch by the door\n\nSTRUCTURE AND MOISTURE\nJoists: 2x8 16 oc, 12 ft span, run front to back\nSubfloor: 3/4″\nMoisture: tub 24%, toilet 18%, window 31%\nDamage: Soft floor at the toilet\n\nHAZARDS\nSuspect materials: Old vinyl floor, Black mastic, Plaster walls\nNotes: Two layers of vinyl\n\nACCESS\nNarrowest door on path: 26″\nStairs: Yes\nOnly bathroom: Yes\nParking and dumpster: Driveway, dumpster on the street\n\nPHOTOS\nTaken: Each wall, Fixtures, Under the sink\n\nFLAGS\n- Built 1962: assume lead paint until tested (pre-1978).\n- Suspect asbestos materials in an older house: test before demo.\n- Fan vents into the attic: needs ducting to the outside.\n- No GFCI protection: add it.\n- No dedicated 20A circuit for the bathroom receptacles.\n- Galvanized supply lines: consider replacing within the work area.\n- Galvanized drain: check for corrosion and flow.\n- 10″ toilet rough-in: limited toilet choices.\n- Shutoffs stiff or leaking: replace.\n- Window inside the shower: plan for waterproofing or replacement.\n- High moisture at the tub (24%): expect rot or mold behind.\n- High moisture at the window (31%): expect rot or mold behind.\n- Floor is 15/16″ out of level per 10 ft: plan leveling for tile.\n- Room is out of square: diagonals differ by 1/2″.\n- A wall is 1/2″ out of plumb over 8 ft: plan shimming or furring.\n- Narrowest door on the path is 26″: check that the tub and vanity fit through.\n- Stairs on the path: plan for carrying the tub and debris.\n- Only bathroom in the house: plan the schedule or a temporary toilet.\n- Water heater is 14 years old.\n\nNOTES\nHomeowner wants a walk-in shower.\n\nMeasurements for bidding. Verify before ordering or building. Not a licensed inspection or hazard test.",
+        "counts": [
+          "5/5",
+          "5/5",
+          "5/5",
+          "7/7",
+          "4/4",
+          "6/6",
+          "6/6",
+          "2/2",
+          "4/4",
+          "1/1",
+          "1/1"
+        ]
+      }
+    },
+    {
+      "name": "1998 house, big bath, jetted tub, everything fine",
+      "D": {
+        "year": "1998",
+        "len": "144",
+        "wid": "120",
+        "ceil": "108",
+        "door": "32",
+        "window": "other",
+        "bath": "jetted",
+        "toilet": "12",
+        "shutoffs": "good",
+        "supply": [
+          "pex"
+        ],
+        "drainPipe": [
+          "pvc"
+        ],
+        "gfci": "yes",
+        "circuit": "yes",
+        "fan": "yes",
+        "fanVent": "outside",
+        "fanCfm": "80",
+        "stairs": "no",
+        "onlyBath": "no"
+      },
+      "expected": {
+        "stats": [
+          [
+            "Floor area",
+            "120.0 sq ft"
+          ],
+          [
+            "Volume",
+            "1080 cu ft"
+          ],
+          [
+            "Fan size",
+            "150 CFM"
+          ],
+          [
+            "Flags",
+            "1"
+          ]
+        ],
+        "flags": [
+          [
+            "warn",
+            "Existing fan (80 CFM) is under the 150 CFM guideline."
+          ]
+        ],
+        "report": "BATHROOM SITE SURVEY\nBuilt: 1998\n\nROOM\nSize: 144″ × 120″, ceiling 108″\nFloor area: 120.0 sq ft · Volume: 1080 cu ft\nFan: 150 CFM recommended (50 CFM per toilet, tub or shower (100 for a jetted tub)), about 8 air changes per hour\nDoor: 32″ clear\nWindow: Elsewhere\n\nFIXTURES\nBathing: Jetted tub\nToilet rough-in: 12″\nShutoffs: Good\n\nPLUMBING\nSupply: PEX\nDrain: PVC/ABS\n\nELECTRICAL AND FAN\nGFCI: Yes\nDedicated 20A: Yes\nFan: Yes\nVents to: Outside\nExisting CFM: 80\n\nACCESS\nStairs: No\nOnly bathroom: No\n\nFLAGS\n- Existing fan (80 CFM) is under the 150 CFM guideline.\n\nMeasurements for bidding. Verify before ordering or building. Not a licensed inspection or hazard test.",
+        "counts": [
+          "1/5",
+          "5/5",
+          "0/5",
+          "3/7",
+          "2/4",
+          "5/6",
+          "0/6",
+          "0/2",
+          "2/4",
+          "0/1",
+          "0/1"
+        ]
+      }
+    },
+    {
+      "name": "small powder-size bath, tall ceiling, no fan, polybutylene",
+      "D": {
+        "year": "1985",
+        "len": "60",
+        "wid": "48",
+        "ceil": "120",
+        "bath": "shower",
+        "toilet": "14",
+        "supply": [
+          "poly"
+        ],
+        "fan": "none",
+        "gfci": "unknown",
+        "suspect": [
+          "popcorn"
+        ],
+        "path": "34",
+        "whAge": "8"
+      },
+      "expected": {
+        "stats": [
+          [
+            "Floor area",
+            "20.0 sq ft"
+          ],
+          [
+            "Volume",
+            "200 cu ft"
+          ],
+          [
+            "Fan size",
+            "50 CFM"
+          ],
+          [
+            "Flags",
+            "4"
+          ]
+        ],
+        "flags": [
+          [
+            "bad",
+            "Suspect asbestos materials in an older house: test before demo."
+          ],
+          [
+            "warn",
+            "No exhaust fan: add a fan, duct and switch."
+          ],
+          [
+            "bad",
+            "Polybutylene supply: replacement usually recommended."
+          ],
+          [
+            "warn",
+            "14″ toilet rough-in: limited toilet choices."
+          ]
+        ],
+        "report": "BATHROOM SITE SURVEY\nBuilt: 1985\n\nROOM\nSize: 60″ × 48″, ceiling 120″\nFloor area: 20.0 sq ft · Volume: 200 cu ft\nFan: 50 CFM recommended (1 CFM per sq ft, scaled for the ceiling height, minimum 50), about 15 air changes per hour\n\nFIXTURES\nBathing: Shower\nToilet rough-in: 14″\n\nPLUMBING\nSupply: Polybutylene\n\nELECTRICAL AND FAN\nGFCI: Not sure\nFan: None\n\nHAZARDS\nSuspect materials: Popcorn ceiling\n\nACCESS\nNarrowest door on path: 34″\n\nFLAGS\n- Suspect asbestos materials in an older house: test before demo.\n- No exhaust fan: add a fan, duct and switch.\n- Polybutylene supply: replacement usually recommended.\n- 14″ toilet rough-in: limited toilet choices.\n\nMeasurements for bidding. Verify before ordering or building. Not a licensed inspection or hazard test.",
+        "counts": [
+          "1/5",
+          "3/5",
+          "0/5",
+          "2/7",
+          "2/4",
+          "2/6",
+          "0/6",
+          "1/2",
+          "1/4",
+          "0/1",
+          "0/1"
+        ]
+      }
+    },
+    {
+      "name": "jetted tub without the circuit answer, fan venting unknown, shutoffs none",
+      "D": {
+        "len": "100",
+        "wid": "84",
+        "bath": "jetted",
+        "fan": "yes",
+        "fanVent": "unknown",
+        "shutoffs": "none",
+        "toilet": "none",
+        "suspect": [
+          "joint"
+        ],
+        "year": "2005"
+      },
+      "expected": {
+        "stats": [
+          [
+            "Floor area",
+            "58.3 sq ft"
+          ],
+          [
+            "Volume",
+            "—"
+          ],
+          [
+            "Fan size",
+            "70 CFM"
+          ],
+          [
+            "Flags",
+            "4"
+          ]
+        ],
+        "flags": [
+          [
+            "warn",
+            "Suspect materials noted: consider testing before demo."
+          ],
+          [
+            "warn",
+            "Fan venting not confirmed: check the attic."
+          ],
+          [
+            "warn",
+            "No fixture shutoffs: add them."
+          ],
+          [
+            "warn",
+            "Jetted tub: confirm its dedicated circuit."
+          ]
+        ],
+        "report": "BATHROOM SITE SURVEY\nBuilt: 2005\n\nROOM\nSize: 100″ × 84″\nFloor area: 58.3 sq ft\nFan: 70 CFM recommended (1 CFM per sq ft, minimum 50)\n\nFIXTURES\nBathing: Jetted tub\nToilet rough-in: No toilet\nShutoffs: None\n\nELECTRICAL AND FAN\nFan: Yes\nVents to: Not sure\n\nHAZARDS\nSuspect materials: Old joint compound\n\nFLAGS\n- Suspect materials noted: consider testing before demo.\n- Fan venting not confirmed: check the attic.\n- No fixture shutoffs: add them.\n- Jetted tub: confirm its dedicated circuit.\n\nMeasurements for bidding. Verify before ordering or building. Not a licensed inspection or hazard test.",
+        "counts": [
+          "1/5",
+          "2/5",
+          "0/5",
+          "3/7",
+          "0/4",
+          "2/6",
+          "0/6",
+          "1/2",
+          "0/4",
+          "0/1",
+          "0/1"
+        ]
+      }
+    }
+  ]
+}
