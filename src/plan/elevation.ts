@@ -1,0 +1,126 @@
+/**
+ * The existing elevation of a wall (existing → demo → design, step 4): the wall
+ * as found, facing it from inside the room. Fixtures, mirror or medicine
+ * cabinet, door and window on the wall, and every plumbing and electrical point
+ * at its height, with the centerlines that decide what moves: sink drain,
+ * mirror, light box. Items coming out are dashed.
+ */
+import type { Item, JobDoc, Wall } from '../data/model';
+import { formatInches } from '../lib/inches';
+import { doorSize, roughIn, toiletCenter } from './items';
+import { POINTS, isPoint, kindOf, pointInfo } from './points';
+
+/** Default heights for things measured only along the wall so far. */
+export const EXISTING = { vanityTop: 32, doorHead: 80, windowSill: 36, windowHead: 72, tubRim: 15, toiletTank: 30, toiletSeat: 15 };
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+export interface Elevation {
+  vb: string;
+  svg: string;
+}
+
+/** Items on the wall as found: everything but what's new in the design. */
+export function existingOn(doc: JobDoc, wall: Wall): Item[] {
+  return doc.items.filter((i) => i.wallId === wall.id && i.status !== 'new');
+}
+
+export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevation {
+  const W = Math.max(wall.length, 12);
+  const H = Math.max(ceiling, 60);
+  const fs = Math.max(W, H) * 0.03;
+  const Y = (y: number) => H - y;
+  const items = existingOn(doc, wall);
+  let s = `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
+  const R = (x: number, y: number, w: number, h: number, cls: string) =>
+    `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
+  const T = (x: number, y: number, t: string, cls = 'ex-lbl', anchor = 'middle', size = fs * 0.75) =>
+    `<text class="${cls}" x="${r2(x)}" y="${r2(Y(y))}" font-size="${r2(size)}" text-anchor="${anchor}">${esc(t)}</text>`;
+  const out = (it: Item) => (it.status === 'remove' ? ' ex-out' : '');
+  const cls: { x: number; label: string }[] = [];
+
+  for (const it of items) {
+    const x0 = it.position;
+    const w = it.width;
+    switch (it.type) {
+      case 'vanity': {
+        const top = it.height ?? EXISTING.vanityTop;
+        s += R(x0, 0, w, top, 'ex-fx' + out(it)) + T(x0 + w / 2, top / 2, 'Vanity');
+        break;
+      }
+      case 'toilet': {
+        const c = toiletCenter(it);
+        s += R(c - 10, EXISTING.toiletSeat, 20, EXISTING.toiletTank - EXISTING.toiletSeat, 'ex-fx' + out(it)) + R(c - 8, 0, 16, EXISTING.toiletSeat, 'ex-fx' + out(it));
+        s += T(c, EXISTING.toiletTank + fs * 0.5, `Toilet ${formatInches(roughIn(it))}`);
+        cls.push({ x: c, label: '℄ toilet' });
+        break;
+      }
+      case 'tub': {
+        const rim = it.height ?? EXISTING.tubRim;
+        s += R(x0, 0, w, rim, 'ex-fx' + out(it)) + T(x0 + w / 2, rim / 2, 'Tub');
+        break;
+      }
+      case 'shower':
+        s += R(x0, 0, w, 4, 'ex-fx' + out(it)) + T(x0 + w / 2, 6, 'Shower');
+        break;
+      case 'door':
+        s += R(x0, 0, w, EXISTING.doorHead, 'ex-open' + out(it)) + T(x0 + w / 2, EXISTING.doorHead / 2, `Door ${formatInches(doorSize(it))}`);
+        break;
+      case 'window': {
+        const sill = it.elevation ?? EXISTING.windowSill;
+        const head = it.height ? sill + it.height : EXISTING.windowHead;
+        s += R(x0, sill, w, head - sill, 'ex-open' + out(it)) + T(x0 + w / 2, (sill + head) / 2, 'Window');
+        break;
+      }
+      case 'mirror':
+      case 'medicine-cabinet': {
+        const b = it.elevation ?? 40;
+        const h = it.height ?? 30;
+        s += R(x0, b, w, h, 'ex-mir' + out(it)) + T(x0 + w / 2, b + h / 2, it.type === 'mirror' ? 'Mirror' : 'Med. cab.');
+        cls.push({ x: x0 + w / 2, label: it.type === 'mirror' ? '℄ mirror' : '℄ cabinet' });
+        break;
+      }
+    }
+  }
+
+  // Points: wall points at their height, floor points (flange, drains) on the floor line.
+  for (const p of items.filter(isPoint)) {
+    const info = pointInfo(p);
+    const k = kindOf(p);
+    const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
+    const r = fs * 0.5;
+    const color = info.trade === 'electrical' ? 'ex-pe' : 'ex-pp';
+    s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
+    s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
+    if (info.place === 'wall') s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
+    if (k === 'sinkDrain') cls.push({ x: p.position, label: '℄ drain' });
+    if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
+    if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
+  }
+
+  // Centerlines, labeled above the wall, with their distance from the left corner.
+  const seen: number[] = [];
+  for (const c of cls.sort((a, b) => a.x - b.x)) {
+    s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
+    const row = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
+    seen.push(c.x);
+    s += T(c.x, H + fs * (0.6 + row * 1.6), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
+  }
+  s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
+  const pad = fs * 1.2;
+  const top = fs * (0.6 + 3 * 1.6) + pad;
+  return { vb: `${r2(-pad)} ${r2(-top)} ${r2(W + 2 * pad)} ${r2(H + top + fs * 2.4)}`, svg: s };
+}
+
+/** The measurements on the wall as found, as text rows: name, along the wall, height. */
+export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][] {
+  const rows: [string, string, string][] = [];
+  for (const it of existingOn(doc, wall)) {
+    if (isPoint(it)) {
+      const info = POINTS[kindOf(it)];
+      rows.push([info.name + (it.status === 'remove' ? ' (cap)' : ''), formatInches(it.position), info.place === 'floor' ? `${formatInches(it.depth)} out` : `${formatInches(it.elevation ?? 0)} AFF`]);
+    }
+  }
+  return rows.sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
+}

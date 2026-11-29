@@ -372,9 +372,15 @@ aren't measured today, but are worth measuring to say what moves and by how much
   objects even in the same place as the old but I wont see 2 tubs on top of
   each other." Hidden on the drawing and in the cards; the plumbing points that
   stay still show; capped points are hidden.
-- [ ] Changes into the Framing view's rough-in schedule, and the vanity tab's
-  sink centerline (double sinks) instead of the vanity's middle.
-- [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
+- [ ] Changes into the Framing view's rough-in schedule.
+- [x] 4. Existing wall elevation (Nov 29): the wall screen's **As found** tab
+  draws the wall as found (fixtures, mirror or medicine cabinet, door, window,
+  every point at its height AFF, centerlines for the toilet, drain, mirror,
+  light and valve), the measurements (saved on the floor plan's items, entered
+  once), and this wall's changes. The vanity tab reads the existing drain and
+  light box from the points (read-only). A new vanity is compared on the vanity
+  tab's sink centerlines, drain and supply heights and light boxes. Light boxes,
+  outlets and switches the design doesn't touch stay (not "cap").
 
 ## Checks
 

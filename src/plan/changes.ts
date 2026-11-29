@@ -12,6 +12,8 @@ import { toLocal, toPlan, type Pt, type WallGeom } from './geometry';
 import { isFixture, isWallHung, itemName, roughIn } from './items';
 import { POINTS, defaultPoints, isPoint, kindOf, newPoint, pointsOf, type PointKind } from './points';
 import { geometry, roomWalls } from './room';
+import { readVanity } from '../vanity/bind';
+import { solve as solveVanity, vOf } from '../vanity/solve';
 
 /** Within this, both along the wall and up or out, a point is reused as is. */
 export const NO_CHANGE = 1;
@@ -25,6 +27,8 @@ export interface Change {
   /** For the drawing: where an existing point is, and where it goes (plan coordinates). */
   from?: Pt;
   to?: Pt;
+  /** The wall the change is on, for the wall screen. */
+  wallId?: string;
 }
 
 /** Kinds that can stand in for each other (a tub drain reused for a shower drain). */
@@ -91,7 +95,7 @@ export function planChanges(doc: JobDoc): Changes {
       const label = `${itemName(fx).toLowerCase()} (wall ${num(fx.wallId)})`;
       if (!best) {
         const where = info.place === 'floor' ? `${f(n.position)} from the left corner of wall ${num(n.wallId)}, ${f(n.depth)} out` : `wall ${num(n.wallId)}, ${f(n.position)} from the left corner, ${f(n.elevation ?? 0)} AFF`;
-        add({ action: 'new', trade: info.trade, text: `New ${lower(k)} for the ${label}: ${where}`, to: target });
+        add({ action: 'new', trade: info.trade, text: `New ${lower(k)} for the ${label}: ${where}`, to: target, wallId: n.wallId });
         continue;
       }
       used.add(best.p.id);
@@ -103,13 +107,13 @@ export function planChanges(doc: JobDoc): Changes {
       const moves: string[] = [];
       if (Math.abs(du) > NO_CHANGE) moves.push(`${f(Math.abs(du))} ${du > 0 ? 'right' : 'left'}`);
       if (Math.abs(dv) > NO_CHANGE) moves.push(info.place === 'floor' ? `${f(Math.abs(dv))} ${dv > 0 ? 'farther from' : 'closer to'} the wall` : `${f(Math.abs(dv))} ${dv > 0 ? 'up' : 'down'}`);
-      if (!moves.length) add({ action: 'reuse', trade: info.trade, text: `${POINTS[k].name} for the ${label}: no change (reuse it)` });
-      else add({ action: 'move', trade: info.trade, text: `Move the ${lower(kindOf(best.p))} ${moves.join(', ')} for the ${label}`, from: ep, to: target });
+      if (!moves.length) add({ action: 'reuse', trade: info.trade, text: `${POINTS[k].name} for the ${label}: no change (reuse it)`, wallId: n.wallId });
+      else add({ action: 'move', trade: info.trade, text: `Move the ${lower(kindOf(best.p))} ${moves.join(', ')} for the ${label}`, from: ep, to: target, wallId: n.wallId });
       // A new toilet on an existing flange: does the rough-in match?
       if (k === 'flange' && fx.type === 'toilet') {
         const flangeOut = info.place === 'floor' ? loc.y : 0;
         if (Math.abs(roughIn(fx) - flangeOut) > NO_CHANGE && Math.abs(dv) > NO_CHANGE)
-          add({ action: 'check', trade: 'plumbing', text: `The new toilet is a ${f(roughIn(fx))} rough-in; the flange is ${f(flangeOut)} from the wall. Move the flange or pick a ${f(Math.round(flangeOut))} toilet.` });
+          add({ action: 'check', trade: 'plumbing', wallId: n.wallId, text: `The new toilet is a ${f(roughIn(fx))} rough-in; the flange is ${f(flangeOut)} from the wall. Move the flange or pick a ${f(Math.round(flangeOut))} toilet.` });
       }
     }
   }
@@ -120,10 +124,15 @@ export function planChanges(doc: JobDoc): Changes {
     // A point on a fixture that stays is still in use.
     const of = typeof e.props.of === 'string' ? doc.items.find((i) => i.id === e.props.of) : undefined;
     if (of && of.status === 'existing') continue;
-    add({ action: 'unused', trade: POINTS[kindOf(e)].trade, text: `${POINTS[kindOf(e)].name} on wall ${num(e.wallId)} (${f(e.position)} from the left corner) isn't used by the design: cap it, or move a fixture to it`, from: planPt(e) ?? undefined });
+    // A light box, outlet or switch the design doesn't touch just stays; unused plumbing gets capped.
+    if (POINTS[kindOf(e)].trade === 'electrical') {
+      add({ action: 'reuse', trade: 'electrical', wallId: e.wallId, text: `${POINTS[kindOf(e)].name} on wall ${num(e.wallId)} (${f(e.position)} from the left corner) stays where it is` });
+      continue;
+    }
+    add({ action: 'unused', trade: POINTS[kindOf(e)].trade, text: `${POINTS[kindOf(e)].name} on wall ${num(e.wallId)} (${f(e.position)} from the left corner) isn't used by the design: cap it, or move a fixture to it`, from: planPt(e) ?? undefined, wallId: e.wallId });
   }
   for (const c of doc.items.filter((i) => isPoint(i) && i.status === 'remove' && idx.has(i.wallId))) {
-    add({ action: 'cap', trade: POINTS[kindOf(c)].trade, text: `Cap the ${lower(kindOf(c))} on wall ${num(c.wallId)} (${f(c.position)} from the left corner)` });
+    add({ action: 'cap', trade: POINTS[kindOf(c)].trade, wallId: c.wallId, text: `Cap the ${lower(kindOf(c))} on wall ${num(c.wallId)} (${f(c.position)} from the left corner)` });
   }
   return { list, counts };
 }
@@ -136,6 +145,27 @@ export function planChanges(doc: JobDoc): Changes {
 function needed(doc: JobDoc, fx: Item, walls: Wall[]): Item[] {
   const own = pointsOf(doc, fx).filter((p) => p.status !== 'remove');
   if (own.length) return own;
+  const wall = walls.find((w) => w.id === fx.wallId);
+  // A vanity laid out on its wall: the vanity tab's sink centerlines, drain and supply heights, and light boxes.
+  if (fx.type === 'vanity' && wall?.vanity) {
+    try {
+      const D = readVanity(doc, fx.wallId);
+      const R = solveVanity(D);
+      const v = (k: string) => vOf(D, k);
+      const out: Item[] = [];
+      for (const c of R.cls) {
+        out.push(newPoint('sinkDrain', fx.wallId, 'new', c, v('drain'), fx.id));
+        out.push(newPoint('sinkHot', fx.wallId, 'new', c - v('spread') / 2, v('sup'), fx.id));
+        out.push(newPoint('sinkCold', fx.wallId, 'new', c + v('spread') / 2, v('sup'), fx.id));
+      }
+      for (const l of R.lights) out.push(newPoint('light', fx.wallId, 'new', l.c, l.box, fx.id));
+      return out;
+    } catch {
+      /* fall back to the typical points */
+    }
+  }
+  // A mirror over a vanity laid out on its wall: the vanity tab already places the light.
+  if (isWallHung(fx) && wall?.vanity && doc.items.some((i) => i.wallId === fx.wallId && i.type === 'vanity' && i.status === 'new')) return [];
   if (isWallHung(fx)) {
     const c = fx.position + fx.width / 2;
     const top = (fx.elevation ?? 0) + (fx.height ?? 0);

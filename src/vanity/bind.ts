@@ -22,7 +22,7 @@ const fmtN = (v: number) => formatInches(v, { mark: false });
 const num = (s: string | undefined): number | null => parseInches(String(s ?? ''));
 
 /** Keys whose values come from elsewhere on the record and aren't stored with the settings. */
-const DERIVED = ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud', 'wc', 'wcx', 'wcri', 'wcmove', 'wcseat', 'wct', 'wch', 'wcs', 'qtoilet'];
+const DERIVED = ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud', 'wc', 'wcx', 'wcri', 'wcmove', 'wcseat', 'wct', 'wch', 'wcs', 'qtoilet', '_plan'];
 
 /** Toilet heights kept on the toilet item, by setting key. */
 const TOILET_PROPS: Record<string, string> = { wcseat: 'seat', wct: 'tankTop', wch: 'supplyHeight', wcs: 'supplyOffset' };
@@ -66,6 +66,23 @@ export function readVanity(doc: JobDoc, wallId: Id): VanityD {
       if (typeof v === 'number') D[k] = fmtN(v);
     }
   } else D.wc = 'none';
+
+  // Existing plumbing and electrical measured on the floor plan (step 4): the drain and light box that
+  // stay come from their points, read-only here, so they're measured once.
+  const fromPlan: string[] = [];
+  const pt = (kind: string) => doc.items.find((i) => i.type === 'point' && i.wallId === wallId && i.props.kind === kind && i.status === 'existing') ?? null;
+  const drain = pt('sinkDrain');
+  if (drain) {
+    D.exdx = fmtN(drain.position);
+    fromPlan.push('exdx');
+  }
+  const light = pt('light');
+  if (light) {
+    D.lbx = fmtN(light.position);
+    D.lbh = fmtN(light.elevation ?? 0);
+    fromPlan.push('lbx', 'lbh');
+  }
+  D._plan = fromPlan.join(',');
 
   // A preset picked on the job (or never applied here) sets its starting heights, like picking it in the old tool.
   if (!stored || stored.preset !== jobKey) {

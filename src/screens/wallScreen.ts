@@ -13,6 +13,7 @@ import { href, type WallTab } from '../router';
 import { vanityItemOf } from '../vanity/bind';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
+import { renderExistingTab } from './existingTab';
 import { renderVanityTab } from './vanityTab';
 
 /** What a tab gets to work with. */
@@ -67,6 +68,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     { class: 'tabs wall-tabs', 'aria-label': 'Wall' },
     (
       [
+        ['existing', 'As found'],
         ['vanity', 'Vanity'],
         ['tile', 'Tile and niche'],
       ] as [WallTab, string][]
@@ -80,5 +82,6 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
 
   const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which) };
   if (which === 'tile') renderTileTab(ctx);
+  else if (which === 'existing') renderExistingTab(ctx);
   else renderVanityTab(ctx);
 }
