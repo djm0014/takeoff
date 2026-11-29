@@ -961,3 +961,6 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .subcard.selected .item-icon { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .subcard.folded { display: flex; align-items: center; gap: 10px; }
 .subcard.folded .fold-head { flex: 1; min-width: 0; }
+.plan-svg .mv { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 2 1.5; fill: none; }
+.plan-svg .mvto { fill: var(--newfill); stroke: var(--accent); stroke-width: 1.2; }
+.plan-svg .mvnew { fill: var(--newfill); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1.5 1.5; }

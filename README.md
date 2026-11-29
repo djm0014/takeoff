@@ -11,7 +11,8 @@ scope and milestones.
 
 - [x] Step 1: plumbing and electrical points recorded with each existing fixture (flange, drains, supplies, valve, spout, shower head), plus light box, outlets, switch, handheld on their own; they stay when a fixture comes out
 - [x] Step 2: Demo view: tap what comes out (fixtures, walls gutted or removed, floor, ceiling, capped points); demolition list with Copy; the takeoff follows the gutted walls
-- [ ] Step 3: design ties into existing points, changes list · Step 4: existing vanity wall elevation
+- [x] Step 3: the design ties into the existing points: a changes list in the Design view (move, new, cap, no change within 1″), arrows on the drawing, a count on the job page
+- [ ] Later: design ties into existing points, changes list · Step 4: existing vanity wall elevation
 
 **Milestone 7 — Takeoffs** (in progress; plan in `docs/takeoffs.md`)
 

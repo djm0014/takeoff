@@ -6,6 +6,7 @@
 import type { JobDoc } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { runChecks } from '../plan/checks';
+import { planChanges } from '../plan/changes';
 import { itemName } from '../plan/items';
 import { geometry, roomWalls } from '../plan/room';
 import { href, type Route } from '../router';
@@ -58,6 +59,18 @@ export function openChecks(doc: JobDoc): CheckGroup[] {
     items: planItems,
     note: !g.closed ? "The room isn't closed yet" : planItems.length ? undefined : 'All checks pass',
   });
+
+  // Plumbing and electrical changes the design makes (moves aren't problems; a rough-in that doesn't match is).
+  const ch = planChanges(doc);
+  if (ch.list.length) {
+    const c = ch.counts;
+    out.push({
+      title: 'Plumbing and electrical changes',
+      link: to({ name: 'plan', jobId }),
+      items: ch.list.filter((x) => x.action === 'check').map((x) => ['bad', x.text] as [OpenLevel, string]),
+      note: [c.move ? `${c.move} to move` : '', c.new ? `${c.new} new` : '', c.cap + c.unused ? `${c.cap + c.unused} to cap` : '', c.reuse ? `${c.reuse} no change` : ''].filter(Boolean).join(' · '),
+    });
+  }
 
   // Vanity walls
   walls.forEach((w, i) => {

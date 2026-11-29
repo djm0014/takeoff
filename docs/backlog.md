@@ -358,7 +358,17 @@ aren't measured today, but are worth measuring to say what moves and by how much
   only gutted walls; a ceiling coming down gets drywall.
 - [ ] Demo: a wall coming out doesn't change the room's shape in Design yet
   (drawn dashed); rare per the owner.
-- [ ] 3. Design links to existing points; changes list (1″ = no change).
+- [x] 3. Design ties into existing points; changes list (Nov 29). Each new
+  fixture's points (placed in Design, or its typical ones) match the nearest
+  existing point of the same kind that stays (same wall for wall points; a tub
+  drain can serve a shower). Within 1″ both ways: no change; otherwise "move the
+  sink drain 3″ right". New where nothing matches; existing points nothing uses
+  listed to cap; a toilet rough-in that doesn't match the flange is flagged; a
+  new mirror or medicine cabinet needs a light box on its centerline, 4″ above
+  its top. Design view card with Copy, arrows on the drawing, a count on the job
+  page.
+- [ ] Changes into the Framing view's rough-in schedule, and the vanity tab's
+  sink centerline (double sinks) instead of the vanity's middle.
 - [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
 
 ## Checks

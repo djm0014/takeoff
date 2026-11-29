@@ -29,6 +29,8 @@ export interface DrawInput {
   showDims?: boolean;
   /** Demo view: the floor comes up. */
   demoFloor?: boolean;
+  /** Design view: plumbing moves (existing point → where it goes) and new points, plan coordinates. */
+  moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
 }
@@ -295,6 +297,18 @@ export function drawPlan(input: DrawInput): string {
       );
       const c = toPlan(w, it.position, v + r * 1.9);
       s += `<text class="lbl ptl" font-size="${r2(fs * 0.5)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(info.tag)}</text>`;
+    }
+  }
+
+  // Design: where existing plumbing moves to, and where new points go.
+  if (view === 'design' && input.moves) {
+    const r = fs * 0.42;
+    for (const m of input.moves) {
+      if (m.kind === 'move' && m.from && m.to) {
+        s += `<path class="mv" d="M${r2(m.from.x)} ${r2(m.from.y)}L${r2(m.to.x)} ${r2(m.to.y)}"/><circle class="mvto" cx="${r2(m.to.x)}" cy="${r2(m.to.y)}" r="${r2(r)}"/>`;
+      } else if (m.kind === 'new' && m.to) {
+        s += `<circle class="mvnew" cx="${r2(m.to.x)}" cy="${r2(m.to.y)}" r="${r2(r)}"/>`;
+      }
     }
   }
 

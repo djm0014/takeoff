@@ -7,6 +7,7 @@
  * record, so the wall screens see the same walls and items.
  */
 import { demoList, demoText } from '../plan/demo';
+import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { itemIcon } from '../plan/icons';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
@@ -458,6 +459,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
           showDims: dims,
           demoFloor: !!room.demoFloor,
+          moves: view === 'design' ? planChanges(doc).list.filter((c) => c.action === 'move' || c.action === 'new').map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         })
       : '';
@@ -801,6 +803,51 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
           saver.schedule();
         }),
       ),
+    );
+  }
+
+  /* ----- design: what changes in the plumbing and electrical ----- */
+  function changesCard(): HTMLElement {
+    const { list, counts } = planChanges(doc);
+    const group = (t: string, a: ChangeAction[], cls: string) => {
+      const xs = list.filter((c) => a.includes(c.action));
+      return xs.length ? [h('h4', { style: 'margin:6px 0 0' }, t), h('ul', { class: 'checks' }, xs.map((c) => h('li', {}, h('i', { class: `dot ${cls}` }), h('span', {}, c.text))))] : [];
+    };
+    return h(
+      'div',
+      { class: 'subcard stack' },
+      h(
+        'div',
+        { class: 'row' },
+        h('h3', {}, 'Plumbing and electrical changes'),
+        h('span', { class: 'spacer' }),
+        list.length
+          ? h(
+              'button',
+              {
+                class: 'btn small-btn',
+                type: 'button',
+                onclick: async () => {
+                  try {
+                    await navigator.clipboard.writeText(changesText(doc));
+                    toast('Changes copied');
+                  } catch {
+                    toast('Could not copy on this device.', 'error');
+                  }
+                },
+              },
+              'Copy',
+            )
+          : null,
+      ),
+      list.length
+        ? h('p', { class: 'small muted', style: 'margin:0' }, `New fixtures tied to the existing plumbing: ${counts.move} to move, ${counts.new} new, ${counts.reuse} no change (within ${NO_CHANGE}″). Distances are from the plan; adjust on site.`)
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'Add the new fixtures (or use “Move it in the design” on an existing one) and this lists what moves, what’s new and what’s reused.'),
+      ...group('Move', ['move'], 'warn'),
+      ...group('New', ['new'], 'ans'),
+      ...group('Check', ['check'], 'bad'),
+      ...group('Cap', ['cap', 'unused'], 'warn'),
+      ...group('No change', ['reuse'], 'ok'),
     );
   }
 
@@ -1247,6 +1294,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       itemsBody.replaceChildren(...demoCards(ws));
       return;
     }
+    const changesEl = view === 'design' ? changesCard() : null;
     const ids = new Set(ws.map((w) => w.id));
     const list = doc.items.filter((it) => ids.has(it.wallId) && isPlanItem(it)) as (Item & { type: PlanItemType })[];
     itemsBody.replaceChildren(
@@ -1271,6 +1319,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
           ),
         ),
       ),
+      ...(changesEl ? [changesEl] : []),
       ...(placePointsRow(list) ? [placePointsRow(list)!] : []),
       ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
       otherPointsCard(ws, new Set(list.map((i) => i.id))),
