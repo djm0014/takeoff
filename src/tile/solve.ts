@@ -130,7 +130,7 @@ function fitItems(S: TileS): CutItem[] {
 const furL = (S: TileS) => (S.furSplit === 'right' ? 0 : S.furSplit === 'left' ? furTot(S) : furTot(S) / 2);
 const furR = (S: TileS) => furTot(S) - furL(S);
 const endAdj = (S: TileS, side: 'left' | 'right') =>
-  S.widthRef !== 'framing' ? 0 : S.edge === side ? 0 : bu(S) + (side === 'left' ? furL(S) : furR(S));
+  S.widthRef !== 'framing' ? 0 : S.edge === side || S.openEnd === side ? 0 : bu(S) + (side === 'left' ? furL(S) : furR(S));
 export const finW = (S: TileS) => S.wallW - endAdj(S, 'left') - endAdj(S, 'right');
 
 /** The wall as tiled: wallW becomes the finished tile width; the framing width is kept as _frW. */

@@ -152,3 +152,23 @@ pattern. but I don't necessarily know if balanced is always stacked."
 - **Style**: put on the wall when you pick it, or after the setup answers
   change; never after a quick fix. Switching style fits the niche to that
   style and keeps a locked first course.
+
+## Shower and tub walls as one group (Nov 29)
+
+Owner's answers: "tile usually ends a few inches beyond the tub or pan. unless
+the end wall also terminates within a 6”, then that entire wall is tile. we can
+change that rule later if needed." Courses: the **back wall** leads.
+
+- The back wall (the one the tub or shower runs along) and its end walls are
+  one group. The Tile tab shows them in a strip at the top.
+- End walls follow the back wall's tile, grout, pattern and style (kept on the
+  back wall; changing them on an end wall changes them there) and its first
+  course, so the grout lines wrap the corners level. Until the back wall is laid
+  out (or after its tile changes), the end wall says to lay it out first.
+- End walls tile 3″ past the tub or pan (a setting on the end wall), or the
+  whole wall when less than 6″ would be left. The open end has no build-up.
+- The takeoff boards an end wall only where it's tiled; the rest is drywall.
+- Next: valve, shower head, handheld and tub spout on the wall (where the
+  valve goes is asked; "where the valve or shower head lands is of no concern
+  in relation to the tile"; valve and head in line on the same wall; a
+  handheld 6″ off that line).

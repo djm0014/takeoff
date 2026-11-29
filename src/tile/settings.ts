@@ -102,6 +102,13 @@ export interface TileS {
   style: '' | 'classic' | 'balanced' | 'organic' | 'simple';
   /** Random-looking pattern: which arrangement (Shuffle picks another). New. */
   seed: number;
+  /**
+   * A shower or tub end wall that doesn't tile all the way (new, Nov 29): the
+   * side the tile stops on, open with no wall there ('none' = tiled corner to
+   * corner), and how far past the tub or pan it stops.
+   */
+  openEnd: 'none' | 'left' | 'right';
+  stopPast: number;
   /** Prefabricated niche (build 'prefab'): model, inside opening, lip the tile butts to, and the rough opening it needs. */
   pfModel: string;
   pfW: number;
@@ -140,6 +147,8 @@ export const DEF: TileS = {
   lockW: 0,
   lockH: 0,
   seed: 1,
+  openEnd: 'none',
+  stopPast: 3,
   pfModel: 'kb12x28',
   pfW: 12,
   pfH: 28,

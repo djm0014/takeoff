@@ -54,7 +54,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   (answers, old S and IN merged), `solve.ts` (layout, options, cuts, sheets,
   framing), `draw.ts` (tile/framing elevations, sheets A-1 and A-2, exact SVG
   text of the old tool), `fields.ts` (setup steps), `bind.ts` (record ↔ settings),
-  `looks.ts` (auto mode: named looks searched under the rules in `docs/tile-looks.md`).
+  `looks.ts` (auto mode: named looks searched under the rules in `docs/tile-looks.md`),
+  `group.ts` (shower/tub wall groups: end walls follow the back wall's tile and
+  courses, stop past the tub), `count.ts` (tile counted from a layout).
 - `src/survey/` — site survey: `survey.ts` (old tool's fields, flags, fan
   size, report, ported as is), `bind.ts` (record ↔ answers).
 - `src/takeoff/` — takeoffs (plan and owner's rules in `docs/takeoffs.md`):
