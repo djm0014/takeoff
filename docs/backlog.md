@@ -297,6 +297,8 @@ separate Android listing if wanted.
 - [ ] Ardex 8+9 coverage per kit: 100 sq ft a coat assumed; set it from the
   product sheet on the Takeoff screen.
 - [ ] Sample prices show until real ones are entered (tap a line).
+- [ ] Tile: set square feet per box from the box (10 assumed). Edge trim
+  (Schluter profiles) and floor tile not counted yet; which profile do you use?
 
 ## Checks
 

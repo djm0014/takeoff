@@ -10,10 +10,14 @@ import { formatInches } from '../lib/inches';
 import { geometry, roomWalls } from '../plan/room';
 import { DEF as TILE_DEF } from '../tile/settings';
 import { compute, type SheetLayout } from './sheets';
+import { tileTakeoff } from './tile';
 
 /* ---------- products and settings ---------- */
 
-export type ProductKey = 'durock' | 'denshield' | 'wetOther' | 'drywall8' | 'drywall12' | 'kerdiTray' | 'kerdiCurb' | 'kerdiBand' | 'ardex';
+/** sheet → sheets, box → boxes. */
+export const unitPlural = (u: string) => (/(x|s|ch|sh)$/.test(u) ? u + 'es' : u + 's');
+
+export type ProductKey = 'durock' | 'denshield' | 'wetOther' | 'drywall8' | 'drywall12' | 'kerdiTray' | 'kerdiCurb' | 'kerdiBand' | 'ardex' | 'thinset' | 'grout';
 
 export interface Product {
   name: string;
@@ -35,6 +39,8 @@ export const PRODUCTS: Record<ProductKey, Product> = {
   kerdiCurb: { name: 'Kerdi shower curb', unit: 'each', price: 90 },
   kerdiBand: { name: 'Kerdi-Band seam banding', unit: 'roll', price: 45 },
   ardex: { name: 'Ardex 8+9 sealing system', unit: 'kit', price: 100 },
+  thinset: { name: 'Thinset mortar, 50 lb', unit: 'bag', price: 28 },
+  grout: { name: 'Grout, 25 lb', unit: 'bag', price: 30 },
 };
 
 export type WetBoard = 'durock' | 'denshield' | 'wetOther';
@@ -60,12 +66,14 @@ export interface TakeoffSettings {
   bandRoll: number;
   /** Framing on center, for where sheet joints land. */
   spacing: number;
+  /** Extra tile for breakage and spares, percent, on top of the count from the layout. */
+  tileExtra: number;
 }
 
 /** IRC 2024 R702.4 (owner's code text): shower walls waterproofed and finished to at least 72″ above the drain. */
 export const CODE_WET_HEIGHT = 72;
 
-export const SETTINGS0: TakeoffSettings = { wetBoard: 'durock', drywall: 'drywall8', ceiling: false, ardexTo: 72, ardexCoats: 2, ardexCoverage: 100, bandRoll: 32.8, spacing: 16 };
+export const SETTINGS0: TakeoffSettings = { wetBoard: 'durock', drywall: 'drywall8', ceiling: false, ardexTo: 72, ardexCoats: 2, ardexCoverage: 100, bandRoll: 32.8, spacing: 16, tileExtra: 5 };
 
 export function readSettings(doc: JobDoc): TakeoffSettings {
   const saved = (doc.takeoff?.settings ?? {}) as Partial<TakeoffSettings>;
@@ -88,7 +96,8 @@ export interface Surface {
   /** "Wall 1, above the tub" */
   label: string;
   wallId: string | null;
-  kind: 'wet' | 'dry' | 'ceiling';
+  /** wet: around the tub or shower; tiled: the rest of a tiled wall (board, no waterproofing). */
+  kind: 'wet' | 'tiled' | 'dry' | 'ceiling';
   product: ProductKey;
   /** Across the framing, and up the wall (or the room's short side for a ceiling). */
   x: number;
@@ -123,22 +132,31 @@ export interface Takeoff {
   total: number;
 }
 
+export type Group = 'Board' | 'Waterproofing' | 'Tile' | 'Setting materials';
+export const GROUPS: Group[] = ['Board', 'Waterproofing', 'Tile', 'Setting materials'];
+
 export interface Line {
-  key: ProductKey;
-  group: 'Board' | 'Waterproofing';
+  /** A product key, or `tile:3x12` / `part:…` for this job's own materials. */
+  key: string;
+  group: Group;
   name: string;
   qty: number;
   unit: string;
   price: number;
   /** The price is the app's sample, not one you set. */
   sample: boolean;
+  samplePrice: number;
+  /** Where its price is kept: the phone, for every job (board, Ardex…), or this job (its tile). */
+  scope: 'app' | 'job';
+  /** Tile lines: the size key, to set square feet per box. */
+  box?: { key: string; sf: number; assumed: boolean };
   cost: number;
   /** How the quantity was figured, one step per line. */
   how: string[];
 }
 
 /** Each wall's wet spans (around the tub or shower) and dry spans (the rest). */
-function wallSpans(doc: JobDoc): { wall: Wall; number: number; height: number; wet: Span[]; dry: [number, number][]; leftCornerWet: boolean; leftNeighbor: number }[] {
+function wallSpans(doc: JobDoc, tiled: Set<string>): { wall: Wall; number: number; height: number; wet: Span[]; dry: [number, number][]; tiled: [number, number][]; leftCornerWet: boolean; leftNeighbor: number }[] {
   const room = doc.rooms[0]!;
   const walls = roomWalls(doc, room.id);
   const g = geometry(doc, room.id);
@@ -176,7 +194,9 @@ function wallSpans(doc: JobDoc): { wall: Wall; number: number; height: number; w
       x = Math.max(x, s.b);
     }
     if (len - x >= 1) dry.push([x, len]);
-    return { wall, number: k + 1, height: H, wet: merged, dry, leftCornerWet: false, wg, leftNeighbor: wg?.leftNeighbor ?? -1 };
+    // A tiled wall gets board wherever it's tiled (owner: "a water resistant board material on tiled walls").
+    const isTiled = tiled.has(wall.id);
+    return { wall, number: k + 1, height: H, wet: merged, dry: isTiled ? [] : dry, tiled: isTiled ? dry : [], leftCornerWet: false, wg, leftNeighbor: wg?.leftNeighbor ?? -1 };
   });
   // Inside corners with wet board on both sides (a Kerdi-Band corner).
   for (const w of out) {
@@ -240,7 +260,7 @@ function seams(L: SheetLayout, x: number): number {
   return n;
 }
 
-export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<ProductKey, number>> = {}): Takeoff {
+export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<string, number>> = {}): Takeoff {
   const missing: string[] = [];
   const notes: string[] = [];
   const room = doc.rooms[0];
@@ -251,7 +271,9 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   }
   const g = geometry(doc, room.id);
   if (!g.closed) missing.push("The floor plan's room isn't closed yet; walls are figured as drawn.");
-  const spans = wallSpans(doc);
+  const tile = tileTakeoff(doc, S);
+  missing.push(...tile.missing);
+  const spans = wallSpans(doc, new Set(tile.walls));
   const surfaces: Surface[] = [];
   const wet = PRODUCTS[S.wetBoard];
   const dry = PRODUCTS[S.drywall];
@@ -279,6 +301,12 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       bandIn += h;
       bandHow.push(`Inside corner, walls ${spans[w.leftNeighbor]?.number} and ${w.number}: ${formatInches(h)}`);
     }
+    for (const [a, b] of w.tiled) {
+      const x = r16(b - a);
+      const y = w.height;
+      const part = w.tiled.length === 1 && !w.wet.length ? '' : a <= 0.5 ? ', left part' : b >= w.wall.length - 0.5 ? ', right part' : ', middle part';
+      surfaces.push({ label: `Wall ${w.number}${part}, tiled`, wallId: w.wall.id, kind: 'tiled', product: S.wetBoard, x, y, layout: compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]), bottom: 0 });
+    }
     for (const [a, b] of w.dry) {
       const x = r16(b - a);
       const y = w.height;
@@ -299,11 +327,11 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   }
 
   const lines: Line[] = [];
-  const price = (k: ProductKey) => (typeof prices[k] === 'number' ? prices[k]! : PRODUCTS[k].price);
-  const add = (key: ProductKey, group: Line['group'], qty: number, how: string[], name = PRODUCTS[key].name) => {
+  const add = (key: ProductKey, group: Group, qty: number, how: string[], name = PRODUCTS[key].name) => {
     if (qty <= 0) return;
-    const p = price(key);
-    lines.push({ key, group, name, qty, unit: PRODUCTS[key].unit, price: p, sample: typeof prices[key] !== 'number', cost: Math.round(qty * p * 100) / 100, how });
+    const set = typeof prices[key] === 'number';
+    const p = set ? prices[key]! : PRODUCTS[key].price;
+    lines.push({ key, group, name, qty, unit: PRODUCTS[key].unit, price: p, sample: !set, samplePrice: PRODUCTS[key].price, scope: 'app', cost: Math.round(qty * p * 100) / 100, how });
   };
   const sheetLine = (key: ProductKey, list: Surface[]) => {
     const n = sheetCount(PRODUCTS[key].sheet!, list);
@@ -311,8 +339,8 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   };
   const wetS = surfaces.filter((s) => s.kind === 'wet');
   if (!wetS.length) notes.push('No tub or shower in the floor plan, so no wet walls: every wall is drywall.');
-  sheetLine(S.wetBoard, wetS);
-  sheetLine(S.drywall, surfaces.filter((s) => s.kind !== 'wet'));
+  sheetLine(S.wetBoard, surfaces.filter((s) => s.kind === 'wet' || s.kind === 'tiled'));
+  sheetLine(S.drywall, surfaces.filter((s) => s.kind === 'dry' || s.kind === 'ceiling'));
 
   // Kerdi pan and curb: one each per shower.
   for (const w of walls) {
@@ -334,6 +362,21 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       `${ardexSf.toFixed(1)} sq ft × ${S.ardexCoats} coats ÷ ${S.ardexCoverage} sq ft a kit = ${kits}`,
     ]);
   }
+  // Tile and setting materials (7b).
+  const jobPrices = doc.takeoff?.prices ?? {};
+  for (const l of tile.lines) {
+    if (l.scope === 'job' && typeof jobPrices[l.key] === 'number') {
+      l.price = jobPrices[l.key]!;
+      l.sample = false;
+    }
+    if (l.scope === 'app' && typeof prices[l.key] === 'number') {
+      l.price = prices[l.key]!;
+      l.sample = false;
+    }
+    l.cost = Math.round(l.qty * l.price * 100) / 100;
+    lines.push(l);
+  }
+  notes.push(...tile.notes);
   notes.push('A wall section no longer than a sheet gets one piece per course, corner to corner, and short pieces share sheets between walls.');
   notes.push('Longer sections: long edge across the studs, joints on studs at ' + S.spacing + '″ on center, staggered a bay (the old sheet goods calculator).');
   notes.push("Doors and windows aren't deducted: their offcuts go to headers and returns.");

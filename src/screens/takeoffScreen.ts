@@ -12,7 +12,7 @@ import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
 import { href } from '../router';
 import { loadPrices, savePrices } from '../takeoff/prices';
-import { PRODUCTS, readSettings, takeoff, writeSettings, type Line, type ProductKey, type TakeoffSettings } from '../takeoff/takeoff';
+import { GROUPS, unitPlural, readSettings, takeoff, writeSettings, type Line, type ProductKey, type TakeoffSettings } from '../takeoff/takeoff';
 import { topbar } from './shell';
 
 export const money = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -34,7 +34,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
   }
   const doc: JobDoc = loaded;
   const S: TakeoffSettings = readSettings(doc);
-  const prices = loadPrices();
+  const prices: Partial<Record<string, number>> = loadPrices();
   const open = new Set<string>();
 
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
@@ -96,26 +96,57 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
     return h('label', { class: 'field' }, h('span', {}, label), input, h('small', { class: 'muted' }, hint));
   }
 
+  const jobTakeoff = () => (doc.takeoff ??= {});
+  /** Prices: the phone's for every job (board, Ardex, thinset…), or this job's (its tile, niche parts). */
   function priceField(l: Line): HTMLElement {
-    const input = h('input', { type: 'text', autocomplete: 'off', inputmode: 'decimal', value: l.sample ? '' : String(l.price), placeholder: String(PRODUCTS[l.key].price) });
+    const input = h('input', { type: 'text', autocomplete: 'off', inputmode: 'decimal', value: l.sample ? '' : String(l.price), placeholder: String(l.samplePrice) });
     input.addEventListener('change', () => {
       const v = Number.parseFloat(input.value.replace(/[$,]/g, ''));
-      if (input.value.trim() === '') delete prices[l.key];
-      else if (Number.isFinite(v) && v >= 0) prices[l.key] = v;
-      else {
+      const clear = input.value.trim() === '';
+      if (!clear && !(Number.isFinite(v) && v >= 0)) {
         toast('Enter a price like 16.50', 'error');
         return;
       }
-      savePrices(prices);
+      if (l.scope === 'job') {
+        const jp = (jobTakeoff().prices ??= {});
+        if (clear) delete jp[l.key];
+        else jp[l.key] = v;
+        saver.schedule();
+      } else {
+        if (clear) delete prices[l.key];
+        else prices[l.key] = v;
+        savePrices(prices as Record<ProductKey, number>);
+      }
       refresh();
     });
+    const where = l.scope === 'job' ? 'This job only.' : 'Used on every job.';
     return h(
       'label',
       { class: 'field' },
       h('span', {}, `Your price per ${l.unit}`),
       input,
-      h('small', { class: 'muted' }, l.sample ? `Sample price ${money(PRODUCTS[l.key].price)} until you set yours. Used on every job.` : 'Used on every job. Clear it to go back to the sample.'),
+      h('small', { class: 'muted' }, l.sample ? `Sample price ${money(l.samplePrice)} until you set yours. ${where}` : `${where} Clear it to go back to the sample.`),
     );
+  }
+
+  /** Tile lines: square feet in a box, from the box label. */
+  function boxField(l: Line): HTMLElement | null {
+    const b = l.box;
+    if (!b) return null;
+    const input = h('input', { type: 'text', autocomplete: 'off', inputmode: 'decimal', value: b.assumed ? '' : String(b.sf), placeholder: String(b.sf) });
+    input.addEventListener('change', () => {
+      const v = Number.parseFloat(input.value);
+      const bx = (jobTakeoff().boxes ??= {});
+      if (input.value.trim() === '') delete bx[b.key];
+      else if (Number.isFinite(v) && v > 0) bx[b.key] = v;
+      else {
+        toast('Enter the square feet on the box, like 10.76', 'error');
+        return;
+      }
+      saver.schedule();
+      refresh();
+    });
+    return h('label', { class: 'field' }, h('span', {}, 'Sq ft in a box'), input, h('small', { class: 'muted' }, b.assumed ? `Assumed ${b.sf} until you set it from the box. This job only.` : 'This job only.'));
   }
 
   function lineEl(l: Line): HTMLElement {
@@ -127,9 +158,9 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
         'summary',
         {},
         h('span', { class: 'line-name' }, l.name, l.sample ? h('small', { class: 'tag' }, 'sample price') : null),
-        h('span', { class: 'line-qty' }, h('b', {}, String(l.qty)), ` ${l.unit}${l.qty === 1 ? '' : 's'}`, h('small', {}, money(l.cost))),
+        h('span', { class: 'line-qty' }, h('b', {}, String(l.qty)), ` ${l.qty === 1 ? l.unit : unitPlural(l.unit)}`, h('small', {}, money(l.cost))),
       ),
-      h('div', { class: 'stack line-body' }, h('ul', { class: 'how' }, l.how.map((t) => h('li', {}, t))), h('p', { class: 'small muted', style: 'margin:0' }, `${l.qty} × ${money(l.price)} = ${money(l.cost)}`), priceField(l)),
+      h('div', { class: 'stack line-body' }, h('ul', { class: 'how' }, l.how.map((t) => h('li', {}, t))), h('p', { class: 'small muted', style: 'margin:0' }, `${l.qty} × ${money(l.price)} = ${money(l.cost)}`), boxField(l), priceField(l)),
     );
     d.addEventListener('toggle', () => (d.open ? open.add(id) : open.delete(id)));
     return d;
@@ -144,20 +175,21 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
               'section',
               { class: 'card stack' },
               t.missing.map((m) => h('p', { class: 'note bad' }, m)),
-              h('a', { class: 'btn', href: href({ name: 'plan', jobId }) }, 'Open the floor plan'),
+              t.lines.length ? null : h('a', { class: 'btn', href: href({ name: 'plan', jobId }) }, 'Open the floor plan'),
             ),
           ]
         : []),
     );
-    const sum = (keys: ProductKey[]) => t.lines.filter((l) => keys.includes(l.key)).reduce((n, l) => n + l.qty, 0);
+    const sum = (keys: string[]) => t.lines.filter((l) => keys.includes(l.key)).reduce((n, l) => n + l.qty, 0);
+    const tileBoxes = t.lines.filter((l) => l.key.startsWith('tile:')).reduce((n, l) => n + l.qty, 0);
     const anySample = t.lines.some((l) => l.sample);
     totalEl.replaceChildren(
       h('div', { class: 'stat' }, h('b', {}, money(t.total)), h('span', {}, anySample ? 'Total (some sample prices)' : 'Total')),
       h('div', { class: 'stat' }, h('b', {}, String(sum(['durock', 'denshield', 'wetOther']))), h('span', {}, 'Board sheets')),
       h('div', { class: 'stat' }, h('b', {}, String(sum(['drywall8', 'drywall12']))), h('span', {}, 'Drywall sheets')),
-      h('div', { class: 'stat' }, h('b', {}, String(t.lines.length)), h('span', {}, 'Items')),
+      h('div', { class: 'stat' }, h('b', {}, String(tileBoxes)), h('span', {}, 'Tile boxes')),
     );
-    const groups = [...new Set(t.lines.map((l) => l.group))];
+    const groups = GROUPS.filter((g) => t.lines.some((l) => l.group === g));
     linesEl.replaceChildren(...groups.flatMap((g) => [h('h2', { style: 'margin:12px 0 0' }, g), ...t.lines.filter((l) => l.group === g).map(lineEl)]));
     notesEl.replaceChildren(...t.notes.map((n) => h('li', {}, h('i', { class: 'dot ans' }), h('span', {}, n))));
     lastText = textOf(t.lines, t.total);
@@ -165,7 +197,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
 
   let lastText = '';
   const textOf = (lines: Line[], total: number) =>
-    [`TAKEOFF · ${doc.job.name}`, ...lines.map((l) => `${l.qty} ${l.unit}${l.qty === 1 ? '' : 's'}  ${l.name}  ${money(l.cost)}`), `Total ${money(total)}`].join('\n');
+    [`TAKEOFF · ${doc.job.name}`, ...lines.map((l) => `${l.qty} ${l.qty === 1 ? l.unit : unitPlural(l.unit)}  ${l.name}  ${money(l.cost)}`), `Total ${money(total)}`].join('\n');
   async function copy() {
     try {
       await navigator.clipboard.writeText(lastText);
@@ -206,6 +238,12 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
         [3, '3'],
       ]),
       numField('ardexCoverage', 'Ardex sq ft per kit, one coat', 'Assumed 100 until you set it from the product sheet', false),
+      chips('tileExtra', 'Extra tile for breakage', [
+        [0, 'None'],
+        [5, '5%'],
+        [10, '10%'],
+        [15, '15%'],
+      ]),
       chips('bandRoll', 'Kerdi-Band roll', [
         [16.4, '5 m roll'],
         [32.8, '10 m roll'],

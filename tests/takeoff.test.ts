@@ -75,3 +75,39 @@ describe('Ardex height and the code (IRC R702.4, 72″ above the drain)', () => 
     expect(low.notes[0]).toMatch(/under the 72″ the code asks for/);
   });
 });
+
+describe('tile and setting materials (7b)', () => {
+  it('counts tile from a finished tile layout, adds thinset and grout, boards the tiled wall', async () => {
+    const { readTile, writeTile } = await import('../src/tile/bind');
+    const { STEPS } = await import('../src/tile/fields');
+    const doc = bath();
+    const walls = roomWalls(doc, doc.rooms[0]!.id);
+    // Tile the tub wall and one end wall.
+    for (const w of [walls[0]!, walls[1]!]) {
+      const r = readTile(doc, w.id);
+      r.ui.cur = STEPS.length - 1;
+      writeTile(doc, w.id, r.S, r.ui);
+    }
+    // An unfinished tile setup is listed, not guessed.
+    const r3 = readTile(doc, walls[3]!.id);
+    writeTile(doc, walls[3]!.id, r3.S, r3.ui);
+
+    const t = takeoff(doc, readSettings(doc));
+    expect(t.missing).toEqual(['Wall 4: finish the tile setup to count its tile.']);
+    const tile = t.lines.find((l) => l.key.startsWith('tile:'))!;
+    expect(tile).toMatchObject({ group: 'Tile', unit: 'box', scope: 'job', box: { sf: 10, assumed: true } });
+    expect(tile.qty).toBeGreaterThan(0);
+    expect(t.lines.find((l) => l.key === 'thinset')!.qty).toBeGreaterThan(0);
+    expect(t.lines.find((l) => l.key === 'grout')!.qty).toBeGreaterThan(0);
+    // Wall 2 is tiled: the part past the tub end gets board too, not drywall.
+    expect(t.surfaces.find((s) => s.label === 'Wall 2, right part, tiled')).toMatchObject({ kind: 'tiled', product: 'durock' });
+    expect(t.surfaces.some((s) => s.label.startsWith('Wall 2') && s.kind === 'dry')).toBe(false);
+
+    // Box size and the job's tile price.
+    doc.takeoff = { ...doc.takeoff, boxes: { [tile.box!.key]: 5 }, prices: { [tile.key]: 80 } };
+    const t2 = takeoff(doc, readSettings(doc));
+    const tile2 = t2.lines.find((l) => l.key === tile.key)!;
+    expect(tile2.qty).toBeGreaterThanOrEqual(tile.qty * 2 - 1);
+    expect(tile2).toMatchObject({ price: 80, sample: false });
+  });
+});

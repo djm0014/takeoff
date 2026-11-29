@@ -68,8 +68,23 @@ into a materials list with prices.
 
 - **7a. Built (Nov 29).** Port the sheet goods calculator (tested against the old one). Board,
   drywall, Kerdi, Ardex and prices from the record. Takeoffs screen.
-- **7b.** Tile and setting materials from the tile layouts: tile by count
-  (full tiles plus cuts) and boxes, thinset, grout, edge trim, niche parts.
+- **7b. Built (Nov 29).** Tile and setting materials from the tile layouts:
+  - **Tile counted from the layout,** the same pieces the tile drawing draws
+    (checked against it on all 14 recorded walls): whole tiles, cut pieces (two
+    to a tile when they fit, like the two ends of a course), and strips for the
+    niche frame, bullnose edge and niche returns (niche depth = stud depth).
+    Plus breakage (5% to start), then boxes by the square feet on the box
+    (10 assumed until set; this job only). Tile price is this job's.
+  - **Niche parts:** marble sill, shelves, a prefab niche, one line each.
+  - **Thinset:** by the trowel the tile takes (long side up to 8″: 1/4″ × 1/4″,
+    95 sq ft a 50 lb bag; up to 16″: 1/4″ × 3/8″, 60; larger: 1/2″ × 1/2″, 40).
+  - **Grout:** joint volume (joint length per tile × joint width × tile
+    thickness) at 0.065 lb per cubic inch, plus 15%, in 25 lb bags.
+  - **Board follows the tile:** a wall with a finished tile layout gets
+    water-resistant board wherever it's tiled ("a water resistant board
+    material on tiled walls"). Ardex and Kerdi-Band stay on the wet area.
+  - Not yet: edge trim (Schluter profiles), floor tile, an accent tile in the
+    niche.
 - **7c.** Vanity, fixture and electrical counts (framing left off, see above).
 - **7d.** Hand overrides for quantities and checks; shopping list; share as
   text; later a spreadsheet file.
