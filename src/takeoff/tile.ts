@@ -47,8 +47,8 @@ const sizeName = (a: number, b: number) => `${formatInches(Math.min(a, b))} × $
 const plural = (n: number, w: string) => `${n} ${n === 1 ? w : unitPlural(w)}`;
 
 export interface TileTakeoff {
-  /** Walls whose tile is counted (they get water-resistant board where tiled). */
-  walls: string[];
+  /** Walls whose tile is counted (they get water-resistant board where tiled), with where the tile stops on an end wall (null: the whole wall). */
+  walls: { id: string; span: [number, number] | null }[];
   lines: Line[];
   missing: string[];
   notes: string[];
@@ -76,7 +76,7 @@ export function tileTakeoff(doc: JobDoc, S: TakeoffSettings): TileTakeoff {
       out.missing.push(`Wall ${n}: couldn't read its tile layout; open it to check.`);
       return;
     }
-    const { S: T, ui } = read;
+    const { S: T, ui, src } = read;
     if (ui.cur < STEPS.length - 1) {
       out.missing.push(`Wall ${n}: finish the tile setup to count its tile.`);
       return;
@@ -86,7 +86,7 @@ export function tileTakeoff(doc: JobDoc, S: TakeoffSettings): TileTakeoff {
       out.missing.push(`Wall ${n}: no tile layout fits; open the Tile tab.`);
       return;
     }
-    out.walls.push(w.id);
+    out.walls.push({ id: w.id, span: src.group?.stop ?? null });
     const c = countTiles(L.S, L.r);
     const need = tilesNeeded(c, L.S.tileW, L.S.tileH);
     const key = sizeKey(L.S.tileW, L.S.tileH);

@@ -156,7 +156,7 @@ export interface Line {
 }
 
 /** Each wall's wet spans (around the tub or shower) and dry spans (the rest). */
-function wallSpans(doc: JobDoc, tiled: Set<string>): { wall: Wall; number: number; height: number; wet: Span[]; dry: [number, number][]; tiled: [number, number][]; leftCornerWet: boolean; leftNeighbor: number }[] {
+function wallSpans(doc: JobDoc, tiled: Map<string, [number, number] | null>): { wall: Wall; number: number; height: number; wet: Span[]; dry: [number, number][]; tiled: [number, number][]; leftCornerWet: boolean; leftNeighbor: number }[] {
   const room = doc.rooms[0]!;
   const walls = roomWalls(doc, room.id);
   const g = geometry(doc, room.id);
@@ -195,8 +195,22 @@ function wallSpans(doc: JobDoc, tiled: Set<string>): { wall: Wall; number: numbe
     }
     if (len - x >= 1) dry.push([x, len]);
     // A tiled wall gets board wherever it's tiled (owner: "a water resistant board material on tiled walls").
-    const isTiled = tiled.has(wall.id);
-    return { wall, number: k + 1, height: H, wet: merged, dry: isTiled ? [] : dry, tiled: isTiled ? dry : [], leftCornerWet: false, wg, leftNeighbor: wg?.leftNeighbor ?? -1 };
+    // An end wall's tile may stop part way: board to there, drywall past it.
+    const tSpan = tiled.has(wall.id) ? (tiled.get(wall.id) ?? [0, len]) : null;
+    const tiledParts: [number, number][] = [];
+    const dryParts: [number, number][] = [];
+    for (const [a, b] of dry) {
+      if (!tSpan) {
+        dryParts.push([a, b]);
+        continue;
+      }
+      const ta = Math.max(a, tSpan[0]);
+      const tb = Math.min(b, tSpan[1]);
+      if (tb - ta >= 1) tiledParts.push([ta, tb]);
+      if (ta - a >= 1) dryParts.push([a, Math.min(b, ta)]);
+      if (b - tb >= 1) dryParts.push([Math.max(a, tb), b]);
+    }
+    return { wall, number: k + 1, height: H, wet: merged, dry: dryParts.sort((p, q) => p[0] - q[0]), tiled: tiledParts, leftCornerWet: false, wg, leftNeighbor: wg?.leftNeighbor ?? -1 };
   });
   // Inside corners with wet board on both sides (a Kerdi-Band corner).
   for (const w of out) {
@@ -273,7 +287,7 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   if (!g.closed) missing.push("The floor plan's room isn't closed yet; walls are figured as drawn.");
   const tile = tileTakeoff(doc, S);
   missing.push(...tile.missing);
-  const spans = wallSpans(doc, new Set(tile.walls));
+  const spans = wallSpans(doc, new Map(tile.walls.map((w) => [w.id, w.span])));
   const surfaces: Surface[] = [];
   const wet = PRODUCTS[S.wetBoard];
   const dry = PRODUCTS[S.drywall];
@@ -304,8 +318,9 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
     for (const [a, b] of w.tiled) {
       const x = r16(b - a);
       const y = w.height;
-      const part = w.tiled.length === 1 && !w.wet.length ? '' : a <= 0.5 ? ', left part' : b >= w.wall.length - 0.5 ? ', right part' : ', middle part';
-      surfaces.push({ label: `Wall ${w.number}${part}, tiled`, wallId: w.wall.id, kind: 'tiled', product: S.wetBoard, x, y, layout: compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]), bottom: 0 });
+      const next = w.wet.find((s) => Math.abs(s.a - b) < 0.6 || Math.abs(s.b - a) < 0.6);
+      const part = next ? `, tile past the ${next.base === 'tub' ? 'tub' : 'pan'}` : w.tiled.length === 1 && !w.wet.length ? ', tiled' : a <= 0.5 ? ', left part, tiled' : b >= w.wall.length - 0.5 ? ', right part, tiled' : ', middle part, tiled';
+      surfaces.push({ label: `Wall ${w.number}${part}`, wallId: w.wall.id, kind: 'tiled', product: S.wetBoard, x, y, layout: compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]), bottom: 0 });
     }
     for (const [a, b] of w.dry) {
       const x = r16(b - a);

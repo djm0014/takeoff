@@ -20,6 +20,7 @@ import type { Id, Item, JobDoc, StudSize, TileLayout, Wall } from '../data/model
 import { frameWalls } from '../plan/framing';
 import { geometry, roomWalls, STUD_DEPTH } from '../plan/room';
 import { DEF, IN_KEYS, fromSaved, normalize, type TileS } from './settings';
+import { SHARED_KEYS, courseKey, endStop, groupOf } from './group';
 import { bu, isPlain, layout, NO_ADJ, type Adjust } from './solve';
 
 /** Results-screen choices kept with the settings. */
@@ -44,8 +45,11 @@ export interface TileUI extends Adjust {
   /** The niche's width / height before your first change to it (0 = unchanged), for Back to original. */
   wFrom: number;
   hFrom: number;
+  /** The first course this wall's layout used, and what it was worked out for (courseKey): the end walls of a shower follow a back wall's. */
+  courseP: number;
+  courseFor: string;
 }
-export const UI0: TileUI = { cur: 0, optIdx: 0, ...NO_ADJ, view: 'tile', sheet: 'a1', presIn: 'hide', look: '', lookKey: '', shape: '', lookShape: '', lookBase: '', widthFrom: 0, presetFrom: '', wFrom: 0, hFrom: 0 };
+export const UI0: TileUI = { cur: 0, optIdx: 0, ...NO_ADJ, view: 'tile', sheet: 'a1', presIn: 'hide', look: '', lookKey: '', shape: '', lookShape: '', lookBase: '', widthFrom: 0, presetFrom: '', wFrom: 0, hFrom: 0, courseP: 0, courseFor: '' };
 
 /** Where the wall's shared numbers came from, for the screen to explain. */
 export interface TileSource {
@@ -55,10 +59,20 @@ export interface TileSource {
   offL: number;
   /** The tub this wall's tile sits on: on this wall, or the end of one on the wall to the left or right. */
   tub: { item: Item; on: 'this' | 'left' | 'right' } | null;
+  /** Shower or tub wall group: this wall's place in it. */
+  group?: {
+    role: 'back' | 'end';
+    backNumber: number;
+    walls: { id: Id; number: number; role: 'back' | 'end' }[];
+    /** End walls: tile stops here along the wall (floor plan inches from the left corner), or null for the whole wall. */
+    stop?: [number, number] | null;
+    /** End walls: the back wall has a layout, and its first course fits this wall: courses line up. */
+    follows?: boolean;
+  };
 }
 
 /** Values that come from elsewhere on the record and aren't kept in the settings. */
-const DERIVED = ['wallW', 'ceilL', 'base', 'tubPos', 'tubL', 'tubH', 'studD', 'widthRef', 'stud1', 'tileW', 'tileH', 'grout'];
+const DERIVED = ['wallW', 'ceilL', 'base', 'tubPos', 'tubL', 'tubH', 'studD', 'widthRef', 'stud1', 'tileW', 'tileH', 'grout', 'openEnd'];
 const UI_KEYS = Object.keys(UI0) as (keyof TileUI)[];
 
 const live = (i: Item) => i.status !== 'remove';
@@ -147,6 +161,44 @@ export function readTile(doc: JobDoc, wallId: Id): { S: TileS; ui: TileUI; src: 
       S.tubL = t.item.depth;
     }
   } else S.base = 'floor';
+
+  // A shower or tub group: the end walls take the back wall's tile and courses, and stop past the tub or pan.
+  const grp = groupOf(doc, wallId);
+  S.openEnd = 'none';
+  if (grp) {
+    const g = grp.group;
+    src.group = {
+      role: grp.role,
+      backNumber: g.backNumber,
+      walls: [
+        ...g.ends.filter((e) => e.corner === 'right').map((e) => ({ id: e.wall.id, number: e.number, role: 'end' as const })),
+        { id: g.back.id, number: g.backNumber, role: 'back' as const },
+        ...g.ends.filter((e) => e.corner === 'left').map((e) => ({ id: e.wall.id, number: e.number, role: 'end' as const })),
+      ],
+    };
+    if (grp.role === 'end' && grp.corner) {
+      const stop = endStop(wall, g.item, grp.corner, S.stopPast);
+      src.group.stop = stop;
+      if (stop) {
+        const offR = studToStud - wall.length - src.offL;
+        S.openEnd = grp.corner === 'left' ? 'right' : 'left';
+        S.wallW = Math.round(((grp.corner === 'left' ? src.offL : offR) + (stop[1] - stop[0])) * 16) / 16;
+      }
+      const bt = g.back.tileLayout;
+      const bs = (bt?.settings ?? {}) as Record<string, unknown>;
+      if (bt) {
+        const rec = S as unknown as Record<string, unknown>;
+        for (const k of SHARED_KEYS) if (typeof bs[k] === typeof rec[k]) rec[k] = bs[k];
+        S.tileW = bt.tileWidth;
+        S.tileH = bt.tileHeight;
+        S.grout = bt.grout;
+        const p = typeof bs.courseP === 'number' ? bs.courseP : 0;
+        src.group.follows = p > 0 && p <= S.tileH + 1e-9 && bs.courseFor === courseKey(S);
+        // Following: the back wall's first course. Not (tile changed since): the planner chooses until the back wall is laid out again.
+        S.lockP = src.group.follows ? p : 0;
+      } else src.group.follows = false;
+    }
+  }
   normalize(S);
 
   const ui: TileUI = { ...UI0 };
@@ -158,6 +210,17 @@ export function readTile(doc: JobDoc, wallId: Id): { S: TileS; ui: TileUI; src: 
 /** Save tile settings, writing shared values back where they live. */
 export function writeTile(doc: JobDoc, wallId: Id, S: TileS, ui: TileUI): void {
   const { wall, src } = context(doc, wallId);
+  // An end wall's tile, grout, pattern and style live on the back wall: changing them here changes them there.
+  const grp = groupOf(doc, wallId);
+  const bt = grp?.role === 'end' ? grp.group.back.tileLayout : null;
+  if (bt) {
+    const bs = (bt.settings ??= {}) as Record<string, unknown>;
+    const rec = S as unknown as Record<string, unknown>;
+    for (const k of SHARED_KEYS) bs[k] = rec[k];
+    bt.tileWidth = S.tileW;
+    bt.tileHeight = S.tileH;
+    bt.grout = S.grout;
+  }
   const settings: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(S)) if (!DERIVED.includes(k) && !k.startsWith('_')) settings[k] = v;
   for (const k of UI_KEYS) settings[k] = ui[k];

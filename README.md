@@ -27,6 +27,8 @@ scope and milestones.
 
 **Milestone 4 — Tile and niche** (ready for field testing)
 
+- [x] Shower and tub walls as one group: end walls follow the back wall's tile, style and courses (grout lines wrap the corners) and stop 3″ past the tub or pan (whole wall when under 6″ would be left)
+
 - [x] Tile tab on the wall screen (from the floor plan's wall menu, a tub or shower card, or the job page), next to the Vanity tab
 - [x] The old Niche Rough-In Planner's setup questions, best options, fine-tune by whole courses, inside-the-niche choices, rough-in sheet, cuts and Adjust card
 - [x] Tile, presentation and framing drawings; sheets A-1 (elevations, niche detail, notes) and A-2 (niche section), downloadable as SVG for 11×17

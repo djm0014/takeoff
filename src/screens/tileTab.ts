@@ -42,6 +42,7 @@ import {
 } from '../tile/solve';
 import { LOOKS, SHAPES, lookLine, lookName, shapeOf, solveLook, studBound, type LookKey, type LookResult, type Shape } from '../tile/looks';
 import type { WallCtx } from './wallScreen';
+import { courseKey } from '../tile/group';
 
 const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
 const LAST = STEPS.length - 1;
@@ -93,6 +94,73 @@ export function renderTileTab(c: WallCtx): void {
     writeTile(doc, wall.id, S, ui);
     saver.schedule();
   };
+
+  /* ---------- shower or tub wall group ---------- */
+  c.body.parentElement?.querySelector('.group-strip')?.remove();
+  const grp = read.src.group;
+  if (grp) {
+    const base = S.base === 'tub' || doc.items.some((i) => i.wallId === wall.id && i.type === 'tub') ? 'tub' : 'pan';
+    const strip = h(
+      'section',
+      { class: 'card stack group-strip' },
+      h(
+        'div',
+        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+        h('span', { class: 'small muted' }, base === 'tub' ? 'Tub walls' : 'Shower walls'),
+        grp.walls.map((w) =>
+          h(
+            'a',
+            { class: 'btn small-btn group-wall', href: href({ name: 'wall', jobId, wallId: w.id, tab: 'tile' }), 'aria-current': w.id === wall.id ? 'page' : null },
+            `Wall ${w.number}${w.role === 'back' ? ' · back' : ''}`,
+          ),
+        ),
+      ),
+    );
+    if (grp.role === 'back') {
+      const ends = grp.walls.filter((w) => w.role === 'end').map((w) => w.number);
+      if (ends.length)
+        strip.append(h('p', { class: 'note', style: 'margin:0' }, `The end wall${ends.length > 1 ? 's' : ''} (${ends.map((n) => 'wall ' + n).join(', ')}) follow this wall's tile, pattern, style and courses.`));
+    } else {
+      strip.append(
+        h(
+          'p',
+          { class: grp.follows ? 'note' : 'note bad', style: 'margin:0' },
+          grp.follows
+            ? `Tile, pattern, style and courses follow the back wall (wall ${grp.backNumber}), so grout lines wrap the corners.`
+            : `Lay out the back wall (wall ${grp.backNumber}) first so the courses line up. Tile, pattern and style are shared with it.`,
+        ),
+      );
+      const stopIn = h('input', { type: 'text', autocomplete: 'off', value: fmt(S.stopPast, false), ...keypadAttrs({ nudge: true }) });
+      stopIn.addEventListener('change', async () => {
+        const v = parseInches(stopIn.value);
+        if (v === null || v < 0 || v > wall.length) {
+          stopIn.setAttribute('aria-invalid', 'true');
+          return;
+        }
+        S.stopPast = v;
+        save();
+        await saver.flush();
+        void c.rerender();
+      });
+      stopIn.style.maxWidth = '7em';
+      strip.append(
+        h(
+          'label',
+          { class: 'field' },
+          h('span', {}, `Tile stops past the ${base}`),
+          stopIn,
+          h(
+            'small',
+            { class: 'muted' },
+            grp.stop
+              ? `Tile runs ${fmt(grp.stop[1] - grp.stop[0])} from the corner; the rest of the wall is drywall.`
+              : `The whole wall is tiled: less than 6″ of wall would be left past the tile.`,
+          ),
+        ),
+      );
+    }
+    c.body.before(strip);
+  }
 
   /* ---------- fields ---------- */
 
@@ -1116,7 +1184,12 @@ export function renderTileTab(c: WallCtx): void {
     solveIfChanged(keep);
     const L = layout(S, ui.optIdx, ui, res);
     if (L && !L.adjusted) ui.adjH = ui.adjS = ui.adjHin = ui.adjSin = 0;
-    if (L) ui.optIdx = L.optIdx;
+    if (L) {
+      ui.optIdx = L.optIdx;
+      // Kept so a shower's end walls can line their courses up with this wall.
+      ui.courseP = L.r.p;
+      ui.courseFor = courseKey(L.S);
+    }
     lastL = L;
     if (dirty) save();
     onChange = (structural) => results(structural, false);

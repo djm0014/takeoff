@@ -99,9 +99,13 @@ describe('tile and setting materials (7b)', () => {
     expect(tile.qty).toBeGreaterThan(0);
     expect(t.lines.find((l) => l.key === 'thinset')!.qty).toBeGreaterThan(0);
     expect(t.lines.find((l) => l.key === 'grout')!.qty).toBeGreaterThan(0);
-    // Wall 2 is tiled: the part past the tub end gets board too, not drywall.
-    expect(t.surfaces.find((s) => s.label === 'Wall 2, right part, tiled')).toMatchObject({ kind: 'tiled', product: 'durock' });
-    expect(t.surfaces.some((s) => s.label.startsWith('Wall 2') && s.kind === 'dry')).toBe(false);
+    // Wall 2 is a tiled end wall: tile (and board) stops 3″ past the 30″ tub, drywall beyond.
+    const w2 = t.surfaces.filter((s) => s.wallId === walls[1]!.id).map((s) => [s.kind, s.x]);
+    expect(w2).toEqual([
+      ['wet', 30],
+      ['tiled', 3],
+      ['dry', 63],
+    ]);
 
     // Box size and the job's tile price.
     doc.takeoff = { ...doc.takeoff, boxes: { [tile.box!.key]: 5 }, prices: { [tile.key]: 80 } };

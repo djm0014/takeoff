@@ -234,7 +234,16 @@ From building it (Nov 27, 2026):
 - [ ] Build mode and a dims toggle on the wall screen (also listed for the vanity).
 - [ ] Sheets are hard to read on a phone screen; download opens them full size.
   Consider pinch-zoom on the drawing, and a PDF export of the sheets.
-- [ ] Plumbing wall type and linked walls sharing a first course (from the plan).
+- [x] Linked walls sharing a first course: shower and tub wall groups, the back
+  wall leads (Nov 29, 2026).
+- [ ] Plumbing on the wall (Nov 29): valve, shower head, handheld, tub spout.
+  "the valve and shower head if on the same wall are always going to be in line
+  with each other. if a handheld shower head is part of the plan, that is offset
+  from the main shower head and valve by 6” to accommodate the connected water
+  hose and mount so it doesn’t get in the way of the handle." Which wall they go
+  on is asked ("they aren’t always on the same wall").
+- [ ] Framing view of an end wall that stops part way shows studs only to the
+  tile stop.
 
 ## Survey and job home (Milestone 5)
 
