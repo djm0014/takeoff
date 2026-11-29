@@ -10,10 +10,37 @@ import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { go, href } from '../router';
 import { topbar } from './shell';
 import { surveySummary } from './surveyScreen';
+import { openChecks, roomLine } from './jobSummary';
 
 const SCREENS: { title: string; blurb: string; milestone: number }[] = [
   { title: 'Sheets', blurb: 'Printable drawings and schedules.', milestone: 5 },
 ];
+
+/** The job at a glance: the room in one line, then every screen's open checks. Filled in just after the page shows (tile walls take a moment to check). */
+function summaryCard(doc: JobDoc): HTMLElement {
+  const body = h('div', { class: 'stack' }, h('p', { class: 'small muted', style: 'margin:0' }, 'Checking…'));
+  const count = h('span', { class: 'small muted' }, '');
+  const card = h('section', { class: 'card stack summary' }, h('div', { class: 'row' }, h('h2', {}, 'Summary'), h('span', { class: 'spacer' }), count), body);
+  setTimeout(() => {
+    const groups = openChecks(doc);
+    const bad = groups.reduce((n, g) => n + g.items.filter((i) => i[0] === 'bad').length, 0);
+    const warn = groups.reduce((n, g) => n + g.items.filter((i) => i[0] === 'warn').length, 0);
+    count.textContent = bad || warn ? [bad ? `${bad} to fix` : '', warn ? `${warn} to look at` : ''].filter(Boolean).join(' · ') : 'Nothing open';
+    const line = roomLine(doc);
+    body.replaceChildren(
+      ...(line ? [h('p', { style: 'margin:0;font-weight:600' }, line)] : []),
+      ...groups.map((g) =>
+        h(
+          'div',
+          { class: 'sum-group' },
+          h('a', { class: 'sum-head', href: g.link }, h('span', {}, g.title), g.note ? h('span', { class: 'small muted' }, g.note) : h('span', { class: 'small muted' }, `${g.items.length} open`)),
+          g.items.length ? h('ul', { class: 'checks' }, g.items.map(([lvl, t]) => h('li', {}, h('i', { class: `dot ${lvl}` }), h('span', {}, t)))) : null,
+        ),
+      ),
+    );
+  }, 0);
+  return card;
+}
 
 function surveyCard(doc: JobDoc): HTMLElement {
   const s = surveySummary(doc);
@@ -199,6 +226,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   const main = h(
     'main',
     { class: 'stack' },
+    summaryCard(current),
     h(
       'section',
       { class: 'card stack' },

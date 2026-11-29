@@ -239,8 +239,11 @@ From building it (Nov 27, 2026):
 ## Survey and job home (Milestone 5)
 
 - [x] Site survey on the job record (Nov 28, 2026).
-- [ ] Job home: a summary with the open checks from every screen (survey
-  flags, floor plan checks, vanity checks, tile rules broken).
+- [x] Job home: a summary with the open checks from every screen (Nov 29, 2026).
+- [ ] The summary lists tile slivers and small cuts, not the style rules a
+  closest-fit layout breaks (working those out is slow on Organic). Add if wanted.
+- [ ] The Sheets card on the job page is still a placeholder: one place for
+  every printable sheet (tile A-1/A-2, vanity schedule, survey report).
 - [ ] Survey answers typed before the floor plan existed (tub length, vanity
   width, toilet rough-in) don't place fixtures in the plan yet; only the room
   size starts the plan. Decide whether they should.
