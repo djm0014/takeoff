@@ -46,8 +46,13 @@ export interface TakeoffSettings {
   drywall: Drywall;
   /** Drywall the ceiling too (off: kept in most small-bath remodels). */
   ceiling: boolean;
-  /** Ardex 8+9 up the wet walls, measured from the tub rim or shower pan. */
-  ardexHeight: number;
+  /**
+   * Ardex 8+9 on the wet walls up to this height above the floor (AFF). 72″ to
+   * start: IRC R702.4 (2024) wants shower walls waterproofed and finished to
+   * at least 72″ above the drain (owner's code text, Nov 29, 2026).
+   * Replaces the first build's ardexHeight (measured from the tub or pan).
+   */
+  ardexTo: number;
   ardexCoats: number;
   /** Square feet one Ardex 8+9 kit covers, one coat. Assumed until set from the product sheet. */
   ardexCoverage: number;
@@ -57,7 +62,10 @@ export interface TakeoffSettings {
   spacing: number;
 }
 
-export const SETTINGS0: TakeoffSettings = { wetBoard: 'durock', drywall: 'drywall8', ceiling: false, ardexHeight: 48, ardexCoats: 2, ardexCoverage: 100, bandRoll: 32.8, spacing: 16 };
+/** IRC 2024 R702.4 (owner's code text): shower walls waterproofed and finished to at least 72″ above the drain. */
+export const CODE_WET_HEIGHT = 72;
+
+export const SETTINGS0: TakeoffSettings = { wetBoard: 'durock', drywall: 'drywall8', ceiling: false, ardexTo: 72, ardexCoats: 2, ardexCoverage: 100, bandRoll: 32.8, spacing: 16 };
 
 export function readSettings(doc: JobDoc): TakeoffSettings {
   const saved = (doc.takeoff?.settings ?? {}) as Partial<TakeoffSettings>;
@@ -262,7 +270,7 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       const sm = seams(layout, x);
       bandIn += sm + x;
       bandHow.push(`Wall ${w.number}, ${where(s)}: ${formatInches(sm)} of board seams, ${formatInches(x)} where the ${s.base === 'tub' ? 'tub' : 'pan'} meets the wall`);
-      const ah = Math.min(S.ardexHeight, y);
+      const ah = Math.max(0, Math.min(S.ardexTo, w.height) - s.bottom);
       ardexSf += (x * ah) / 144;
       ardexHow.push(`Wall ${w.number}, ${where(s)}: ${formatInches(x)} × ${formatInches(ah)} = ${((x * ah) / 144).toFixed(1)} sq ft`);
     }
@@ -321,7 +329,7 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   if (ardexSf > 0) {
     const kits = Math.ceil((ardexSf * S.ardexCoats) / S.ardexCoverage - 1e-9);
     add('ardex', 'Waterproofing', kits, [
-      `Up ${formatInches(S.ardexHeight)} from the tub or pan, ${S.ardexCoats} coats`,
+      `From the ${spans.some((w) => w.wet.some((x) => x.base === 'tub')) ? 'tub rim or pan' : 'pan'} up to ${formatInches(S.ardexTo)} AFF, ${S.ardexCoats} coats`,
       ...ardexHow,
       `${ardexSf.toFixed(1)} sq ft × ${S.ardexCoats} coats ÷ ${S.ardexCoverage} sq ft a kit = ${kits}`,
     ]);
@@ -329,6 +337,8 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   notes.push('A wall section no longer than a sheet gets one piece per course, corner to corner, and short pieces share sheets between walls.');
   notes.push('Longer sections: long edge across the studs, joints on studs at ' + S.spacing + '″ on center, staggered a bay (the old sheet goods calculator).');
   notes.push("Doors and windows aren't deducted: their offcuts go to headers and returns.");
+  if (wetS.length && S.ardexTo < CODE_WET_HEIGHT)
+    notes.unshift(`Ardex is set to ${formatInches(S.ardexTo)} AFF, under the ${CODE_WET_HEIGHT}″ the code asks for on shower walls (IRC R702.4, 72″ above the drain). Check with your building department.`);
   notes.push('Framing is left off for now (figured on site).');
   const total = Math.round(lines.reduce((t, l) => t + l.cost, 0) * 100) / 100;
   return { missing, notes, surfaces, lines, total };

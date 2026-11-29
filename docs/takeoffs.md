@@ -58,8 +58,9 @@ into a materials list with prices.
   the floor plan.
 - **Kerdi-Band:** board seams and inside corners on the wet walls, the tub or
   pan to wall seam; rounded up to rolls.
-- **Ardex 8+9:** the wet walls, 2 coats, from the tub rim or pan up to the set
-  height (48″ to start); rounded up to kits by the coverage you set.
+- **Ardex 8+9:** the wet walls, 2 coats, from the tub rim or pan up to a set
+  height above the floor: **72″ AFF to start** (the code, below). Set lower,
+  the takeoff warns. Rounded up to kits by the coverage you set.
 - **Prices:** sample prices to start, clearly marked; set your own once and
   every job uses them.
 
@@ -73,10 +74,36 @@ into a materials list with prices.
 - **7d.** Hand overrides for quantities and checks; shopping list; share as
   text; later a spreadsheet file.
 
+## Code (owner's text, Nov 29, 2026)
+
+From a summary of IRC 2024 R702.4 the owner pasted (jaspector.com; not the
+code book itself, so confirm against the adopted code):
+
+- Waterproof liner or membrane under all shower floors and on shower walls up
+  to at least **72″ above the drain**.
+- Shower walls finished with a non-absorbent surface to at least 72″ above the
+  drain. Cement board or other non-paper-faced backer behind tile in wet areas;
+  no gypsum drywall in shower walls.
+- Floor membrane from the drain to at least 3″ above the threshold (the same
+  text also says 6″ above the top of the curb: confirm which).
+- Flood test: 2″ of water for 24 hours before the walls are covered (bonded
+  membranes: after the membrane cures, before tile). Document start, depth,
+  end, result.
+- Liner clamped to the drain body; curb at least 2″ above the finished shower
+  floor; caulk, not grout, at inside corners and floor-to-wall joints.
+- Local amendments: some places require 40-mil CPE/PVC liner, exterior-rated
+  cement board in humid coastal areas, or an approved product list.
+
+What the app does with it: Ardex up to 72″ AFF by default (72″ above the
+drain is close to 72″ AFF; the pan is only a little above the floor), a
+warning when set lower, and water-resistant board only on wet walls. The
+rest (flood test, curb height, liner height) are checklist items for later.
+
 ## Open
 
-- Ardex height: measured above the tub rim / shower pan, or above the floor?
-  (Built as above the tub or pan; it's a setting.)
+- The owner buys the code book (Nov 29): tie these numbers to the real
+  section text, and to the edition the local building department adopted.
+- Tub with a shower head: treated like a shower (72″). Confirm.
 - Ardex 8+9 coverage per kit at 2 coats: set from the product sheet.
 - Kerdi-Band roll length used (5 m or 10 m).
 

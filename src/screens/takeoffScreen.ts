@@ -77,7 +77,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
     return h('div', { class: 'field wide' }, h('span', {}, label), group, hint ? h('small', { class: 'muted' }, hint) : null);
   }
 
-  function numField(key: 'ardexHeight' | 'ardexCoverage', label: string, hint: string, inches: boolean): HTMLElement {
+  function numField(key: 'ardexTo' | 'ardexCoverage', label: string, hint: string, inches: boolean): HTMLElement {
     const input = h('input', {
       type: 'text',
       autocomplete: 'off',
@@ -199,7 +199,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
         [false, 'Keep the ceiling'],
         [true, 'Drywall the ceiling'],
       ]),
-      numField('ardexHeight', 'Ardex 8+9 height', 'Up the wet walls, from the tub rim or shower pan', true),
+      numField('ardexTo', 'Ardex 8+9 up to (AFF)', 'On the wet walls, from the tub rim or pan up. Code: at least 72″ above the drain on shower walls (IRC R702.4)', true),
       chips('ardexCoats', 'Ardex coats', [
         [1, '1'],
         [2, '2'],

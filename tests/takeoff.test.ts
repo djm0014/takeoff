@@ -43,10 +43,12 @@ describe('takeoff', () => {
     expect(durock.qty).toBe(6);
     const drywall = t.lines.find((l) => l.key === 'drywall8')!;
     expect(drywall.qty).toBe(6);
-    // No shower: no pan or curb. Ardex: 48″ up on 120″ of wet wall, 2 coats, 100 sq ft a kit.
+    // No shower: no pan or curb.
     expect(t.lines.some((l) => l.key === 'kerdiTray')).toBe(false);
     const ardex = t.lines.find((l) => l.key === 'ardex')!;
-    expect(ardex.qty).toBe(Math.ceil(((120 * 48) / 144) * 2 / 100));
+    // Up to 72″ AFF from a 15″ tub rim: 57″ on 120″ of wet wall, 2 coats, 100 sq ft a kit.
+    expect(ardex.qty).toBe(Math.ceil(((120 * 57) / 144) * 2 / 100));
+    expect(ardex.how[0]).toMatch(/up to 72″ AFF/);
     expect(t.lines.find((l) => l.key === 'kerdiBand')!.qty).toBeGreaterThan(0);
     expect(t.total).toBeCloseTo(t.lines.reduce((s, l) => s + l.qty * l.price, 0), 2);
   });
@@ -61,5 +63,15 @@ describe('takeoff', () => {
     expect(t.lines.find((l) => l.key === 'kerdiCurb')!.qty).toBe(1);
     expect(t.lines.some((l) => l.key === 'denshield')).toBe(true);
     expect(t.surfaces.some((s) => s.kind === 'ceiling')).toBe(true);
+  });
+});
+
+describe('Ardex height and the code (IRC R702.4, 72″ above the drain)', () => {
+  it('starts at 72″ AFF and warns when set lower', () => {
+    const doc = bath('shower');
+    const t = takeoff(doc, readSettings(doc));
+    expect(t.notes.some((n) => /R702\.4/.test(n))).toBe(false);
+    const low = takeoff(doc, { ...readSettings(doc), ardexTo: 48 });
+    expect(low.notes[0]).toMatch(/under the 72″ the code asks for/);
   });
 });

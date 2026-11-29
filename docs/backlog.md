@@ -288,7 +288,12 @@ separate Android listing if wanted.
   in the small bathrooms and figure studs and blocking as we go. so for now, we
   may need to leave framing off until I can figure out something reliable for
   estimating what is needed."
-- [ ] Ardex height: above the tub rim / pan (as built) or above the floor?
+- [x] Ardex height: up to 72″ AFF by default, from the owner's IRC 2024
+  R702.4 text (72″ above the drain); warns when set lower (Nov 29).
+- [ ] Code checklist on the job (from R702.4): flood test (2″ of water, 24
+  hours, documented), curb at least 2″ above the finished shower floor, liner
+  at least 3″ above the threshold, liner clamped to the drain, no drywall in
+  shower walls. Tie to the real code text once the book is in hand.
 - [ ] Ardex 8+9 coverage per kit: 100 sq ft a coat assumed; set it from the
   product sheet on the Takeoff screen.
 - [ ] Sample prices show until real ones are entered (tap a line).
