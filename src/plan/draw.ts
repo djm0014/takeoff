@@ -41,7 +41,8 @@ const pts = (list: Pt[]) => list.map((p) => `${r2(p.x)},${r2(p.y)}`).join(' ');
 const dimText = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
 
 export function visibleIn(view: PlanView, it: Item): boolean {
-  return view === 'existing' || view === 'demo' ? it.status !== 'new' : view === 'framing' ? it.status !== 'remove' : true;
+  // Design shows the finished room: what comes out (marked in Demo) is hidden, so a new fixture can sit where the old one was.
+  return view === 'existing' || view === 'demo' ? it.status !== 'new' : it.status !== 'remove';
 }
 
 function fixtureSymbol(it: Item, pad: number): string {
