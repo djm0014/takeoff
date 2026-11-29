@@ -68,6 +68,8 @@ export interface TileSource {
     stop?: [number, number] | null;
     /** End walls: the back wall has a layout, and its first course fits this wall: courses line up. */
     follows?: boolean;
+    /** End walls: set by hand (its own tile, pattern and style), not following the back wall's. */
+    own?: boolean;
   };
 }
 
@@ -186,12 +188,16 @@ export function readTile(doc: JobDoc, wallId: Id): { S: TileS; ui: TileUI; src: 
       }
       const bt = g.back.tileLayout;
       const bs = (bt?.settings ?? {}) as Record<string, unknown>;
+      src.group.own = !!S.ownTile;
       if (bt) {
-        const rec = S as unknown as Record<string, unknown>;
-        for (const k of SHARED_KEYS) if (typeof bs[k] === typeof rec[k]) rec[k] = bs[k];
-        S.tileW = bt.tileWidth;
-        S.tileH = bt.tileHeight;
-        S.grout = bt.grout;
+        // Set by hand: keeps its own tile, pattern and style; courses still line up while the tile matches.
+        if (!S.ownTile) {
+          const rec = S as unknown as Record<string, unknown>;
+          for (const k of SHARED_KEYS) if (typeof bs[k] === typeof rec[k]) rec[k] = bs[k];
+          S.tileW = bt.tileWidth;
+          S.tileH = bt.tileHeight;
+          S.grout = bt.grout;
+        }
         const p = typeof bs.courseP === 'number' ? bs.courseP : 0;
         src.group.follows = p > 0 && p <= S.tileH + 1e-9 && bs.courseFor === courseKey(S);
         // Following: the back wall's first course. Not (tile changed since): the planner chooses until the back wall is laid out again.
@@ -210,17 +216,6 @@ export function readTile(doc: JobDoc, wallId: Id): { S: TileS; ui: TileUI; src: 
 /** Save tile settings, writing shared values back where they live. */
 export function writeTile(doc: JobDoc, wallId: Id, S: TileS, ui: TileUI): void {
   const { wall, src } = context(doc, wallId);
-  // An end wall's tile, grout, pattern and style live on the back wall: changing them here changes them there.
-  const grp = groupOf(doc, wallId);
-  const bt = grp?.role === 'end' ? grp.group.back.tileLayout : null;
-  if (bt) {
-    const bs = (bt.settings ??= {}) as Record<string, unknown>;
-    const rec = S as unknown as Record<string, unknown>;
-    for (const k of SHARED_KEYS) bs[k] = rec[k];
-    bt.tileWidth = S.tileW;
-    bt.tileHeight = S.tileH;
-    bt.grout = S.grout;
-  }
   const settings: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(S)) if (!DERIVED.includes(k) && !k.startsWith('_')) settings[k] = v;
   for (const k of UI_KEYS) settings[k] = ui[k];

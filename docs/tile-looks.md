@@ -161,9 +161,15 @@ change that rule later if needed." Courses: the **back wall** leads.
 
 - The back wall (the one the tub or shower runs along) and its end walls are
   one group. The Tile tab shows them in a strip at the top.
-- End walls follow the back wall's tile, grout, pattern and style (kept on the
-  back wall; changing them on an end wall changes them there) and its first
-  course, so the grout lines wrap the corners level. Until the back wall is laid
+- End walls follow the back wall's tile, grout, pattern, style and build-up
+  and its first course, so the grout lines wrap the corners level. On an end
+  wall these show read-only, "From the back wall" (owner, Nov 29: "if the back
+  wall sets the look, spacing etc. then I shouldn't be able to adjust settings
+  in the adjoining walls that affect the back wall unless through a manual
+  override"). **Set this wall by hand** gives the end wall its own tile,
+  pattern and style, marked with the date and an optional reason; its courses
+  still line up while the tile and grout match. **Follow the back wall again**
+  undoes it. Until the back wall is laid
   out (or after its tile changes), the end wall says to lay it out first.
 - End walls tile 3″ past the tub or pan (a setting on the end wall), or the
   whole wall when less than 6″ would be left. The open end has no build-up.

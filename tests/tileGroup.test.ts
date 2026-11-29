@@ -73,11 +73,21 @@ describe('shower and tub wall groups', () => {
     expect(LE.r.p).toBeCloseTo(LB.r.p, 9);
     expect(LE.r.G.T0).toBeCloseTo(LB.r.G.T0, 9);
 
-    // Changing the grout on the end wall changes it on the back wall.
+    // The end wall can't change the back wall's settings: a stray change on it is put back from the back wall.
     end.S.grout = 3 / 16;
+    end.S.pattern = 'half';
     writeTile(doc, w[1]!.id, end.S, end.ui);
-    expect(doc.walls.find((x) => x.id === w[0]!.id)!.tileLayout!.grout).toBe(3 / 16);
-    // ...and the end wall stops following until the back wall is laid out again.
-    expect(readTile(doc, w[1]!.id).src.group?.follows).toBe(false);
+    expect(doc.walls.find((x) => x.id === w[0]!.id)!.tileLayout!.grout).toBe(1 / 8);
+    const again = readTile(doc, w[1]!.id);
+    expect([again.S.grout, again.S.pattern, again.src.group?.follows]).toEqual([1 / 8, 'stack', true]);
+
+    // Set by hand: keeps its own pattern, and says when and why; courses still line up (same tile).
+    again.S.ownTile = '2026-11-29';
+    again.S.ownWhy = 'Accent wall';
+    again.S.pattern = 'half';
+    writeTile(doc, w[1]!.id, again.S, again.ui);
+    const own = readTile(doc, w[1]!.id);
+    expect([own.S.pattern, own.src.group?.own, own.src.group?.follows, own.S.ownWhy]).toEqual(['half', true, true, 'Accent wall']);
+    expect(doc.walls.find((x) => x.id === w[0]!.id)!.tileLayout!.settings.pattern).toBe('stack');
   });
 });

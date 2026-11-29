@@ -109,6 +109,14 @@ export interface TileS {
    */
   openEnd: 'none' | 'left' | 'right';
   stopPast: number;
+  /**
+   * An end wall set by hand instead of following the back wall (owner, Nov 29:
+   * "I shouldn't be able to adjust settings in the adjoining walls that affect
+   * the back wall unless through a manual override"): when ('' = following)
+   * and why.
+   */
+  ownTile: string;
+  ownWhy: string;
   /** Prefabricated niche (build 'prefab'): model, inside opening, lip the tile butts to, and the rough opening it needs. */
   pfModel: string;
   pfW: number;
@@ -149,6 +157,8 @@ export const DEF: TileS = {
   seed: 1,
   openEnd: 'none',
   stopPast: 3,
+  ownTile: '',
+  ownWhy: '',
   pfModel: 'kb12x28',
   pfW: 12,
   pfH: 28,
