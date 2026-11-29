@@ -59,6 +59,9 @@ export interface Room {
   jobId: Id;
   name: string;
   ceilingHeight: number;
+  /** Demo: the floor comes up, the ceiling comes down. */
+  demoFloor?: boolean;
+  demoCeiling?: boolean;
 }
 
 export type StudSize = '2x4' | '2x6' | '2x3' | 'steel' | 'other';
@@ -100,6 +103,8 @@ export interface Wall {
    * the toilet, the vanity's place) aren't kept here. See src/vanity/bind.ts.
    */
   vanity?: Record<string, string> | null;
+  /** Demo (Nov 29, 2026): 'gut' = finish off to the studs; 'remove' = the wall itself comes out (closet, pony, divider wall). */
+  demo?: 'gut' | 'remove' | null;
 }
 
 export type ItemType =

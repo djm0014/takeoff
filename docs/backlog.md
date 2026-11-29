@@ -344,7 +344,13 @@ aren't measured today, but are worth measuring to say what moves and by how much
 - [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
   lay anything out in the floor plan; they're read from it when it has them.
   Consider "Start the fixtures from the survey" like the room size.
-- [ ] 2. Demo tab and demolition plan (fixtures, pan, wall finishes, walls).
+- [x] 2. Demo tab and demolition plan (Nov 29): tap a fixture, mirror, door or
+  window to mark it coming out; tap a wall to gut it to the studs, again for
+  the wall coming out; tap a point to cap it; floor comes up, ceiling comes
+  down. Demolition list with Copy. Once walls are marked, the takeoff boards
+  only gutted walls; a ceiling coming down gets drywall.
+- [ ] Demo: a wall coming out doesn't change the room's shape in Design yet
+  (drawn dashed); rare per the owner.
 - [ ] 3. Design links to existing points; changes list (1″ = no change).
 - [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
 

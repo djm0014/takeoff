@@ -930,3 +930,14 @@ details.points .point-card { background: var(--bg); }
 .subcard.folded { padding-top: 4px; padding-bottom: 4px; }
 .wall-row.folded { align-items: center; }
 .wall-row.folded .wall-num { margin-top: 0; }
+
+/* ---------- Demo view ---------- */
+.plan-svg .demo .fx, .plan-svg .demo .fx2 { stroke: var(--bad); stroke-dasharray: 3 2; }
+.plan-svg .demo .fx { fill: var(--demofill); }
+.plan-svg .demo .ln, .plan-svg .demo .leaf, .plan-svg .demo .arc { stroke: var(--bad); }
+.plan-svg .wall.gut { fill: var(--bad); opacity: 0.55; }
+.plan-svg .wall.demo-wall { fill: var(--demofill); stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.plan-svg .floor.demo-floor { fill: var(--demofill); }
+:root { --demofill: #f7dcd8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
+:root[data-theme='dark'] { --demofill: #4a2622; }

@@ -11,7 +11,7 @@ import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
 import { doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
-export type PlanView = 'existing' | 'design' | 'framing';
+export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
 
 export interface DrawInput {
   room: RoomGeom;
@@ -27,6 +27,8 @@ export interface DrawInput {
   highlightWall?: number | null;
   /** Draw dimension strings (default true). Off, the room fills the window. */
   showDims?: boolean;
+  /** Demo view: the floor comes up. */
+  demoFloor?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
 }
@@ -37,7 +39,7 @@ const pts = (list: Pt[]) => list.map((p) => `${r2(p.x)},${r2(p.y)}`).join(' ');
 const dimText = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
 
 export function visibleIn(view: PlanView, it: Item): boolean {
-  return view === 'existing' ? it.status !== 'new' : view === 'framing' ? it.status !== 'remove' : true;
+  return view === 'existing' || view === 'demo' ? it.status !== 'new' : view === 'framing' ? it.status !== 'remove' : true;
 }
 
 function fixtureSymbol(it: Item, pad: number): string {
@@ -158,10 +160,13 @@ export function drawPlan(input: DrawInput): string {
 
   const F = view === 'framing' ? input.framing : undefined;
   let s = '';
-  if (room.closed) s += `<polygon class="floor" points="${pts(room.inner)}"/>`;
+  if (room.closed) s += `<polygon class="floor${view === 'demo' && input.demoFloor ? ' demo-floor' : ''}" points="${pts(room.inner)}"/>`;
   for (const w of room.walls) {
     if (w.length > 0) {
-      s += `<polygon class="${F ? 'face' : 'wall'}${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" points="${pts(w.body)}"/>`;
+      // Demo marks: gutted to the studs, or the wall comes out (shown in Demo, and dashed in Design).
+      const dm = walls[w.index]?.demo;
+      const demoCls = dm === 'remove' && (view === 'demo' || view === 'design') ? ' demo-wall' : dm === 'gut' && view === 'demo' ? ' gut' : '';
+      s += `<polygon class="${F ? 'face' : 'wall'}${demoCls}${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" points="${pts(w.body)}"/>`;
     }
   }
   if (F) {
@@ -214,7 +219,7 @@ export function drawPlan(input: DrawInput): string {
   }
 
   const stateCls = (it: Item) =>
-    view === 'framing' ? 'ghost' : view === 'design' ? (it.status === 'new' ? 'new' : it.status === 'remove' ? 'rem' : '') : '';
+    view === 'framing' ? 'ghost' : view === 'design' ? (it.status === 'new' ? 'new' : it.status === 'remove' ? 'rem' : '') : view === 'demo' && it.status === 'remove' ? 'demo' : '';
   for (const it of vis.filter(isFixture)) {
     const cls = ['drag', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
     s += grp(geomOf(it), fixtureSymbol(it, hitPad), cls, it.id);
@@ -231,7 +236,7 @@ export function drawPlan(input: DrawInput): string {
       );
       continue;
     }
-    const removed = view === 'design' && it.status === 'remove';
+    const removed = (view === 'design' || view === 'demo') && it.status === 'remove';
     const cls = ['drag', removed ? 'rem' : stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
     s += grp(w, openingSymbol(it, w.thickness, removed, hitPad), cls, it.id);
   }
@@ -279,12 +284,12 @@ export function drawPlan(input: DrawInput): string {
       const info = pointInfo(it);
       const v = info.place === 'floor' ? it.depth : fs * 0.55;
       const r = fs * 0.42;
-      const capped = it.status === 'remove' && view === 'design';
+      const capped = it.status === 'remove' && (view === 'design' || view === 'demo');
       const cls = ['drag', 'pt', info.trade === 'electrical' ? 'pt-e' : 'pt-p', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
       const x = capped ? `<path class="ptx" d="M${r2(it.position - r)} ${r2(v - r)}L${r2(it.position + r)} ${r2(v + r)}M${r2(it.position + r)} ${r2(v - r)}L${r2(it.position - r)} ${r2(v + r)}"/>` : '';
       s += grp(
         w,
-        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${x}`,
+        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad * 0.4)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${x}`,
         cls,
         it.id,
       );
@@ -300,6 +305,7 @@ export function drawPlan(input: DrawInput): string {
     let label = itemName(it);
     if (view === 'design' && it.status === 'new') label += ' (new)';
     if (view === 'design' && it.status === 'remove') label += ' (remove)';
+    if (view === 'demo' && it.status === 'remove') label += ' (out)';
     const c = it.type === 'toilet' ? toPlan(w, toiletCenter(it), 5) : toPlan(w, (u0 + u1) / 2, d / 2);
     s += `<text class="lbl" font-size="${r2(fs * 0.72)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
   }
@@ -374,6 +380,6 @@ export function drawPlan(input: DrawInput): string {
       }
     : { x0: b.minX - M, y0: b.minY - M, x1: b.maxX + M, y1: b.maxY + M };
   const vb = [fit.x0, fit.y0, fit.x1 - fit.x0, fit.y1 - fit.y0].map(r2).join(' ');
-  const label = view === 'existing' ? 'Existing conditions plan' : view === 'framing' ? 'Framing plan' : 'Design plan';
+  const label = view === 'existing' ? 'Existing conditions plan' : view === 'demo' ? 'Demolition plan' : view === 'framing' ? 'Framing plan' : 'Design plan';
   return `<svg id="plan" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${s}</svg>`;
 }
