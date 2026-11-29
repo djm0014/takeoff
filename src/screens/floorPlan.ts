@@ -6,6 +6,7 @@
  * length and the turn to the next. Everything is stored on the shared job
  * record, so the wall screens see the same walls and items.
  */
+import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
@@ -21,6 +22,7 @@ import {
   ITEM_NAMES,
   NUMBER_FIELDS,
   PLAN_ITEM_TYPES,
+  isFixture,
   isPlanItem,
   newPlanItem,
   type PlanItemType,
@@ -708,6 +710,107 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     );
   }
 
+  /* ----- plumbing and electrical points ----- */
+  function pointCard(pt: Item, ws: Wall[]): HTMLElement {
+    const info = pointInfo(pt);
+    const floor = info.place === 'floor';
+    return h(
+      'div',
+      { class: 'subcard stack point-card', 'data-item-card': pt.id },
+      h(
+        'div',
+        { class: 'row' },
+        h('h4', { style: 'margin:0' }, info.name),
+        h('span', { class: 'spacer' }),
+        chips(`${info.name} status`, POINT_STATUS, pt.status, (v) => {
+          pt.status = v;
+          changed(true);
+        }),
+      ),
+      h(
+        'div',
+        { class: 'field' },
+        h('span', {}, 'Wall'),
+        chips(
+          `${info.name} wall`,
+          ws.map((w) => [w.id, String(w.number)] as [string, string]),
+          pt.wallId,
+          (v) => {
+            pt.wallId = v;
+            changed(true);
+          },
+        ),
+      ),
+      h(
+        'div',
+        { class: 'form-grid' },
+        inchInput(
+          'Center from left corner',
+          pt.position,
+          (v) => {
+            pt.position = v;
+            changed();
+          },
+          { 'data-item': pt.id, 'data-field': 'position' },
+        ),
+        inchInput(floor ? (pt.props.kind === 'flange' ? 'Center from the wall (rough-in)' : 'Center out from the wall') : 'Height AFF', floor ? pt.depth : (pt.elevation ?? 0), (v) => {
+          if (floor) pt.depth = v;
+          else pt.elevation = v;
+          changed();
+        }),
+      ),
+      h(
+        'div',
+        { class: 'row' },
+        h('span', { class: 'spacer' }),
+        h(
+          'button',
+          {
+            class: 'btn small-btn danger',
+            type: 'button',
+            onclick: () => {
+              if (!confirm(`Delete this ${info.name.toLowerCase()}?`)) return;
+              doc.items = doc.items.filter((x) => x !== pt);
+              changed(true);
+            },
+          },
+          'Delete',
+        ),
+      ),
+    );
+  }
+
+  /** Points that belong with no fixture on the plan: added on their own (light box, outlets…), or left when a fixture was deleted. */
+  function otherPointsCard(ws: Wall[], fixtureIds: Set<string>): HTMLElement {
+    const ids = new Set(ws.map((w) => w.id));
+    const list = doc.items.filter((i) => isPoint(i) && ids.has(i.wallId) && !(typeof i.props.of === 'string' && fixtureIds.has(i.props.of)));
+    const add = (kind: PointKind) => () => {
+      const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
+      const wall = ws.find((w) => w.id === wallId)!;
+      const status = view === 'existing' ? 'existing' : 'new';
+      // A handheld goes 6″ off the shower head's line, so its hose and mount clear the handle.
+      const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
+      const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
+      const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60 }[kind as 'light'] ?? 36;
+      const pt = newPoint(kind, wallId, status, at, height);
+      doc.items.push(pt);
+      focusItemId = pt.id;
+      changed(true);
+    };
+    return h(
+      'div',
+      { class: 'subcard stack' },
+      h('h3', {}, 'Other plumbing and electrical'),
+      h(
+        'div',
+        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+        h('span', { class: 'small muted' }, 'Add:'),
+        (['light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => h('button', { class: 'btn small-btn', type: 'button', onclick: add(k) }, POINTS[k].name)),
+      ),
+      list.length ? list.map((pt) => pointCard(pt, ws)) : h('p', { class: 'small muted', style: 'margin:0' }, 'Added on the wall you last worked on, at its middle: set where it really is.'),
+    );
+  }
+
   /* ----- items ----- */
   function itemCard(it: Item & { type: PlanItemType }, ws: Wall[]): HTMLElement {
     const fields = NUMBER_FIELDS[it.type].map((f) =>
@@ -756,6 +859,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
         ),
       ),
       h('div', { class: 'form-grid' }, fields, choiceFields),
+      isFixture(it) ? fixturePoints(it, ws) : null,
       h(
         'div',
         { class: 'row' },
@@ -788,13 +892,45 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
             class: 'btn small-btn danger',
             type: 'button',
             onclick: () => {
-              if (!confirm(`Delete this ${ITEM_NAMES[it.type].toLowerCase()}?`)) return;
-              doc.items = doc.items.filter((x) => x !== it);
+              const pts = pointsOf(doc, it);
+              if (!confirm(`Delete this ${ITEM_NAMES[it.type].toLowerCase()}${pts.length ? ' and its plumbing points' : ''}? (To show it coming out, set it to Remove instead.)`)) return;
+              doc.items = doc.items.filter((x) => x !== it && !pts.includes(x));
               changed(true);
             },
           },
           'Delete',
         ),
+      ),
+    );
+  }
+
+  /** A fixture's plumbing points, under its card. */
+  function fixturePoints(it: Item, ws: Wall[]): HTMLElement {
+    const pts = pointsOf(doc, it);
+    return h(
+      'details',
+      { class: 'points', open: pts.some((p) => p.id === focusItemId) ? true : null },
+      h('summary', {}, `Plumbing points${pts.length ? ` (${pts.length})` : ''}`),
+      h(
+        'div',
+        { class: 'stack' },
+        pts.length
+          ? pts.map((p) => pointCard(p, ws))
+          : h('p', { class: 'small muted', style: 'margin:0' }, 'None yet. They start where Key Dimensions puts them; measure and correct each one.'),
+        pts.length
+          ? null
+          : h(
+              'button',
+              {
+                class: 'btn small-btn',
+                type: 'button',
+                onclick: () => {
+                  doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
+                  changed(true);
+                },
+              },
+              'Add its plumbing points',
+            ),
       ),
     );
   }
@@ -820,7 +956,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
               type: 'button',
               onclick: () => {
                 const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
-                doc.items.push(newPlanItem(t, wallId, view === 'existing' ? 'existing' : 'new'));
+                const it = newPlanItem(t, wallId, view === 'existing' ? 'existing' : 'new');
+                doc.items.push(it);
+                // An existing fixture comes with its plumbing points, to measure where they really are.
+                if (view === 'existing') doc.items.push(...defaultPoints(doc, it, 'existing'));
                 changed(true);
               },
             },
@@ -829,6 +968,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
         ),
       ),
       ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
+      otherPointsCard(ws, new Set(list.map((i) => i.id))),
     );
   }
 
@@ -873,6 +1013,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   function showSelected(el: HTMLElement | null) {
     const a = document.activeElement;
     if (a instanceof HTMLInputElement && a.hasAttribute('data-keypad')) a.blur(); // the pad would cover the card
+    // A plumbing point's card sits in its fixture's folded list: unfold it first.
+    const fold = el?.closest('details');
+    if (fold && !fold.open) fold.open = true;
     el?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   const itemCardEl = (id: string) => itemsBody.querySelector<HTMLElement>(`[data-item-card="${id}"]`);
@@ -929,8 +1072,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     it.position = pos;
     // Keep the matching input in step.
     const field = NUMBER_FIELDS[it.type as PlanItemType]?.[0];
-    const input = itemsBody.querySelector<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${field?.key}"]`);
-    if (input && field) input.value = inchText(field.get(it));
+    const input = itemsBody.querySelector<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${field?.key ?? 'position'}"]`);
+    if (input) input.value = inchText(field ? field.get(it) : it.position);
     renderPlan();
   });
   let swallowUntil = 0;

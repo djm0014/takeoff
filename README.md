@@ -7,6 +7,11 @@ scope and milestones.
 
 ## Status
 
+**Existing → demo → design** (plan in `docs/combined-app-plan.md`)
+
+- [x] Step 1: plumbing and electrical points recorded with each existing fixture (flange, drains, supplies, valve, spout, shower head), plus light box, outlets, switch, handheld on their own; they stay when a fixture comes out
+- [ ] Step 2: Demo tab · Step 3: design ties into existing points, changes list · Step 4: existing vanity wall elevation
+
 **Milestone 7 — Takeoffs** (in progress; plan in `docs/takeoffs.md`)
 
 - [x] 7a: Takeoff screen (job page → Takeoff): water-resistant board around the tub or shower (Durock, DensShield or other), drywall everywhere else, Kerdi pan and curb for a shower, Kerdi-Band, Ardex 8+9 up a set height; prices (samples until you set yours, kept on the phone for every job); copy as text. The old sheet goods calculator ported and matched on 17 cases (`tests/fixtures/sheet-scenarios.json`)

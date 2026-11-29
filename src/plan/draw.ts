@@ -4,6 +4,7 @@
  * angle.
  */
 import type { Item, Wall } from '../data/model';
+import { isPoint, pointInfo } from './points';
 import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
@@ -250,6 +251,27 @@ export function drawPlan(input: DrawInput): string {
     }
   }
 
+  // Plumbing and electrical points: a ring with its letter, on the wall's face or out on the floor.
+  if (!F) {
+    for (const it of vis.filter(isPoint)) {
+      const w = geomOf(it);
+      const info = pointInfo(it);
+      const v = info.place === 'floor' ? it.depth : fs * 0.55;
+      const r = fs * 0.42;
+      const capped = it.status === 'remove' && view === 'design';
+      const cls = ['drag', 'pt', info.trade === 'electrical' ? 'pt-e' : 'pt-p', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
+      const x = capped ? `<path class="ptx" d="M${r2(it.position - r)} ${r2(v - r)}L${r2(it.position + r)} ${r2(v + r)}M${r2(it.position + r)} ${r2(v - r)}L${r2(it.position - r)} ${r2(v + r)}"/>` : '';
+      s += grp(
+        w,
+        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${x}`,
+        cls,
+        it.id,
+      );
+      const c = toPlan(w, it.position, v + r * 1.9);
+      s += `<text class="lbl ptl" font-size="${r2(fs * 0.5)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(info.tag)}</text>`;
+    }
+  }
+
   // Fixture labels, upright.
   for (const it of vis.filter(isFixture)) {
     const w = geomOf(it);
@@ -277,7 +299,7 @@ export function drawPlan(input: DrawInput): string {
     } else {
       us = [0, w.length];
       for (const it of vis) {
-        if (geomOf(it) !== w || (view === 'design' && it.status === 'remove')) continue;
+        if (geomOf(it) !== w || isPoint(it) || (view === 'design' && it.status === 'remove')) continue;
         const [u0, u1] = span(it);
         if (it.type === 'toilet') us.push(toiletCenter(it));
         else us.push(u0, u1);

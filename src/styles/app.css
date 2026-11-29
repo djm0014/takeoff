@@ -898,3 +898,14 @@ ul.how li + li { margin-top: 3px; }
 .group-strip .note { font-size: 13.5px; }
 a.group-wall[aria-current='page'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .group-strip .field small { display: block; }
+
+/* ---------- Plumbing and electrical points on the plan ---------- */
+.plan-svg .pt .ptc { fill: var(--surface); stroke: #2f6fb4; stroke-width: 1.1; }
+.plan-svg .pt-e .ptc { stroke: #b07d12; }
+.plan-svg .pt.new .ptc { fill: var(--newfill); stroke: var(--accent); }
+.plan-svg .pt.rem .ptc { stroke: var(--ink-2); stroke-dasharray: 2 2; }
+.plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }
+.plan-svg .pt.on .ptc { stroke: var(--accent); stroke-width: 2; }
+.plan-svg .ptl { fill: var(--ink-2); font-weight: 600; }
+details.points > summary { font-weight: 600; font-size: 15px; padding: 6px 0; }
+details.points .point-card { background: var(--bg); }

@@ -114,6 +114,39 @@ Niche and tile settings for a wall (tile size, grout, niche size, sill, shelves)
 
 A wall screen is reached from the floor plan, so the right wall is always open with its true length and items. Each screen keeps the current tools' pattern: questions first, then the drawing, checks with quick fixes, and the schedule.
 
+## Existing, demo, design (agreed Nov 29, 2026)
+
+The order a job happens in, from the owner: "a survey first. just a pure
+recording of what exists... after marking existing conditions, I should be able
+to go in and tap items that will be demoed... the design tab adds new fixtures
+and components to fit the space. if a toilet flange, supply line for toilet or
+vanity or the waste line location for the vanity is to remain, those should tie
+into any new component put in."
+
+1. **Existing.** Record what's there: fixtures, and each fixture's plumbing and
+   electrical points as their own items (toilet flange and supply; vanity
+   drain and supplies; tub or shower drain, valve, spout, shower head; vanity
+   wall light box, outlets, switch). Points start where Key Dimensions puts
+   them and are measured and corrected on site. An **existing vanity wall
+   elevation** records the old centerlines (sink, mirror, light).
+2. **Demo.** Tap what comes out: fixtures, the shower pan, a wall's finish
+   (mostly gut to studs), now and then a wall (linen closet, pony wall, shower
+   divider; the room itself rarely grows). Points stay when their fixture
+   goes, unless marked **cap**. Gives a demolition plan.
+3. **Design.** New fixtures tie into the points that stay. Each link compares
+   the new fixture with the existing point: within **1″** is "no change"
+   (owner; may change after testing); otherwise "move vanity drain 3″ right",
+   a 12″ toilet over a 10″ flange is flagged, and so on.
+4. **Changes list.** Every plumbing and electrical change (reuse, move, cap,
+   new) with its distance, on the job summary and the rough-in schedule.
+   The distances are the paper answer: "while 'move supply 3″ right' is the
+   instruction it could be 3.5″ or 2-3/8″ in reality and need some tweaking at a
+   later stage. or it could be perfect and 3″ is exact."
+
+Build order: (1) points in Existing, (2) Demo tab and plan, (3) design links
+and the changes list, (4) existing vanity wall elevation. The valve, shower
+head, handheld and spout on the wall come with (1) and (3).
+
 ## Build order and milestones
 
 Each milestone ends with something usable in the field.

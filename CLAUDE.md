@@ -47,7 +47,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/plan/` — floor plan: `geometry.ts` (walk-the-room → walls, local
   frames), `items.ts` (door, window, tub, shower, toilet, vanity), `checks.ts`,
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
-  to Key Dimensions rows).
+  to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
+  drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
+  is demoed).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
@@ -84,6 +86,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   each with a length and a turn (±90° or any angle up to 135°); wall 1 is drawn
   going up. Bump-ins/alcoves are just walls. Positions along a wall are from
   its **left corner as faced from inside**; `v` is into the room.
+- Existing → demo → design (plan in `docs/combined-app-plan.md`): points are
+  recorded in Existing; the design ties into the ones that stay; 1″ = no change.
 - Floor plan: Existing / Framing / Design views; build mode (hides job bar
   and tabs, manual exit); Dims toggle; pinned drawing (side by side in
   landscape); tap selects (item or wall) and scrolls to its card without
