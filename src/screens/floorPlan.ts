@@ -917,20 +917,56 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
         pts.length
           ? pts.map((p) => pointCard(p, ws))
           : h('p', { class: 'small muted', style: 'margin:0' }, 'None yet. They start where Key Dimensions puts them; measure and correct each one.'),
-        pts.length
-          ? null
-          : h(
-              'button',
-              {
-                class: 'btn small-btn',
-                type: 'button',
-                onclick: () => {
-                  doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
-                  changed(true);
-                },
+        h(
+          'button',
+          {
+            class: 'btn small-btn',
+            type: 'button',
+            onclick: () => {
+              // Moved the fixture after its points were placed: start them over where it is now.
+              if (pts.length && !confirm('Put this fixture’s plumbing points back where the fixture is now? Measurements entered for them are replaced.')) return;
+              doc.items = doc.items.filter((x) => !pts.includes(x));
+              doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
+              changed(true);
+            },
+          },
+          pts.length ? 'Put them back on the fixture' : 'Place its plumbing points',
+        ),
+      ),
+    );
+  }
+
+  /**
+   * Plumbing points go in after the fixtures are where they belong (owner, Nov 29: "they should be placed
+   * after fixtures are set as a 'place plumbing points' feature all at once"): one tap adds them for every
+   * fixture that has none yet, where each fixture now sits.
+   */
+  function placePointsRow(list: Item[]): HTMLElement | null {
+    const fixtures = list.filter((it) => isFixture(it) && (view === 'existing' ? it.status !== 'new' : it.status !== 'remove'));
+    const without = fixtures.filter((it) => !pointsOf(doc, it).length);
+    if (!fixtures.length) return null;
+    return h(
+      'div',
+      { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+      without.length
+        ? h(
+            'button',
+            {
+              class: 'btn small-btn primary',
+              type: 'button',
+              onclick: () => {
+                for (const it of without) doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
+                toast(`Plumbing points placed for ${without.length} fixture${without.length === 1 ? '' : 's'}: measure and correct each one.`);
+                changed(true);
               },
-              'Add its plumbing points',
-            ),
+            },
+            'Place plumbing points',
+          )
+        : null,
+      h(
+        'span',
+        { class: 'small muted', style: 'flex:1 1 200px' },
+        without.length ? 'Set the fixtures where they are first, then place their flange, drains, supplies and valve all at once.' : 'Every fixture has its plumbing points.',
       ),
     );
   }
@@ -958,8 +994,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
                 const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
                 const it = newPlanItem(t, wallId, view === 'existing' ? 'existing' : 'new');
                 doc.items.push(it);
-                // An existing fixture comes with its plumbing points, to measure where they really are.
-                if (view === 'existing') doc.items.push(...defaultPoints(doc, it, 'existing'));
                 changed(true);
               },
             },
@@ -967,6 +1001,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
           ),
         ),
       ),
+      ...(placePointsRow(list) ? [placePointsRow(list)!] : []),
       ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
       otherPointsCard(ws, new Set(list.map((i) => i.id))),
     );

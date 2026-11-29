@@ -909,3 +909,4 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .plan-svg .ptl { fill: var(--ink-2); font-weight: 600; }
 details.points > summary { font-weight: 600; font-size: 15px; padding: 6px 0; }
 details.points .point-card { background: var(--bg); }
+.plan-svg .fx.wallhung { fill: var(--surface); stroke-width: 1; }

@@ -9,7 +9,7 @@ import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
-import { doorSize, isFixture, isOpening, itemName, span, toiletCenter } from './items';
+import { doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'design' | 'framing';
 
@@ -251,6 +251,27 @@ export function drawPlan(input: DrawInput): string {
     }
   }
 
+  // Mirror and medicine cabinet: a band on the wall's face (off the floor, so no clearance zone).
+  if (!F) {
+    for (const it of vis.filter(isWallHung)) {
+      const w = geomOf(it);
+      const [u0, u1] = span(it);
+      const d = Math.max(it.depth, 1.5);
+      const cls = ['drag', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
+      s += grp(
+        w,
+        `<rect class="hit" x="${r2(u0 - hitPad)}" y="${r2(-hitPad)}" width="${r2(u1 - u0 + 2 * hitPad)}" height="${r2(d + 2 * hitPad)}"/><rect class="fx wallhung" x="${r2(u0)}" y="0" width="${r2(u1 - u0)}" height="${r2(d)}"/>`,
+        cls,
+        it.id,
+      );
+      let label = it.type === 'mirror' ? 'Mirror' : 'Med. cab.';
+      if (view === 'design' && it.status === 'new') label += ' (new)';
+      if (view === 'design' && it.status === 'remove') label += ' (remove)';
+      const c = toPlan(w, (u0 + u1) / 2, d + fs * 0.7);
+      s += `<text class="lbl" font-size="${r2(fs * 0.6)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
+    }
+  }
+
   // Plumbing and electrical points: a ring with its letter, on the wall's face or out on the floor.
   if (!F) {
     for (const it of vis.filter(isPoint)) {
@@ -299,7 +320,7 @@ export function drawPlan(input: DrawInput): string {
     } else {
       us = [0, w.length];
       for (const it of vis) {
-        if (geomOf(it) !== w || isPoint(it) || (view === 'design' && it.status === 'remove')) continue;
+        if (geomOf(it) !== w || isPoint(it) || isWallHung(it) || (view === 'design' && it.status === 'remove')) continue;
         const [u0, u1] = span(it);
         if (it.type === 'toilet') us.push(toiletCenter(it));
         else us.push(u0, u1);

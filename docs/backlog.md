@@ -327,6 +327,17 @@ aren't measured today, but are worth measuring to say what moves and by how much
   head. Light box, outlet, switch, valve, shower head, handheld added on their
   own (handheld 6″ off the head line). Status Existing / New / Cap. Points stay
   when their fixture is set to Remove.
+- [x] Field notes (Nov 29): "moving the fixture to the correct wall from the
+  default is easy. but the plumbing points do not travel with it. they should
+  be placed after fixtures are set as a 'place plumbing points' feature all at
+  once perhaps." Now: **Place plumbing points** after the fixtures are set;
+  "Put them back on the fixture" on a fixture moved later.
+- [x] "we should add mirror and medicine cabinet to objects that can be placed
+  in the existing plan" (Nov 29): centerline, width, height, bottom AFF;
+  medicine cabinet recessed or surface.
+- [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
+  lay anything out in the floor plan; they're read from it when it has them.
+  Consider "Start the fixtures from the survey" like the room size.
 - [ ] 2. Demo tab and demolition plan (fixtures, pan, wall finishes, walls).
 - [ ] 3. Design links to existing points; changes list (1″ = no change).
 - [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
