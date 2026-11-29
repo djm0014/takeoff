@@ -118,6 +118,8 @@ export type ItemType =
   | 'cabinet'
   | 'fan'
   | 'grab-bar'
+  /** A plumbing or electrical point (flange, drain, supply, valve, box…): see src/plan/points.ts. */
+  | 'point'
   | 'other';
 
 export type ItemStatus = 'existing' | 'new' | 'remove';

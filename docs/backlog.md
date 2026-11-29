@@ -313,6 +313,24 @@ separate Android listing if wanted.
 - [ ] Tile: set square feet per box from the box (10 assumed). Edge trim
   (Schluter profiles) and floor tile not counted yet; which profile do you use?
 
+## Existing, demo, design (Nov 29, 2026)
+
+Plan in `docs/combined-app-plan.md`. Owner's answers: "mostly gut to studs.
+some linen closet walls may come out from time to time or pony walls or shower
+divider walls. rarely does the room itself get expanded if ever." No-change
+tolerance 1″ ("it may change later after some testing"). Existing centerlines
+aren't measured today, but are worth measuring to say what moves and by how much.
+
+- [x] 1. Plumbing and electrical points in Existing, added with each fixture
+  (Nov 29): toilet flange and supply; sink drain, hot, cold; tub drain, and
+  valve, spout and head on the wall at the drain end; shower drain, valve and
+  head. Light box, outlet, switch, valve, shower head, handheld added on their
+  own (handheld 6″ off the head line). Status Existing / New / Cap. Points stay
+  when their fixture is set to Remove.
+- [ ] 2. Demo tab and demolition plan (fixtures, pan, wall finishes, walls).
+- [ ] 3. Design links to existing points; changes list (1″ = no change).
+- [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
+
 ## Checks
 
 - [ ] **Override a check by hand** (Nov 29, 2026): "we'll need a way to

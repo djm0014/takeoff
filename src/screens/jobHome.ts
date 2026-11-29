@@ -87,7 +87,7 @@ function floorPlanCard(doc: JobDoc): HTMLElement {
   if (room && walls.length) {
     const g = geometry(doc, room.id);
     const ids = new Set(walls.map((w) => w.id));
-    const items = doc.items.filter((it) => ids.has(it.wallId)).length;
+    const items = doc.items.filter((it) => ids.has(it.wallId) && it.type !== 'point').length;
     status = g.closed
       ? `${walls.length} walls · ${(g.area / 144).toFixed(1)} sq ft · ${items} item${items === 1 ? '' : 's'}`
       : `${walls.length} walls · room not closed yet`;

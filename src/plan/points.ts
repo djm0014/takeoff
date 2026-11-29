@@ -1,0 +1,165 @@
+/**
+ * Plumbing and electrical points (new, Nov 29, 2026): the toilet flange, drains,
+ * supplies, valve, shower head, spout, light box, outlets and switch, each its
+ * own item on a wall so it stays when its fixture is demoed and the design can
+ * tie into it (plan: docs/combined-app-plan.md, "Existing, demo, design").
+ *
+ * Stored like other items: `position` is the point's center along its wall
+ * from the left corner (width 0); a floor point (flange, tub or shower drain)
+ * keeps its distance out from the wall in `depth`; a wall point keeps its
+ * height above the floor in `elevation`. `props.kind` says what it is,
+ * `props.of` the fixture it came with. Status: existing, new, or remove
+ * (shown as "Cap": nothing goes there any more).
+ */
+import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
+import { geometry, roomWalls } from './room';
+import { roughIn, toiletCenter } from './items';
+
+export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch';
+
+export interface PointInfo {
+  name: string;
+  /** One or two letters on the plan. */
+  tag: string;
+  place: 'floor' | 'wall';
+  trade: 'plumbing' | 'electrical';
+}
+
+export const POINTS: Record<PointKind, PointInfo> = {
+  flange: { name: 'Toilet flange', tag: 'F', place: 'floor', trade: 'plumbing' },
+  toiletSupply: { name: 'Toilet supply', tag: 'S', place: 'wall', trade: 'plumbing' },
+  sinkDrain: { name: 'Sink drain', tag: 'D', place: 'wall', trade: 'plumbing' },
+  sinkHot: { name: 'Sink supply, hot', tag: 'H', place: 'wall', trade: 'plumbing' },
+  sinkCold: { name: 'Sink supply, cold', tag: 'C', place: 'wall', trade: 'plumbing' },
+  tubDrain: { name: 'Tub drain', tag: 'D', place: 'floor', trade: 'plumbing' },
+  showerDrain: { name: 'Shower drain', tag: 'D', place: 'floor', trade: 'plumbing' },
+  valve: { name: 'Valve', tag: 'V', place: 'wall', trade: 'plumbing' },
+  head: { name: 'Shower head', tag: 'SH', place: 'wall', trade: 'plumbing' },
+  handheld: { name: 'Handheld shower', tag: 'HH', place: 'wall', trade: 'plumbing' },
+  spout: { name: 'Tub spout', tag: 'SP', place: 'wall', trade: 'plumbing' },
+  light: { name: 'Light box', tag: 'L', place: 'wall', trade: 'electrical' },
+  outlet: { name: 'Outlet', tag: 'O', place: 'wall', trade: 'electrical' },
+  switch: { name: 'Switch', tag: 'SW', place: 'wall', trade: 'electrical' },
+};
+export const POINT_KINDS = Object.keys(POINTS) as PointKind[];
+
+/** A handheld sits this far off the valve and shower head line (owner, Nov 29: "offset ... by 6”"). */
+export const HANDHELD_OFFSET = 6;
+
+export const isPoint = (it: Item): boolean => it.type === 'point';
+export const kindOf = (it: Item): PointKind => (typeof it.props.kind === 'string' && it.props.kind in POINTS ? (it.props.kind as PointKind) : 'outlet');
+export const pointInfo = (it: Item): PointInfo => POINTS[kindOf(it)];
+export const pointName = (it: Item): string => pointInfo(it).name;
+/** Points that came with this fixture. */
+export const pointsOf = (doc: JobDoc, fixture: Item): Item[] => doc.items.filter((i) => isPoint(i) && i.props.of === fixture.id);
+
+/** Status words for a point: removing one means capping it. */
+export const POINT_STATUS: [ItemStatus, string][] = [
+  ['existing', 'Existing'],
+  ['new', 'New'],
+  ['remove', 'Cap'],
+];
+
+/** A point on a wall: `at` along the wall from the left corner, `h` its height AFF (wall points) or `out` from the wall (floor points). */
+export function newPoint(kind: PointKind, wallId: Id, status: ItemStatus, at: number, hOrOut: number, of?: Id): Item {
+  const floor = POINTS[kind].place === 'floor';
+  return {
+    id: newId(),
+    wallId,
+    type: 'point',
+    status,
+    position: Math.round(at * 16) / 16,
+    width: 0,
+    depth: floor ? Math.round(hOrOut * 16) / 16 : 0,
+    height: null,
+    elevation: floor ? null : Math.round(hOrOut * 16) / 16,
+    label: '',
+    props: of ? { kind, of } : { kind },
+  };
+}
+
+/** Typical heights (Key Dimensions rows), where a new point starts. */
+export const TYPICAL = {
+  toiletSupply: 8, // about 8″ AFF, up to 6″ left of centerline
+  toiletSupplyLeft: 6,
+  sinkDrain: 18, // 18–20″ AFF
+  sinkSupply: 21, // 20–22″ AFF, 4″ each side of centerline
+  sinkSupplySide: 4,
+  tubValve: 28, // about 28″ AFF
+  showerValve: 48, // 48″ AFF typical
+  head: 80, // about 80″ AFF
+  spoutOverRim: 4, // about 4″ above the tub rim
+  tubDrainFromEnd: 7,
+};
+
+/**
+ * The points a fixture usually has, where Key Dimensions puts them, for you
+ * to measure and correct. A tub's valve, spout and head go on the wall at its
+ * drain end, centered on its depth (as the framing plan has it) when that end
+ * is against a wall.
+ */
+export function defaultPoints(doc: JobDoc, it: Item, status: ItemStatus): Item[] {
+  const out: Item[] = [];
+  const c = it.position + it.width / 2;
+  switch (it.type) {
+    case 'toilet': {
+      const tc = toiletCenter(it);
+      out.push(newPoint('flange', it.wallId, status, tc, roughIn(it), it.id));
+      out.push(newPoint('toiletSupply', it.wallId, status, tc - TYPICAL.toiletSupplyLeft, TYPICAL.toiletSupply, it.id));
+      break;
+    }
+    case 'vanity':
+      out.push(newPoint('sinkDrain', it.wallId, status, c, TYPICAL.sinkDrain, it.id));
+      out.push(newPoint('sinkHot', it.wallId, status, c - TYPICAL.sinkSupplySide, TYPICAL.sinkSupply, it.id));
+      out.push(newPoint('sinkCold', it.wallId, status, c + TYPICAL.sinkSupplySide, TYPICAL.sinkSupply, it.id));
+      break;
+    case 'tub': {
+      const right = it.props.drain === 'right';
+      const dx = right ? it.position + it.width - TYPICAL.tubDrainFromEnd : it.position + TYPICAL.tubDrainFromEnd;
+      out.push(newPoint('tubDrain', it.wallId, status, dx, it.depth / 2, it.id));
+      const rim = typeof it.height === 'number' ? it.height : 15;
+      const end = endWall(doc, it, right ? 'right' : 'left');
+      if (end) {
+        out.push(newPoint('valve', end.wallId, status, end.at, TYPICAL.tubValve, it.id));
+        out.push(newPoint('spout', end.wallId, status, end.at, rim + TYPICAL.spoutOverRim, it.id));
+        out.push(newPoint('head', end.wallId, status, end.at, TYPICAL.head, it.id));
+      }
+      break;
+    }
+    case 'shower':
+      out.push(newPoint('showerDrain', it.wallId, status, c, it.depth / 2, it.id));
+      // Which wall the valve goes on is asked; it starts on the shower's own wall, head in line above it.
+      out.push(newPoint('valve', it.wallId, status, c, TYPICAL.showerValve, it.id));
+      out.push(newPoint('head', it.wallId, status, c, TYPICAL.head, it.id));
+      break;
+  }
+  return out;
+}
+
+/** The wall a tub's end runs into, and where along it the tub's depth is centered. */
+function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; at: number } | null {
+  const room = doc.rooms[0];
+  if (!room) return null;
+  const walls = roomWalls(doc, room.id);
+  const k = walls.findIndex((w) => w.id === it.wallId);
+  const wall = walls[k];
+  if (!wall) return null;
+  let wg;
+  try {
+    wg = geometry(doc, room.id).walls[k];
+  } catch {
+    return null;
+  }
+  if (!wg) return null;
+  if (side === 'left') {
+    if (it.position > 1 || wg.leftCorner !== 'inside') return null;
+    const w = walls[wg.leftNeighbor];
+    return w ? { wallId: w.id, at: w.length - it.depth / 2 } : null;
+  }
+  if (it.position + it.width < wall.length - 1 || wg.rightCorner !== 'inside') return null;
+  const w = walls[wg.rightNeighbor];
+  return w ? { wallId: w.id, at: it.depth / 2 } : null;
+}
+
+/** Where a point is, in words: "18″ AFF" or "12″ from the wall". */
+export const pointHeightLabel = (it: Item) => (pointInfo(it).place === 'floor' ? 'Out from the wall' : 'Height AFF');
