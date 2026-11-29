@@ -49,7 +49,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
   to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
   drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
-  is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons).
+  is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
+  new, cap, no change within 1″).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
