@@ -7,6 +7,7 @@
  * record, so the wall screens see the same walls and items.
  */
 import { demoList, demoText } from '../plan/demo';
+import { itemIcon } from '../plan/icons';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
@@ -231,6 +232,31 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       renderItems();
     }
     return hit;
+  };
+  /**
+   * Tap a wall's number or an item's icon: point it out on the drawing and fold or open its card
+   * (owner, Nov 29: single tap; the Finish buttons stay).
+   */
+  const badgeTap = (id: string, wallId: string, isWall: boolean) => {
+    const open = !folded.has(id);
+    if (open) folded.add(id);
+    else {
+      folded.delete(id);
+      const it = doc.items.find((i) => i.id === id);
+      if (it && typeof it.props.of === 'string') folded.delete(it.props.of);
+    }
+    saveFold();
+    focusWallId = wallId;
+    focusItemId = isWall ? null : id;
+    renderRoom();
+    renderItems();
+    renderPlan();
+  };
+  /** The icon button at the left of an item's card. */
+  const iconBadge = (it: Item, name: string) => {
+    const b = h('button', { class: 'item-icon', type: 'button', 'aria-label': `${name}: show it and ${folded.has(it.id) ? 'open' : 'fold'} its card`, onclick: () => badgeTap(it.id, it.wallId, false) });
+    b.innerHTML = itemIcon(it);
+    return b;
   };
   let size = loadPlanSize();
   let dims = loadDims();
@@ -632,7 +658,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       return h(
         'div',
         { class: 'wall-row folded', 'data-wall': w.id },
-        h('div', { class: 'wall-num', 'aria-hidden': 'true' }, String(w.number)),
+        h('button', { class: 'wall-num', type: 'button', 'aria-label': `Wall ${w.number}: show it and open its fields`, onclick: () => badgeTap(w.id, w.id, true) }, String(w.number)),
         h(
           'button',
           { class: 'fold-head', type: 'button', 'aria-expanded': 'false', onclick: () => unfold(w.id) },
@@ -646,7 +672,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     return h(
       'div',
       { class: 'wall-row', 'data-wall': w.id },
-      h('div', { class: 'wall-num', 'aria-hidden': 'true' }, String(w.number)),
+      h('button', { class: 'wall-num', type: 'button', 'aria-label': `Wall ${w.number}: show it and fold its fields`, onclick: () => badgeTap(w.id, w.id, true) }, String(w.number)),
       h(
         'div',
         { class: 'wall-fields' },
@@ -922,6 +948,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       h(
         'div',
         { class: 'row' },
+        iconBadge(pt, info.name),
         h('h4', { style: 'margin:0' }, info.name),
         h('span', { class: 'spacer' }),
         chips(`${info.name} status`, POINT_STATUS, pt.status, (v) => {
@@ -1026,6 +1053,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     return h(
       'div',
       { class: 'subcard folded', 'data-item-card': it.id },
+      iconBadge(it, name),
       h('button', { class: 'fold-head', type: 'button', 'aria-expanded': 'false', onclick: () => unfold(it.id) }, h('b', {}, name), h('span', {}, summary + status)),
     );
   }
@@ -1072,6 +1100,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       h(
         'div',
         { class: 'row' },
+        iconBadge(it, ITEM_NAMES[it.type]),
         h('h3', {}, ITEM_NAMES[it.type]),
         h('span', { class: 'spacer' }),
         chips(`${ITEM_NAMES[it.type]} status`, STATUS_OPTIONS, it.status, (v) => {
