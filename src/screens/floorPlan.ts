@@ -22,8 +22,11 @@ import {
   ITEM_NAMES,
   NUMBER_FIELDS,
   PLAN_ITEM_TYPES,
+  doorSize,
   isFixture,
   isPlanItem,
+  roughIn,
+  toiletCenter,
   newPlanItem,
   type PlanItemType,
 } from '../plan/items';
@@ -107,6 +110,8 @@ function chips<T extends string | number>(
 }
 
 const inchText = (v: number) => (v ? formatInches(v, { mark: false }) : '');
+/** A wall length the way the drawing labels it: 8'-0. */
+const ftIn = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
 
 /** Text input for inches; calls back only with valid numbers. */
 function inchInput(label: string, value: number, onValue: (v: number) => void, attrs: Record<string, string> = {}): HTMLElement {
@@ -183,6 +188,47 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   /** What's being edited below the drawing, so the drawing can point it out. */
   let focusWallId: string | null = null;
   let focusItemId: string | null = null;
+  /**
+   * Walls and items folded down to one line (owner, Nov 29: "a 'finish wall' or 'finish vanity' would
+   * collapse all entry fields to just 'Wall 1' and 'Vanity'"). Kept on this phone for the job.
+   */
+  const FOLD_KEY = `planFold:${jobId}`;
+  const folded = new Set<string>(
+    (() => {
+      try {
+        return JSON.parse(localStorage.getItem(FOLD_KEY) ?? '[]') as string[];
+      } catch {
+        return [];
+      }
+    })(),
+  );
+  const saveFold = () => {
+    try {
+      localStorage.setItem(FOLD_KEY, JSON.stringify([...folded].filter((id) => doc.walls.some((w) => w.id === id) || doc.items.some((i) => i.id === id))));
+    } catch {
+      /* private mode: folding lasts until the screen closes */
+    }
+  };
+  const fold = (id: string) => {
+    folded.add(id);
+    saveFold();
+    if (focusItemId === id) focusItemId = null;
+    renderRoom();
+    renderItems();
+    renderPlan();
+  };
+  /** Open a folded card (and the fixture card a point sits in) so it can be shown. */
+  const unfold = (id: string): boolean => {
+    const it = doc.items.find((i) => i.id === id);
+    const parent = it && typeof it.props.of === 'string' ? it.props.of : null;
+    const hit = folded.delete(id) || (parent ? folded.delete(parent) : false);
+    if (hit) {
+      saveFold();
+      renderRoom();
+      renderItems();
+    }
+    return hit;
+  };
   let size = loadPlanSize();
   let dims = loadDims();
   /** Build mode: job bar and view tabs hidden so the drawing gets the most room. Entered and left by hand. */
@@ -574,6 +620,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   }
 
   function wallRow(w: Wall, isLast: boolean, closed: boolean): HTMLElement {
+    if (folded.has(w.id)) {
+      const turn = isLast && closed ? '' : w.turn === 90 ? ' · turn right' : w.turn === -90 ? ' · turn left' : ` · turn ${Math.abs(w.turn)}° ${w.turn > 0 ? 'right' : 'left'}`;
+      return h(
+        'div',
+        { class: 'wall-row folded', 'data-wall': w.id },
+        h('div', { class: 'wall-num', 'aria-hidden': 'true' }, String(w.number)),
+        h(
+          'button',
+          { class: 'fold-head', type: 'button', 'aria-expanded': 'false', onclick: () => unfold(w.id) },
+          h('b', {}, `Wall ${w.number}`),
+          h('span', {}, `${w.length > 0 ? ftIn(w.length) : 'no length'} · ${w.studSize === '2x6' ? '2×6' : '2×4'}${turn}`),
+        ),
+      );
+    }
     const closing = closingTurn(walls());
     const lastNote = `Then back to the start${Math.abs(closing) > 0.01 ? ` (a ${Math.abs(Math.round(closing * 10) / 10)}° ${closing > 0 ? 'right' : 'left'} turn into wall 1)` : ''}.`;
     return h(
@@ -609,6 +669,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
         ),
         ),
         isLast && closed ? h('p', { class: 'small muted', style: 'margin:0' }, lastNote) : turnControls(w),
+        h('div', { class: 'row' }, h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(w.id) }, `Finish wall ${w.number}`)),
       ),
       menuButton(`Wall ${w.number} actions`, [
         {
@@ -714,6 +775,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   function pointCard(pt: Item, ws: Wall[]): HTMLElement {
     const info = pointInfo(pt);
     const floor = info.place === 'floor';
+    if (folded.has(pt.id)) {
+      const wall = `wall ${ws.find((w) => w.id === pt.wallId)?.number ?? '?'}`;
+      return foldedCard(pt, info.name, `${wall} · ${formatInches(pt.position)} from left · ${floor ? formatInches(pt.depth) + ' out' : formatInches(pt.elevation ?? 0) + ' AFF'}`);
+    }
     return h(
       'div',
       { class: 'subcard stack point-card', 'data-item-card': pt.id },
@@ -762,6 +827,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       h(
         'div',
         { class: 'row' },
+        h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(pt.id) }, 'Done'),
         h('span', { class: 'spacer' }),
         h(
           'button',
@@ -813,6 +879,39 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
 
   /* ----- items ----- */
   function itemCard(it: Item & { type: PlanItemType }, ws: Wall[]): HTMLElement {
+    if (folded.has(it.id)) return foldedCard(it, ITEM_NAMES[it.type], itemSummary(it, ws));
+    return openItemCard(it, ws);
+  }
+
+  /** One line for a folded card: its name and what's been entered. Tap to open it again. */
+  function foldedCard(it: Item, name: string, summary: string): HTMLElement {
+    const status = it.status === 'existing' ? '' : it.type === 'point' && it.status === 'remove' ? ' · cap' : ` · ${it.status}`;
+    return h(
+      'div',
+      { class: 'subcard folded', 'data-item-card': it.id },
+      h('button', { class: 'fold-head', type: 'button', 'aria-expanded': 'false', onclick: () => unfold(it.id) }, h('b', {}, name), h('span', {}, summary + status)),
+    );
+  }
+
+  function itemSummary(it: Item & { type: PlanItemType }, ws: Wall[]): string {
+    const wall = `wall ${ws.find((w) => w.id === it.wallId)?.number ?? '?'}`;
+    const f = (v: number) => formatInches(v);
+    const pts = isFixture(it) ? pointsOf(doc, it).length : 0;
+    const plumbing = pts ? ` · ${pts} plumbing point${pts === 1 ? '' : 's'}` : '';
+    switch (it.type) {
+      case 'toilet':
+        return `${wall} · centerline ${f(toiletCenter(it))} · ${f(roughIn(it))} rough-in${plumbing}`;
+      case 'door':
+        return `${wall} · ${f(doorSize(it))} at ${f(it.position)}`;
+      case 'mirror':
+      case 'medicine-cabinet':
+        return `${wall} · centerline ${f(it.position + it.width / 2)} · ${f(it.width)} × ${f(it.height ?? 0)} · bottom ${f(it.elevation ?? 0)} AFF`;
+      default:
+        return `${wall} · ${f(it.width)} at ${f(it.position)}${plumbing}`;
+    }
+  }
+
+  function openItemCard(it: Item & { type: PlanItemType }, ws: Wall[]): HTMLElement {
     const fields = NUMBER_FIELDS[it.type].map((f) =>
       inchInput(f.label, f.get(it), (v) => {
         f.set(it, v);
@@ -862,7 +961,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       isFixture(it) ? fixturePoints(it, ws) : null,
       h(
         'div',
-        { class: 'row' },
+        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+        h('button', { class: 'btn small-btn primary', type: 'button', onclick: () => fold(it.id) }, `Finish ${ITEM_NAMES[it.type].toLowerCase()}`),
         it.type === 'vanity'
           ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
           : it.type === 'tub' || it.type === 'shower'
@@ -1125,7 +1225,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     }
     // A tap: show the item's card, name first. Redraw after the browser's own click has gone by.
     swallowUntil = Date.now() + 400;
-    if (it) showSelected(itemCardEl(it.id));
+    if (it) {
+      unfold(it.id);
+      showSelected(itemCardEl(it.id));
+    }
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
@@ -1136,6 +1239,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     focusWallId = t.id;
     focusItemId = null;
     swallowUntil = Date.now() + 400;
+    unfold(t.id);
     showSelected(wallRowEl(t.id));
     setTimeout(() => renderPlan(), 0);
   });

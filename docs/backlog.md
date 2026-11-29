@@ -335,6 +335,12 @@ aren't measured today, but are worth measuring to say what moves and by how much
 - [x] "we should add mirror and medicine cabinet to objects that can be placed
   in the existing plan" (Nov 29): centerline, width, height, bottom AFF;
   medicine cabinet recessed or surface.
+- [x] Fold cards down (Nov 29): "can we also have object data input areas
+  collapse after putting the data in? there is a lot of scrolling to get to
+  where you want. perhaps a 'finish wall' or 'finish vanity' would collapse all
+  entry fields to just 'Wall 1' and 'Vanity.'" Finish wall N / Finish toilet /
+  Done on a point fold the card to one line with its numbers; tap the line, or
+  the thing on the drawing, to open it. Kept on the phone per job.
 - [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
   lay anything out in the floor plan; they're read from it when it has them.
   Consider "Start the fixtures from the survey" like the room size.

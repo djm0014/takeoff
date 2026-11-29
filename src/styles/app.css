@@ -910,3 +910,23 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 details.points > summary { font-weight: 600; font-size: 15px; padding: 6px 0; }
 details.points .point-card { background: var(--bg); }
 .plan-svg .fx.wallhung { fill: var(--surface); stroke-width: 1; }
+
+/* ---------- Folded cards (Finish wall / Finish vanity) ---------- */
+.fold-head {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 6px 0;
+}
+.fold-head b { font: 600 18px var(--font-head); }
+.fold-head span { color: var(--ink-2); font-size: 14.5px; }
+.fold-head::after { content: '+'; margin-left: auto; font: 600 20px var(--font-head); color: var(--ink-2); }
+.subcard.folded { padding-top: 4px; padding-bottom: 4px; }
+.wall-row.folded { align-items: center; }
+.wall-row.folded .wall-num { margin-top: 0; }
