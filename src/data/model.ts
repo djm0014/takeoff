@@ -150,7 +150,13 @@ export interface JobDoc {
   walls: Wall[];
   items: Item[];
   /** Takeoff choices for this job (board, drywall sheet, Ardex height…). See src/takeoff/takeoff.ts. */
-  takeoff?: { settings?: Record<string, unknown> };
+  takeoff?: {
+    settings?: Record<string, unknown>;
+    /** Prices for this job's own materials (its tile, niche parts), by line key. */
+    prices?: Record<string, number>;
+    /** Square feet in a box of each tile size used ("3x12"). */
+    boxes?: Record<string, number>;
+  };
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

@@ -46,19 +46,22 @@ function summaryCard(doc: JobDoc): HTMLElement {
 }
 
 function takeoffCard(doc: JobDoc): HTMLElement {
-  let status = 'Start the floor plan first';
-  try {
-    const t = takeoff(doc, readSettings(doc), loadPrices());
-    if (t.lines.length) status = `${t.lines.length} item${t.lines.length === 1 ? '' : 's'} · ${money(t.total)}`;
-  } catch {
-    status = 'Open to see';
-  }
+  const status = h('span', { class: 'status' }, 'Figuring…');
+  // Tile walls take a moment to count: fill in just after the page shows.
+  setTimeout(() => {
+    try {
+      const t = takeoff(doc, readSettings(doc), loadPrices());
+      status.textContent = t.lines.length ? `${t.lines.length} item${t.lines.length === 1 ? '' : 's'} · ${money(t.total)}` : 'Start the floor plan first';
+    } catch {
+      status.textContent = 'Open to see';
+    }
+  }, 0);
   return h(
     'a',
     { class: 'card screen-card link-card', href: href({ name: 'takeoff', jobId: doc.job.id }) },
     h('h3', {}, 'Takeoff'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Board, drywall and waterproofing, with prices.'),
-    h('span', { class: 'status' }, status),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Board, drywall, waterproofing, tile and setting materials, with prices.'),
+    status,
   );
 }
 
