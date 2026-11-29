@@ -99,8 +99,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 2. Floor plan — done, in field testing.
 3. Vanity wall — built, in field testing.
 4. Tile and niche — built, in field testing (furring/tub-fit rules still open).
-5. Survey and job home — built, in field testing (Sheets card still open). 6. Switch over (import old tools' saved jobs; see
-   `docs/legacy-tools.md`). 7. Takeoffs. 8. Sync and accounts.
+5. Survey and job home — built, in field testing (Sheets card still open). 6. Switch over — done, no import needed (see
+   `docs/legacy-tools.md`); version shown on the jobs screen. 7. Takeoffs. 8. Sync and accounts.
 
 Future, planned with the owner: a 3D / AR presentation view (three.js, AR Quick
 Look via USDZ) between Survey and Takeoffs, and an App Store app later by

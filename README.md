@@ -7,7 +7,13 @@ scope and milestones.
 
 ## Status
 
-**Milestone 5 — Survey and job home** (in progress)
+**Milestone 6 — Switch over** (done)
+
+- [x] Nothing to import: all testing has been in the new app (owner, Nov 29). The old tools stay under `/legacy/` for reference; the takeoff calculator until Milestone 7
+- [x] Version (build time and commit) at the bottom of the jobs screen, to tell whether the phone has the latest update
+- [x] Checked with no signal: the app reloads, makes a job and opens every screen offline
+
+**Milestone 5 — Survey and job home** (ready for field testing; Sheets card still open)
 
 - [x] Site survey screen (job page → Site survey): the old Bathroom Site Survey's sections, flags, fan size and copyable report, matching the old tool on 5 recorded surveys (`tests/fixtures/survey-scenarios.json`)
 - [x] On the shared record: contractor, homeowner, address and date are the job's; ceiling height is the room's; length and width come from the floor plan once the room is closed (real floor area for an odd-shaped room); toilet rough-in, tub length, drain side and vanity width come from the floor plan's existing fixtures; "Start the floor plan from this size" draws the room
