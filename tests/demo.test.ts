@@ -55,3 +55,17 @@ describe('demo', () => {
     expect(takeoff(doc, SETTINGS0).surfaces.some((s) => s.kind === 'ceiling')).toBe(true);
   });
 });
+
+describe('design view', () => {
+  it('hides what comes out, so a new fixture can sit where the old one was; points that stay still show', () => {
+    const { doc, room, tub } = bath();
+    tub.status = 'remove';
+    const nt = { ...structuredClone(tub), id: 'new-tub', status: 'new' as const };
+    doc.items.push(nt, ...defaultPoints(doc, tub, 'existing'));
+    const svg = drawPlan({ room: geometry(doc, room.id), walls: roomWalls(doc, room.id), items: doc.items, view: 'design', zones: [] });
+    expect(svg).not.toContain('Tub (remove)');
+    expect((svg.match(/>Tub \(new\)</g) ?? []).length).toBe(1);
+    expect(svg).not.toContain(`data-id="${tub.id}"`);
+    expect((svg.match(/class="drag pt /g) ?? []).length).toBeGreaterThan(0);
+  });
+});

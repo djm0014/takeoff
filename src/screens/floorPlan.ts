@@ -1060,7 +1060,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   /** Points that belong with no fixture on the plan: added on their own (light box, outlets…), or left when a fixture was deleted. */
   function otherPointsCard(ws: Wall[], fixtureIds: Set<string>): HTMLElement {
     const ids = new Set(ws.map((w) => w.id));
-    const list = doc.items.filter((i) => isPoint(i) && ids.has(i.wallId) && !(typeof i.props.of === 'string' && fixtureIds.has(i.props.of)));
+    const list = doc.items.filter((i) => isPoint(i) && ids.has(i.wallId) && !(typeof i.props.of === 'string' && fixtureIds.has(i.props.of)) && !(view === 'design' && i.status === 'remove'));
     const add = (kind: PointKind) => () => {
       const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
       const wall = ws.find((w) => w.id === wallId)!;
@@ -1296,7 +1296,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
     }
     const changesEl = view === 'design' ? changesCard() : null;
     const ids = new Set(ws.map((w) => w.id));
-    const list = doc.items.filter((it) => ids.has(it.wallId) && isPlanItem(it)) as (Item & { type: PlanItemType })[];
+    const all = doc.items.filter((it) => ids.has(it.wallId) && isPlanItem(it)) as (Item & { type: PlanItemType })[];
+    // Design: what comes out is hidden here too (it's in the Existing and Demo views).
+    const list = view === 'design' ? all.filter((it) => it.status !== 'remove') : all;
+    const hiddenOut = all.length - list.length;
     itemsBody.replaceChildren(
       h(
         'div',
@@ -1322,7 +1325,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
       ...(changesEl ? [changesEl] : []),
       ...(placePointsRow(list) ? [placePointsRow(list)!] : []),
       ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
-      otherPointsCard(ws, new Set(list.map((i) => i.id))),
+      ...(hiddenOut
+        ? [h('p', { class: 'small muted', style: 'margin:0' }, `${hiddenOut} item${hiddenOut === 1 ? '' : 's'} coming out (marked in Demo) ${hiddenOut === 1 ? 'is' : 'are'} hidden here. Their plumbing points that stay still show, for the new work to tie into.`)]
+        : []),
+      otherPointsCard(ws, new Set(all.map((i) => i.id))),
     );
   }
 

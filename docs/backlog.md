@@ -367,6 +367,11 @@ aren't measured today, but are worth measuring to say what moves and by how much
   new mirror or medicine cabinet needs a light box on its centerline, 4″ above
   its top. Design view card with Copy, arrows on the drawing, a count on the job
   page.
+- [x] Design hides what comes out (Nov 29): "once an item is marked as Demo or
+  remove, that object doesn't show in the design tab. that way I can place new
+  objects even in the same place as the old but I wont see 2 tubs on top of
+  each other." Hidden on the drawing and in the cards; the plumbing points that
+  stay still show; capped points are hidden.
 - [ ] Changes into the Framing view's rough-in schedule, and the vanity tab's
   sink centerline (double sinks) instead of the vanity's middle.
 - [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).

@@ -89,7 +89,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   its **left corner as faced from inside**; `v` is into the room.
 - Existing → demo → design (plan in `docs/combined-app-plan.md`): points are
   recorded in Existing; the design ties into the ones that stay; 1″ = no change.
-- Floor plan: Existing / Demo / Framing / Design views (Demo: tap to mark what
+- Floor plan: Existing / Demo / Framing / Design views (Design hides what
+  comes out; Demo: tap to mark what
   comes out, walls gut/remove, floor/ceiling, cap points; no dragging); build mode (hides job bar
   and tabs, manual exit); Dims toggle; pinned drawing (side by side in
   landscape); tap selects (item or wall) and scrolls to its card without
