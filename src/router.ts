@@ -11,12 +11,12 @@ export type Route =
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   | { name: 'notFound' };
 
-export type WallTab = 'vanity' | 'tile';
+export type WallTab = 'existing' | 'vanity' | 'tile';
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'jobs' };
-  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(vanity|tile))?\/?$/.exec(path);
+  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|vanity|tile))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
     if (w[3]) r.tab = w[3] as WallTab;

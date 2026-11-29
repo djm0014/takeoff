@@ -964,3 +964,21 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .plan-svg .mv { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 2 1.5; fill: none; }
 .plan-svg .mvto { fill: var(--newfill); stroke: var(--accent); stroke-width: 1.2; }
 .plan-svg .mvnew { fill: var(--newfill); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1.5 1.5; }
+
+/* ---------- Wall as found (existing elevation) ---------- */
+.ex-wrap { overflow: hidden; }
+.ex-svg { width: 100%; height: auto; max-height: 70vh; display: block; }
+.ex-svg .ex-wall { fill: var(--surface); stroke: var(--ink); stroke-width: 0.8; }
+.ex-svg .ex-fx { fill: var(--bg); stroke: var(--ink); stroke-width: 0.7; }
+.ex-svg .ex-open { fill: none; stroke: var(--ink-2); stroke-width: 0.6; }
+.ex-svg .ex-mir { fill: none; stroke: var(--ink); stroke-width: 0.7; }
+.ex-svg .ex-out { stroke: var(--bad); stroke-dasharray: 2 1.5; }
+.ex-svg .ex-pt { fill: var(--surface); stroke-width: 0.6; }
+.ex-svg .ex-pp { stroke: #2f6fb4; }
+.ex-svg .ex-pe { stroke: #b07d12; }
+.ex-svg .ex-cl { stroke: var(--accent); stroke-width: 0.4; stroke-dasharray: 3 1 0.6 1; }
+.ex-svg text { font-family: var(--font-body, inherit); }
+.ex-svg .ex-lbl { fill: var(--ink-2); }
+.ex-svg .ex-tag { fill: var(--ink); font-weight: 700; }
+.ex-svg .ex-h { fill: var(--ink-2); }
+.ex-svg .ex-cll { fill: var(--accent); font-weight: 600; }

@@ -124,7 +124,7 @@ export function renderVanityTab(c: WallCtx): void {
     const label = txt(f.label, D);
     const hint = txt(f.hint, D);
     if (f.t === 'num') {
-      if (READ_ONLY.has(f.id)) {
+      if (READ_ONLY.has(f.id) || (D._plan ?? '').split(',').includes(f.id)) {
         return h(
           'div',
           { class: 'field' },

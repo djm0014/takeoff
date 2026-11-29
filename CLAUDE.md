@@ -50,7 +50,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
   drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
   is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
-  new, cap, no change within 1″).
+  new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
+  `elevation.ts` (a wall as found).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
@@ -68,7 +69,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   purpose), `prices.ts` (owner's prices, localStorage), `tile.ts` (tile, thinset, grout,
   niche parts; tile counted by `src/tile/count.ts`).
 - `src/screens/` — `jobs`, `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
-  `#/job/:id/wall/:wallId/(vanity|tile)`), `vanityTab`, `tileTab`, `shell`.
+  `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
+  `vanityTab`, `tileTab`, `shell`.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
   Never edit them.

@@ -11,6 +11,7 @@ describe('router', () => {
     expect(parseRoute('#/job/abc/takeoff')).toEqual({ name: 'takeoff', jobId: 'abc' });
     expect(parseRoute('#/job/abc/wall/w1')).toEqual({ name: 'wall', jobId: 'abc', wallId: 'w1' });
     expect(parseRoute('#/job/abc/wall/w1/tile')).toEqual({ name: 'wall', jobId: 'abc', wallId: 'w1', tab: 'tile' });
+    expect(parseRoute('#/job/abc/wall/w1/existing')).toEqual({ name: 'wall', jobId: 'abc', wallId: 'w1', tab: 'existing' });
     expect(parseRoute('#/job/abc/wall/w1/nope')).toEqual({ name: 'notFound' });
     expect(parseRoute('#/job/abc/nope')).toEqual({ name: 'notFound' });
     expect(parseRoute('#/nope')).toEqual({ name: 'notFound' });
