@@ -15,7 +15,14 @@ and new can be compared side by side. Do not edit them; fixes go into the app.
 layout, centerlines and rough-in numbers as the old tool. Differences are bugs
 unless they are deliberate fixes, noted in the commit.
 
-**Saved jobs (Milestone 6 import):** each tool keeps its current work in the
+**Switched over (Milestone 6, Nov 29, 2026):** the owner has been testing
+only in the new app and has no jobs in the old tools worth bringing over
+("I don't have any crucial jobs to port over"), so there is no import. The old
+tools stay here for comparison only; the takeoff calculator stays in use until
+Milestone 7 replaces it. If an import is ever wanted, the notes below say where
+the old tools keep their jobs.
+
+**Saved jobs (not imported):** each tool keeps its current work in the
 browser under the key above, and its named saved jobs in Claude's artifact
 storage (`window.claude` db, collection `data/users/<uid>`). Hosted copies here
 have no Claude storage, so they keep only the current work, per browser. The

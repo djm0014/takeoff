@@ -247,8 +247,8 @@ From building it (Nov 27, 2026):
 - [ ] Survey answers typed before the floor plan existed (tub length, vanity
   width, toilet rough-in) don't place fixtures in the plan yet; only the room
   size starts the plan. Decide whether they should.
-- [ ] Old survey's saved answers (on the phone, `survey1`) aren't imported yet:
-  Milestone 6.
+- [x] ~~Old survey's saved answers aren't imported~~: no import needed
+  (Milestone 6, Nov 29: nothing in the old tools worth bringing over).
 
 ## 3D and presentation (future milestone, after Survey, before Takeoffs)
 
@@ -282,9 +282,19 @@ one module. The App Store also needs an Apple Developer account ($99/yr), a Mac
 with Xcode or a cloud build service, Apple's review, a privacy policy, and a
 separate Android listing if wanted.
 
+## Checks
+
+- [ ] **Override a check by hand** (Nov 29, 2026): "we'll need a way to
+  override some of the checks and indicate that it is manually overwritten and
+  why and when. a lot of these small bathrooms will not meet some of these
+  clearance checks. and that is just the truth." An overridden check stays
+  listed but marked (who/when/why), drops out of the job summary's count, and
+  prints on the sheets as accepted. Applies to floor plan clearances, vanity
+  checks and survey flags.
+
 ## App
 
-- [ ] **Show which version is running** (e.g. a date or number on the jobs
+- [x] **Show which version is running** (e.g. a date or number on the jobs
   screen), so a field test can tell whether the phone picked up the latest
   update. The app updates itself in the background; the open copy keeps
   running until it's closed and reopened (Nov 27, 2026).

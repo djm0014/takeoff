@@ -1,10 +1,25 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+/** Which build is running, shown on the jobs screen: the date it was built and the commit. */
+function buildInfo(): string {
+  let sha = (process.env.GITHUB_SHA ?? '').slice(0, 7);
+  if (!sha) {
+    try {
+      sha = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+      sha = 'local';
+    }
+  }
+  return JSON.stringify({ at: new Date().toISOString(), sha });
+}
 
 export default defineConfig({
   // Relative base so the app works both at the custom domain root and at
   // djm0014.github.io/takeoff/ before the domain is pointed at it.
   base: './',
+  define: { __BUILD__: buildInfo() },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',

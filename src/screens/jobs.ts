@@ -14,6 +14,13 @@ const LEGACY_TOOLS: [string, string][] = [
   ['Sheet goods calculator', 'takeoff-calculator'],
 ];
 
+/** When this copy of the app was built, in the phone's own time, and its commit. */
+function buildLabel(): string {
+  if (typeof __BUILD__ === 'undefined') return 'dev';
+  const d = new Date(__BUILD__.at);
+  return `${d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${__BUILD__.sha}`;
+}
+
 function formatUpdated(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -142,11 +149,12 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
     h(
       'p',
       { class: 'small muted' },
-      'Old tools, for comparison: ',
+      'Old tools, for reference only (jobs live in this app now): ',
       LEGACY_TOOLS.flatMap(([label, path], i) => [i ? ' · ' : '', h('a', { href: `./legacy/${path}/` }, label)]),
     ),
   );
 
+  main.append(h('p', { class: 'small muted', 'data-build': '' }, `Version: ${buildLabel()}`));
   root.replaceChildren(topbar('Jobs'), main);
   await refresh();
 }
