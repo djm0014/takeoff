@@ -372,6 +372,10 @@ aren't measured today, but are worth measuring to say what moves and by how much
   objects even in the same place as the old but I wont see 2 tubs on top of
   each other." Hidden on the drawing and in the cards; the plumbing points that
   stay still show; capped points are hidden.
+- [x] As found: the drain's centerline stops at the drain (Nov 29: "the
+  centerline of the sink in a vanity is what the mirror and light/sconces
+  usually work off of. so in the elevation view, there is no need to project
+  the centerline of the drain up above drain itself.")
 - [ ] Changes into the Framing view's rough-in schedule.
 - [x] 4. Existing wall elevation (Nov 29): the wall screen's **As found** tab
   draws the wall as found (fixtures, mirror or medicine cabinet, door, window,

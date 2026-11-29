@@ -94,7 +94,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
     s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
     if (info.place === 'wall') s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
-    if (k === 'sinkDrain') cls.push({ x: p.position, label: '℄ drain' });
+    // The drain's centerline stops at the drain: the mirror and lights work off the sink centerline, not the drain
+    // (owner, Nov 29). Its distance is written under the floor line.
+    if (k === 'sinkDrain') {
+      s += `<line class="ex-cl" x1="${r2(p.position)}" y1="${r2(Y(0))}" x2="${r2(p.position)}" y2="${r2(Y(y))}"/>`;
+      s += T(p.position, -fs * 0.95, `℄ drain ${formatInches(p.position)}`, 'ex-cll', 'middle', fs * 0.55);
+    }
     if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
