@@ -236,6 +236,10 @@ From building it (Nov 27, 2026):
   Consider pinch-zoom on the drawing, and a PDF export of the sheets.
 - [x] Linked walls sharing a first course: shower and tub wall groups, the back
   wall leads (Nov 29, 2026).
+- [x] End walls can't change the back wall's look, spacing or tile; set by hand
+  to override, with when and why (Nov 29: "if the back wall sets the look,
+  spacing etc. then I shouldn't be able to adjust settings in the adjoining walls
+  that affect the back wall unless through a manual override").
 - [ ] Plumbing on the wall (Nov 29): valve, shower head, handheld, tub spout.
   "the valve and shower head if on the same wall are always going to be in line
   with each other. if a handheld shower head is part of the plan, that is offset

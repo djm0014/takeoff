@@ -89,6 +89,9 @@ export function endStop(wall: Wall, item: Item, corner: 'left' | 'right', stopPa
 /** Tile settings the end walls take from the back wall. */
 export const SHARED_KEYS = ['tilePreset', 'pattern', 'style', 'tileT', 'board', 'thinset', 'gap', 'minFrac', 'seed', 'groutFixed'] as const;
 
+/** Every setting an end wall takes from the back wall (and can't change unless it's set by hand). */
+export const FOLLOWED = new Set<string>([...SHARED_KEYS, 'tileW', 'tileH', 'grout']);
+
 /** What the back wall's first course was worked out for; the end walls follow it only while it still fits. */
 export const courseKey = (S: { tileH: number; grout: number; base: string; tubH: number; gap: number }) =>
   [S.tileH, S.grout, S.base, S.base === 'tub' ? S.tubH : 0, S.gap].join('|');

@@ -42,7 +42,7 @@ import {
 } from '../tile/solve';
 import { LOOKS, SHAPES, lookLine, lookName, shapeOf, solveLook, studBound, type LookKey, type LookResult, type Shape } from '../tile/looks';
 import type { WallCtx } from './wallScreen';
-import { courseKey } from '../tile/group';
+import { FOLLOWED, courseKey } from '../tile/group';
 
 const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
 const LAST = STEPS.length - 1;
@@ -98,6 +98,10 @@ export function renderTileTab(c: WallCtx): void {
   /* ---------- shower or tub wall group ---------- */
   c.body.parentElement?.querySelector('.group-strip')?.remove();
   const grp = read.src.group;
+  /** An end wall following the back wall: its tile, pattern, style and build-up are the back wall's, read-only here. */
+  const follower = grp?.role === 'end' && !grp.own;
+  const lockedKey = (k: string) => follower && FOLLOWED.has(k);
+  const fromBack = () => h('small', { class: 'muted' }, `From the back wall (wall ${grp!.backNumber})`);
   if (grp) {
     const base = S.base === 'tub' || doc.items.some((i) => i.wallId === wall.id && i.type === 'tub') ? 'tub' : 'pan';
     const strip = h(
@@ -124,12 +128,41 @@ export function renderTileTab(c: WallCtx): void {
       strip.append(
         h(
           'p',
-          { class: grp.follows ? 'note' : 'note bad', style: 'margin:0' },
-          grp.follows
-            ? `Tile, pattern, style and courses follow the back wall (wall ${grp.backNumber}), so grout lines wrap the corners.`
-            : `Lay out the back wall (wall ${grp.backNumber}) first so the courses line up. Tile, pattern and style are shared with it.`,
+          { class: grp.follows || grp.own ? 'note' : 'note bad', style: 'margin:0' },
+          grp.own
+            ? grp.follows
+              ? `Courses follow the back wall (wall ${grp.backNumber}), so grout lines wrap the corners.`
+              : `Courses don't line up with the back wall (wall ${grp.backNumber}): this wall's tile or grout differs, or the back wall isn't laid out.`
+            : grp.follows
+              ? `Tile, pattern, style and courses follow the back wall (wall ${grp.backNumber}), so grout lines wrap the corners.`
+              : `Lay out the back wall (wall ${grp.backNumber}) first so the courses line up. Tile, pattern and style are shared with it.`,
         ),
       );
+      const setOwn = async (own: boolean) => {
+        if (own) {
+          if (!confirm(`Set wall ${number} by hand? It keeps its own tile, pattern and style and stops following the back wall's. Courses still line up while the tile matches.`)) return;
+          const why = prompt('Why? (optional)') ?? '';
+          S.ownTile = new Date().toISOString().slice(0, 10);
+          S.ownWhy = why.trim();
+        } else {
+          S.ownTile = '';
+          S.ownWhy = '';
+        }
+        save();
+        await saver.flush();
+        void c.rerender();
+      };
+      if (grp.own) {
+        const when = new Date(S.ownTile + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        strip.append(
+          h(
+            'div',
+            { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+            h('p', { class: 'note', style: 'margin:0;flex:1 1 220px' }, `Set by hand ${when}${S.ownWhy ? `: ${S.ownWhy}` : ''}. Its own tile, pattern and style.`),
+            h('button', { class: 'btn small-btn', type: 'button', onclick: () => void setOwn(false) }, 'Follow the back wall again'),
+          ),
+        );
+      } else strip.append(h('div', { class: 'row' }, h('button', { class: 'btn small-btn', type: 'button', onclick: () => void setOwn(true) }, 'Set this wall by hand')));
       const stopIn = h('input', { type: 'text', autocomplete: 'off', value: fmt(S.stopPast, false), ...keypadAttrs({ nudge: true }) });
       stopIn.addEventListener('change', async () => {
         const v = parseInches(stopIn.value);
@@ -199,6 +232,12 @@ export function renderTileTab(c: WallCtx): void {
     if (fd.show && !fd.show(S)) return null;
     const hint = 'hint' in fd ? lab(fd.hint, S) : '';
     const small = hint ? h('small', { class: 'muted' }, hint) : null;
+    // An end wall following the back wall: shared settings are shown, not changed.
+    if ('id' in fd && lockedKey(fd.id)) {
+      const v = get(S, fd.id);
+      const shown = fd.t === 'choice' ? (fd.opts.find((o) => o[0] === v)?.[1] ?? String(v)) : fd.t === 'num' ? fmt(v as number) : fd.t === 'check' ? (v ? 'Yes' : 'No') : String(v ?? '');
+      return h('div', { class: fd.t === 'choice' ? 'field wide' : 'field' }, h('span', {}, lab(fd.label, S) || 'From the back wall'), h('div', { class: 'readonly' }, shown), fromBack());
+    }
     switch (fd.t) {
       case 'num': {
         const input = numInput(get(S, fd.id) as number, fd.min, fd.max, (v) => {
@@ -403,7 +442,7 @@ export function renderTileTab(c: WallCtx): void {
   };
   /** The chosen style's layout needs putting on the wall: just picked, or the answers it starts from changed. */
   // Put the style on the wall when it's picked or the setup answers changed; never after a quick fix (owner, Nov 28).
-  const needsApply = () => !!style() && (ui.look !== style() || ui.lookBase === '');
+  const needsApply = () => !follower && !!style() && (ui.look !== style() || ui.lookBase === '');
   let applying = false;
   function autoApply() {
     const k = style();
@@ -459,6 +498,15 @@ export function renderTileTab(c: WallCtx): void {
   }
 
   function paintLooks() {
+    if (follower) {
+      const k = style();
+      looksEl.replaceChildren(
+        h('h2', {}, 'Style'),
+        h('div', { class: 'field wide' }, h('div', { class: 'readonly' }, k ? lookName(k) : 'None picked on the back wall'), fromBack()),
+        h('p', { class: 'muted small', style: 'margin:0' }, 'This wall uses the back wall’s tile, pattern and courses; pick from the planner’s options for where its tile breaks side to side.'),
+      );
+      return;
+    }
     const shape = curShape();
     const k = style();
     const R = k ? looks.get(k) : undefined;
@@ -591,7 +639,9 @@ export function renderTileTab(c: WallCtx): void {
       { class: 'card stack' },
       h('h2', {}, L.options.length > 1 ? 'Planner’s options' : 'Planner’s option'),
       h('p', { class: 'muted small', style: 'margin:0' }, 'The planner’s own picks, to fine-tune by hand. Tapping one locks its first course (the ledger and the cut at the ceiling) through pattern and style changes.'),
-      S.lockP > 0
+      follower && grp!.follows
+        ? h('p', { class: 'note', style: 'margin:0' }, `First course follows the back wall (wall ${grp!.backNumber}), so the courses wrap the corners.`)
+        : S.lockP > 0
         ? h(
             'div',
             { class: 'row' },
