@@ -7,6 +7,11 @@ scope and milestones.
 
 ## Status
 
+**Milestone 7 — Takeoffs** (in progress; plan in `docs/takeoffs.md`)
+
+- [x] 7a: Takeoff screen (job page → Takeoff): water-resistant board around the tub or shower (Durock, DensShield or other), drywall everywhere else, Kerdi pan and curb for a shower, Kerdi-Band, Ardex 8+9 up a set height; prices (samples until you set yours, kept on the phone for every job); copy as text. The old sheet goods calculator ported and matched on 17 cases (`tests/fixtures/sheet-scenarios.json`)
+- [ ] 7b: tile and setting materials · 7c: vanity, fixtures, electrical · 7d: hand overrides, shopping list. Framing left off for now
+
 **Milestone 6 — Switch over** (done)
 
 - [x] Nothing to import: all testing has been in the new app (owner, Nov 29). The old tools stay under `/legacy/` for reference; the takeoff calculator until Milestone 7
