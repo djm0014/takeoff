@@ -282,6 +282,17 @@ one module. The App Store also needs an Apple Developer account ($99/yr), a Mac
 with Xcode or a cloud build service, Apple's review, a privacy policy, and a
 separate Android listing if wanted.
 
+## Takeoffs (Milestone 7)
+
+- [ ] Framing left off (Nov 29, 2026): "we rarely build new walls from scratch
+  in the small bathrooms and figure studs and blocking as we go. so for now, we
+  may need to leave framing off until I can figure out something reliable for
+  estimating what is needed."
+- [ ] Ardex height: above the tub rim / pan (as built) or above the floor?
+- [ ] Ardex 8+9 coverage per kit: 100 sq ft a coat assumed; set it from the
+  product sheet on the Takeoff screen.
+- [ ] Sample prices show until real ones are entered (tap a line).
+
 ## Checks
 
 - [ ] **Override a check by hand** (Nov 29, 2026): "we'll need a way to

@@ -1,0 +1,689 @@
+{
+  "screens": [
+    {
+      "name": "old tool default 18'6 x 13'",
+      "lenFt": 18,
+      "lenIn": 6,
+      "widFt": 13,
+      "widIn": 0,
+      "dir": "width",
+      "spacing": "16",
+      "sheet": "96",
+      "expected": {
+        "sheets": "10",
+        "waste": "24.8%",
+        "area": "240.5 sf",
+        "rows": "4",
+        "stamp": "18' 6\" × 13' • 16\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 16\" O.C.",
+          "2 offcuts reused after trimming back to the nearest on-center length.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 12
+      }
+    },
+    {
+      "name": "5x8 bath floor",
+      "lenFt": 8,
+      "lenIn": 0,
+      "widFt": 5,
+      "widIn": 0,
+      "dir": "width",
+      "spacing": "16",
+      "sheet": "96",
+      "expected": {
+        "sheets": "2",
+        "waste": "37.5%",
+        "area": "40 sf",
+        "rows": "2",
+        "stamp": "8' × 5' • 16\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 16\" O.C.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 2
+      }
+    },
+    {
+      "name": "joists along length, 4x12",
+      "lenFt": 11,
+      "lenIn": 3,
+      "widFt": 9,
+      "widIn": 7,
+      "dir": "length",
+      "spacing": "16",
+      "sheet": "144",
+      "expected": {
+        "sheets": "3",
+        "waste": "25.1%",
+        "area": "107.8 sf",
+        "rows": "3",
+        "stamp": "11' 3\" × 9' 7\" • 16\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 16\" O.C.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 3
+      }
+    },
+    {
+      "name": "19.2 on center, 4x10",
+      "lenFt": 14,
+      "lenIn": 0,
+      "widFt": 10,
+      "widIn": 6,
+      "dir": "width",
+      "spacing": "19.2",
+      "sheet": "120",
+      "expected": {
+        "sheets": "5",
+        "waste": "26.5%",
+        "area": "147 sf",
+        "rows": "3",
+        "stamp": "14' × 10' 6\" • 19.2\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 19.2\" O.C.",
+          "Note: 120\" sheets are not an even multiple of 19.2\" spacing — each full sheet is trimmed to 115.19999999999999\" so both ends land on centers.",
+          "1 offcut reused after trimming back to the nearest on-center length.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 6
+      }
+    },
+    {
+      "name": "24 on center",
+      "lenFt": 22,
+      "lenIn": 4,
+      "widFt": 15,
+      "widIn": 9,
+      "dir": "width",
+      "spacing": "24",
+      "sheet": "96",
+      "expected": {
+        "sheets": "12",
+        "waste": "8.4%",
+        "area": "351.8 sf",
+        "rows": "4",
+        "stamp": "22' 4\" × 15' 9\" • 24\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 24\" O.C.",
+          "2 offcuts reused after trimming back to the nearest on-center length.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 14
+      }
+    },
+    {
+      "name": "12 on center",
+      "lenFt": 6,
+      "lenIn": 9,
+      "widFt": 4,
+      "widIn": 2,
+      "dir": "length",
+      "spacing": "12",
+      "sheet": "96",
+      "expected": {
+        "sheets": "2",
+        "waste": "56.1%",
+        "area": "28.1 sf",
+        "rows": "2",
+        "stamp": "6' 9\" × 4' 2\" • 12\" O.C.",
+        "notes": [
+          "Sheets laid with the long edge across the framing, so every end joint lands on a center at 12\" O.C.",
+          "1 offcut reused after trimming back to the nearest on-center length.",
+          "Last course is ripped to width; rip strip counted as waste.",
+          "End joints staggered at least one bay from the course below."
+        ],
+        "pieces": 3
+      }
+    },
+    {
+      "name": "too small",
+      "lenFt": 0,
+      "lenIn": 10,
+      "widFt": 5,
+      "widIn": 0,
+      "dir": "width",
+      "spacing": "16",
+      "sheet": "96",
+      "expected": {
+        "sheets": "–",
+        "waste": "–",
+        "area": "–",
+        "rows": "–",
+        "stamp": "0' 10\" × 5' • 16\" O.C.",
+        "notes": [
+          "Enter room dimensions of at least 1 foot each."
+        ],
+        "pieces": 0
+      }
+    }
+  ],
+  "computes": [
+    {
+      "name": "Durock over a 60in tub wall",
+      "x": 60,
+      "y": 81,
+      "s": 16,
+      "L": 60,
+      "W": 36,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 36,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 48,
+                "type": "full"
+              },
+              {
+                "x": 48,
+                "len": 12,
+                "type": "cut"
+              }
+            ],
+            "joints": [
+              48
+            ]
+          },
+          {
+            "y": 36,
+            "h": 36,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 16,
+                "type": "cut"
+              },
+              {
+                "x": 16,
+                "len": 44,
+                "type": "reuse"
+              }
+            ],
+            "joints": [
+              16
+            ]
+          },
+          {
+            "y": 72,
+            "h": 9,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 32,
+                "type": "reuse"
+              },
+              {
+                "x": 32,
+                "len": 28,
+                "type": "cut"
+              }
+            ],
+            "joints": [
+              32
+            ]
+          }
+        ],
+        "sheets": 4,
+        "effL": 48,
+        "trimmed": true,
+        "reused": 2,
+        "hasRip": true
+      }
+    },
+    {
+      "name": "Durock alcove end wall",
+      "x": 30,
+      "y": 81,
+      "s": 16,
+      "L": 60,
+      "W": 36,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 36,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 30,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 36,
+            "h": 36,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 30,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 72,
+            "h": 9,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 30,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 3,
+        "effL": 48,
+        "trimmed": true,
+        "reused": 0,
+        "hasRip": true
+      }
+    },
+    {
+      "name": "DensShield over a 60in tub wall",
+      "x": 60,
+      "y": 81,
+      "s": 16,
+      "L": 60,
+      "W": 32,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 32,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 48,
+                "type": "full"
+              },
+              {
+                "x": 48,
+                "len": 12,
+                "type": "cut"
+              }
+            ],
+            "joints": [
+              48
+            ]
+          },
+          {
+            "y": 32,
+            "h": 32,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 16,
+                "type": "cut"
+              },
+              {
+                "x": 16,
+                "len": 44,
+                "type": "reuse"
+              }
+            ],
+            "joints": [
+              16
+            ]
+          },
+          {
+            "y": 64,
+            "h": 17,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 32,
+                "type": "reuse"
+              },
+              {
+                "x": 32,
+                "len": 28,
+                "type": "cut"
+              }
+            ],
+            "joints": [
+              32
+            ]
+          }
+        ],
+        "sheets": 4,
+        "effL": 48,
+        "trimmed": true,
+        "reused": 2,
+        "hasRip": true
+      }
+    },
+    {
+      "name": "DensShield shower wall 48in",
+      "x": 48,
+      "y": 96,
+      "s": 16,
+      "L": 60,
+      "W": 32,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 32,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 48,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 32,
+            "h": 32,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 48,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 64,
+            "h": 32,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 48,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 3,
+        "effL": 48,
+        "trimmed": true,
+        "reused": 0,
+        "hasRip": false
+      }
+    },
+    {
+      "name": "Other 4x8 over a 60in tub wall",
+      "x": 60,
+      "y": 81,
+      "s": 16,
+      "L": 96,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 60,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 33,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 32,
+                "type": "reuse"
+              },
+              {
+                "x": 32,
+                "len": 28,
+                "type": "cut"
+              }
+            ],
+            "joints": [
+              32
+            ]
+          }
+        ],
+        "sheets": 2,
+        "effL": 96,
+        "trimmed": false,
+        "reused": 1,
+        "hasRip": true
+      }
+    },
+    {
+      "name": "Drywall 96in wall",
+      "x": 96,
+      "y": 96,
+      "s": 16,
+      "L": 96,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 96,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 96,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 2,
+        "effL": 96,
+        "trimmed": false,
+        "reused": 0,
+        "hasRip": false
+      }
+    },
+    {
+      "name": "Drywall 66in beside alcove",
+      "x": 66,
+      "y": 96,
+      "s": 16,
+      "L": 96,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 66,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 66,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 2,
+        "effL": 96,
+        "trimmed": false,
+        "reused": 0,
+        "hasRip": false
+      }
+    },
+    {
+      "name": "Drywall 4x12 long wall",
+      "x": 130.5,
+      "y": 97,
+      "s": 16,
+      "L": 144,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 130.5,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 130.5,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 96,
+            "h": 1,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 130.5,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 3,
+        "effL": 144,
+        "trimmed": false,
+        "reused": 0,
+        "hasRip": true
+      }
+    },
+    {
+      "name": "Drywall short return",
+      "x": 7.5,
+      "y": 96,
+      "s": 16,
+      "L": 96,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 7.5,
+                "type": "cut"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 7.5,
+                "type": "reuse"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 1,
+        "effL": 96,
+        "trimmed": false,
+        "reused": 1,
+        "hasRip": false
+      }
+    },
+    {
+      "name": "Ceiling 5x8",
+      "x": 96,
+      "y": 60,
+      "s": 16,
+      "L": 96,
+      "W": 48,
+      "expected": {
+        "rows": [
+          {
+            "y": 0,
+            "h": 48,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 96,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          },
+          {
+            "y": 48,
+            "h": 12,
+            "pieces": [
+              {
+                "x": 0,
+                "len": 96,
+                "type": "full"
+              }
+            ],
+            "joints": []
+          }
+        ],
+        "sheets": 2,
+        "effL": 96,
+        "trimmed": false,
+        "reused": 0,
+        "hasRip": true
+      }
+    }
+  ]
+}

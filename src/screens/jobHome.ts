@@ -11,6 +11,9 @@ import { go, href } from '../router';
 import { topbar } from './shell';
 import { surveySummary } from './surveyScreen';
 import { openChecks, roomLine } from './jobSummary';
+import { loadPrices } from '../takeoff/prices';
+import { readSettings, takeoff } from '../takeoff/takeoff';
+import { money } from './takeoffScreen';
 
 const SCREENS: { title: string; blurb: string; milestone: number }[] = [
   { title: 'Sheets', blurb: 'Printable drawings and schedules.', milestone: 5 },
@@ -40,6 +43,23 @@ function summaryCard(doc: JobDoc): HTMLElement {
     );
   }, 0);
   return card;
+}
+
+function takeoffCard(doc: JobDoc): HTMLElement {
+  let status = 'Start the floor plan first';
+  try {
+    const t = takeoff(doc, readSettings(doc), loadPrices());
+    if (t.lines.length) status = `${t.lines.length} item${t.lines.length === 1 ? '' : 's'} · ${money(t.total)}`;
+  } catch {
+    status = 'Open to see';
+  }
+  return h(
+    'a',
+    { class: 'card screen-card link-card', href: href({ name: 'takeoff', jobId: doc.job.id }) },
+    h('h3', {}, 'Takeoff'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Board, drywall and waterproofing, with prices.'),
+    h('span', { class: 'status' }, status),
+  );
 }
 
 function surveyCard(doc: JobDoc): HTMLElement {
@@ -251,6 +271,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
       floorPlanCard(current),
       vanityCard(current),
       tileCard(current),
+      takeoffCard(current),
       SCREENS.map((s) =>
         h(
           'div',

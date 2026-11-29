@@ -149,6 +149,8 @@ export interface JobDoc {
   rooms: Room[];
   walls: Wall[];
   items: Item[];
+  /** Takeoff choices for this job (board, drywall sheet, Ardex height…). See src/takeoff/takeoff.ts. */
+  takeoff?: { settings?: Record<string, unknown> };
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

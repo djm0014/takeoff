@@ -8,6 +8,7 @@ import { renderFloorPlan } from './screens/floorPlan';
 import { renderJobHome } from './screens/jobHome';
 import { renderJobs } from './screens/jobs';
 import { renderSurvey } from './screens/surveyScreen';
+import { renderTakeoff } from './screens/takeoffScreen';
 import { renderWallScreen } from './screens/wallScreen';
 import { topbar } from './screens/shell';
 
@@ -31,6 +32,9 @@ async function render(): Promise<void> {
       break;
     case 'survey':
       await renderSurvey(root, route.jobId);
+      break;
+    case 'takeoff':
+      await renderTakeoff(root, route.jobId);
       break;
     case 'wall':
       await renderWallScreen(root, route.jobId, route.wallId, route.tab);

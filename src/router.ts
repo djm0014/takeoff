@@ -7,6 +7,7 @@ export type Route =
   | { name: 'job'; jobId: string }
   | { name: 'plan'; jobId: string }
   | { name: 'survey'; jobId: string }
+  | { name: 'takeoff'; jobId: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   | { name: 'notFound' };
 
@@ -21,8 +22,8 @@ export function parseRoute(hash: string): Route {
     if (w[3]) r.tab = w[3] as WallTab;
     return r;
   }
-  const m = /^\/job\/([^/]+)(?:\/(plan|survey))?\/?$/.exec(path);
-  if (m) return { name: (m[2] as 'plan' | 'survey' | undefined) ?? 'job', jobId: decodeURIComponent(m[1]!) };
+  const m = /^\/job\/([^/]+)(?:\/(plan|survey|takeoff))?\/?$/.exec(path);
+  if (m) return { name: (m[2] as 'plan' | 'survey' | 'takeoff' | undefined) ?? 'job', jobId: decodeURIComponent(m[1]!) };
   return { name: 'notFound' };
 }
 
@@ -36,6 +37,8 @@ export function href(route: Route): string {
       return `#/job/${encodeURIComponent(route.jobId)}/plan`;
     case 'survey':
       return `#/job/${encodeURIComponent(route.jobId)}/survey`;
+    case 'takeoff':
+      return `#/job/${encodeURIComponent(route.jobId)}/takeoff`;
     case 'wall':
       return `#/job/${encodeURIComponent(route.jobId)}/wall/${encodeURIComponent(route.wallId)}${route.tab ? '/' + route.tab : ''}`;
     default:

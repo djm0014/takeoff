@@ -57,7 +57,11 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `looks.ts` (auto mode: named looks searched under the rules in `docs/tile-looks.md`).
 - `src/survey/` — site survey: `survey.ts` (old tool's fields, flags, fan
   size, report, ported as is), `bind.ts` (record ↔ answers).
-- `src/screens/` — `jobs`, `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
+- `src/takeoff/` — takeoffs (plan and owner's rules in `docs/takeoffs.md`):
+  `sheets.ts` (old sheet goods calculator, ported as is), `takeoff.ts` (surfaces,
+  board, drywall, Kerdi, Ardex, prices from the record; framing left off on
+  purpose), `prices.ts` (owner's prices, localStorage).
+- `src/screens/` — `jobs`, `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(vanity|tile)`), `vanityTab`, `tileTab`, `shell`.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
@@ -100,7 +104,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 3. Vanity wall — built, in field testing.
 4. Tile and niche — built, in field testing (furring/tub-fit rules still open).
 5. Survey and job home — built, in field testing (Sheets card still open). 6. Switch over — done, no import needed (see
-   `docs/legacy-tools.md`); version shown on the jobs screen. 7. Takeoffs. 8. Sync and accounts.
+   `docs/legacy-tools.md`); version shown on the jobs screen. 7. Takeoffs — 7a built (board, drywall, waterproofing, prices). 8. Sync and accounts.
 
 Future, planned with the owner: a 3D / AR presentation view (three.js, AR Quick
 Look via USDZ) between Survey and Takeoffs, and an App Store app later by
