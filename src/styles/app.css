@@ -941,3 +941,23 @@ details.points .point-card { background: var(--bg); }
 :root { --demofill: #f7dcd8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
 :root[data-theme='dark'] { --demofill: #4a2622; }
+
+/* ---------- Tap targets: wall numbers and item icons (tap: show it, fold or open its card) ---------- */
+button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cursor: pointer; width: 40px; height: 40px; -webkit-tap-highlight-color: transparent; }
+.item-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.subcard.selected .item-icon { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.subcard.folded { display: flex; align-items: center; gap: 10px; }
+.subcard.folded .fold-head { flex: 1; min-width: 0; }

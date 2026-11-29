@@ -341,6 +341,13 @@ aren't measured today, but are worth measuring to say what moves and by how much
   entry fields to just 'Wall 1' and 'Vanity.'" Finish wall N / Finish toilet /
   Done on a point fold the card to one line with its numbers; tap the line, or
   the thing on the drawing, to open it. Kept on the phone per job.
+- [x] Tap to fold (Nov 29): "can a double click on that icon hide the input
+  fields instead of a 'finish' button?... iconography on the objects like the
+  toilet, shower or vanity". Built as a single tap (owner agreed): tap a wall's
+  number or an item's icon to point it out on the drawing and fold or open its
+  card. Finish buttons kept. Icons drawn like the plan symbols.
+- [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
+  think about UI at some point").
 - [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
   lay anything out in the floor plan; they're read from it when it has them.
   Consider "Start the fixtures from the survey" like the room size.

@@ -49,7 +49,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
   to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
   drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
-  is demoed), `demo.ts` (demolition list from the Demo view's marks).
+  is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
@@ -92,7 +92,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   comes out, walls gut/remove, floor/ceiling, cap points; no dragging); build mode (hides job bar
   and tabs, manual exit); Dims toggle; pinned drawing (side by side in
   landscape); tap selects (item or wall) and scrolls to its card without
-  opening the pad; tap-and-slide drags along the wall.
+  opening the pad; cards fold to one line (Finish buttons, or tap the wall
+  number or item icon); tap-and-slide drags along the wall.
 - Number entry: the app's keypad (digits, eighths/16ths, ft, Next, nudges
   ±1″ ±1/8″) on touch screens; the phone keyboard stays down.
 - iPhone Safari: focus a field only inside the tap's own event handler;
