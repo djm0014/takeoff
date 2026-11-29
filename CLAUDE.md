@@ -49,7 +49,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
   to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
   drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
-  is demoed).
+  is demoed), `demo.ts` (demolition list from the Demo view's marks).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
@@ -88,7 +88,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   its **left corner as faced from inside**; `v` is into the room.
 - Existing → demo → design (plan in `docs/combined-app-plan.md`): points are
   recorded in Existing; the design ties into the ones that stay; 1″ = no change.
-- Floor plan: Existing / Framing / Design views; build mode (hides job bar
+- Floor plan: Existing / Demo / Framing / Design views (Demo: tap to mark what
+  comes out, walls gut/remove, floor/ceiling, cap points; no dragging); build mode (hides job bar
   and tabs, manual exit); Dims toggle; pinned drawing (side by side in
   landscape); tap selects (item or wall) and scrolls to its card without
   opening the pad; tap-and-slide drags along the wall.

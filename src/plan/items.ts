@@ -8,7 +8,7 @@
  */
 import { newId, type Id, type Item, type ItemStatus } from '../data/model';
 
-export const PLAN_ITEM_TYPES = ['door', 'window', 'tub', 'shower', 'toilet', 'vanity'] as const;
+export const PLAN_ITEM_TYPES = ['door', 'window', 'tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet'] as const;
 export type PlanItemType = (typeof PLAN_ITEM_TYPES)[number];
 
 export const ITEM_NAMES: Record<PlanItemType, string> = {
@@ -18,12 +18,16 @@ export const ITEM_NAMES: Record<PlanItemType, string> = {
   shower: 'Shower',
   toilet: 'Toilet',
   vanity: 'Vanity',
+  mirror: 'Mirror',
+  'medicine-cabinet': 'Medicine cabinet',
 };
 
 export const isPlanItem = (it: Item): it is Item & { type: PlanItemType } =>
   (PLAN_ITEM_TYPES as readonly string[]).includes(it.type);
 export const isFixture = (it: Item): boolean => ['tub', 'shower', 'toilet', 'vanity'].includes(it.type);
 export const isOpening = (it: Item): boolean => it.type === 'door' || it.type === 'window';
+/** Hung on the wall, off the floor: drawn on the wall's face, no clearance zone. */
+export const isWallHung = (it: Item): boolean => it.type === 'mirror' || it.type === 'medicine-cabinet';
 
 /** Toilet footprint: 20″ wide tank, bowl reaching rough-in + 17″ from the wall. */
 export const TOILET_WIDTH = 20;
@@ -60,6 +64,23 @@ const width = (label: string): NumberField => ({
   set: (it, v) => (it.width = v),
 });
 const depth: NumberField = { key: 'depth', label: 'Depth', get: (it) => it.depth, set: (it, v) => (it.depth = v) };
+
+/** Mirror and medicine cabinet: measured by their centerline (what the vanity wall lines up on), size and bottom AFF. */
+const wallHungFields: NumberField[] = [
+  { key: 'center', label: 'Centerline from left corner', get: (it) => it.position + it.width / 2, set: (it, v) => (it.position = v - it.width / 2) },
+  {
+    key: 'width',
+    label: 'Width',
+    get: (it) => it.width,
+    set: (it, v) => {
+      const c = it.position + it.width / 2;
+      it.width = v;
+      it.position = c - v / 2;
+    },
+  },
+  { key: 'height', label: 'Height', get: (it) => it.height ?? 0, set: (it, v) => (it.height = v) },
+  { key: 'elevation', label: 'Bottom AFF', get: (it) => it.elevation ?? 0, set: (it, v) => (it.elevation = v) },
+];
 
 export const doorSize = (it: Item) => num(it.props.size, it.width - DOOR_JAMBS);
 export const roughIn = (it: Item) => num(it.props.roughIn, 12);
@@ -99,6 +120,8 @@ export const NUMBER_FIELDS: Record<PlanItemType, NumberField[]> = {
     },
   ],
   vanity: [position, width('Width'), depth],
+  mirror: wallHungFields,
+  'medicine-cabinet': wallHungFields,
 };
 
 const prop = (key: string, label: string, options: [string, string][], dflt: string): ChoiceField => ({
@@ -119,6 +142,22 @@ export const CHOICE_FIELDS: Record<PlanItemType, ChoiceField[]> = {
   shower: [],
   toilet: [],
   vanity: [],
+  mirror: [],
+  'medicine-cabinet': [
+    {
+      key: 'mount',
+      label: 'Mounted',
+      options: [
+        ['recessed', 'Recessed'],
+        ['surface', 'Surface'],
+      ],
+      get: (it) => (it.props.mount === 'surface' ? 'surface' : 'recessed'),
+      set: (it, v) => {
+        it.props.mount = v;
+        it.depth = v === 'surface' ? 5 : 0;
+      },
+    },
+  ],
 };
 
 /** A new item with the old tool's defaults. */
@@ -149,6 +188,10 @@ export function newPlanItem(type: PlanItemType, wallId: Id, status: ItemStatus):
       return { ...base, position: 18 - TOILET_WIDTH / 2, width: TOILET_WIDTH, depth: 12 + TOILET_REACH, props: { roughIn: 12 } };
     case 'vanity':
       return { ...base, position: 0, width: 30, depth: 21 };
+    case 'mirror':
+      return { ...base, position: 0, width: 30, depth: 0, height: 36, elevation: 40 };
+    case 'medicine-cabinet':
+      return { ...base, position: 0, width: 16, depth: 0, height: 26, elevation: 44, props: { mount: 'recessed' } };
   }
 }
 

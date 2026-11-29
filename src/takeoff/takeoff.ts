@@ -296,7 +296,11 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
   let ardexSf = 0;
   const ardexHow: string[] = [];
 
+  // Demo marks: once any wall is marked, only the walls gutted to the studs get new board or drywall.
+  const marked = walls.some((w) => w.demo);
+  if (marked) notes.push('Board and drywall only on the walls marked "gut to studs" in Demo.');
   for (const w of spans) {
+    if (marked && w.wall.demo !== 'gut') continue;
     for (const s of w.wet) {
       const x = r16(s.b - s.a);
       const y = r16(w.height - s.bottom);
@@ -330,7 +334,7 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       surfaces.push({ label: `Wall ${w.number}${part}`, wallId: w.wall.id, kind: 'dry', product: S.drywall, x, y, layout, bottom: 0 });
     }
   }
-  if (S.ceiling && g.closed && g.area > 0) {
+  if ((S.ceiling || room.demoCeiling) && g.closed && g.area > 0) {
     const xs = g.inner.map((p) => p.x);
     const ys = g.inner.map((p) => p.y);
     const dx = Math.max(...xs) - Math.min(...xs);

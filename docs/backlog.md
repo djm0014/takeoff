@@ -327,7 +327,30 @@ aren't measured today, but are worth measuring to say what moves and by how much
   head. Light box, outlet, switch, valve, shower head, handheld added on their
   own (handheld 6″ off the head line). Status Existing / New / Cap. Points stay
   when their fixture is set to Remove.
-- [ ] 2. Demo tab and demolition plan (fixtures, pan, wall finishes, walls).
+- [x] Field notes (Nov 29): "moving the fixture to the correct wall from the
+  default is easy. but the plumbing points do not travel with it. they should
+  be placed after fixtures are set as a 'place plumbing points' feature all at
+  once perhaps." Now: **Place plumbing points** after the fixtures are set;
+  "Put them back on the fixture" on a fixture moved later.
+- [x] "we should add mirror and medicine cabinet to objects that can be placed
+  in the existing plan" (Nov 29): centerline, width, height, bottom AFF;
+  medicine cabinet recessed or surface.
+- [x] Fold cards down (Nov 29): "can we also have object data input areas
+  collapse after putting the data in? there is a lot of scrolling to get to
+  where you want. perhaps a 'finish wall' or 'finish vanity' would collapse all
+  entry fields to just 'Wall 1' and 'Vanity.'" Finish wall N / Finish toilet /
+  Done on a point fold the card to one line with its numbers; tap the line, or
+  the thing on the drawing, to open it. Kept on the phone per job.
+- [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
+  lay anything out in the floor plan; they're read from it when it has them.
+  Consider "Start the fixtures from the survey" like the room size.
+- [x] 2. Demo tab and demolition plan (Nov 29): tap a fixture, mirror, door or
+  window to mark it coming out; tap a wall to gut it to the studs, again for
+  the wall coming out; tap a point to cap it; floor comes up, ceiling comes
+  down. Demolition list with Copy. Once walls are marked, the takeoff boards
+  only gutted walls; a ceiling coming down gets drywall.
+- [ ] Demo: a wall coming out doesn't change the room's shape in Design yet
+  (drawn dashed); rare per the owner.
 - [ ] 3. Design links to existing points; changes list (1″ = no change).
 - [ ] 4. Existing vanity wall elevation (old sink, mirror, light centerlines).
 
