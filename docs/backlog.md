@@ -377,6 +377,14 @@ aren't measured today, but are worth measuring to say what moves and by how much
 - [x] Editing sheet like the add grid (Nov 30): "the screenshot here shows what
   it looks like when editing an existing item. I think they should behave the
   same way". The edit sheet sits at the very bottom too, shorter, over the tabs.
+- [x] Shorter edit sheet (Nov 30): "most inputs will be 2-4 digits. and a lot
+  of times fixtures will be tight against a wall. either left or right."
+  Status and wall as pickers in the header; ⇤ Left wall / Center / Right wall ⇥
+  snaps (a toilet snaps its centerline 15″ off the side wall); short number
+  boxes, up to four across, with From right beside From left (type either);
+  plumbing points one line each; drain side, swing, links, Delete under More.
+- [ ] Snaps for doors and windows (Nov 30): "they usually have a margin against
+  a wall and can't sit exactly on it" (e.g. snap to a set margin off the corner).
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
   switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to

@@ -1171,3 +1171,49 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
 .edit-sheet.adding .add-tile { min-height: 54px; padding: 6px 2px; gap: 3px; font-size: 12px; border-radius: 10px; }
 .edit-sheet.adding .add-tile svg { width: 22px; height: 22px; }
 .edit-sheet.adding .chips button { min-height: 36px; min-width: 40px; }
+
+/* ---------- Compact edit card (Nov 30): header pickers, snaps, short number boxes, one-line points ---------- */
+.compact-card { gap: 10px; }
+.compact-card .card-head { gap: 8px; flex-wrap: wrap; }
+.compact-card .card-head h3 { margin: 0; }
+.mini-select {
+  min-height: 36px;
+  padding: 0 26px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237b8682' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 7px;
+  color: var(--ink);
+  font: 500 14px var(--font-text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.snap-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.snap-row button {
+  min-height: 40px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px var(--font-text);
+  cursor: pointer;
+}
+.snap-row button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.num-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.num-box { gap: 2px; }
+.num-box > span { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.num-box input { min-height: 44px; padding: 0 10px; font: 600 18px var(--font-head); }
+.point-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 72px 72px; align-items: end; gap: 6px; }
+.point-row .point-ring { all: unset; display: grid; place-items: center; width: 32px; height: 44px; cursor: pointer; }
+.point-row .point-name { align-self: center; font-size: 14px; line-height: 1.2; }
+.point-row .num-box input { min-height: 40px; font-size: 16px; }
+details.more > summary { font-weight: 600; font-size: 15px; padding: 10px 4px; color: var(--ink-2); }
+.compact-card > .row:last-child { flex-wrap: wrap; }
+.compact-card details.more { flex: 1; min-width: 140px; }
+.sheet-head { flex-wrap: nowrap; }
+.sheet-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; }
+.sheet-head .mini-select { flex: none; max-width: 30vw; }
+.sheet-head h2 { font-size: 19px; }
+.sheet-head .sheet-icon { width: 36px; height: 36px; }
+.sheet-head .mini-select { padding: 0 22px 0 9px; font-size: 13.5px; background-position: right 8px center; }
+.sheet-head { gap: 6px; }
+.num-grid { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
