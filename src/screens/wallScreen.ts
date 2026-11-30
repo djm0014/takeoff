@@ -68,7 +68,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     { class: 'tabs wall-tabs', 'aria-label': 'Wall' },
     (
       [
-        ['existing', 'As found'],
+        ['existing', 'Existing'],
         ['vanity', 'Vanity'],
         ['tile', 'Tile and niche'],
       ] as [WallTab, string][]

@@ -5,11 +5,14 @@
 export type Route =
   | { name: 'jobs' }
   | { name: 'job'; jobId: string }
-  | { name: 'plan'; jobId: string }
+  | { name: 'plan'; jobId: string; view?: PlanTab }
   | { name: 'survey'; jobId: string }
   | { name: 'takeoff'; jobId: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   | { name: 'notFound' };
+
+/** The floor plan's views, for a link that opens one. */
+export type PlanTab = 'existing' | 'demo' | 'framing' | 'design';
 
 export type WallTab = 'existing' | 'vanity' | 'tile';
 
@@ -22,6 +25,8 @@ export function parseRoute(hash: string): Route {
     if (w[3]) r.tab = w[3] as WallTab;
     return r;
   }
+  const pv = /^\/job\/([^/]+)\/plan\/(existing|demo|framing|design)\/?$/.exec(path);
+  if (pv) return { name: 'plan', jobId: decodeURIComponent(pv[1]!), view: pv[2] as PlanTab };
   const m = /^\/job\/([^/]+)(?:\/(plan|survey|takeoff))?\/?$/.exec(path);
   if (m) return { name: (m[2] as 'plan' | 'survey' | 'takeoff' | undefined) ?? 'job', jobId: decodeURIComponent(m[1]!) };
   return { name: 'notFound' };
@@ -34,7 +39,7 @@ export function href(route: Route): string {
     case 'job':
       return `#/job/${encodeURIComponent(route.jobId)}`;
     case 'plan':
-      return `#/job/${encodeURIComponent(route.jobId)}/plan`;
+      return `#/job/${encodeURIComponent(route.jobId)}/plan${route.view ? '/' + route.view : ''}`;
     case 'survey':
       return `#/job/${encodeURIComponent(route.jobId)}/survey`;
     case 'takeoff':

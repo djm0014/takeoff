@@ -37,6 +37,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
   const T = (x: number, y: number, t: string, cls = 'ex-lbl', anchor = 'middle', size = fs * 0.75) =>
     `<text class="${cls}" x="${r2(x)}" y="${r2(Y(y))}" font-size="${r2(size)}" text-anchor="${anchor}">${esc(t)}</text>`;
+  // A path in wall coordinates (y up from the floor), flipped onto the drawing.
+  const P = (d: string, cls: string) => `<path class="${cls}" transform="matrix(1 0 0 -1 0 ${r2(H)})" d="${d}"/>`;
   const out = (it: Item) => (it.status === 'remove' ? ' ex-out' : '');
   const cls: { x: number; label: string }[] = [];
 
@@ -45,13 +47,31 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
     const w = it.width;
     switch (it.type) {
       case 'vanity': {
+        // Cabinet in elevation (owner's reference, no bowl): top, doors with pulls, legs, and a short faucet on its centerline.
         const top = it.height ?? EXISTING.vanityTop;
-        s += R(x0, 0, w, top, 'ex-fx' + out(it)) + T(x0 + w / 2, top / 2, 'Vanity');
+        const o = out(it);
+        const leg = 4;
+        const c = x0 + w / 2;
+        s += R(x0 - 0.75, top - 1.5, w + 1.5, 1.5, 'ex-fx' + o) + R(x0, leg, w, top - 1.5 - leg, 'ex-fx' + o);
+        s += P(`M${x0 + 1.5} ${leg}v${-leg}M${x0 + w - 1.5} ${leg}v${-leg}`, 'ex-ln' + o);
+        const doors = w >= 24 ? 2 : 1;
+        for (let d = 1; d < doors; d++) s += P(`M${x0 + (w * d) / doors} ${leg}V${top - 1.5}`, 'ex-ln' + o);
+        const py = leg + (top - 1.5 - leg) * 0.72;
+        s += doors === 2 ? P(`M${c - 2} ${py}v-2.5M${c + 2} ${py}v-2.5`, 'ex-ln' + o) : P(`M${x0 + w - 3} ${py}v-2.5`, 'ex-ln' + o);
+        // Faucet: base, low handles, a short spout.
+        s += P(`M${c - 4} ${top}h8v1h-8zM${c - 4.5} ${top + 2.5}h3M${c + 1.5} ${top + 2.5}h3M${c - 3} ${top + 1}v1.5M${c + 3} ${top + 1}v1.5M${c} ${top + 1}v4.5a2 2 0 0 0-4 0`, 'ex-ln' + o);
+        s += T(c, leg + (top - leg) * 0.42, 'Vanity');
         break;
       }
       case 'toilet': {
+        // From the front (owner's reference): tank with its handle, seat, bowl, base.
         const c = toiletCenter(it);
-        s += R(c - 10, EXISTING.toiletSeat, 20, EXISTING.toiletTank - EXISTING.toiletSeat, 'ex-fx' + out(it)) + R(c - 8, 0, 16, EXISTING.toiletSeat, 'ex-fx' + out(it));
+        const o = out(it);
+        const seat = EXISTING.toiletSeat;
+        const tank = EXISTING.toiletTank;
+        s += R(c - 9.5, seat + 1.8, 19, tank - seat - 1.8, 'ex-fx' + o) + P(`M${c - 7} ${tank - 3.5}h3.5`, 'ex-ln' + o);
+        s += R(c - 8.5, seat, 17, 1.8, 'ex-fx' + o);
+        s += P(`M${c - 7.5} ${seat}C${c - 7.5} ${seat - 7} ${c - 3.5} ${seat - 9} ${c} ${seat - 9}S${c + 7.5} ${seat - 7} ${c + 7.5} ${seat}M${c - 3.5} ${seat - 8.6}V0h7V${seat - 8.6}`, 'ex-fx' + o);
         s += T(c, EXISTING.toiletTank + fs * 0.5, `Toilet ${formatInches(roughIn(it))}`);
         cls.push({ x: c, label: '℄ toilet' });
         break;
@@ -77,7 +97,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
       case 'medicine-cabinet': {
         const b = it.elevation ?? 40;
         const h = it.height ?? 30;
-        s += R(x0, b, w, h, 'ex-mir' + out(it)) + T(x0 + w / 2, b + h / 2, it.type === 'mirror' ? 'Mirror' : 'Med. cab.');
+        // A frame, then the glass with its glints (owner's reference).
+        const f = Math.min(2, w / 8, h / 8);
+        s += R(x0, b, w, h, 'ex-mir' + out(it)) + R(x0 + f, b + f, w - 2 * f, h - 2 * f, 'ex-mir' + out(it));
+        if (it.type === 'mirror') s += P(`M${x0 + w * 0.3} ${b + h * 0.8}l${-w * 0.08} ${-w * 0.08}M${x0 + w * 0.7} ${b + h * 0.7}l${-w * 0.35} ${-w * 0.35}M${x0 + w * 0.78} ${b + h * 0.18}l${-w * 0.08} ${-w * 0.08}`, 'ex-ln' + out(it));
+        else s += P(`M${x0 + w / 2} ${b + f}V${b + h - f}`, 'ex-ln' + out(it));
+        s += T(x0 + w / 2, b + h / 2, it.type === 'mirror' ? 'Mirror' : 'Med. cab.');
         cls.push({ x: x0 + w / 2, label: it.type === 'mirror' ? '℄ mirror' : '℄ cabinet' });
         break;
       }
@@ -94,7 +119,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
     s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
     if (info.place === 'wall') s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
-    if (k === 'sinkDrain') cls.push({ x: p.position, label: '℄ drain' });
+    // The drain's centerline stops at the drain: the mirror and lights work off the sink centerline, not the drain
+    // (owner, Nov 29). Its distance is written under the floor line.
+    if (k === 'sinkDrain') {
+      s += `<line class="ex-cl" x1="${r2(p.position)}" y1="${r2(Y(0))}" x2="${r2(p.position)}" y2="${r2(Y(y))}"/>`;
+      s += T(p.position, -fs * 0.95, `℄ drain ${formatInches(p.position)}`, 'ex-cll', 'middle', fs * 0.55);
+    }
     if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }

@@ -25,7 +25,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 ## Tech
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
-  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/plan`,
+  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
@@ -68,7 +68,10 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   board, drywall, Kerdi, Ardex, prices from the record; framing left off on
   purpose), `prices.ts` (owner's prices, localStorage), `tile.ts` (tile, thinset, grout,
   niche parts; tile counted by `src/tile/count.ts`).
-- `src/screens/` — `jobs`, `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
+- UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
+  Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
+  "Vanity Wall Layout", "Drawings". Icons in `src/plan/icons.ts`.
+- `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
   `vanityTab`, `tileTab`, `shell`.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.

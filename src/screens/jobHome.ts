@@ -1,23 +1,17 @@
 /**
- * Job home: the job's details and a card for each screen. The screens fill in
- * milestone by milestone; for now the job details save automatically.
+ * Job home (UI pass, Nov 30, 2026): Job Planning Progress, the job's steps in
+ * the order a job happens, with Continue to the next one; open checks; job
+ * details behind the Details button. Details save automatically.
  */
 import { jobFileName, toJobFile } from '../data/jobfile';
-import { PRESET_LABELS, type Job, type JobDoc, type Preset, type Wall } from '../data/model';
-import { geometry, roomWalls } from '../plan/room';
+import { PRESET_LABELS, type Job, type JobDoc, type Preset } from '../data/model';
 import { jobs } from '../data/storage';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { go, href } from '../router';
 import { topbar } from './shell';
-import { surveySummary } from './surveyScreen';
 import { openChecks, roomLine } from './jobSummary';
-import { loadPrices } from '../takeoff/prices';
-import { readSettings, takeoff } from '../takeoff/takeoff';
-import { money } from './takeoffScreen';
-
-const SCREENS: { title: string; blurb: string; milestone: number }[] = [
-  { title: 'Sheets', blurb: 'Printable drawings and schedules.', milestone: 5 },
-];
+import { jobSteps, nextStep, type Step } from './jobSteps';
+import { namedIcon } from '../plan/icons';
 
 /** The job at a glance: the room in one line, then every screen's open checks. Filled in just after the page shows (tile walls take a moment to check). */
 function summaryCard(doc: JobDoc): HTMLElement {
@@ -43,101 +37,6 @@ function summaryCard(doc: JobDoc): HTMLElement {
     );
   }, 0);
   return card;
-}
-
-function takeoffCard(doc: JobDoc): HTMLElement {
-  const status = h('span', { class: 'status' }, 'Figuring…');
-  // Tile walls take a moment to count: fill in just after the page shows.
-  setTimeout(() => {
-    try {
-      const t = takeoff(doc, readSettings(doc), loadPrices());
-      status.textContent = t.lines.length ? `${t.lines.length} item${t.lines.length === 1 ? '' : 's'} · ${money(t.total)}` : 'Start the floor plan first';
-    } catch {
-      status.textContent = 'Open to see';
-    }
-  }, 0);
-  return h(
-    'a',
-    { class: 'card screen-card link-card', href: href({ name: 'takeoff', jobId: doc.job.id }) },
-    h('h3', {}, 'Takeoff'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Board, drywall, waterproofing, tile and setting materials, with prices.'),
-    status,
-  );
-}
-
-function surveyCard(doc: JobDoc): HTMLElement {
-  const s = surveySummary(doc);
-  const bad = s.flags.filter((f) => f[0] === 'bad').length;
-  const status = !doc.survey
-    ? 'Not started'
-    : `${s.answered} of ${s.total} answered · ${s.flags.length} flag${s.flags.length === 1 ? '' : 's'}${bad ? ` (${bad} serious)` : ''}`;
-  return h(
-    'a',
-    { class: 'card screen-card link-card', href: href({ name: 'survey', jobId: doc.job.id }) },
-    h('h3', {}, 'Site survey'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Field checklist, flags, fan size and a report to copy.'),
-    h('span', { class: 'status' }, status),
-  );
-}
-
-function floorPlanCard(doc: JobDoc): HTMLElement {
-  const room = doc.rooms[0];
-  const walls = room ? roomWalls(doc, room.id) : [];
-  let status = 'Not started';
-  if (room && walls.length) {
-    const g = geometry(doc, room.id);
-    const ids = new Set(walls.map((w) => w.id));
-    const items = doc.items.filter((it) => ids.has(it.wallId) && it.type !== 'point').length;
-    status = g.closed
-      ? `${walls.length} walls · ${(g.area / 144).toFixed(1)} sq ft · ${items} item${items === 1 ? '' : 's'}`
-      : `${walls.length} walls · room not closed yet`;
-  }
-  return h(
-    'a',
-    { class: 'card screen-card link-card', href: href({ name: 'plan', jobId: doc.job.id }) },
-    h('h3', {}, 'Floor plan'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Room, walls, doors, windows and fixtures.'),
-    h('span', { class: 'status' }, status),
-  );
-}
-
-function vanityCard(doc: JobDoc): HTMLElement {
-  const room = doc.rooms[0];
-  const walls = room ? roomWalls(doc, room.id) : [];
-  const withVanity = walls.filter((w) => doc.items.some((i) => i.wallId === w.id && i.type === 'vanity' && i.status !== 'remove'));
-  return h(
-    'div',
-    { class: 'card screen-card' },
-    h('h3', {}, 'Vanity wall'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Centerlines, mirror, lights, outlets, cabinet.'),
-    withVanity.length
-      ? h(
-          'div',
-          { class: 'row', style: 'margin-top:8px' },
-          withVanity.map((w) => h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId: doc.job.id, wallId: w.id }) }, `Wall ${w.number}`)),
-        )
-      : h('span', { class: 'status' }, walls.length ? 'Add a vanity in the floor plan' : 'Start the floor plan first'),
-  );
-}
-
-function tileCard(doc: JobDoc): HTMLElement {
-  const room = doc.rooms[0];
-  const walls = room ? roomWalls(doc, room.id) : [];
-  const wet = (w: Wall) => doc.items.some((i) => i.wallId === w.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'remove');
-  const tiled = walls.filter((w) => w.tileLayout || wet(w));
-  return h(
-    'div',
-    { class: 'card screen-card' },
-    h('h3', {}, 'Tile and niche'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Tile layout with no slivers, niche rough-in, framing, sheets A-1 and A-2.'),
-    tiled.length
-      ? h(
-          'div',
-          { class: 'row', style: 'margin-top:8px' },
-          tiled.map((w) => h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId: doc.job.id, wallId: w.id, tab: 'tile' }) }, `Wall ${w.number}`)),
-        )
-      : h('span', { class: 'status' }, walls.length ? 'Open any wall from the floor plan, or add a tub or shower' : 'Start the floor plan first'),
-  );
 }
 
 export async function renderJobHome(root: HTMLElement, jobId: string): Promise<void> {
@@ -246,46 +145,84 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   const bar = topbar(current.job.name, { back: href({ name: 'jobs' }), actions: [more] });
   bar.querySelector('h1')?.replaceWith(title);
 
+  // Job details live behind the Details button (owner, Nov 30).
+  const details = h(
+    'section',
+    { class: 'card stack', hidden: true },
+    h('div', { class: 'row' }, h('h2', {}, 'Job details'), h('span', { class: 'spacer' }), savedNote),
+    h(
+      'div',
+      { class: 'form-grid' },
+      textField('Job name', 'name', { autocomplete: 'off' }),
+      textField('Client', 'client', { autocomplete: 'off' }),
+      textField('Address', 'address', { autocomplete: 'street-address' }),
+      textField('Contractor', 'contractor', { autocomplete: 'organization' }),
+      textField('Date', 'date', { type: 'date' }),
+      h('label', { class: 'field' }, h('span', {}, 'Who it is for'), presetSelect),
+    ),
+    h('label', { class: 'field' }, h('span', {}, 'Notes'), notes),
+  );
+
+  /* Job Planning Progress: the steps in job order. Tile and takeoff fill in just after the page shows. */
+  const progressCount = h('span', { class: 'small muted' }, '');
+  const progressBar = h('div', { class: 'progress-fill' });
+  const stepsEl = h('div', { class: 'steps' });
+  const continueBtn = h('a', { class: 'btn primary continue', href: '#' }, 'Continue');
+  const detailsBtn = h(
+    'button',
+    {
+      class: 'btn',
+      type: 'button',
+      'aria-expanded': 'false',
+      onclick: () => {
+        details.hidden = !details.hidden;
+        detailsBtn.setAttribute('aria-expanded', String(!details.hidden));
+        detailsBtn.textContent = details.hidden ? 'Details' : 'Hide details';
+        if (!details.hidden) details.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      },
+    },
+    'Details',
+  );
+  const paintSteps = (steps: Step[]) => {
+    const real = steps.filter((x) => !x.soon);
+    const done = real.filter((x) => x.done).length;
+    progressCount.textContent = `${done} of ${real.length} done`;
+    progressBar.style.width = `${Math.round((done / real.length) * 100)}%`;
+    const next = nextStep(steps);
+    stepsEl.replaceChildren(
+      ...steps.map((st, i) => {
+        const mark = h('span', { class: 'step-mark', 'aria-hidden': 'true' }, st.done ? '' : String(i + 1));
+        if (st.done) mark.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+        const icon = h('span', { class: 'step-icon', 'aria-hidden': 'true' });
+        icon.innerHTML = namedIcon(st.icon);
+        const body = h('span', { class: 'step-body' }, h('b', {}, st.title), h('span', {}, st.status));
+        const cls = `step${st.done ? ' done' : ''}${st === next ? ' next' : ''}${st.soon ? ' soon' : ''}`;
+        return st.link ? h('a', { class: cls, href: st.link }, mark, body, icon) : h('div', { class: cls }, mark, body, icon);
+      }),
+    );
+    continueBtn.textContent = next ? `Continue: ${next.title}` : 'All steps done';
+    continueBtn.setAttribute('href', next?.link ?? '#');
+    continueBtn.classList.toggle('disabled', !next);
+  };
+  paintSteps(jobSteps(current, false));
+  setTimeout(() => paintSteps(jobSteps(current)), 0);
+
+  const line = roomLine(current);
   const main = h(
     'main',
-    { class: 'stack' },
-    summaryCard(current),
+    { class: 'stack job-home' },
+    line || current.job.client ? h('p', { class: 'small muted', style: 'margin:0' }, [line, current.job.client].filter(Boolean).join(' · ')) : null,
     h(
       'section',
       { class: 'card stack' },
-      h('div', { class: 'row' }, h('h2', {}, 'Job'), h('span', { class: 'spacer' }), savedNote),
-      h(
-        'div',
-        { class: 'form-grid' },
-        textField('Job name', 'name', { autocomplete: 'off' }),
-        textField('Client', 'client', { autocomplete: 'off' }),
-        textField('Address', 'address', { autocomplete: 'street-address' }),
-        textField('Contractor', 'contractor', { autocomplete: 'organization' }),
-        textField('Date', 'date', { type: 'date' }),
-        h('label', { class: 'field' }, h('span', {}, 'Who it is for'), presetSelect),
-      ),
-      h('label', { class: 'field' }, h('span', {}, 'Notes'), notes),
+      h('div', { class: 'row' }, h('h2', {}, 'Job Planning Progress'), h('span', { class: 'spacer' }), progressCount),
+      h('div', { class: 'progress' }, progressBar),
+      stepsEl,
     ),
-    h('h2', { style: 'margin-top:24px' }, 'Screens'),
-    h(
-      'div',
-      { class: 'screen-grid' },
-      surveyCard(current),
-      floorPlanCard(current),
-      vanityCard(current),
-      tileCard(current),
-      takeoffCard(current),
-      SCREENS.map((s) =>
-        h(
-          'div',
-          { class: 'card screen-card' },
-          h('h3', {}, s.title),
-          h('p', { class: 'small muted', style: 'margin:0' }, s.blurb),
-          h('span', { class: 'status' }, `Coming in milestone ${s.milestone}`),
-        ),
-      ),
-    ),
+    summaryCard(current),
+    details,
   );
+  const actions = h('div', { class: 'bottom-actions' }, continueBtn, detailsBtn);
 
-  root.replaceChildren(bar, main);
+  root.replaceChildren(bar, main, actions);
 }

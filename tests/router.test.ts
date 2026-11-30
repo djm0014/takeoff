@@ -7,6 +7,8 @@ describe('router', () => {
     expect(parseRoute('#/')).toEqual({ name: 'jobs' });
     expect(parseRoute('#/job/abc-123')).toEqual({ name: 'job', jobId: 'abc-123' });
     expect(parseRoute('#/job/abc/plan')).toEqual({ name: 'plan', jobId: 'abc' });
+    expect(parseRoute('#/job/abc/plan/demo')).toEqual({ name: 'plan', jobId: 'abc', view: 'demo' });
+    expect(href({ name: 'plan', jobId: 'abc', view: 'design' })).toBe('#/job/abc/plan/design');
     expect(parseRoute('#/job/abc/survey')).toEqual({ name: 'survey', jobId: 'abc' });
     expect(parseRoute('#/job/abc/takeoff')).toEqual({ name: 'takeoff', jobId: 'abc' });
     expect(parseRoute('#/job/abc/wall/w1')).toEqual({ name: 'wall', jobId: 'abc', wallId: 'w1' });

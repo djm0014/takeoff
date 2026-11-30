@@ -28,7 +28,7 @@ async function render(): Promise<void> {
       await renderJobHome(root, route.jobId);
       break;
     case 'plan':
-      await renderFloorPlan(root, route.jobId);
+      await renderFloorPlan(root, route.jobId, route.view);
       break;
     case 'survey':
       await renderSurvey(root, route.jobId);

@@ -168,7 +168,7 @@ function feetInches(label: string, value: number, onValue: (v: number) => void):
 
 /* ---------- the screen ---------- */
 
-export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise<void> {
+export async function renderFloorPlan(root: HTMLElement, jobId: string, startView?: PlanView): Promise<void> {
   const store = jobs();
   let loaded: JobDoc | null = null;
   try {
@@ -187,7 +187,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string): Promise
   const hadRoom = doc.rooms.length > 0;
   const room: Room = ensureRoom(doc);
 
-  let view: PlanView = 'existing';
+  let view: PlanView = startView ?? 'existing';
   let dragId: string | null = null;
   let lastWallId: string | null = null;
   /** What's being edited below the drawing, so the drawing can point it out. */

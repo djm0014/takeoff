@@ -25,6 +25,8 @@ describe('wall as found', () => {
     const { doc, room, w } = bath();
     const d = drawExisting(doc, w[1]!, room.ceilingHeight);
     expect(d.svg).toContain('℄ drain 75″');
+    // The drain's centerline runs from the floor to the drain only (18″ AFF), not up the wall.
+    expect((d.svg.match(/class="ex-cl"/g) ?? []).length).toBe(2);
     expect(d.svg).toContain('℄ mirror 75″');
     expect((d.svg.match(/class="ex-pt /g) ?? []).length).toBe(3);
     expect(d.svg).toContain('>18″<');
