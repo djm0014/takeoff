@@ -484,6 +484,30 @@ aside from ordering and punchlist."
   Job home is now also the first shortcut on every job screen. Owner is
   tracking where it's missed.
 
+## Pages for other people (Nov 30, 2026)
+
+Owner's answers about paper, texts and memory, and the plan they lead to, are in
+`docs/combined-app-plan.md` under "What sets it apart".
+
+- [ ] **Tools for tomorrow / next project**, shared with the crew. Owner: "we
+  rely on memory to communicate to others which tools we might need the next
+  day or for the next project then have to remember to text the group".
+- [ ] **Tile setter page**: layout, start lines, courses, niche, cuts. Owner:
+  "the tile setter usually has to figure things out himself after the framing
+  is done with little instruction".
+- [ ] **Crew page: what comes out, what stays, what's new** (Demo list +
+  changes list). Owner: "knowing what gets demoed and what is a new feature is
+  also usually verbally communicated".
+- [ ] **Client page, read-only**: milestones ("tub set") and punch items.
+  Owner: "a way to check in and be kept in the loop".
+- [ ] **What fits, for the client**: biggest vanity, toilet rough-in, mirror and
+  light fixture sizes, with a decide-by date. Owner: "so they can make a more
+  informed decision about what to buy and even possibly by what day".
+- [ ] Task list during the job (not only close-out).
+- [ ] Photo of a stud sketch kept on its wall.
+- Before accounts these go out as a page or PDF by text; after Milestone 8,
+  live read-only links.
+
 ## Voice entry (idea, Nov 30, 2026)
 
 Owner: "some contractors in my experience like to take voice notes. typing is
