@@ -982,3 +982,57 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-tag { fill: var(--ink); font-weight: 700; }
 .ex-svg .ex-h { fill: var(--ink-2); }
 .ex-svg .ex-cll { fill: var(--accent); font-weight: 600; }
+.ex-svg .ex-ln { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
+
+/* ---------- Job home: Job Planning Progress (UI pass, Nov 30) ---------- */
+.job-home { padding-bottom: 96px; }
+.progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+.steps { display: grid; gap: 8px; }
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.step-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  color: var(--ink-2);
+  font: 600 16px var(--font-head);
+}
+.step.done .step-mark { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.step.next { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.step.next .step-mark { border: 2px solid var(--accent); color: var(--accent); }
+.step.soon { opacity: 0.6; }
+.step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.step-body b { font-weight: 600; font-size: 17px; }
+.step-body span { font-size: 14px; color: var(--ink-2); }
+.step.next .step-body span { color: var(--ink); }
+.step-icon { flex: none; color: var(--ink-2); display: grid; }
+.step.next .step-icon { color: var(--accent); }
+.bottom-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.bottom-actions .continue { flex: 1; justify-content: center; }
+.bottom-actions .continue.disabled { pointer-events: none; opacity: 0.6; }

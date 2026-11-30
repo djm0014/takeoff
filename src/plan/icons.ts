@@ -1,7 +1,9 @@
 /**
- * Small line icons for the floor plan's cards (Nov 29, 2026): one per kind of
- * item, drawn like its plan symbol, seen from above. Stroke in currentColor so
- * they follow light and dark. 24 × 24.
+ * Small line icons (Nov 29–30, 2026): one per kind of item, plus the floor
+ * plan's views. Toilet, vanity, mirror and faucet are drawn in elevation from
+ * the owner's reference pictures (redrawn, not copied): toilet from the front,
+ * vanity with doors and legs and no bowl, mirror with a frame, a short faucet
+ * with low handles. Stroke in currentColor so they follow light and dark. 24 × 24.
  */
 import type { Item } from '../data/model';
 import { isPoint, pointInfo } from './points';
@@ -10,23 +12,41 @@ const S = (inner: string) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
 const ICONS: Record<string, string> = {
-  // Tank against the wall, bowl in front.
-  toilet: S('<rect x="6" y="2.5" width="12" height="5" rx="1"/><ellipse cx="12" cy="15" rx="5" ry="6.5"/>'),
+  // From the front: tank and its handle, seat, bowl, base.
+  toilet: S('<rect x="6" y="2.5" width="12" height="6" rx="1.2"/><path d="M8.5 5.5h2.5"/><rect x="5" y="9.5" width="14" height="2.3" rx="1"/><path d="M6 11.8c0 3.6 2.6 5.7 6 5.7s6-2.1 6-5.7"/><path d="M9.5 17.3v4h5v-4"/>'),
   // Tub with its rounded basin and drain.
   tub: S('<rect x="2.5" y="5" width="19" height="14" rx="1"/><rect x="4.5" y="7" width="15" height="10" rx="4"/><circle cx="7" cy="12" r="0.9"/>'),
   // Shower: square pan, crossed, drain in the middle.
   shower: S('<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 3l18 18M21 3L3 21"/><circle cx="12" cy="12" r="1.6"/>'),
-  // Vanity with an oval basin.
-  vanity: S('<rect x="2.5" y="5" width="19" height="14" rx="1"/><ellipse cx="12" cy="12.5" rx="5.5" ry="4"/>'),
+  // Vanity cabinet: two doors, pulls, legs (no bowl).
+  vanity: S('<path d="M3 6.5h18"/><rect x="4" y="6.5" width="16" height="11.5"/><path d="M12 6.5V18M10.3 10.5v2.2M13.7 10.5v2.2M6 18v3M18 18v3"/>'),
   // Door: leaf and its swing.
   door: S('<path d="M3 21h4M17 21h4M7 21V7"/><path d="M7 7a14 14 0 0 1 14 14"/>'),
   // Window in the wall.
   window: S('<rect x="2.5" y="8" width="19" height="8"/><path d="M2.5 12h19M12 8v8"/>'),
-  // Mirror, with a glint.
-  mirror: S('<rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M9 7l-2 2M12 7l-5 5"/>'),
+  // Mirror in a frame, with glints.
+  mirror: S('<rect x="4.5" y="2" width="15" height="20" rx="1.5"/><rect x="6.8" y="4.3" width="10.4" height="15.4"/><path d="M9 6.8l-1 1M14.5 9l-5.2 5.2M15.5 16.2l-1 1"/>'),
+  // A short faucet with low handles.
+  faucet: S('<path d="M12 18v-7.5a3 3 0 0 0-6 0v.5"/><path d="M4.5 14h4M15.5 14h4M6.5 14v2M17.5 14v2M4 18h16v2.5H4z"/>'),
+  // The job's steps: a survey clipboard, a tile grid, the takeoff list, a drawing sheet.
+  survey: S('<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M14.5 11h1.5M14.5 17h1.5"/>'),
+  tile: S('<rect x="3.5" y="3.5" width="17" height="17"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v5.7M14.8 3.5v5.7M6.4 9.2v5.6M12 9.2v5.6M17.6 9.2v5.6M9.2 14.8v5.7M14.8 14.8v5.7"/>'),
+  takeoff: S('<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  drawings: S('<path d="M5 2.5h10l4 4v15H5z"/><path d="M15 2.5v4h4M8 11h8v6H8zM8 14h3"/>'),
   // Medicine cabinet: two doors and pulls.
   'medicine-cabinet': S('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 12h0.01M14 12h0.01"/>'),
 };
+
+/** The floor plan's views (owner's references): framing a scene for Design, a wrecking ball for Demo, studs and blocking for Framing. */
+export const VIEW_ICONS: Record<'existing' | 'demo' | 'framing' | 'design', string> = {
+  existing: S('<rect x="4" y="4" width="16" height="16"/><path d="M8 4v6h8"/>'),
+  demo: S('<path d="M8 21h11a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4z"/><path d="M11 17v-4h5l2.5 2.5V17"/><path d="M11 13L5.5 4l1.8-.8L13 13"/><path d="M5.5 4v7"/><circle cx="5.5" cy="13.3" r="2.3"/>'),
+  framing: S('<path d="M3 4h18M3 6.5h18M3 20h18M5 6.5V20M10 6.5V20M14 6.5V20M19 6.5V20M5 12h5M10 14h4M14 12h5"/>'),
+  design: S('<path d="M12 4h7.5a1 1 0 0 1 1 1v7.5"/><path d="M16 4v5.5h4.5"/><path d="M12 20H4.5a1 1 0 0 1-1-1v-7.5"/><path d="M8 20v-5.5H3.5"/>'),
+};
+
+/** An icon by name, for screens that aren't about one item (the job home's steps). */
+export const namedIcon = (name: string): string => ICONS[name] ?? VIEW_ICONS[name as keyof typeof VIEW_ICONS] ?? S('<rect x="4" y="4" width="16" height="16" rx="2"/>');
 
 /** The icon for an item: its drawing, or for a plumbing or electrical point, its ring and letter. */
 export function itemIcon(it: Item): string {

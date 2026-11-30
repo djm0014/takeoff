@@ -346,6 +346,17 @@ aren't measured today, but are worth measuring to say what moves and by how much
   toilet, shower or vanity". Built as a single tap (owner agreed): tap a wall's
   number or an item's icon to point it out on the drawing and fold or open its
   card. Finish buttons kept. Icons drawn like the plan symbols.
+- [x] UI pass, part 1 (Nov 30): sketches at
+  https://claude.ai/artifact/BKgjbTmxpRTqXDPRnxUCso with the owner's comments.
+  Names: "Job Planning Progress"; "Existing Conditions" on that page only,
+  "Existing" everywhere else; "Tile Layout and Planning"; "Vanity Wall Layout";
+  "Drawings" (was Sheets). Icons from the owner's references, redrawn: wrecking
+  ball (Demo), studs and blocking (Framing), hands framing a scene (Design; the
+  pencil is for editing), toilet in elevation, vanity with doors and legs and no
+  bowl, mirror with a frame, short faucet with low handles. Job home is the step
+  checklist with Continue and Details. Light and dark both.
+- [ ] UI pass, part 2: floor plan with the view tabs at the bottom, the + add
+  grid, editing in a pull-up sheet.
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
   think about UI at some point").
 - [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't

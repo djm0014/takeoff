@@ -1,5 +1,5 @@
 /**
- * The wall screen's "As found" tab (existing → demo → design, step 4): the
+ * The wall screen's "Existing" tab (existing → demo → design, step 4): the
  * wall's existing elevation, the measurements that place its plumbing and
  * electrical (saved on the same items the floor plan uses, so each is entered
  * once), and the changes the design makes on this wall.
@@ -23,7 +23,7 @@ export function renderExistingTab(c: WallCtx): void {
   const svg = document.createElementNS(SVGNS, 'svg');
   svg.setAttribute('class', 'ex-svg');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Wall ${number} as found`);
+  svg.setAttribute('aria-label', `Wall ${number}, existing`);
   const changesEl = h('div', { class: 'stack' });
 
   const redraw = () => {
@@ -104,7 +104,7 @@ export function renderExistingTab(c: WallCtx): void {
     h(
       'section',
       { class: 'card stack' },
-      h('h2', {}, `Wall ${number} as found`),
+      h('h2', {}, `Wall ${number}, existing`),
       h('p', { class: 'small muted', style: 'margin:0' }, 'Facing the wall from inside the room. What comes out is dashed. Centerlines show where the drain, mirror and light box are now.'),
       h('div', { class: 'ex-wrap' }, svg),
     ),
@@ -115,7 +115,7 @@ export function renderExistingTab(c: WallCtx): void {
       h(
         'p',
         { class: 'small muted', style: 'margin:0' },
-        'Heights and centerlines as found. They’re the same numbers the floor plan uses, so each is entered once. ',
+        'Heights and centerlines as they are now. They’re the same numbers the floor plan uses, so each is entered once. ',
         h('a', { href: href({ name: 'plan', jobId }) }, 'Add or move items in the floor plan'),
         '.',
       ),
