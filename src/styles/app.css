@@ -1094,12 +1094,13 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
   position: fixed;
   left: 0;
   right: 0;
-  bottom: max(var(--kb, 0px), calc(var(--nav-h) + env(safe-area-inset-bottom)));
-  z-index: 30;
-  max-height: min(48vh, calc(100vh - var(--kb, 0px) - 120px));
+  /* At the very bottom, over the view tabs (owner, Nov 30: edit the same as add); on top of the pad while typing. */
+  bottom: var(--kb, 0px);
+  z-index: 35;
+  max-height: min(42vh, calc(100vh - var(--kb, 0px) - 120px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px var(--gutter) 16px;
+  padding: 6px var(--gutter) calc(12px + env(safe-area-inset-bottom));
   background: var(--surface);
   border-top: 1px solid var(--line);
   border-radius: 18px 18px 0 0;
@@ -1159,12 +1160,7 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
 .show-drawing { display: none; width: 100%; }
 .pinned[data-size='hidden'] .show-drawing { display: flex; justify-content: center; }
 /* The add grid (owner, Nov 30): smaller, at the very bottom, over the view tabs. */
-.edit-sheet.adding {
-  bottom: 0;
-  z-index: 35;
-  max-height: min(40vh, 340px);
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
-}
+.edit-sheet.adding { max-height: min(40vh, 340px); }
 .edit-sheet.adding .sheet-grab { margin: 2px auto 4px; }
 .edit-sheet.adding .sheet-head { padding: 0 0 4px; }
 .edit-sheet.adding .sheet-head h2 { font-size: 20px; }

@@ -374,6 +374,9 @@ aren't measured today, but are worth measuring to say what moves and by how much
   home page" (a house button on the wall screen's top bar goes to the job home);
   "the window should be smaller and go to the bottom of the screen so that the
   plan can be viewed in full" (the + add grid is compact, at the very bottom).
+- [x] Editing sheet like the add grid (Nov 30): "the screenshot here shows what
+  it looks like when editing an existing item. I think they should behave the
+  same way". The edit sheet sits at the very bottom too, shorter, over the tabs.
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
   switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
