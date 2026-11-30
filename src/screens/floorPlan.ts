@@ -299,7 +299,22 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
-  const pinned = h('div', { class: 'pinned' }, planCard);
+  // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
+  const showBar = h(
+    'button',
+    {
+      class: 'btn show-drawing',
+      type: 'button',
+      onclick: () => {
+        size = 'half';
+        savePlanSize(size);
+        layoutPinned();
+        renderPlan();
+      },
+    },
+    'Show the drawing',
+  );
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard);
   /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
   const sheet = h('section', { class: 'edit-sheet', hidden: true, 'aria-label': 'Edit' });
   /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */

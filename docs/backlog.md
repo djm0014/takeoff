@@ -365,6 +365,10 @@ aren't measured today, but are worth measuring to say what moves and by how much
   view the build mode is building in". The view's icon and name, top left of
   the drawing, like the selected tab. Switching views still means leaving
   Build mode ("good for keeping things safe from accidental edits").
+- [x] Bug (Nov 30): "I rotated to landscape and decreased the size of the plan
+  until it hid. but now there is nothing to bring it back even after closing out
+  and restarting". The size button had moved onto the drawing (PR #36), so it
+  hid with it. A "Show the drawing" bar now takes the drawing's place when hidden.
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
   switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
