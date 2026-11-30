@@ -12,6 +12,7 @@
  */
 
 import type { Part } from '../parts/parts';
+import type { PunchItem } from '../parts/punch';
 
 export const SCHEMA_VERSION = 1;
 
@@ -168,6 +169,8 @@ export interface JobDoc {
   };
   /** Parts to order for this job (src/parts/parts.ts). The running list, not tied to a job, lives on the phone. */
   parts?: Part[];
+  /** The job's punch list (src/parts/punch.ts). */
+  punch?: PunchItem[];
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

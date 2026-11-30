@@ -11,7 +11,9 @@ import { autosave } from '../lib/autosave';
 import { downloadText, h, icon, ICONS, toast } from '../lib/dom';
 import { groupParts, listLine, markOrdered, newPart, searchUrl, shortDay, storeName, STORES, type Part, type When } from '../parts/parts';
 import { DAY_LETTERS, DEFAULT_REMINDER, daysLabel, loadReminder, reminderIcs, saveReminder, timeLabel, type Reminder } from '../parts/reminder';
+import { takeQuick } from '../parts/quick';
 import { loadRunning, saveRunning } from '../parts/running';
+import { quickBanner } from './shortcuts';
 import { href } from '../router';
 import { topbar } from './shell';
 
@@ -41,6 +43,12 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
     if (saver) saver.schedule();
     else if (!saveRunning(parts)) toast('Could not save the running list on this phone.', 'error');
   };
+
+  const q = takeQuick(running ? 'running' : 'parts', jobId);
+  if (q) {
+    parts.push(newPart(q.text, { when: q.when ?? 'today' }));
+    save();
+  }
 
   let openId: string | null = null;
   const sub = h('div', { class: 'parts-sub' });
@@ -360,6 +368,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
   const main = h(
     'main',
     { class: 'stack parts-main' },
+    q ? quickBanner(q) : null,
     h('div', { class: 'parts-sub-row' }, sub, running ? h('span', { class: 'small muted' }, 'Not tied to a job · quick thoughts') : null),
     listEl,
     jobsNote,
