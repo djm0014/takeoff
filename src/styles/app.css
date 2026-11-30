@@ -1137,3 +1137,21 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
 .sheet-body > [data-item-card] > .row:first-child > .item-icon,
 .sheet-body > [data-item-card] > .row:first-child > h3,
 .sheet-body > [data-item-card] > .row:first-child > h4 { display: none; }
+/* Build mode: which view it's building in, top left, like the selected tab. */
+.build-view { display: none; }
+.build-mode .build-view {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font: 600 15px var(--font-text);
+}

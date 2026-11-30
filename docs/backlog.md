@@ -360,6 +360,11 @@ aren't measured today, but are worth measuring to say what moves and by how much
   plumbing and electrical, onto a wall you pick); tapping a fixture, point or
   wall on the drawing pulls its fields up in a sheet (above the number pad while
   typing; Done folds its card in the list).
+- [x] Build mode shows its view (Nov 30): "when in build mode you can't know for
+  sure which view you are in... add at the top left in highlighted orange which
+  view the build mode is building in". The view's icon and name, top left of
+  the drawing, like the selected tab. Switching views still means leaving
+  Build mode ("good for keeping things safe from accidental edits").
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
   switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to

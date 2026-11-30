@@ -295,7 +295,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const tools = h('div', { class: 'plan-tools' }, buildSaved, dimsBtn, buildBtn, sizeBtn);
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const planCard = h('section', { class: 'card plan-card' }, svgWrap, tools, addBtn);
+  /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
+  const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
+  const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   const pinned = h('div', { class: 'pinned' }, planCard);
   /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
@@ -455,6 +457,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
     // Nothing is added in Demo (it marks what comes out) or Framing.
     addBtn.hidden = view === 'demo' || view === 'framing';
+    const names: Record<PlanView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing', design: 'Design' };
+    buildView.innerHTML = VIEW_ICONS[view];
+    buildView.append(names[view]);
+    buildView.setAttribute('aria-label', `Building in the ${names[view]} view`);
   }
 
   /* ----- the pull-up sheet ----- */
