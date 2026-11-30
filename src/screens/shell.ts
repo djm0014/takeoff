@@ -1,4 +1,5 @@
 import { h, icon, ICONS } from '../lib/dom';
+import { shortcutsButton } from './shortcuts';
 import { applyTheme, loadTheme, nextTheme, THEME_LABELS } from '../lib/theme';
 
 /** The top bar every screen shares. */
@@ -24,6 +25,7 @@ export function topbar(title: string, opts: { back?: string; home?: string; acti
     h('h1', {}, title),
     ...(opts.actions ?? []),
     opts.home ? h('a', { class: 'icon-btn', href: opts.home, 'aria-label': 'Job home', title: 'Job home' }, icon(ICONS.home)) : null,
+    shortcutsButton(),
     themeBtn,
   );
 }

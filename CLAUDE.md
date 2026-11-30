@@ -25,7 +25,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 ## Tech
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
-  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/plan[/existing|demo|framing|design]`,
+  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
@@ -73,7 +73,13 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   Amazon), `running.ts` (the running list, not tied to a job, kept in
   localStorage), `reminder.ts` (end-of-day reminder as a calendar .ics alert).
   A job's list is `JobDoc.parts`. Screen: `screens/partsScreen.ts`
-  (`#/job/:id/parts`, `#/parts` for the running list).
+  (`#/job/:id/parts`, `#/parts` for the running list). `punch.ts` (a job's
+  punch list, `JobDoc.punch`, screen `screens/punchScreen.ts`,
+  `#/job/:id/punch`). `quick.ts` hands an item typed in the shortcuts menu to
+  its list's screen, which adds it as it opens (so the screen you left saves
+  first and can't write over it).
+- `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
+  (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings". Icons in `src/plan/icons.ts`.

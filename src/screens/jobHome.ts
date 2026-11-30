@@ -13,6 +13,7 @@ import { openChecks, roomLine } from './jobSummary';
 import { jobSteps, nextStep, type Step } from './jobSteps';
 import { namedIcon } from '../plan/icons';
 import { groupParts, listLine } from '../parts/parts';
+import { groupPunch, punchLine } from '../parts/punch';
 
 /** The job at a glance: the room in one line, then every screen's open checks. Filled in just after the page shows (tile walls take a moment to check). */
 function summaryCard(doc: JobDoc): HTMLElement {
@@ -48,6 +49,17 @@ function partsCard(doc: JobDoc): HTMLElement {
     { class: `card parts-card${today ? ' hot' : ''}`, href: href({ name: 'parts', jobId: doc.job.id }) },
     h('span', { class: 'step-icon', 'aria-hidden': 'true' }, icon(ICONS.cart)),
     h('span', { class: 'step-body' }, h('b', {}, 'Parts to order'), h('span', {}, listLine(doc.parts ?? []))),
+    icon(ICONS.chevron),
+  );
+}
+
+/** The punch list: one line, blue when something is open. */
+function punchCard(doc: JobDoc): HTMLElement {
+  const open = groupPunch(doc.punch ?? []).open.length;
+  return h(
+    'a',
+    { class: `card parts-card punch-card${open ? ' hot' : ''}`, href: href({ name: 'punch', jobId: doc.job.id }) },
+    h('span', { class: 'step-body' }, h('b', {}, 'Punch list'), h('span', {}, punchLine(doc.punch ?? []))),
     icon(ICONS.chevron),
   );
 }
@@ -225,7 +237,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     'main',
     { class: 'stack job-home' },
     line || current.job.client ? h('p', { class: 'small muted', style: 'margin:0' }, [line, current.job.client].filter(Boolean).join(' · ')) : null,
-    partsCard(current),
+    h('div', { class: 'list-cards' }, partsCard(current), punchCard(current)),
     h(
       'section',
       { class: 'card stack' },

@@ -459,6 +459,31 @@ Sketches 7–10 on the UI canvas: "that looks excellent and reads cleanly."
 - [ ] A "pre programmed parts supplier" beyond the three stores: an editable
   search link.
 
+## Shortcuts and punch list (Nov 30, 2026)
+
+Owner: "a button somewhere, maybe near the dark mode icon that is a shortcut to
+a few options. maybe once tapped it can open a shortcut to the current job's
+order list and another list similar to the order list that is a punch list.
+sometimes those thoughts arise as I see something and need to record it.
+ideally this would be a list shared amongst everyone on the project. that
+could be a permissions thing later." "I'm sure it will grow to other items
+aside from ordering and punchlist."
+
+- [x] Shortcuts button (lightning bolt) beside the dark mode button on every
+  screen: Job home, Parts to order, Punch list, Running list, each with + to
+  jot it down right there (the list opens with it added, Go back returns).
+- [x] A punch list per job (blue): open / done, where on the job, "Order a
+  part for it". Parts and punch list cards side by side on the job home.
+- [ ] Punch list shared with everyone on the project, with permissions
+  (Milestone 8, accounts).
+- [ ] Punch list: a photo with each item; who it's for (trade); print or send.
+- [ ] More shortcuts as they come up (owner expects it to grow).
+- [ ] Home button (owner: "I see the home button on some screens but not
+  all"): only the wall screen has one, because its back arrow goes to the
+  floor plan; everywhere else in a job the back arrow goes to the job home.
+  Job home is now also the first shortcut on every job screen. Owner is
+  tracking where it's missed.
+
 ## Voice entry (idea, Nov 30, 2026)
 
 Owner: "some contractors in my experience like to take voice notes. typing is
