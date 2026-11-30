@@ -355,8 +355,13 @@ aren't measured today, but are worth measuring to say what moves and by how much
   pencil is for editing), toilet in elevation, vanity with doors and legs and no
   bowl, mirror with a frame, short faucet with low handles. Job home is the step
   checklist with Continue and Details. Light and dark both.
-- [ ] UI pass, part 2: floor plan with the view tabs at the bottom, the + add
-  grid, editing in a pull-up sheet.
+- [x] UI pass, part 2 (Nov 30): floor plan views in a bar at the bottom with the
+  owner's icons; a + on the drawing opens the add grid (fixtures, on the wall,
+  plumbing and electrical, onto a wall you pick); tapping a fixture, point or
+  wall on the drawing pulls its fields up in a sheet (above the number pad while
+  typing; Done folds its card in the list).
+- [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
+  switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
   think about UI at some point").
 - [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't

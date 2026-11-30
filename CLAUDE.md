@@ -98,8 +98,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   comes out; Demo: tap to mark what
   comes out, walls gut/remove, floor/ceiling, cap points; no dragging); build mode (hides job bar
   and tabs, manual exit); Dims toggle; pinned drawing (side by side in
-  landscape); tap selects (item or wall) and scrolls to its card without
-  opening the pad; cards fold to one line (Finish buttons, or tap the wall
+  landscape); views in a bar at the bottom; + on the drawing opens the add
+  grid; tap an item, point or wall to pull its fields up in a sheet (no pad); cards fold to one line (Finish buttons, or tap the wall
   number or item icon); tap-and-slide drags along the wall.
 - Number entry: the app's keypad (digits, eighths/16ths, ft, Next, nudges
   ±1″ ±1/8″) on touch screens; the phone keyboard stays down.
