@@ -19,7 +19,17 @@ Combine the four separate bathroom tools into one phone-first web app where ever
 
 ## What sets it apart (Nov 30, 2026)
 
-**Who it's for first.** Owner: "some carpenters in the field may need to use
+**Target user (decided Nov 30, 2026): the working owner** of a small
+remodeling outfit (bathrooms and kitchens, one to a few crews, still on the
+tools). Owner: "I am essentially testing this as a way for the working owner
+to get fast and reliable drawings and critical dimensions recorded and
+illustrated that will save time designing and time from carpenters with
+questions about a sketch on a dusty piece of plywood or no sketch at all."
+Second: their lead carpenters, who use what the owner set up, or fill in what
+the owner didn't. That's how this app started (below). Not aimed at: large
+GCs with office staff, single-trade subs, homeowners.
+
+**How it started.** Owner: "some carpenters in the field may need to use
 the app to print a page or solve a wall that the boss/owner may not have
 gotten around to. that was the premise and what motivated me to build
 something like this." The main user is a carpenter standing at the wall, who
