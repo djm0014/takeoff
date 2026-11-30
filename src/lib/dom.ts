@@ -61,6 +61,8 @@ export const ICONS = {
   theme: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   collapse: 'M4 12h16',
+  cart: 'M3 4h2.5l2.2 11h10.6l2-8H7M9.5 20h.01M17 20h.01',
+  chevron: 'M9 6l6 6-6 6',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 

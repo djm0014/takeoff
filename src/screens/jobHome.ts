@@ -6,12 +6,13 @@
 import { jobFileName, toJobFile } from '../data/jobfile';
 import { PRESET_LABELS, type Job, type JobDoc, type Preset } from '../data/model';
 import { jobs } from '../data/storage';
-import { downloadText, h, menuButton, toast } from '../lib/dom';
+import { downloadText, h, icon, ICONS, menuButton, toast } from '../lib/dom';
 import { go, href } from '../router';
 import { topbar } from './shell';
 import { openChecks, roomLine } from './jobSummary';
 import { jobSteps, nextStep, type Step } from './jobSteps';
 import { namedIcon } from '../plan/icons';
+import { groupParts, listLine } from '../parts/parts';
 
 /** The job at a glance: the room in one line, then every screen's open checks. Filled in just after the page shows (tile walls take a moment to check). */
 function summaryCard(doc: JobDoc): HTMLElement {
@@ -37,6 +38,18 @@ function summaryCard(doc: JobDoc): HTMLElement {
     );
   }, 0);
   return card;
+}
+
+/** Parts to order for this job: one line, orange when something has to be ordered today. */
+function partsCard(doc: JobDoc): HTMLElement {
+  const today = groupParts(doc.parts ?? []).today.length;
+  return h(
+    'a',
+    { class: `card parts-card${today ? ' hot' : ''}`, href: href({ name: 'parts', jobId: doc.job.id }) },
+    h('span', { class: 'step-icon', 'aria-hidden': 'true' }, icon(ICONS.cart)),
+    h('span', { class: 'step-body' }, h('b', {}, 'Parts to order'), h('span', {}, listLine(doc.parts ?? []))),
+    icon(ICONS.chevron),
+  );
 }
 
 export async function renderJobHome(root: HTMLElement, jobId: string): Promise<void> {
@@ -212,6 +225,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     'main',
     { class: 'stack job-home' },
     line || current.job.client ? h('p', { class: 'small muted', style: 'margin:0' }, [line, current.job.client].filter(Boolean).join(' · ')) : null,
+    partsCard(current),
     h(
       'section',
       { class: 'card stack' },

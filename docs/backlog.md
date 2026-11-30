@@ -427,6 +427,38 @@ aren't measured today, but are worth measuring to say what moves and by how much
   tab's sink centerlines, drain and supply heights and light boxes. Light boxes,
   outlets and switches the design doesn't touch stay (not "cap").
 
+## Parts to order (Nov 30, 2026)
+
+Owner: "building a supply or parts list in app during construction that can
+link to home depot or amazon or a pre programmed parts supplier so if I need to
+order something I can click the link and the words I typed or spoke would
+direct to the search bar". Stores: "for now, home depot, amazon and lowe's."
+Lists: "one list for each job. a running list is also a good idea for quick
+thoughts about what to order before one forgets. it should somehow
+differentiate itself from specific job lists." Reminders: "some things you
+can't forget to order at the end of the day and some things can wait."
+Sketches 7–10 on the UI canvas: "that looks excellent and reads cleanly."
+
+- [x] A job's parts list (orange) and a running list not tied to a job (yellow,
+  dashed, notepad icon, on the Jobs screen above the jobs). Order today / Can
+  wait / Ordered. Home Depot, Lowe's and Amazon buttons search the part's
+  words. Check off to Ordered ("Lowe's · Today", or Have it). Move a part
+  between a job and the running list. Quick add keeps going for several parts.
+- [x] End-of-day reminder as a repeating phone calendar alert (time, days).
+  The owner understands it goes off even when everything's ordered.
+- [ ] Reminder from the app itself that reads what's left to order, and text
+  or email (owner: "eventually with a full fledged app, the reminder can come
+  from the app itself with an accurate read on the materials left to order").
+  Needs the server (Milestone 8) or the App Store version.
+- [ ] The running list is kept on the phone (like prices), not in a job file:
+  export doesn't carry it. Moves to the server with sync (Milestone 8).
+- [ ] Takeoff → ordering list (owner: "that is mainly an estimating tool but
+  could very well become an ordering list. so we should keep that in mind").
+- [ ] Speak a part (hold to talk; see Voice entry). The mic in the add sheet
+  isn't there yet.
+- [ ] A "pre programmed parts supplier" beyond the three stores: an editable
+  search link.
+
 ## Voice entry (idea, Nov 30, 2026)
 
 Owner: "some contractors in my experience like to take voice notes. typing is

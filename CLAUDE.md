@@ -25,7 +25,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 ## Tech
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
-  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/plan[/existing|demo|framing|design]`,
+  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
@@ -68,6 +68,12 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   board, drywall, Kerdi, Ardex, prices from the record; framing left off on
   purpose), `prices.ts` (owner's prices, localStorage), `tile.ts` (tile, thinset, grout,
   niche parts; tile counted by `src/tile/count.ts`).
+- `src/parts/` — parts to order (owner, Nov 30): `parts.ts` (a part, Order
+  today / Can wait / Ordered, store search links for Home Depot, Lowe's,
+  Amazon), `running.ts` (the running list, not tied to a job, kept in
+  localStorage), `reminder.ts` (end-of-day reminder as a calendar .ics alert).
+  A job's list is `JobDoc.parts`. Screen: `screens/partsScreen.ts`
+  (`#/job/:id/parts`, `#/parts` for the running list).
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings". Icons in `src/plan/icons.ts`.

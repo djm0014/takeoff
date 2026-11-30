@@ -8,6 +8,8 @@ export type Route =
   | { name: 'plan'; jobId: string; view?: PlanTab }
   | { name: 'survey'; jobId: string }
   | { name: 'takeoff'; jobId: string }
+  /** Parts to order: a job's list, or with no job the running list. */
+  | { name: 'parts'; jobId?: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   | { name: 'notFound' };
 
@@ -19,6 +21,7 @@ export type WallTab = 'existing' | 'vanity' | 'tile';
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'jobs' };
+  if (/^\/parts\/?$/.test(path)) return { name: 'parts' };
   const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|vanity|tile))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
@@ -27,8 +30,8 @@ export function parseRoute(hash: string): Route {
   }
   const pv = /^\/job\/([^/]+)\/plan\/(existing|demo|framing|design)\/?$/.exec(path);
   if (pv) return { name: 'plan', jobId: decodeURIComponent(pv[1]!), view: pv[2] as PlanTab };
-  const m = /^\/job\/([^/]+)(?:\/(plan|survey|takeoff))?\/?$/.exec(path);
-  if (m) return { name: (m[2] as 'plan' | 'survey' | 'takeoff' | undefined) ?? 'job', jobId: decodeURIComponent(m[1]!) };
+  const m = /^\/job\/([^/]+)(?:\/(plan|survey|takeoff|parts))?\/?$/.exec(path);
+  if (m) return { name: (m[2] as 'plan' | 'survey' | 'takeoff' | 'parts' | undefined) ?? 'job', jobId: decodeURIComponent(m[1]!) };
   return { name: 'notFound' };
 }
 
@@ -44,6 +47,8 @@ export function href(route: Route): string {
       return `#/job/${encodeURIComponent(route.jobId)}/survey`;
     case 'takeoff':
       return `#/job/${encodeURIComponent(route.jobId)}/takeoff`;
+    case 'parts':
+      return route.jobId ? `#/job/${encodeURIComponent(route.jobId)}/parts` : '#/parts';
     case 'wall':
       return `#/job/${encodeURIComponent(route.jobId)}/wall/${encodeURIComponent(route.wallId)}${route.tab ? '/' + route.tab : ''}`;
     default:
