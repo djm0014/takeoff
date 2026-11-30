@@ -427,6 +427,31 @@ aren't measured today, but are worth measuring to say what moves and by how much
   tab's sink centerlines, drain and supply heights and light boxes. Light boxes,
   outlets and switches the design doesn't touch stay (not "cap").
 
+## Voice entry (idea, Nov 30, 2026)
+
+Owner: "some contractors in my experience like to take voice notes. typing is
+cumbersome at times because of gloves etc. what do you think about having a
+voice mode that can be activated that will guide a user through the questions
+or walking a wall that will show instructions on screen and what the microphone
+picked up in text for as confirmation? it would be a way to measure and input
+maybe the basic data points without typing." Answers: **hold to talk**; nobody
+they know uses a Bluetooth laser measure, "compatibility in the future would be
+nice."
+
+- [ ] 1. Voice notes: a mic button on a wall, fixture or the job records an
+  audio note kept with the job (works in Safari, offline).
+- [ ] 2. Try-out: hold-to-talk entry for wall lengths only, with a reader for
+  how measurements are said ("five-four and a half", "sixty-three and a
+  quarter", "eight foot two", "five-eighths shy of sixty"), tested like the inch
+  reader. Find out whether speech recognition works on the owner's iPhone, in
+  the home-screen app and with poor signal (Safari's is Apple's server-side
+  recognizer; flaky in home-screen apps).
+- [ ] 3. If it works: the guided walk-through (big prompt, what was heard, what
+  it was taken as, "next / redo / back / right / left / done"; prompts read
+  aloud as an option), then fixtures and ceiling height.
+- [ ] 4. With the App Store version (Capacitor): on-device speech that works
+  offline, and Bluetooth laser measures (Bosch, Leica) filling the field.
+
 ## Checks
 
 - [ ] **Override a check by hand** (Nov 29, 2026): "we'll need a way to
