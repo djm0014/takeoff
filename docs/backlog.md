@@ -489,6 +489,16 @@ aside from ordering and punchlist."
 Owner's answers about paper, texts and memory, and the plan they lead to, are in
 `docs/combined-app-plan.md` under "What sets it apart".
 
+- [ ] **Carpenter in the field first** (owner, Nov 30: "some carpenters in the
+  field may need to use the app to print a page or solve a wall that the
+  boss/owner may not have gotten around to"):
+  - "Just this wall": start from one wall's width (and tub, vanity or niche)
+    without walking the room. Today a wall has to be added in the floor plan
+    first; the room doesn't have to be closed.
+  - Print or share from the phone: a Print button on each sheet and page.
+    Today the tile sheets only download.
+  - Later, with accounts: crew can solve and print; prices and labor costs can
+    be hidden from crew; the owner sees what was changed in the field.
 - [ ] **Tools for tomorrow / next project**, shared with the crew. Owner: "we
   rely on memory to communicate to others which tools we might need the next
   day or for the next project then have to remember to text the group".

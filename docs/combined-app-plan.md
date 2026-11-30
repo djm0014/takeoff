@@ -19,13 +19,31 @@ Combine the four separate bathroom tools into one phone-first web app where ever
 
 ## What sets it apart (Nov 30, 2026)
 
+**Who it's for first.** Owner: "some carpenters in the field may need to use
+the app to print a page or solve a wall that the boss/owner may not have
+gotten around to. that was the premise and what motivated me to build
+something like this." The main user is a carpenter standing at the wall, who
+may not have been at the walkthrough and wasn't trained on the app. So:
+
+- A wall can be solved on its own, without the whole room walked or the job's
+  steps done first. The owner's work, when it's there, fills in the rest.
+- Every screen explains itself in trade words and starts from sensible
+  defaults. Nothing needs setting up by the boss first.
+- What it solves can be printed or sent from the phone, on the spot.
+- When the owner opens the job later, they can see what was solved in the
+  field and change it (who changed what comes with accounts, Milestone 8).
+
+The pages for other people below are the same pages the carpenter prints for
+himself.
+
 The owner's crew uses Contractor Foreman for clocking in and out and, a little,
 for labor from the estimate. Everything else in it goes unused. All-in-one
 apps ask for typing up front, know nothing about the trade, are built for the
 office first, and pay off only after setup. This app goes the other way.
 
-**The test for any new feature.** It has to do one of these, on the job,
-that day:
+**The test for any new feature.** Can a carpenter who wasn't at the
+walkthrough use it at the wall, with no help? And does it do one of these, on
+the job, that day:
 
 - save time on the job,
 - replace something written on paper or a stud,
