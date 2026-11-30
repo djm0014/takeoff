@@ -80,3 +80,19 @@ export function shortDay(iso: string, now = new Date()): string {
   if (days < 7) return d.toLocaleDateString('en-US', { weekday: 'short' });
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
+
+const dateLine = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+/**
+ * The list as a text message (owner, Nov 30, 2026): a dash for each part
+ * instead of a checkbox, Order today first. Ordered parts are left out.
+ */
+export function partsText(parts: Part[], title: string, now = new Date()): string {
+  const g = groupParts(parts);
+  const line = (p: Part) => `- ${p.text}${p.qty > 1 ? ` (×${p.qty})` : ''}${p.note ? ` - ${p.note}` : ''}`;
+  const out = [`${title} · ${dateLine(now)}`];
+  if (g.today.length) out.push('', 'ORDER TODAY', ...g.today.map(line));
+  if (g.later.length) out.push('', 'CAN WAIT', ...g.later.map(line));
+  if (!g.today.length && !g.later.length) out.push('', 'Nothing left to order.');
+  return out.join('\n');
+}

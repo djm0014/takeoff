@@ -7,6 +7,13 @@ scope and milestones.
 
 ## Status
 
+**Lists and shortcuts** (Nov 30, built, in field testing)
+
+- [x] Parts to order per job and a running list not tied to a job; Order today / Can wait / Ordered; Home Depot, Lowe's, Amazon search buttons; end-of-day reminder as a phone calendar alert
+- [x] Punch list per job
+- [x] Shortcuts button (bolt) on every screen: job home and the lists, with quick add
+- [x] Send a list as a text
+
 **Existing → demo → design** (plan in `docs/combined-app-plan.md`)
 
 - [x] Step 1: plumbing and electrical points recorded with each existing fixture (flange, drains, supplies, valve, spout, shower head), plus light box, outlets, switch, handheld on their own; they stay when a fixture comes out

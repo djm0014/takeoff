@@ -8,8 +8,8 @@
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { downloadText, h, icon, ICONS, toast } from '../lib/dom';
-import { groupParts, listLine, markOrdered, newPart, searchUrl, shortDay, storeName, STORES, type Part, type When } from '../parts/parts';
+import { downloadText, h, icon, ICONS, shareText, toast } from '../lib/dom';
+import { groupParts, listLine, partsText, markOrdered, newPart, searchUrl, shortDay, storeName, STORES, type Part, type When } from '../parts/parts';
 import { DAY_LETTERS, DEFAULT_REMINDER, daysLabel, loadReminder, reminderIcs, saveReminder, timeLabel, type Reminder } from '../parts/reminder';
 import { takeQuick } from '../parts/quick';
 import { loadRunning, saveRunning } from '../parts/running';
@@ -373,10 +373,12 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
     listEl,
     jobsNote,
   );
+  const sendTitle = running ? 'Running list' : `Parts to order · ${job!.job.name}`;
   const addBar = h(
     'div',
     { class: 'bottom-actions' },
     h('button', { class: 'btn primary continue', type: 'button', onclick: () => openAdd() }, icon(ICONS.plus), running ? 'Jot it down' : 'Add a part'),
+    h('button', { class: 'btn', type: 'button', onclick: () => void shareText(sendTitle, partsText(parts, sendTitle)) }, icon(ICONS.send), 'Send'),
   );
   const screen = h('div', { class: `parts-screen ${running ? 'running' : 'job-parts'}` }, bar, main, addBar, scrim, sheet);
   root.replaceChildren(screen);

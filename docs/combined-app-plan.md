@@ -17,6 +17,84 @@ Combine the four separate bathroom tools into one phone-first web app where ever
 
 **Guiding rule:** it stays a fast, accurate field tool that solves layout puzzles and produces working drawings. It is not a drafting program: no freeform drawing, and dragging only along a wall.
 
+## What sets it apart (Nov 30, 2026)
+
+**Target user (decided Nov 30, 2026): the working owner** of a small
+remodeling outfit (bathrooms and kitchens, one to a few crews, still on the
+tools). Owner: "I am essentially testing this as a way for the working owner
+to get fast and reliable drawings and critical dimensions recorded and
+illustrated that will save time designing and time from carpenters with
+questions about a sketch on a dusty piece of plywood or no sketch at all."
+Second: their lead carpenters, who use what the owner set up, or fill in what
+the owner didn't. That's how this app started (below). Not aimed at: large
+GCs with office staff, single-trade subs, homeowners.
+
+**How it started.** Owner: "some carpenters in the field may need to use
+the app to print a page or solve a wall that the boss/owner may not have
+gotten around to. that was the premise and what motivated me to build
+something like this." The main user is a carpenter standing at the wall, who
+may not have been at the walkthrough and wasn't trained on the app. So:
+
+- A wall can be solved on its own, without the whole room walked or the job's
+  steps done first. The owner's work, when it's there, fills in the rest.
+- Every screen explains itself in trade words and starts from sensible
+  defaults. Nothing needs setting up by the boss first.
+- What it solves can be printed or sent from the phone, on the spot.
+- When the owner opens the job later, they can see what was solved in the
+  field and change it (who changed what comes with accounts, Milestone 8).
+
+The pages for other people below are the same pages the carpenter prints for
+himself.
+
+The owner's crew uses Contractor Foreman for clocking in and out and, a little,
+for labor from the estimate. Everything else in it goes unused. All-in-one
+apps ask for typing up front, know nothing about the trade, are built for the
+office first, and pay off only after setup. This app goes the other way.
+
+**The test for any new feature.** Can a carpenter who wasn't at the
+walkthrough use it at the wall, with no help? And does it do one of these, on
+the job, that day:
+
+- save time on the job,
+- replace something written on paper or a stud,
+- replace something sent by text or kept in someone's head.
+
+If it only feeds a report, it doesn't belong here. Things Contractor Foreman
+already does fine (clock in/out, payroll, invoicing) stay there; later this app
+can hand them numbers (labor from the estimate, materials from the takeoff)
+instead of competing.
+
+**What it already does that others don't:**
+
+1. Does the trade work: tile layout, niche framing, vanity wall, rough-in
+   heights, sheet goods.
+2. Measure once: the walked room feeds the plan, tile walls, takeoff, the
+   rough-in changes and the parts list.
+3. Makes what you'd make anyway: rough-in changes for the plumber, the demo
+   list, material counts, parts to order, punch list.
+4. Built for the field: works with no signal, its own number pad, inches to
+   the 16th, positions from the left corner, heights AFF.
+
+**Where the crew still uses paper, texts or memory** (owner, Nov 30, 2026),
+and what answers it:
+
+| Today | Owner's words | Answer in the app |
+|---|---|---|
+| Sketches | "rarely on paper and usually on a stud" | The floor plan and wall elevations. Later: a photo of a stud sketch kept on the wall. |
+| Shopping lists | "shopping lists" | Parts to order (built). |
+| Task lists, close-out | "task lists, close out punch lists" | Punch list (built). Task list during the job: open. |
+| Calculations | "some dimension or material calculations" | Tile, vanity, takeoff (built). |
+| Tools for tomorrow | "we rely on memory to communicate to others which tools we might need the next day or for the next project then have to remember to text the group" | A tools list for tomorrow or the next job, shared with the crew. |
+| Tile setter handoff | "the tile setter usually has to figure things out himself after the framing is done with little instruction" | A tile setter page: layout, start lines, courses, niche, cuts, from the Tile tab. |
+| Demo vs new | "knowing what gets demoed and what is a new feature is also usually verbally communicated" | A crew page from the Demo list and the changes list: what comes out, what stays, what's new. |
+| Client in the loop | "a read-only view or page dedicated to punch list items that they can see happening or even bigger items like 'tub set' being completed" | A client page: progress milestones and punch items, read-only. |
+| Client buying fixtures | "the client could also read what the size vanity or toilet or mirror or even light fixture will actually fit so they can make a more informed decision about what to buy and even possibly by what day" | A "what fits" page for the client: biggest vanity, toilet rough-in, mirror and light sizes, each with a decide-by date. |
+
+**Pages for other people.** The handoff pages (tile setter, crew, client) are
+where this app earns its keep with people who don't open it themselves.
+Before accounts (Milestone 8), each can be a page or PDF sent by text. After,
+each becomes a live read-only link.
+
 ## What exists today
 
 Four separate single-file HTML tools, each published as a private Claude artifact, each with its own copy of the shared helpers and its own saved jobs.

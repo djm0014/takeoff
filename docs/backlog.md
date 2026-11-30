@@ -477,12 +477,55 @@ aside from ordering and punchlist."
 - [ ] Punch list shared with everyone on the project, with permissions
   (Milestone 8, accounts).
 - [ ] Punch list: a photo with each item; who it's for (trade); print or send.
+- [x] Send a list as a text (owner, Nov 30: "an export feature for the current
+  punch out list and materials to order that can be sent as a text message
+  ... a dash or something to distinguish the items"): Send on the parts list,
+  running list and punch list opens the phone's share sheet. A dash for each
+  item, Order today first; ordered parts and done punch items left out.
 - [ ] More shortcuts as they come up (owner expects it to grow).
 - [ ] Home button (owner: "I see the home button on some screens but not
   all"): only the wall screen has one, because its back arrow goes to the
   floor plan; everywhere else in a job the back arrow goes to the job home.
   Job home is now also the first shortcut on every job screen. Owner is
   tracking where it's missed.
+
+## Pages for other people (Nov 30, 2026)
+
+**A later project** (owner, Nov 30: "I want to put those 3 items as a later
+project"): Print or share on every sheet, the crew page (demo and new), and
+the tile setter page.
+
+Owner's answers about paper, texts and memory, and the plan they lead to, are in
+`docs/combined-app-plan.md` under "What sets it apart".
+
+- [ ] **Carpenter in the field first** (owner, Nov 30: "some carpenters in the
+  field may need to use the app to print a page or solve a wall that the
+  boss/owner may not have gotten around to"):
+  - "Just this wall": start from one wall's width (and tub, vanity or niche)
+    without walking the room. Today a wall has to be added in the floor plan
+    first; the room doesn't have to be closed.
+  - Print or share from the phone: a Print button on each sheet and page.
+    Today the tile sheets only download.
+  - Later, with accounts: crew can solve and print; prices and labor costs can
+    be hidden from crew; the owner sees what was changed in the field.
+- [ ] **Tools for tomorrow / next project**, shared with the crew. Owner: "we
+  rely on memory to communicate to others which tools we might need the next
+  day or for the next project then have to remember to text the group".
+- [ ] **Tile setter page**: layout, start lines, courses, niche, cuts. Owner:
+  "the tile setter usually has to figure things out himself after the framing
+  is done with little instruction".
+- [ ] **Crew page: what comes out, what stays, what's new** (Demo list +
+  changes list). Owner: "knowing what gets demoed and what is a new feature is
+  also usually verbally communicated".
+- [ ] **Client page, read-only**: milestones ("tub set") and punch items.
+  Owner: "a way to check in and be kept in the loop".
+- [ ] **What fits, for the client**: biggest vanity, toilet rough-in, mirror and
+  light fixture sizes, with a decide-by date. Owner: "so they can make a more
+  informed decision about what to buy and even possibly by what day".
+- [ ] Task list during the job (not only close-out).
+- [ ] Photo of a stud sketch kept on its wall.
+- Before accounts these go out as a page or PDF by text; after Milestone 8,
+  live read-only links.
 
 ## Voice entry (idea, Nov 30, 2026)
 

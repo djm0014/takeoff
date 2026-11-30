@@ -63,6 +63,7 @@ export const ICONS = {
   collapse: 'M4 12h16',
   cart: 'M3 4h2.5l2.2 11h10.6l2-8H7M9.5 20h.01M17 20h.01',
   chevron: 'M9 6l6 6-6 6',
+  send: 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 
@@ -144,4 +145,26 @@ export function pickTextFile(accept = '.json,application/json'): Promise<string 
     input.addEventListener('cancel', () => resolve(null));
     input.click();
   });
+}
+
+/**
+ * Send text from the phone: the share sheet (Messages, Mail, …) where there is
+ * one, otherwise copied for pasting. Call it from the tap itself (iPhone Safari
+ * only opens the share sheet from a tap).
+ */
+export async function shareText(title: string, text: string): Promise<void> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return;
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(`${title} copied. Paste it into a text.`);
+  } catch {
+    toast('Could not copy on this phone.', 'error');
+  }
 }

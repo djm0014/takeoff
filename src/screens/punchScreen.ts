@@ -6,9 +6,9 @@
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { h, icon, ICONS, toast } from '../lib/dom';
+import { h, icon, ICONS, shareText, toast } from '../lib/dom';
 import { newPart, shortDay } from '../parts/parts';
-import { groupPunch, newPunch, punchLine, type PunchItem } from '../parts/punch';
+import { groupPunch, newPunch, punchLine, punchText, type PunchItem } from '../parts/punch';
 import { takeQuick } from '../parts/quick';
 import { href } from '../router';
 import { quickBanner } from './shortcuts';
@@ -161,7 +161,13 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
 
   const bar = topbar(`Punch list · ${job.job.name}`, { back: href({ name: 'job', jobId }) });
   const main = h('main', { class: 'stack parts-main' }, q ? quickBanner(q) : null, h('div', { class: 'parts-sub-row' }, sub, h('span', { class: 'small muted' }, 'Just on this phone for now')), listEl);
-  const addBar = h('div', { class: 'bottom-actions' }, h('button', { class: 'btn primary continue', type: 'button', onclick: () => openAdd() }, icon(ICONS.plus), 'Add to punch list'));
+  const sendTitle = `Punch list · ${job.job.name}`;
+  const addBar = h(
+    'div',
+    { class: 'bottom-actions' },
+    h('button', { class: 'btn primary continue', type: 'button', onclick: () => openAdd() }, icon(ICONS.plus), 'Add to punch list'),
+    h('button', { class: 'btn', type: 'button', onclick: () => void shareText(sendTitle, punchText(items, sendTitle)) }, icon(ICONS.send), 'Send'),
+  );
   root.replaceChildren(h('div', { class: 'parts-screen punch' }, bar, main, addBar, scrim, sheet));
   paint();
 }
