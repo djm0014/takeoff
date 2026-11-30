@@ -537,6 +537,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     if (!body) return closeSheet();
     sheet.hidden = false;
+    // The add grid is short and sits at the very bottom, over the view tabs, so the plan stays in sight.
+    sheet.classList.toggle('adding', sheetFor === 'add');
     document.documentElement.classList.add('sheet-open');
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),

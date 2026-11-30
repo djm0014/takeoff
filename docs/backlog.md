@@ -369,6 +369,11 @@ aren't measured today, but are worth measuring to say what moves and by how much
   until it hid. but now there is nothing to bring it back even after closing out
   and restarting". The size button had moved onto the drawing (PR #36), so it
   hid with it. A "Show the drawing" bar now takes the drawing's place when hidden.
+- [x] UI notes (Nov 30): "I think we need a way to get back to the main screen
+  in a single tap... I don't always need to go to the plan before going to the
+  home page" (a house button on the wall screen's top bar goes to the job home);
+  "the window should be smaller and go to the bottom of the screen so that the
+  plan can be viewed in full" (the + add grid is compact, at the very bottom).
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
   switch, elevation first) and the takeoff (total bar).
 - [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to

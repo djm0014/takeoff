@@ -62,7 +62,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
 
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
   const saver = autosave(store, () => doc, (t) => (savedNote.textContent = t));
-  const bar = topbar(`Wall ${number}`, { back: href({ name: 'plan', jobId }), actions: [savedNote] });
+  const bar = topbar(`Wall ${number}`, { back: href({ name: 'plan', jobId }), home: href({ name: 'job', jobId }), actions: [savedNote] });
   const tabs = h(
     'nav',
     { class: 'tabs wall-tabs', 'aria-label': 'Wall' },
