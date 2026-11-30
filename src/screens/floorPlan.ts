@@ -7,8 +7,8 @@
  * record, so the wall screens see the same walls and items.
  */
 import { demoList, demoText } from '../plan/demo';
+import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
-import { itemIcon } from '../plan/icons';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
@@ -24,7 +24,6 @@ import {
   CHOICE_FIELDS,
   ITEM_NAMES,
   NUMBER_FIELDS,
-  PLAN_ITEM_TYPES,
   doorSize,
   isFixture,
   isPlanItem,
@@ -217,6 +216,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const fold = (id: string) => {
     folded.add(id);
     saveFold();
+    // Finished in the pull-up sheet: the sheet goes down too.
+    if (sheetFor === id || sheetFor === 'wall:' + id) closeSheet();
     if (focusItemId === id) focusItemId = null;
     renderRoom();
     renderItems();
@@ -278,7 +279,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const geom = (): RoomGeom => geometry(doc, room.id);
 
   /* ----- layout ----- */
-  const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Plan view' });
+  // The views, at the bottom where a thumb reaches (UI pass, Nov 30).
+  const tabs = h('nav', { class: 'plan-nav', 'aria-label': 'Plan view' });
   const svgWrap = h('div', { class: 'plan-svg' });
   const hint = h('p', { class: 'note' });
   const checksList = h('ul', { class: 'checks' });
@@ -290,10 +292,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, 'Dims');
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
-  const tools = h('div', { class: 'plan-tools' }, buildSaved, dimsBtn, buildBtn);
-  const planCard = h('section', { class: 'card plan-card' }, svgWrap, tools);
+  const tools = h('div', { class: 'plan-tools' }, buildSaved, dimsBtn, buildBtn, sizeBtn);
+  const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
+  addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const planCard = h('section', { class: 'card plan-card' }, svgWrap, tools, addBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs, sizeBtn), planCard);
+  const pinned = h('div', { class: 'pinned' }, planCard);
+  /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
+  const sheet = h('section', { class: 'edit-sheet', hidden: true, 'aria-label': 'Edit' });
+  /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */
+  let sheetFor: string | null = null;
   // Fields, checks and schedules: under the drawing in portrait, beside it in landscape.
   const side = h(
     'div',
@@ -307,7 +315,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
   const bar = topbar(doc.job.name, { back: href({ name: 'job', jobId }), actions: [savedNote] });
-  root.replaceChildren(bar, main);
+  root.replaceChildren(bar, main, sheet, tabs);
+
 
   /** Keep fields that get focus from scrolling up under the pinned drawing. */
   function layoutPinned() {
@@ -375,6 +384,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   window.visualViewport?.addEventListener('resize', layoutPinned);
   const offKeypad = onKeypadChange(() => {
     layoutPinned();
+    // Keep the sheet above the number pad while typing in it.
+    sheet.style.setProperty('--kb', `${keypadHeight()}px`);
     // Keep the field being typed in visible between the drawing and the pad.
     const a = document.activeElement;
     if (a instanceof HTMLElement && keypadHeight()) a.scrollIntoView({ block: 'nearest' });
@@ -420,23 +431,166 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           ['framing', 'Framing'],
           ['design', 'Design'],
         ] as [PlanView, string][]
-      ).map(([v, label]) =>
-        h(
+      ).map(([v, label]) => {
+        const b = h(
           'button',
           {
             type: 'button',
-            role: 'tab',
-            'aria-selected': String(v === view),
+            'aria-current': v === view ? 'page' : null,
             onclick: () => {
               view = v;
+              closeSheet();
               renderPlan();
               renderTabs();
               renderItems();
             },
           },
           label,
+        );
+        const ic = h('span', { 'aria-hidden': 'true' });
+        ic.innerHTML = VIEW_ICONS[v];
+        b.prepend(ic);
+        return b;
+      }),
+    );
+    // Nothing is added in Demo (it marks what comes out) or Framing.
+    addBtn.hidden = view === 'demo' || view === 'framing';
+  }
+
+  /* ----- the pull-up sheet ----- */
+  function openSheet(id: string) {
+    // The number pad would cover the sheet: put it away; tap a field to change a number.
+    const a = document.activeElement;
+    if (a instanceof HTMLInputElement && a.hasAttribute('data-keypad')) a.blur();
+    sheetFor = id;
+    renderSheet();
+  }
+  function openAdd() {
+    sheetFor = 'add';
+    renderSheet();
+  }
+  function closeSheet() {
+    sheetFor = null;
+    sheet.hidden = true;
+    sheet.replaceChildren();
+    document.documentElement.classList.remove('sheet-open');
+  }
+  /** Done: close the sheet and fold its card in the list (like its Finish button). */
+  function sheetDone() {
+    if (sheetFor && sheetFor !== 'add') {
+      folded.add(sheetFor.replace(/^wall:/, ''));
+      saveFold();
+    }
+    closeSheet();
+    renderRoom();
+    renderItems();
+    renderPlan();
+  }
+  function renderSheet() {
+    if (!sheetFor) return closeSheet();
+    const ws = walls();
+    let body: HTMLElement | null = null;
+    let title = '';
+    let iconSvg = '';
+    if (sheetFor === 'add') {
+      body = addGrid(ws);
+      title = 'Add';
+    } else if (sheetFor.startsWith('wall:')) {
+      const id = sheetFor.slice(5);
+      const i = ws.findIndex((w) => w.id === id);
+      if (i >= 0) {
+        body = wallRow(ws[i]!, i === ws.length - 1, geom().closed, true);
+        title = `Wall ${ws[i]!.number}`;
+      }
+    } else {
+      const it = doc.items.find((x) => x.id === sheetFor);
+      if (it && isPoint(it)) {
+        body = pointCard(it, ws, true);
+        title = pointName(it);
+        iconSvg = itemIcon(it);
+      } else if (it && isPlanItem(it)) {
+        body = openItemCard(it as Item & { type: PlanItemType }, ws);
+        title = ITEM_NAMES[(it as Item & { type: PlanItemType }).type];
+        iconSvg = itemIcon(it);
+      }
+    }
+    if (!body) return closeSheet();
+    sheet.hidden = false;
+    document.documentElement.classList.add('sheet-open');
+    sheet.replaceChildren(
+      h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
+      h(
+        'div',
+        { class: 'sheet-head' },
+        ...(iconSvg ? [Object.assign(h('span', { class: 'sheet-icon', 'aria-hidden': 'true' }), { innerHTML: iconSvg })] : []),
+        h('h2', {}, title),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => (sheetFor === 'add' ? closeSheet() : sheetDone()) }, sheetFor === 'add' ? 'Close' : 'Done'),
+      ),
+      h('div', { class: 'sheet-body' }, body),
+    );
+  }
+
+  /** The add grid: every kind of thing, by its icon, onto the wall last worked on. */
+  function addGrid(ws: Wall[]): HTMLElement {
+    const ids = new Set(ws.map((w) => w.id));
+    const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]?.id;
+    if (!wallId) return h('p', { class: 'note' }, 'Enter the room first.');
+    const status = view === 'existing' ? 'existing' : 'new';
+    const tile = (label: string, svg: string, run: () => void) => {
+      const b = h('button', { class: 'add-tile', type: 'button', onclick: run }, label);
+      const ic = h('span', { 'aria-hidden': 'true' });
+      ic.innerHTML = svg;
+      b.prepend(ic);
+      return b;
+    };
+    const addItem = (t: PlanItemType) => () => {
+      const it = newPlanItem(t, wallId, status);
+      doc.items.push(it);
+      lastWallId = wallId;
+      changed(true);
+      openSheet(it.id);
+    };
+    const addPoint = (kind: PointKind) => () => {
+      const pt = placePoint(kind, wallId, status);
+      lastWallId = wallId;
+      changed(true);
+      openSheet(pt.id);
+    };
+    const group = (t: string, tiles: HTMLElement[]) => [h('h3', { class: 'add-group' }, t), h('div', { class: 'add-grid' }, tiles)];
+    const pointIcon = (k: PointKind) => itemIcon(newPoint(k, wallId, status, 0, 0));
+    return h(
+      'div',
+      { class: 'stack' },
+      h(
+        'div',
+        { class: 'field' },
+        h('span', {}, 'On wall'),
+        chips(
+          'Add to wall',
+          ws.map((w) => [w.id, String(w.number)] as [string, string]),
+          wallId,
+          (v) => {
+            lastWallId = v;
+            focusWallId = v;
+            renderSheet();
+            renderPlan();
+          },
         ),
       ),
+      ...group(
+        'Fixtures',
+        (['tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map((t) => tile(ITEM_NAMES[t], namedIcon(t), addItem(t))),
+      ),
+      ...group(
+        'On the wall',
+        (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
+      ),
+      ...group(
+        'Plumbing and electrical',
+        (['valve', 'head', 'handheld', 'light', 'outlet', 'switch'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
+      ),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'It goes on that wall at its middle: slide it into place on the drawing, or set its numbers.'),
     );
   }
 
@@ -654,8 +808,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return wrap;
   }
 
-  function wallRow(w: Wall, isLast: boolean, closed: boolean): HTMLElement {
-    if (folded.has(w.id)) {
+  function wallRow(w: Wall, isLast: boolean, closed: boolean, open = false): HTMLElement {
+    if (folded.has(w.id) && !open) {
       const turn = isLast && closed ? '' : w.turn === 90 ? ' · turn right' : w.turn === -90 ? ' · turn left' : ` · turn ${Math.abs(w.turn)}° ${w.turn > 0 ? 'right' : 'left'}`;
       return h(
         'div',
@@ -982,10 +1136,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   /* ----- plumbing and electrical points ----- */
-  function pointCard(pt: Item, ws: Wall[]): HTMLElement {
+  function pointCard(pt: Item, ws: Wall[], open = false): HTMLElement {
     const info = pointInfo(pt);
     const floor = info.place === 'floor';
-    if (folded.has(pt.id)) {
+    if (folded.has(pt.id) && !open) {
       const wall = `wall ${ws.find((w) => w.id === pt.wallId)?.number ?? '?'}`;
       return foldedCard(pt, info.name, `${wall} · ${formatInches(pt.position)} from left · ${floor ? formatInches(pt.depth) + ' out' : formatInches(pt.elevation ?? 0) + ' AFF'}`);
     }
@@ -1061,31 +1215,25 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function otherPointsCard(ws: Wall[], fixtureIds: Set<string>): HTMLElement {
     const ids = new Set(ws.map((w) => w.id));
     const list = doc.items.filter((i) => isPoint(i) && ids.has(i.wallId) && !(typeof i.props.of === 'string' && fixtureIds.has(i.props.of)) && !(view === 'design' && i.status === 'remove'));
-    const add = (kind: PointKind) => () => {
-      const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
-      const wall = ws.find((w) => w.id === wallId)!;
-      const status = view === 'existing' ? 'existing' : 'new';
-      // A handheld goes 6″ off the shower head's line, so its hose and mount clear the handle.
-      const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
-      const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
-      const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60 }[kind as 'light'] ?? 36;
-      const pt = newPoint(kind, wallId, status, at, height);
-      doc.items.push(pt);
-      focusItemId = pt.id;
-      changed(true);
-    };
     return h(
       'div',
       { class: 'subcard stack' },
       h('h3', {}, 'Other plumbing and electrical'),
-      h(
-        'div',
-        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
-        h('span', { class: 'small muted' }, 'Add:'),
-        (['light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => h('button', { class: 'btn small-btn', type: 'button', onclick: add(k) }, POINTS[k].name)),
-      ),
-      list.length ? list.map((pt) => pointCard(pt, ws)) : h('p', { class: 'small muted', style: 'margin:0' }, 'Added on the wall you last worked on, at its middle: set where it really is.'),
+      list.length ? list.map((pt) => pointCard(pt, ws)) : h('p', { class: 'small muted', style: 'margin:0' }, 'Light boxes, outlets, switches, a valve or shower head on their own: add them with the + on the drawing.'),
     );
+  }
+
+  /** Put a plumbing or electrical point on a wall, at its middle and its usual height. */
+  function placePoint(kind: PointKind, wallId: string, status: 'existing' | 'new'): Item {
+    const wall = walls().find((w) => w.id === wallId)!;
+    // A handheld goes 6″ off the shower head's line, so its hose and mount clear the handle.
+    const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
+    const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
+    const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60 }[kind as 'light'] ?? 36;
+    const pt = newPoint(kind, wallId, status, at, height);
+    doc.items.push(pt);
+    focusItemId = pt.id;
+    return pt;
   }
 
   /* ----- items ----- */
@@ -1301,27 +1449,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const list = view === 'design' ? all.filter((it) => it.status !== 'remove') : all;
     const hiddenOut = all.length - list.length;
     itemsBody.replaceChildren(
-      h(
-        'div',
-        { class: 'row' },
-        h('span', { class: 'small muted' }, 'Add:'),
-        PLAN_ITEM_TYPES.map((t) =>
-          h(
-            'button',
-            {
-              class: 'btn small-btn',
-              type: 'button',
-              onclick: () => {
-                const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]!.id;
-                const it = newPlanItem(t, wallId, view === 'existing' ? 'existing' : 'new');
-                doc.items.push(it);
-                changed(true);
-              },
-            },
-            ITEM_NAMES[t],
-          ),
-        ),
-      ),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Add doors, windows, fixtures and plumbing with the + on the drawing.'),
       ...(changesEl ? [changesEl] : []),
       ...(placePointsRow(list) ? [placePointsRow(list)!] : []),
       ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
@@ -1346,6 +1474,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderTabs();
     renderRoom();
     renderItems();
+    if (sheetFor && sheetFor !== 'add') renderSheet();
     renderPlan();
     layoutPinned();
   }
@@ -1364,22 +1493,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return toLocal(geom().walls[wallIndex]!, { x: p.x, y: p.y });
   };
   const itemWall = (it: Item) => walls().findIndex((w) => w.id === it.wallId);
-
-  /** Scroll to an item's fields and put the cursor in its first one. */
-  /**
-   * Show what was tapped: bring its card (or wall row) to the top of the fields, name first,
-   * without opening the number pad. Tap a field to change a number.
-   */
-  function showSelected(el: HTMLElement | null) {
-    const a = document.activeElement;
-    if (a instanceof HTMLInputElement && a.hasAttribute('data-keypad')) a.blur(); // the pad would cover the card
-    // A plumbing point's card sits in its fixture's folded list: unfold it first.
-    const fold = el?.closest('details');
-    if (fold && !fold.open) fold.open = true;
-    el?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-  const itemCardEl = (id: string) => itemsBody.querySelector<HTMLElement>(`[data-item-card="${id}"]`);
-  const wallRowEl = (id: string) => roomBody.querySelector<HTMLElement>(`[data-wall="${id}"]`);
 
   /** Outline the card or wall row of what's selected, so the fields show what's being edited. */
   function markSelected() {
@@ -1434,8 +1547,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     it.position = pos;
     // Keep the matching input in step.
     const field = NUMBER_FIELDS[it.type as PlanItemType]?.[0];
-    const input = itemsBody.querySelector<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${field?.key ?? 'position'}"]`);
-    if (input) input.value = inchText(field ? field.get(it) : it.position);
+    for (const input of document.querySelectorAll<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${field?.key ?? 'position'}"]`)) input.value = inchText(field ? field.get(it) : it.position);
     renderPlan();
   });
   let swallowUntil = 0;
@@ -1453,10 +1565,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // A tap: show the item's card, name first. Redraw after the browser's own click has gone by.
     swallowUntil = Date.now() + 400;
     if (it && view === 'demo') toggleDemo(it);
-    else if (it) {
-      unfold(it.id);
-      showSelected(itemCardEl(it.id));
-    }
+    else if (it) openSheet(it.id);
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
@@ -1473,8 +1582,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       setTimeout(() => renderPlan(), 0);
       return;
     }
-    unfold(t.id);
-    showSelected(wallRowEl(t.id));
+    openSheet('wall:' + t.id);
     setTimeout(() => renderPlan(), 0);
   });
   // The browser's click after a tap on the drawing must not land on a button that scrolled under the finger.

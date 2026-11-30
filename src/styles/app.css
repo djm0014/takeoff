@@ -1036,3 +1036,104 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 }
 .bottom-actions .continue { flex: 1; justify-content: center; }
 .bottom-actions .continue.disabled { pointer-events: none; opacity: 0.6; }
+
+/* ---------- Floor plan, UI pass 2 (Nov 30): views at the bottom, + add, pull-up sheet ---------- */
+:root { --nav-h: 68px; }
+main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+.plan-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.plan-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 13px var(--font-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.plan-nav button span { display: grid; }
+.plan-nav button[aria-current='page'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.build-mode .plan-nav { display: none; }
+.build-mode main.plan-main { padding-bottom: 24px; }
+
+.add-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  cursor: pointer;
+}
+.add-fab[hidden] { display: none; }
+
+.edit-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(var(--kb, 0px), calc(var(--nav-h) + env(safe-area-inset-bottom)));
+  z-index: 30;
+  max-height: min(48vh, calc(100vh - var(--kb, 0px) - 120px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px var(--gutter) 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 22%);
+}
+.edit-sheet[hidden] { display: none; }
+.sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 4px auto 8px; }
+.sheet-head { display: flex; align-items: center; gap: 10px; position: sticky; top: -6px; background: var(--surface); padding: 4px 0 8px; z-index: 1; }
+.sheet-head h2 { margin: 0; }
+.sheet-body > .subcard, .sheet-body > .wall-row { border: 0; padding: 0; background: transparent; }
+.add-group { margin: 6px 0 0; font: 600 13px var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.add-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.add-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 10px 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 500 13px var(--font-text);
+  text-align: center;
+  cursor: pointer;
+}
+.add-tile span { display: grid; }
+.add-tile svg { width: 30px; height: 30px; }
+@media (orientation: landscape) and (min-width: 600px) {
+  .edit-sheet { left: auto; width: min(460px, 48vw); right: 12px; border: 1px solid var(--line); }
+}
+.sheet-head .sheet-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); }
+/* The sheet's header names the item: the card's own icon and name are hidden inside it. */
+.sheet-body > [data-item-card] > .row:first-child > .item-icon,
+.sheet-body > [data-item-card] > .row:first-child > h3,
+.sheet-body > [data-item-card] > .row:first-child > h4 { display: none; }
