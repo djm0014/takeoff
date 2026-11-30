@@ -11,6 +11,8 @@
  * and alcoves are just more walls. See src/plan/geometry.ts.
  */
 
+import type { Part } from '../parts/parts';
+
 export const SCHEMA_VERSION = 1;
 
 export type Id = string;
@@ -164,6 +166,8 @@ export interface JobDoc {
     /** Square feet in a box of each tile size used ("3x12"). */
     boxes?: Record<string, number>;
   };
+  /** Parts to order for this job (src/parts/parts.ts). The running list, not tied to a job, lives on the phone. */
+  parts?: Part[];
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

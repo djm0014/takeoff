@@ -7,6 +7,7 @@ import { href, parseRoute } from './router';
 import { renderFloorPlan } from './screens/floorPlan';
 import { renderJobHome } from './screens/jobHome';
 import { renderJobs } from './screens/jobs';
+import { renderParts } from './screens/partsScreen';
 import { renderSurvey } from './screens/surveyScreen';
 import { renderTakeoff } from './screens/takeoffScreen';
 import { renderWallScreen } from './screens/wallScreen';
@@ -35,6 +36,9 @@ async function render(): Promise<void> {
       break;
     case 'takeoff':
       await renderTakeoff(root, route.jobId);
+      break;
+    case 'parts':
+      await renderParts(root, route.jobId);
       break;
     case 'wall':
       await renderWallScreen(root, route.jobId, route.wallId, route.tab);

@@ -3,7 +3,10 @@ import { fromJobFile, jobFileName, toJobFile, withFreshJobId } from '../data/job
 import { createJob, JobFormatError } from '../data/model';
 import { jobs, type JobSummary } from '../data/storage';
 import { downloadText, h, icon, ICONS, menuButton, pickTextFile, toast } from '../lib/dom';
-import { go } from '../router';
+import { listLine } from '../parts/parts';
+import { loadRunning } from '../parts/running';
+import { go, href } from '../router';
+import { NOTEPAD } from './partsScreen';
 import { topbar } from './shell';
 
 const LEGACY_TOOLS: [string, string][] = [
@@ -25,6 +28,17 @@ function formatUpdated(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** The running list (parts not tied to a job): yellow and dashed, above the jobs, so it doesn't read as a job. */
+function runningCard(): HTMLElement {
+  return h(
+    'a',
+    { class: 'running-card', href: href({ name: 'parts' }) },
+    icon(NOTEPAD),
+    h('span', { class: 'rc-body' }, h('b', {}, 'Running list'), h('span', {}, listLine(loadRunning()))),
+    icon(ICONS.plus),
+  );
 }
 
 export async function renderJobs(root: HTMLElement): Promise<void> {
@@ -140,6 +154,7 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
       h('button', { class: 'btn primary', type: 'button', onclick: newJob }, icon(ICONS.plus), 'New job'),
       h('button', { class: 'btn', type: 'button', onclick: importJob }, 'Import job file'),
     ),
+    runningCard(),
     listEl,
     h(
       'p',
