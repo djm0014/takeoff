@@ -530,7 +530,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         title = pointName(it);
         iconSvg = itemIcon(it);
       } else if (it && isPlanItem(it)) {
-        body = openItemCard(it as Item & { type: PlanItemType }, ws);
+        body = openItemCard(it as Item & { type: PlanItemType }, ws, true);
         title = ITEM_NAMES[(it as Item & { type: PlanItemType }).type];
         iconSvg = itemIcon(it);
       }
@@ -552,6 +552,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       h('div', { class: 'sheet-body' }, body),
     );
+    // The status and wall pickers ride in the sheet's header, next to the name, to save a line.
+    const pickers = body.querySelectorAll<HTMLSelectElement>(':scope > .card-head > .mini-select');
+    if (pickers.length) {
+      sheet.querySelector('.sheet-head .spacer')?.after(...pickers);
+      body.querySelector(':scope > .card-head')?.remove();
+    }
   }
 
   /** The add grid: every kind of thing, by its icon, onto the wall last worked on. */
@@ -1294,13 +1300,93 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
   }
 
-  function openItemCard(it: Item & { type: PlanItemType }, ws: Wall[]): HTMLElement {
-    const fields = NUMBER_FIELDS[it.type].map((f) =>
-      inchInput(f.label, f.get(it), (v) => {
-        f.set(it, v);
-        changed();
-      }, { 'data-item': it.id, 'data-field': f.key }),
-    );
+  /* ----- compact edit card (owner, Nov 30: "most inputs will be 2-4 digits. and a lot of times fixtures will be
+     tight against a wall. either left or right") ----- */
+
+  /** A small inch box for a 2-4 digit number; 0 shows as 0. Typing in it keeps the item's other boxes in step. */
+  function numBox(it: Item, key: string, label: string, get: () => number, set: (v: number) => void): HTMLElement {
+    const input = h('input', { type: 'text', autocomplete: 'off', value: formatInches(get(), { mark: false }), 'data-item': it.id, 'data-field': key, 'aria-label': label, ...keypadAttrs({ nudge: true }) });
+    input.addEventListener('input', () => {
+      const v = input.value.trim() === '' ? 0 : parseInches(input.value);
+      input.setAttribute('aria-invalid', String(v === null || v < 0));
+      if (v === null || v < 0) return;
+      set(v);
+      syncBoxes(it, input);
+      changed();
+    });
+    return h('label', { class: 'field num-box' }, h('span', {}, label), input);
+  }
+
+  /** The number boxes an item shows, by key, so one edit can update the others (From left ↔ From right). */
+  const boxGetters = new Map<string, Map<string, () => number>>();
+  function syncBoxes(it: Item, except?: HTMLInputElement) {
+    const gets = boxGetters.get(it.id);
+    if (!gets) return;
+    for (const input of document.querySelectorAll<HTMLInputElement>(`input[data-item="${it.id}"]`)) {
+      if (input === except) continue;
+      const g = gets.get(input.dataset.field ?? '');
+      if (g) input.value = formatInches(g(), { mark: false });
+    }
+    paintSnaps(it);
+  }
+
+  const wallLen = (it: Item) => walls().find((w) => w.id === it.wallId)?.length ?? 0;
+  /** Where along the wall an item is measured: its left edge, or its centerline (toilet, mirror, medicine cabinet). */
+  const byCenter = (it: Item) => NUMBER_FIELDS[it.type as PlanItemType]?.[0]?.key === 'center';
+  /** Snaps: tight to the left wall, centered, tight to the right wall. A toilet's centerline goes 15″ off the side wall. */
+  const TOILET_SIDE = 15;
+  function snapTo(it: Item, where: 'left' | 'center' | 'right') {
+    const L = wallLen(it);
+    if (it.type === 'toilet') {
+      const c = where === 'left' ? TOILET_SIDE : where === 'right' ? L - TOILET_SIDE : L / 2;
+      it.position = c - it.width / 2;
+    } else it.position = where === 'left' ? 0 : where === 'right' ? L - it.width : (L - it.width) / 2;
+    it.position = Math.round(it.position * 16) / 16;
+    syncBoxes(it);
+    changed();
+  }
+  function snapNow(it: Item): 'left' | 'center' | 'right' | null {
+    const L = wallLen(it);
+    const near = (a: number, b: number) => Math.abs(a - b) < 1 / 32;
+    if (it.type === 'toilet') {
+      const c = it.position + it.width / 2;
+      return near(c, TOILET_SIDE) ? 'left' : near(c, L - TOILET_SIDE) ? 'right' : near(c, L / 2) ? 'center' : null;
+    }
+    return near(it.position, 0) ? 'left' : near(it.position + it.width, L) ? 'right' : near(it.position, (L - it.width) / 2) ? 'center' : null;
+  }
+  function paintSnaps(it: Item) {
+    const now = snapNow(it);
+    for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-snap-for="${it.id}"] button`)) b.setAttribute('aria-pressed', String(b.dataset.snap === now));
+  }
+
+  function openItemCard(it: Item & { type: PlanItemType }, ws: Wall[], inSheet = false): HTMLElement {
+    const name = ITEM_NAMES[it.type];
+    const gets = new Map<string, () => number>();
+    boxGetters.set(it.id, gets);
+    const boxes: HTMLElement[] = [];
+    const add = (key: string, label: string, get: () => number, set: (v: number) => void) => {
+      gets.set(key, get);
+      boxes.push(numBox(it, key, label, get, set));
+    };
+    NUMBER_FIELDS[it.type].forEach((f, i) => {
+      const short = f.label.replace(/^(Jamb|Opening) from left corner$/, 'From left').replace(/^From left corner$/, 'From left').replace(/^Centerline from left corner$/, '℄ from left').replace(/^Rough-in from wall$/, 'Rough-in');
+      add(f.key, short, () => f.get(it), (v) => f.set(it, v));
+      // Right after the left measurement: the same from the right corner (owner: measure from either end).
+      if (i === 0) {
+        if (byCenter(it)) add('fromRight', '℄ from right', () => wallLen(it) - (it.position + it.width / 2), (v) => (it.position = wallLen(it) - v - it.width / 2));
+        else add('fromRight', 'From right', () => wallLen(it) - (it.position + it.width), (v) => (it.position = wallLen(it) - v - it.width));
+      }
+    });
+    const snapRow =
+      it.type === 'door' || it.type === 'window'
+        ? null
+        : h(
+            'div',
+            { class: 'snap-row', 'data-snap-for': it.id, role: 'group', 'aria-label': `${name}: snap` },
+            h('button', { type: 'button', 'data-snap': 'left', onclick: () => snapTo(it, 'left') }, it.type === 'toilet' ? `⇤ ${TOILET_SIDE}″ from left` : '⇤ Left wall'),
+            h('button', { type: 'button', 'data-snap': 'center', onclick: () => snapTo(it, 'center') }, 'Center'),
+            h('button', { type: 'button', 'data-snap': 'right', onclick: () => snapTo(it, 'right') }, it.type === 'toilet' ? `${TOILET_SIDE}″ from right ⇥` : 'Right wall ⇥'),
+          );
     const choiceFields = CHOICE_FIELDS[it.type].map((f) =>
       h(
         'div',
@@ -1312,27 +1398,79 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         }),
       ),
     );
-    return h(
-      'div',
-      { class: 'subcard stack', 'data-item-card': it.id },
+    const select = (label: string, options: [string, string][], value: string, pick: (v: string) => void) => {
+      const sel = h('select', { class: 'mini-select', 'aria-label': label }, options.map(([v, t]) => h('option', { value: v, selected: v === value }, t)));
+      sel.addEventListener('change', () => pick(sel.value));
+      return sel;
+    };
+    const more = h(
+      'details',
+      { class: 'more' },
+      h('summary', {}, 'More'),
       h(
         'div',
-        { class: 'row' },
-        iconBadge(it, ITEM_NAMES[it.type]),
-        h('h3', {}, ITEM_NAMES[it.type]),
+        { class: 'stack' },
+        choiceFields.length ? h('div', { class: 'form-grid' }, choiceFields) : null,
+        h(
+          'div',
+          { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+          it.type === 'vanity'
+            ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
+            : it.type === 'tub' || it.type === 'shower'
+              ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile and niche')
+              : null,
+          it.status === 'existing'
+            ? h(
+                'button',
+                {
+                  class: 'btn small-btn',
+                  type: 'button',
+                  onclick: () => {
+                    const copy: Item = { ...structuredClone(it), id: newId(), status: 'new' };
+                    it.status = 'remove';
+                    doc.items.push(copy);
+                    view = 'design';
+                    renderTabs();
+                    changed(true);
+                  },
+                },
+                'Move it in the design',
+              )
+            : null,
+          h(
+            'button',
+            {
+              class: 'btn small-btn danger',
+              type: 'button',
+              onclick: () => {
+                const pts = pointsOf(doc, it);
+                if (!confirm(`Delete this ${name.toLowerCase()}${pts.length ? ' and its plumbing points' : ''}? (To show it coming out, set it to Remove instead.)`)) return;
+                doc.items = doc.items.filter((x) => x !== it && !pts.includes(x));
+                if (sheetFor === it.id) closeSheet();
+                changed(true);
+              },
+            },
+            'Delete',
+          ),
+        ),
+      ),
+    );
+    const card = h(
+      'div',
+      { class: 'subcard stack compact-card', 'data-item-card': it.id },
+      h(
+        'div',
+        { class: 'row card-head' },
+        iconBadge(it, name),
+        h('h3', {}, name),
         h('span', { class: 'spacer' }),
-        chips(`${ITEM_NAMES[it.type]} status`, STATUS_OPTIONS, it.status, (v) => {
-          it.status = v;
+        select(`${name} status`, STATUS_OPTIONS, it.status, (v) => {
+          it.status = v as Item['status'];
           changed(true);
         }),
-      ),
-      h(
-        'div',
-        { class: 'field' },
-        h('span', {}, 'Wall'),
-        chips(
-          `${ITEM_NAMES[it.type]} wall`,
-          ws.map((w) => [w.id, String(w.number)] as [string, string]),
+        select(
+          `${name} wall`,
+          ws.map((w) => [w.id, `Wall ${w.number}`] as [string, string]),
           it.wallId,
           (v) => {
             it.wallId = v;
@@ -1341,55 +1479,38 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           },
         ),
       ),
-      h('div', { class: 'form-grid' }, fields, choiceFields),
+      snapRow,
+      h('div', { class: 'num-grid' }, boxes),
       isFixture(it) ? fixturePoints(it, ws) : null,
-      h(
-        'div',
-        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
-        h('button', { class: 'btn small-btn primary', type: 'button', onclick: () => fold(it.id) }, `Finish ${ITEM_NAMES[it.type].toLowerCase()}`),
-        it.type === 'vanity'
-          ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
-          : it.type === 'tub' || it.type === 'shower'
-            ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile and niche')
-            : null,
-        it.status === 'existing'
-          ? h(
-              'button',
-              {
-                class: 'btn small-btn',
-                type: 'button',
-                onclick: () => {
-                  const copy: Item = { ...structuredClone(it), id: newId(), status: 'new' };
-                  it.status = 'remove';
-                  doc.items.push(copy);
-                  view = 'design';
-                  renderTabs();
-                  changed(true);
-                },
-              },
-              'Move it in the design',
-            )
-          : null,
-        h(
-          'button',
-          {
-            class: 'btn small-btn danger',
-            type: 'button',
-            onclick: () => {
-              const pts = pointsOf(doc, it);
-              if (!confirm(`Delete this ${ITEM_NAMES[it.type].toLowerCase()}${pts.length ? ' and its plumbing points' : ''}? (To show it coming out, set it to Remove instead.)`)) return;
-              doc.items = doc.items.filter((x) => x !== it && !pts.includes(x));
-              changed(true);
-            },
-          },
-          'Delete',
-        ),
-      ),
+      h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, inSheet ? null : h('button', { class: 'btn small-btn primary', type: 'button', onclick: () => fold(it.id) }, `Finish ${name.toLowerCase()}`), more),
+    );
+    setTimeout(() => paintSnaps(it), 0);
+    return card;
+  }
+
+  /** One line per plumbing point inside a fixture's card: its ring, name, and where it is. Tap the ring for all of it. */
+  function pointRow(p: Item): HTMLElement {
+    const info = pointInfo(p);
+    const floor = info.place === 'floor';
+    const gets = new Map<string, () => number>([
+      ['position', () => p.position],
+      ['h', () => (floor ? p.depth : (p.elevation ?? 0))],
+    ]);
+    boxGetters.set(p.id, gets);
+    const ring = h('button', { class: 'point-ring', type: 'button', 'aria-label': `${info.name}: open it`, onclick: () => openSheet(p.id) });
+    ring.innerHTML = itemIcon(p);
+    return h(
+      'div',
+      { class: 'point-row', 'data-item-card': p.id },
+      ring,
+      h('span', { class: 'point-name' }, info.name + (p.status === 'remove' ? ' (cap)' : '')),
+      numBox(p, 'position', 'From left', () => p.position, (v) => (p.position = v)),
+      numBox(p, 'h', floor ? 'Out' : 'AFF', () => (floor ? p.depth : (p.elevation ?? 0)), (v) => (floor ? (p.depth = v) : (p.elevation = v))),
     );
   }
 
   /** A fixture's plumbing points, under its card. */
-  function fixturePoints(it: Item, ws: Wall[]): HTMLElement {
+  function fixturePoints(it: Item, _ws: Wall[]): HTMLElement {
     const pts = pointsOf(doc, it);
     return h(
       'details',
@@ -1399,7 +1520,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'div',
         { class: 'stack' },
         pts.length
-          ? pts.map((p) => pointCard(p, ws))
+          ? pts.map((p) => pointRow(p))
           : h('p', { class: 'small muted', style: 'margin:0' }, 'None yet. They start where Key Dimensions puts them; measure and correct each one.'),
         h(
           'button',
@@ -1571,6 +1692,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // Keep the matching input in step.
     const field = NUMBER_FIELDS[it.type as PlanItemType]?.[0];
     for (const input of document.querySelectorAll<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${field?.key ?? 'position'}"]`)) input.value = inchText(field ? field.get(it) : it.position);
+    syncBoxes(it); // From right and the snap buttons too
     renderPlan();
   });
   let swallowUntil = 0;
