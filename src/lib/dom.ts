@@ -55,6 +55,7 @@ export function icon(d: string, label?: string): SVGSVGElement {
 
 export const ICONS = {
   back: 'M15 18l-6-6 6-6',
+  home: 'M3 11.5L12 4l9 7.5M5.5 9.8V20h4.5v-6h4v6h4.5V9.8',
   more: 'M12 6h.01M12 12h.01M12 18h.01',
   plus: 'M12 5v14M5 12h14',
   theme: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z',

@@ -2,7 +2,8 @@ import { h, icon, ICONS } from '../lib/dom';
 import { applyTheme, loadTheme, nextTheme, THEME_LABELS } from '../lib/theme';
 
 /** The top bar every screen shares. */
-export function topbar(title: string, opts: { back?: string; actions?: HTMLElement[] } = {}): HTMLElement {
+/** `home`: a one-tap way back to the job home from screens deeper than the floor plan (owner, Nov 30). */
+export function topbar(title: string, opts: { back?: string; home?: string; actions?: HTMLElement[] } = {}): HTMLElement {
   let theme = loadTheme();
   const themeBtn = h(
     'button',
@@ -22,6 +23,7 @@ export function topbar(title: string, opts: { back?: string; actions?: HTMLEleme
     opts.back ? h('a', { class: 'icon-btn', href: opts.back, 'aria-label': 'Back' }, icon(ICONS.back)) : null,
     h('h1', {}, title),
     ...(opts.actions ?? []),
+    opts.home ? h('a', { class: 'icon-btn', href: opts.home, 'aria-label': 'Job home', title: 'Job home' }, icon(ICONS.home)) : null,
     themeBtn,
   );
 }
