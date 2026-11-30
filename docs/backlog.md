@@ -477,6 +477,11 @@ aside from ordering and punchlist."
 - [ ] Punch list shared with everyone on the project, with permissions
   (Milestone 8, accounts).
 - [ ] Punch list: a photo with each item; who it's for (trade); print or send.
+- [x] Send a list as a text (owner, Nov 30: "an export feature for the current
+  punch out list and materials to order that can be sent as a text message
+  ... a dash or something to distinguish the items"): Send on the parts list,
+  running list and punch list opens the phone's share sheet. A dash for each
+  item, Order today first; ordered parts and done punch items left out.
 - [ ] More shortcuts as they come up (owner expects it to grow).
 - [ ] Home button (owner: "I see the home button on some screens but not
   all"): only the wall screen has one, because its back arrow goes to the
@@ -485,6 +490,10 @@ aside from ordering and punchlist."
   tracking where it's missed.
 
 ## Pages for other people (Nov 30, 2026)
+
+**A later project** (owner, Nov 30: "I want to put those 3 items as a later
+project"): Print or share on every sheet, the crew page (demo and new), and
+the tile setter page.
 
 Owner's answers about paper, texts and memory, and the plan they lead to, are in
 `docs/combined-app-plan.md` under "What sets it apart".

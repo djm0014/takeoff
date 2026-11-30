@@ -70,3 +70,27 @@ describe('order reminder', () => {
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
 });
+
+import { partsText as _pt } from '../src/parts/parts';
+import { newPunch as _np, punchText as _pu } from '../src/parts/punch';
+describe('sending a list as a text', () => {
+  const now = new Date(2026, 10, 30, 16, 0);
+  it('writes parts with dashes, order today first, ordered left out', () => {
+    const a = newPart('Round metal junction box', { qty: 2, note: 'ceiling light', addedAt: '2026-11-30T08:00:00Z' });
+    const b = newPart('Kerdi-Band', { addedAt: '2026-11-30T09:00:00Z' });
+    const c = newPart('Towel bar 24″', { when: 'later' });
+    const d = newPart('Durock');
+    markOrdered(d);
+    expect(_pt([c, b, a, d], 'Parts to order · Smith Bath', now)).toBe(
+      ['Parts to order · Smith Bath · Mon, Nov 30', '', 'ORDER TODAY', '- Round metal junction box (×2) - ceiling light', '- Kerdi-Band', '', 'CAN WAIT', '- Towel bar 24″'].join('\n'),
+    );
+    expect(_pt([d], 'Running list', now)).toBe('Running list · Mon, Nov 30\n\nNothing left to order.');
+  });
+  it('writes the open punch items with where they are', () => {
+    const a = _np('Caulk tub to tile', { where: 'wall 2', addedAt: '2026-11-30T08:00:00Z' });
+    const b = _np('Touch up casing', { addedAt: '2026-11-30T09:00:00Z' });
+    const c = _np('Grout haze', { done: { at: '2026-11-30T10:00:00Z' } });
+    expect(_pu([b, c, a], 'Punch list · Smith Bath', now)).toBe('Punch list · Smith Bath · Mon, Nov 30\n\n- Caulk tub to tile - wall 2\n- Touch up casing');
+    expect(_pu([c], 'Punch list', now)).toBe('Punch list · Mon, Nov 30\n\nNothing open.');
+  });
+});

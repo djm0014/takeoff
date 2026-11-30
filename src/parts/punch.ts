@@ -33,3 +33,12 @@ export function punchLine(items: PunchItem[]): string {
   if (!g.open.length) return 'All done';
   return [`${g.open.length} open`, g.done.length ? `${g.done.length} done` : ''].filter(Boolean).join(' · ');
 }
+
+/** The open punch items as a text message: a dash for each, where it is after. Done items are left out. */
+export function punchText(items: PunchItem[], title: string, now = new Date()): string {
+  const g = groupPunch(items);
+  const out = [`${title} · ${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`, ''];
+  if (g.open.length) out.push(...g.open.map((i) => `- ${i.text}${i.where ? ` - ${i.where}` : ''}`));
+  else out.push('Nothing open.');
+  return out.join('\n');
+}
