@@ -574,6 +574,13 @@ aside from ordering and punchlist."
   part for it". Parts and punch list cards side by side on the job home.
 - [ ] Punch list shared with everyone on the project, with permissions
   (Milestone 8, accounts).
+- [x] Archive done items (Dec 1). Owner: "can we quickly add the ability to
+  archive the competed tasks in the punch list? maybe a master list of exported
+  tasks for the project. I also want to be able to share the completed tasks on
+  the screen before archiving and deleting from the screen." Done items: Send
+  done, then Archive (off the screen, into the job's archive at the bottom).
+  The archive is the job's master list: Send the archive, Put back on the list,
+  or Delete for good.
 - [ ] Punch list: a photo with each item; who it's for (trade); print or send.
 - [x] Send a list as a text (owner, Nov 30: "an export feature for the current
   punch out list and materials to order that can be sent as a text message
