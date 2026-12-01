@@ -3,6 +3,56 @@
 Running list of changes to make, from field testing and ideas along the way.
 Newest notes at the top of each section. Check items off when they ship.
 
+## What's open, in order (cleaned up Dec 1, 2026)
+
+The sections below keep the history (the owner's words and what shipped).
+This is the short list of what's still open, most useful first.
+
+**1. Field fixes on what's built**
+
+- Floor plan: snaps for doors and windows (a margin off the wall); door jamb
+  minimum from a corner; center things; walking the room more intuitive; Dims
+  and Build buttons over the top dimension string; crowded dimensions at short
+  walls.
+- Vanity wall: backsplash height from the tile courses; drag the mirror or
+  light up and down; recessed medicine cabinet against the studs; item details
+  and product link.
+- Tile and niche: "already framed" means between existing studs; furring and
+  tub-fit rules (the biggest open rule question); Schluter rough-opening sizes;
+  more sliver fixes; tub placement and the 60″ tub in a 60″ alcove; plumbing on
+  the tub/shower wall (valve, head, handheld, spout); sheets hard to read on a
+  phone.
+- Wall screen: Build mode and Dims on the Tile and Existing tabs.
+- Checks: override a check by hand.
+- Takeoff: square feet per box; Ardex coverage per kit; your prices in place of
+  the samples; code checklist (flood test).
+
+**2. Next big projects**
+
+- **Drawings**: the job home step that says "coming". Folds in the parked
+  later project: Print or share on every sheet, the crew page (what comes out,
+  what stays, what's new), the tile setter page.
+- **"Just this wall"**: solve one wall without walking the room.
+- **What fits, for the client**: biggest vanity, toilet, mirror, light, with a
+  decide-by date.
+- Takeoff → ordering list (into the parts list); Milestone 7c (vanity,
+  fixtures, electrical) and 7d (hand overrides).
+- Settle first: one bathroom per job, or several rooms in one job? (Open
+  questions, at the bottom.)
+
+**3. Waiting on accounts (Milestone 8)**
+
+- Punch list shared with the crew (photos, which trade); client progress page;
+  a reminder that reads what's left to order, by text or email; running list off
+  the phone; tools-for-tomorrow list shared; prices hidden from crew; who
+  changed what.
+
+**4. Ideas for later**
+
+- 3D view and AR; voice notes and hold-to-talk; Bluetooth laser measures; a
+  photo of a stud sketch on its wall; App Store version (Capacitor); custom
+  domain; task list during the job.
+
 ## Floor plan
 
 Number entry (Nov 25, 2026):
@@ -103,13 +153,41 @@ From building it (Nov 26, 2026):
   plan too.
 - [x] The vanity screen ran wider than the phone (owner's screenshot, Dec 1):
   long quick-fix buttons now wrap.
+- [x] Elevation builder like the plan's (Dec 1). Owner: "I think the builder in
+  elevation should look and function identically to the builder in plan.
+  objects in the elevation view that are placed in plan like the vanity toilet
+  and tub should still be locked with an option to unlock." Same sheet (icon,
+  short boxes, More), + on the drawing with an add grid, Build mode tag no
+  longer covers the CL and WC labels.
+- [x] Add wall items (Dec 1): mirror, medicine cabinet (surface or recessed),
+  light box, vanity outlet, outlets, switches, towel bar, towel ring, TP holder,
+  robe hook, grab bar. Outlets and switches are the floor plan's points (they
+  show there, and in the changes list); accessories don't draw on the floor plan
+  (owner: "if it shows in the floor plan, it will be cluttered"). Added items go
+  in the rough-in schedule; a grab bar gets its blocking.
+- [x] Center between two things (Dec 1). Owner: "objects on a wall in elevation
+  should have the option to be centered between other objects. so the mirror
+  could be centered between light and vanity" ... "the reference can depend on
+  what is there. it is a visual thing". Pick two (backsplash top, counter,
+  faucet, light box, mirror, ceiling, corners, vanity edges, centerlines, other
+  items) and tap Center: a snap, not a rule. Centering the mirror on the light
+  box holds the box at its height.
+- [x] "Tile and niche" is now "Tile" (Dec 1).
+- [ ] Blocking for towel bars, rings, TP holders and robe hooks (owner: "no need
+  for blocking at this stage but keep it on the backlog. sometimes these things
+  aren't decided until it is too late"). The grab bar has blocking now.
+- [ ] Backsplash in the tile setup (owner, Dec 1: "it will be a backsplash so we
+  should also adjust the questionnaire to include 'backsplash' as one of the
+  answers on the first screen of the tile builder"; "4” is typical. it usually
+  runs the width of the vanity"). Next PR.
+- [ ] Accessories and outlets on the Tile and Existing tabs' elevations too.
 - [ ] Dims toggle on the wall screen; Build mode on the Tile and Existing tabs.
 - [ ] Drag the mirror or light up and down on the drawing (now: tap, then type
   or nudge).
 - [ ] A vanity added from the wall screen is "new", so the floor plan shows it
   in the Design view, not Existing. Consider asking existing or new.
-- [ ] Section at the sink left out for now (by request).
-- [ ] The old tool's per-wall "toilet measured from the right wall" choice is
+- Decision: no section at the sink (by request).
+- Decision: the old tool's per-wall "toilet measured from the right wall" choice is
   gone: the toilet comes from the floor plan, measured from the left corner.
 
 Idea (Nov 25, 2026):
@@ -248,9 +326,9 @@ From building it (Nov 27, 2026):
   the old tool, even if the plan has it off center.
 - [ ] Furring and tub-fit rules still open (as in the old tool): it says when
   furring is needed but doesn't add it to the framing.
-- [ ] Changing the shelf position now re-solves the options (the old tool kept
-  the options it had until another answer changed). Deliberate.
-- [ ] Build mode and a dims toggle on the wall screen (also listed for the vanity).
+- Decision: changing the shelf position re-solves the options (the old tool kept
+  the options it had until another answer changed).
+- Build mode and Dims on the Tile tab: see Vanity wall (one item for the wall screen).
 - [ ] Sheets are hard to read on a phone screen; download opens them full size.
   Consider pinch-zoom on the drawing, and a PDF export of the sheets.
 - [x] Linked walls sharing a first course: shower and tub wall groups, the back
@@ -274,15 +352,16 @@ From building it (Nov 27, 2026):
 - [x] Job home: a summary with the open checks from every screen (Nov 29, 2026).
 - [ ] The summary lists tile slivers and small cuts, not the style rules a
   closest-fit layout breaks (working those out is slow on Organic). Add if wanted.
-- [ ] The Sheets card on the job page is still a placeholder: one place for
-  every printable sheet (tile A-1/A-2, vanity schedule, survey report).
+- [ ] The Sheets card is now the **Drawings** step on the job home ("coming"):
+  one place for every printable sheet (tile A-1/A-2, vanity schedule, survey
+  report). See "What's open" at the top.
 - [ ] Survey answers typed before the floor plan existed (tub length, vanity
   width, toilet rough-in) don't place fixtures in the plan yet; only the room
   size starts the plan. Decide whether they should.
 - [x] ~~Old survey's saved answers aren't imported~~: no import needed
   (Milestone 6, Nov 29: nothing in the old tools worth bringing over).
 
-## 3D and presentation (future milestone, after Survey, before Takeoffs)
+## 3D and presentation (future milestone)
 
 Discussed Nov 27, 2026. For showing clients the design.
 
@@ -405,12 +484,12 @@ aren't measured today, but are worth measuring to say what moves and by how much
 - [ ] Snaps for doors and windows (Nov 30): "they usually have a margin against
   a wall and can't sit exactly on it" (e.g. snap to a set margin off the corner).
 - [ ] UI pass, next: the wall screen (walls strip, Existing / Vanity / Tile
-  switch, elevation first) and the takeoff (total bar).
-- [ ] A UI pass once existing → demo → design is done (owner: "I guess I need to
-  think about UI at some point").
-- [ ] Survey fixtures (rough-in, tub length, drain side, vanity width) don't
-  lay anything out in the floor plan; they're read from it when it has them.
-  Consider "Start the fixtures from the survey" like the room size.
+  switch, elevation first) and the takeoff (total bar). The vanity tab got
+  Build mode and tap-to-change Dec 1.
+- [x] A UI pass once existing → demo → design is done (owner: "I guess I need to
+  think about UI at some point"). Done Nov 30 (job home, floor plan).
+- Survey fixtures not laying out the floor plan: same item as under Survey and
+  job home.
 - [x] 2. Demo tab and demolition plan (Nov 29): tap a fixture, mirror, door or
   window to mark it coming out; tap a wall to gut it to the studs, again for
   the wall coming out; tap a point to cap it; floor comes up, ceiling comes
@@ -593,5 +672,8 @@ nice."
 
 - [ ] More than one bathroom per job: one job with several rooms, or one job per bathroom?
 - [ ] Is an estimate or price a separate record, or part of the job?
-- [ ] Does the contractor see the same app, or a read-only report and sheets?
-- [ ] Furring and tub-fit behavior in the tile screen needs the field rules worked out (still open after Milestone 4).
+- [x] Does the contractor see the same app, or a read-only report and sheets?
+  Answered Nov 30: the working owner is the target user and uses the app; other
+  people (client, subs, crew) get read-only pages. See the plan, "What sets it
+  apart".
+- Furring and tub-fit rules: same item as under Tile and niche.

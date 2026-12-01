@@ -1417,7 +1417,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           it.type === 'vanity'
             ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
             : it.type === 'tub' || it.type === 'shower'
-              ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile and niche')
+              ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile')
               : null,
           it.status === 'existing'
             ? h(

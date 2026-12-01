@@ -70,7 +70,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
       [
         ['existing', 'Existing'],
         ['vanity', 'Vanity'],
-        ['tile', 'Tile and niche'],
+        ['tile', 'Tile'],
       ] as [WallTab, string][]
     ).map(([t, label]) =>
       h('a', { href: href({ name: 'wall', jobId, wallId, tab: t }), 'aria-current': t === which ? 'page' : null, role: 'tab', 'aria-selected': String(t === which) }, label),

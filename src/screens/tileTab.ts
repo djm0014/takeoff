@@ -73,7 +73,7 @@ export function renderTileTab(c: WallCtx): void {
       h(
         'section',
         { class: 'card stack' },
-        h('h2', {}, 'Tile and niche'),
+        h('h2', {}, 'Tile'),
         h('p', {}, `Wall ${number} has no length yet. Enter it in the floor plan first; the tile layout starts from it.`),
         h('a', { class: 'btn primary', href: href({ name: 'plan', jobId }) }, 'Open the floor plan'),
       ),

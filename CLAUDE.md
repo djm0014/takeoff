@@ -55,7 +55,10 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
-  shared with the floor plan start locked). Build mode on the vanity tab.
+  shared with the floor plan start locked), `wallItems.ts` (things added on the
+  elevation: outlets and switches as the plan's points, accessories as item
+  type 'accessory' (not drawn on the plan); centering between two lines).
+  Build mode, + add grid and a plan-style sheet on the vanity tab.
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
   (answers, old S and IN merged), `solve.ts` (layout, options, cuts, sheets,
   framing), `draw.ts` (tile/framing elevations, sheets A-1 and A-2, exact SVG
@@ -84,7 +87,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
-  "Vanity Wall Layout", "Drawings". Icons in `src/plan/icons.ts`.
+  "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
   `vanityTab`, `tileTab`, `shell`.

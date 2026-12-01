@@ -128,6 +128,8 @@ export type ItemType =
   | 'grab-bar'
   /** A plumbing or electrical point (flange, drain, supply, valve, box…): see src/plan/points.ts. */
   | 'point'
+  /** Towel bar, towel ring, TP holder, robe hook, grab bar, added on a wall's elevation: see src/vanity/wallItems.ts. */
+  | 'accessory'
   | 'other';
 
 export type ItemStatus = 'existing' | 'new' | 'remove';
