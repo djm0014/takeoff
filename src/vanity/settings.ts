@@ -188,7 +188,10 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       N('lbh', 'Existing box height', 'Box center, above the floor', (D) => D.lt !== 'none' && D.lbkeep === 'keep'),
       N('lw', 'Bar width', '', (D) => D.lt === 'bar'),
       N('lh', 'Bar height', '', (D) => D.lt === 'bar'),
-      N('lgap', 'Gap above mirror', '', (D) => D.lt === 'bar'),
+      // Owner, Dec 1: the gap above the mirror only sometimes decides it; the box height AFF matters too.
+      C('lset', 'Set the light by', [['gap', 'Gap above mirror'], ['aff', 'Box height']], (D) => D.lt === 'bar'),
+      N('lgap', 'Gap above mirror', '', (D) => D.lt === 'bar' && D.lset !== 'aff'),
+      N('laff', 'Light box height', 'Box center, above the floor', (D) => D.lt === 'bar' && D.lset === 'aff'),
       N('sw', 'Sconce width', '', (D) => D.lt === 'sconce'),
       N('sh', 'Sconce height', '', (D) => D.lt === 'sconce'),
       N('sgap', 'Gap from mirror edge', '', (D) => D.lt === 'sconce'),
@@ -238,7 +241,7 @@ export const STEPS: Step[] = [
   { t: 'Vanity or sink', f: ['sink', 'vw', 'vd', 'pw', 'pd', 'prim', 'ctr', 'bs', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff'] },
   { t: 'Faucet', f: ['fau', 'fh', 'spout', 'freach'] },
   { t: 'Mirror or medicine cabinet', show: (D) => D.mir !== 'none', f: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'mcd', 'mrd', 'place', 'mc', 'mt', 'fgap'] },
-  { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || D.bid === 'yes' || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lgap', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },
+  { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || D.bid === 'yes' || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },
   { t: 'Storage cabinet', show: (D) => D.cab === 'yes', f: ['cab', 'cabsnap', 'cabx', 'cabw', 'cabface', 'cabd', 'cabh', 'cabb', 'cabn'] },
 ];
 

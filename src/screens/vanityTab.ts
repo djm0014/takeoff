@@ -3,16 +3,19 @@
  * shared job record: setup questions, then the elevation (or presentation)
  * drawing, checks with quick fixes and undo, and the rough-in schedule.
  */
-import { h, toast } from '../lib/dom';
+import { h, icon, toast } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
 import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
+import { OBJECTS, hitTest, type ObjKey } from '../vanity/objects';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
-import { checks, schedule, solve, vOf, type Fix } from '../vanity/solve';
+import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
 import type { WallCtx } from './wallScreen';
 
+const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
+const UNLOCK = 'M7 11V8a5 5 0 0 1 9.5-2M5 11h14v10H5z';
 const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
 
 export function renderVanityTab(c: WallCtx): void {
@@ -23,6 +26,12 @@ export function renderVanityTab(c: WallCtx): void {
   let undoD: VanityD | null = null;
   let view: ElevationView = 'elev';
   let qi = 0;
+  // Build mode (owner, Dec 1): no job bar or tabs, a bigger drawing, tap things on it to change them.
+  let build = false;
+  let lastR: VanityResult | null = null;
+  let sheetObj: ObjKey | null = null;
+  /** Fields shared with the floor plan, unlocked in the open sheet. */
+  const unlocked = new Set<string>();
   const open = new Map<number, boolean>(SECTIONS.map((s, i) => [i, !!s.open]));
 
   const save = () => {
@@ -124,7 +133,7 @@ export function renderVanityTab(c: WallCtx): void {
     const label = txt(f.label, D);
     const hint = txt(f.hint, D);
     if (f.t === 'num') {
-      if (READ_ONLY.has(f.id) || (D._plan ?? '').split(',').includes(f.id)) {
+      if ((READ_ONLY.has(f.id) || (D._plan ?? '').split(',').includes(f.id)) && !unlocked.has(f.id)) {
         return h(
           'div',
           { class: 'field' },
@@ -149,6 +158,11 @@ export function renderVanityTab(c: WallCtx): void {
       chips({ id: f.id, label }, optsOf(f.opts, D), D[f.id] ?? '', (k) => {
         D[f.id] = k;
         if (f.id === 'preset' && PRESETS[k]) Object.assign(D, PRESETS[k]);
+        // Switching the light to its box height starts from where the box is now.
+        if (f.id === 'lset' && k === 'aff' && !D.laff) {
+          const box = solve(D).lights[0]?.box;
+          if (box !== undefined) D.laff = formatInches(Math.round(box * 16) / 16, { mark: false });
+        }
         undoD = null;
         changed(true);
       }),
@@ -193,8 +207,101 @@ export function renderVanityTab(c: WallCtx): void {
 
   /* ---------- results ---------- */
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Drawing' });
-  const svgWrap = h('div', { class: 'plan-svg' });
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card' }, svgWrap));
+  const svgWrap = h('div', { class: 'plan-svg vanity-svg' });
+  const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
+  const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' }, 'Vanity wall');
+  const tools = h('div', { class: 'plan-tools' }, buildBtn);
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card' }, svgWrap, buildBadge, tools));
+  const tapHint = h('p', { class: 'small muted tap-hint' }, 'Tap the mirror, light, faucet, vanity, toilet or an outlet on the drawing to change it.');
+  const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
+
+  function paintBuild() {
+    document.documentElement.classList.toggle('build-mode', build);
+    buildBtn.textContent = build ? 'Exit' : 'Build';
+    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
+    layoutPinned();
+  }
+  buildBtn.addEventListener('click', () => {
+    build = !build;
+    paintBuild();
+  });
+
+  // Tap something on the drawing: its fields in a sheet. A tap (click), never pointerdown, so nothing redraws under a finger.
+  svgWrap.addEventListener('click', (e) => {
+    const svg = svgWrap.querySelector('svg');
+    const m = svg?.getScreenCTM();
+    if (!svg || !m || !lastR) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const hit = hitTest(D, lastR, p.x, lastR.H - p.y);
+    if (hit) openSheet(hit);
+  });
+
+  function openSheet(key: ObjKey) {
+    if (sheetObj !== key) unlocked.clear();
+    sheetObj = key;
+    renderSheet();
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+  }
+  function closeSheet() {
+    if (!sheetObj) return;
+    sheetObj = null;
+    unlocked.clear();
+    sheet.hidden = true;
+    renderForm();
+  }
+
+  /** A locked field: its value, read only. */
+  function lockedRow(id: string): HTMLElement | null {
+    const f = FIELDS[id];
+    if (!f || (f.show && !f.show(D))) return null;
+    const label = txt((f as NumField).label, D);
+    const value = f.t === 'num' ? (D[id] ? formatInches(vOf(D, id)) : '—') : (optsOf((f as ChoiceField).opts, D).find(([k]) => k === D[id])?.[1] ?? '—');
+    return h('div', { class: 'field' }, h('span', {}, label), h('div', { class: 'readonly' }, value));
+  }
+
+  function renderSheet() {
+    if (!sheetObj) return;
+    const def = OBJECTS[sheetObj];
+    const plan = (D._plan ?? '').split(',');
+    // The vanity and toilet always sit on the floor plan; the drain and light box only when measured there.
+    const locked = def.locked.filter((k) => !['exdx', 'lbx', 'lbh'].includes(k) || plan.includes(k));
+    const isLocked = locked.length > 0 && !locked.every((k) => unlocked.has(k));
+    const lockedFields = locked.map((k) => (isLocked ? lockedRow(k) : fieldEl(FIELDS[k]!))).filter((x): x is HTMLElement => !!x);
+    const lockBox = locked.length
+      ? h(
+          'div',
+          { class: `lock-box${isLocked ? '' : ' open'}` },
+          h(
+            'div',
+            { class: 'row' },
+            icon(isLocked ? LOCK : UNLOCK),
+            h('b', {}, isLocked ? 'Locked to the floor plan' : 'Unlocked: changes move it on the floor plan too'),
+            h('span', { class: 'spacer' }),
+            h(
+              'button',
+              {
+                class: 'btn small-btn',
+                type: 'button',
+                onclick: () => {
+                  if (isLocked) locked.forEach((k) => unlocked.add(k));
+                  else unlocked.clear();
+                  renderSheet();
+                },
+              },
+              isLocked ? 'Unlock' : 'Lock',
+            ),
+          ),
+          lockedFields.length ? h('div', { class: 'form-grid' }, lockedFields) : null,
+        )
+      : null;
+    const fields = def.fields.map((k) => (FIELDS[k] ? fieldEl(FIELDS[k]!) : null)).filter((x): x is HTMLElement => !!x);
+    sheet.replaceChildren(
+      h('div', { class: 'sheet-grab' }),
+      h('div', { class: 'sheet-head' }, h('h2', {}, def.title(D)), h('span', { class: 'spacer' }), h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
+      h('div', { class: 'stack' }, lockBox, fields.length ? h('div', { class: 'form-grid' }, fields) : null),
+    );
+  }
   const checksList = h('ul', { class: 'checks' });
   const undoBtn = h('button', { class: 'btn small-btn', type: 'button' }, 'Undo fix');
   const schedBody = h('div', {});
@@ -218,7 +325,8 @@ export function renderVanityTab(c: WallCtx): void {
     ),
     formBody,
   );
-  const layout = h('div', { class: 'plan-layout' }, pinned, side);
+  const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
+  side.prepend(tapHint);
 
   undoBtn.addEventListener('click', () => {
     if (!undoD) return;
@@ -256,6 +364,7 @@ export function renderVanityTab(c: WallCtx): void {
 
   function refresh() {
     const R = solve(D);
+    lastR = R;
     svgWrap.innerHTML = drawElevation(D, R, view);
     const ck = checks(D, R);
     checksList.replaceChildren(
@@ -364,7 +473,10 @@ export function renderVanityTab(c: WallCtx): void {
       return;
     }
     refresh();
-    if (structural) renderForm();
+    if (structural) {
+      if (sheetObj) renderSheet();
+      else renderForm();
+    }
   }
 
   function layoutPinned() {
@@ -381,13 +493,14 @@ export function renderVanityTab(c: WallCtx): void {
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * 0.45;
+    let h0 = window.innerHeight * (build ? 0.62 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
     svgWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
   }
   const offKeypad = onKeypadChange(() => {
     layoutPinned();
+    sheet.style.setProperty('--kb', `${keypadHeight()}px`);
     const a = document.activeElement;
     if (a instanceof HTMLElement && keypadHeight()) a.scrollIntoView({ block: 'nearest' });
   });
@@ -397,6 +510,7 @@ export function renderVanityTab(c: WallCtx): void {
     'hashchange',
     () => {
       offKeypad();
+      document.documentElement.classList.remove('build-mode');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
       const s = document.documentElement.style;
@@ -412,10 +526,12 @@ export function renderVanityTab(c: WallCtx): void {
       renderWizard();
       return;
     }
-    main.replaceChildren(layout);
+    main.replaceChildren(layout, sheet);
+    paintBuild();
     renderTabs();
     refresh();
     renderForm();
+    if (sheetObj) renderSheet();
     layoutPinned();
   }
   render();

@@ -17,7 +17,9 @@ function run(D: VanityD) {
   // The old tool shows quick fixes only on problems and warnings, numbered in order.
   const fixes: Fix[] = [];
   const shown = ck.map(([level, text, f]) => {
-    const labels = level !== 'good' && f && f.length ? f.map((x) => (fixes.push(x), x[0])) : [];
+    // Quick fixes added after the port (not in the old tool) are left out of the comparison.
+    const ours = (x: Fix) => x[0].startsWith('Set the light at the existing box');
+    const labels = level !== 'good' && f && f.length ? f.filter((x) => !ours(x)).map((x) => (fixes.push(x), x[0])) : [];
     return { level, text, fixes: labels };
   });
   return { recorded: { checks: shown, schedule: schedule(D, R) } as Recorded, fixes };

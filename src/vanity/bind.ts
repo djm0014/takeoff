@@ -143,6 +143,18 @@ export function writeVanity(doc: JobDoc, wallId: Id, D: VanityD): void {
     }
   }
 
+  // Existing drain and light box unlocked and changed on the vanity wall: the floor plan's points move too.
+  const plan = (D._plan ?? '').split(',');
+  const pt = (kind: string) => doc.items.find((i) => i.type === 'point' && i.wallId === wallId && i.props.kind === kind && i.status === 'existing') ?? null;
+  const drain = pt('sinkDrain');
+  const dx = num(D.exdx);
+  if (drain && plan.includes('exdx') && dx !== null) drain.position = dx;
+  const light = pt('light');
+  const lx = num(D.lbx);
+  const lh = num(D.lbh);
+  if (light && plan.includes('lbx') && lx !== null) light.position = lx;
+  if (light && plan.includes('lbh') && lh !== null) light.elevation = lh;
+
   const v = vanityItemOf(doc, wallId);
   if (v) {
     const R = solve(D);
