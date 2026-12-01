@@ -1413,3 +1413,9 @@ main.parts-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); gap:
 .center-picks .mini-select { width: 100%; max-width: none; min-height: 38px; }
 .center-picks .btn { min-height: 38px; }
 .add-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+/* Punch list archive (Dec 1): the job's master list of finished items. */
+.punch-archive { margin-top: 14px; border: 1px dashed var(--line-2); border-radius: 12px; padding: 0 10px 10px; }
+.punch-archive > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 600; list-style: none; }
+.punch-archive .part-card.archived { background: transparent; }
+.parts-head-row .btn.small-btn { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.parts-head-row .btn.small-btn svg { width: 16px; height: 16px; }

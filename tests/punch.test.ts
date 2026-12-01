@@ -32,3 +32,24 @@ describe('punch list', () => {
     expect(takeQuick('running', undefined)?.text).toBe('Blades');
   });
 });
+
+import { archiveDone, archiveText, doneText } from '../src/parts/punch';
+describe('punch list archive (owner, Dec 1)', () => {
+  const now = new Date(2026, 11, 1, 16, 0);
+  it('sends the done items, then archives them off the list', () => {
+    const a = newPunch('Caulk tub to tile', { where: 'wall 2', done: { at: new Date(2026, 11, 1, 9).toISOString() } });
+    const b = newPunch('Touch up casing');
+    const items = [a, b];
+    expect(doneText(items, 'Punch list · Smith Bath', now)).toBe('Punch list · Smith Bath · done · Tue, Dec 1\n\n- Caulk tub to tile - wall 2 (done Dec 1)');
+    expect(archiveDone(items, now)).toBe(1);
+    const g = groupPunch(items);
+    expect(g.done).toEqual([]);
+    expect(g.open.map((i) => i.text)).toEqual(['Touch up casing']);
+    expect(g.archived.map((i) => i.text)).toEqual(['Caulk tub to tile']);
+    expect(punchLine(items)).toBe('1 open');
+    expect(archiveText(items, 'Punch list · Smith Bath', now)).toBe('Punch list · Smith Bath · archive · Dec 1, 2026\n\n- Caulk tub to tile - wall 2 (done Dec 1)');
+    b.done = { at: now.toISOString() };
+    archiveDone(items, now);
+    expect(punchLine(items)).toBe('All done · 2 archived');
+  });
+});

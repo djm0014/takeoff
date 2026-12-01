@@ -8,7 +8,7 @@ import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
 import { h, icon, ICONS, shareText, toast } from '../lib/dom';
 import { newPart, shortDay } from '../parts/parts';
-import { groupPunch, newPunch, punchLine, punchText, type PunchItem } from '../parts/punch';
+import { archiveDone, archiveText, doneText, groupPunch, newPunch, punchLine, punchText, type PunchItem } from '../parts/punch';
 import { takeQuick } from '../parts/quick';
 import { href } from '../router';
 import { quickBanner } from './shortcuts';
@@ -39,6 +39,7 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
     save();
   }
 
+  const sendTitle = `Punch list · ${job.job.name}`;
   let openId: string | null = null;
   const sub = h('div', { class: 'parts-sub' });
   const listEl = h('div', { class: 'parts-list' });
@@ -87,6 +88,32 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
     return c;
   }
 
+  let archiveOpen = false;
+  /** An archived item: tap for Put back or Delete. */
+  function archivedRow(it: PunchItem): HTMLElement {
+    const body = h(
+      'button',
+      { class: 'part-body', type: 'button', 'aria-expanded': String(openId === it.id), onclick: () => { openId = openId === it.id ? null : it.id; paint(); } },
+      h('b', {}, it.text),
+      h('span', {}, [it.where, it.done ? `done ${shortDay(it.done.at)}` : '', `archived ${shortDay(it.archived!)}`].filter(Boolean).join(' · ')),
+    );
+    const c = h('div', { class: 'part-card done archived' }, h('div', { class: 'part-row' }, body));
+    if (openId === it.id)
+      c.append(
+        h(
+          'div',
+          { class: 'part-more' },
+          h(
+            'div',
+            { class: 'part-actions' },
+            h('button', { class: 'btn small-btn', type: 'button', onclick: () => { delete it.archived; openId = null; save(); paint(); } }, 'Put back on the list'),
+            h('button', { class: 'btn small-btn danger', type: 'button', onclick: () => { if (!confirm(`Delete "${it.text}" for good?`)) return; items.splice(items.indexOf(it), 1); openId = null; save(); paint(); } }, 'Delete'),
+          ),
+        ),
+      );
+    return c;
+  }
+
   function edit(it: PunchItem) {
     const text = prompt('Punch item', it.text);
     if (text === null || !text.trim()) return;
@@ -104,11 +131,50 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
     const out: HTMLElement[] = [];
     if (!items.length) out.push(h('p', { class: 'empty' }, 'Nothing on the punch list. Tap Add to punch list when you see something to fix or finish.'));
     if (g.open.length) out.push(head('Open', 'hot'), ...g.open.map(card));
+    // Done: send them, then archive them off the screen (owner, Dec 1: "share the completed tasks on the screen
+    // before archiving and deleting from the screen").
     if (g.done.length)
       out.push(
-        h('div', { class: 'row parts-head-row' }, head('Done'), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn', type: 'button', onclick: () => { items = job.punch = items.filter((i) => !i.done); save(); paint(); } }, 'Clear done')),
+        h(
+          'div',
+          { class: 'row parts-head-row' },
+          head('Done'),
+          h('span', { class: 'spacer' }),
+          h('button', { class: 'btn small-btn', type: 'button', onclick: () => void shareText(`${sendTitle} done`, doneText(items, sendTitle)) }, icon(ICONS.send), 'Send done'),
+          h(
+            'button',
+            {
+              class: 'btn small-btn',
+              type: 'button',
+              onclick: () => {
+                const n = archiveDone(items);
+                openId = null;
+                save();
+                paint();
+                toast(`${n} archived. They're in the archive at the bottom.`);
+              },
+            },
+            'Archive',
+          ),
+        ),
         ...g.done.map(card),
       );
+    // The archive: the job's master list of finished items.
+    if (g.archived.length) {
+      const arch = h(
+        'details',
+        { class: 'punch-archive', open: archiveOpen },
+        h('summary', {}, h('span', {}, `Archive · ${g.archived.length}`), h('span', { class: 'small muted' }, 'the job’s finished items')),
+        h(
+          'div',
+          { class: 'stack' },
+          h('div', { class: 'row' }, h('button', { class: 'btn small-btn', type: 'button', onclick: () => void shareText(`${sendTitle} archive`, archiveText(items, sendTitle)) }, icon(ICONS.send), 'Send the archive')),
+          ...g.archived.map(archivedRow),
+        ),
+      );
+      arch.addEventListener('toggle', () => (archiveOpen = arch.open));
+      out.push(arch);
+    }
     listEl.replaceChildren(...out);
   }
 
@@ -161,7 +227,6 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
 
   const bar = topbar(`Punch list · ${job.job.name}`, { back: href({ name: 'job', jobId }) });
   const main = h('main', { class: 'stack parts-main' }, q ? quickBanner(q) : null, h('div', { class: 'parts-sub-row' }, sub, h('span', { class: 'small muted' }, 'Just on this phone for now')), listEl);
-  const sendTitle = `Punch list · ${job.job.name}`;
   const addBar = h(
     'div',
     { class: 'bottom-actions' },
