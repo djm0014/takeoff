@@ -85,8 +85,27 @@ Design idea (Nov 28, 2026):
 
 From building it (Nov 26, 2026):
 
-- [ ] Build mode and a dims toggle on the wall screen, like the floor plan: in
-  landscape the elevation is limited by height.
+- [x] Build mode on the vanity wall (Dec 1, 2026). Owner: "when viewing the
+  vanity wall, build mode should be an option as well. it is easier to make
+  changes when I can see everything that is important in the proper place
+  while in that view." Build hides the job bar and tabs and makes the drawing
+  bigger; tap the mirror, light, sconces, faucet, drain, vanity, toilet,
+  outlets or cabinet (in or out of Build) for its fields in a sheet.
+- [x] Light height by AFF (Dec 1). Owner: "right now, the vanity light height is
+  controlled by the 'above mirror' input dimension. but that is only relevant
+  sometimes. AFF is also important too." Set the light by: Gap above mirror,
+  or Box height. A bar set down onto the mirror is flagged with a fix; an
+  existing box staying gets "Set the light at the existing box".
+- [x] Locked to the plan (Dec 1). Owner: "maybe the objects start as locked to
+  plan and you have to manually unlock the thing you want to adjust." In the
+  sheet, where the vanity and toilet sit (and the existing drain and light box
+  measured on the floor plan) start locked; Unlock changes them on the floor
+  plan too.
+- [x] The vanity screen ran wider than the phone (owner's screenshot, Dec 1):
+  long quick-fix buttons now wrap.
+- [ ] Dims toggle on the wall screen; Build mode on the Tile and Existing tabs.
+- [ ] Drag the mirror or light up and down on the drawing (now: tap, then type
+  or nudge).
 - [ ] A vanity added from the wall screen is "new", so the floor plan shows it
   in the Design view, not Existing. Consider asking existing or new.
 - [ ] Section at the sink left out for now (by request).

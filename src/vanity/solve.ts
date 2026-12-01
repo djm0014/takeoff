@@ -206,8 +206,9 @@ export function solve(D: VanityD): VanityResult {
   if (D.lt === 'bar') {
     const lw = v('lw');
     const lh = v('lh');
+    const laff = D.lset === 'aff' ? opt('laff') : null;
     for (const m of refs) {
-      const b = m.t + v('lgap');
+      const b = laff !== null ? laff - lh / 2 : m.t + v('lgap');
       R.lights.push({ c: m.c, x: m.c - lw / 2, w: lw, b, h: lh, box: b + lh / 2 });
     }
   }
@@ -671,6 +672,20 @@ export function checks(D: VanityD, R: VanityResult): VanityCheck[] {
   if (R.mirs.length > 1 && R.mirs[0]!.x + R.mirs[0]!.w > R.mirs[1]!.x - 0.01) bad('The two mirrors overlap: narrow them or widen the sink spacing.', oneMir);
   if (R.mirs.length && R.fTop + 0.5 > R.mirs[0]!.b) bad('Faucet hits the mirror.', lowMir);
   let lightTold = false;
+  // A bar set by its box height can end up on the mirror.
+  if (D.lset === 'aff')
+    R.lights.forEach((l, i) => {
+      const m = R.mirs[i] ?? R.mirs[0];
+      if (m && l.b < m.t - 1 / 32)
+        bad(`Light bar bottom at ${fmt(l.b)} is below the mirror top at ${fmt(m.t)}.`, [
+          [
+            `Raise the light box to ${fmt(r16(m.t + v('lgap') + l.h / 2))}`,
+            (D) => {
+              D.laff = fmtN(r16(m.t + vOf(D, 'lgap') + l.h / 2));
+            },
+          ],
+        ]);
+    });
   for (const l of R.lights) {
     if (l.b + l.h > R.H - 1 && !lightTold) {
       lightTold = true;
@@ -877,6 +892,14 @@ export function checks(D: VanityD, R: VanityResult): VanityCheck[] {
                     (D) => {
                       D.place = 'top';
                       D.mt = fmtN(mt);
+                    },
+                  ],
+                  // Added Dec 1 (not in the old tool): the light set by its box height.
+                  [
+                    `Set the light at the existing box, ${fmt(bh)}`,
+                    (D) => {
+                      D.lset = 'aff';
+                      D.laff = fmtN(bh);
                     },
                   ],
                 ]

@@ -53,7 +53,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
   `elevation.ts` (a wall as found).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
-  schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings).
+  schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
+  `objects.ts` (tap targets on the elevation and each one's fields; fields
+  shared with the floor plan start locked). Build mode on the vanity tab.
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
   (answers, old S and IN merged), `solve.ts` (layout, options, cuts, sheets,
   framing), `draw.ts` (tile/framing elevations, sheets A-1 and A-2, exact SVG
