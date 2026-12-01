@@ -3,19 +3,26 @@
  * shared job record: setup questions, then the elevation (or presentation)
  * drawing, checks with quick fixes and undo, and the rough-in schedule.
  */
-import { h, icon, toast } from '../lib/dom';
+import type { Item } from '../data/model';
+import { h, icon, ICONS, toast } from '../lib/dom';
+import { itemIcon, namedIcon } from '../plan/icons';
+import { POINT_STATUS } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
 import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, type ObjKey } from '../vanity/objects';
+import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
 import type { WallCtx } from './wallScreen';
 
 const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
 const UNLOCK = 'M7 11V8a5 5 0 0 1 9.5-2M5 11h14v10H5z';
+/** What the sheet shows: a piece of the vanity wall, an added item, or the add grid. */
+type SheetKey = ObjKey | 'add' | `item:${string}`;
+const fmtN = (v: number) => formatInches(v, { mark: false });
 const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
 
 export function renderVanityTab(c: WallCtx): void {
@@ -29,9 +36,11 @@ export function renderVanityTab(c: WallCtx): void {
   // Build mode (owner, Dec 1): no job bar or tabs, a bigger drawing, tap things on it to change them.
   let build = false;
   let lastR: VanityResult | null = null;
-  let sheetObj: ObjKey | null = null;
+  let sheetObj: SheetKey | null = null;
   /** Fields shared with the floor plan, unlocked in the open sheet. */
   const unlocked = new Set<string>();
+  /** The two things last picked to center each item between. */
+  const centerPicks = new Map<string, [string, string]>();
   const open = new Map<number, boolean>(SECTIONS.map((s, i) => [i, !!s.open]));
 
   const save = () => {
@@ -211,8 +220,10 @@ export function renderVanityTab(c: WallCtx): void {
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' }, 'Vanity wall');
   const tools = h('div', { class: 'plan-tools' }, buildBtn);
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card' }, svgWrap, buildBadge, tools));
-  const tapHint = h('p', { class: 'small muted tap-hint' }, 'Tap the mirror, light, faucet, vanity, toilet or an outlet on the drawing to change it.');
+  // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
+  const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
+  const tapHint = h('p', { class: 'small muted tap-hint' }, 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.');
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
 
   function paintBuild() {
@@ -226,29 +237,46 @@ export function renderVanityTab(c: WallCtx): void {
     paintBuild();
   });
 
+  const wallItems = () => wallItemsOn(doc, wallId);
+  const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
+
   // Tap something on the drawing: its fields in a sheet. A tap (click), never pointerdown, so nothing redraws under a finger.
   svgWrap.addEventListener('click', (e) => {
     const svg = svgWrap.querySelector('svg');
     const m = svg?.getScreenCTM();
     if (!svg || !m || !lastR) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const hit = hitTest(D, lastR, p.x, lastR.H - p.y);
+    const x = p.x;
+    const a = lastR.H - p.y;
+    // Added things first: they're small and sit on top.
+    const it = wallItems().find((w) => {
+      const [x0, x1, b, t] = extent(w);
+      return x >= x0 - 2 && x <= x1 + 2 && a >= b - 2 && a <= t + 2;
+    });
+    if (it) return openSheet(`item:${it.id}`);
+    const hit = hitTest(D, lastR, x, a);
     if (hit) openSheet(hit);
   });
 
-  function openSheet(key: ObjKey) {
+  function openSheet(key: SheetKey) {
+    // The number pad would cover the sheet: put it away; tap a box to change a number.
+    const ae = document.activeElement;
+    if (ae instanceof HTMLInputElement && ae.hasAttribute('data-keypad')) ae.blur();
     if (sheetObj !== key) unlocked.clear();
     sheetObj = key;
     renderSheet();
     sheet.hidden = false;
     sheet.scrollTop = 0;
+    refresh();
   }
   function closeSheet() {
     if (!sheetObj) return;
     sheetObj = null;
     unlocked.clear();
     sheet.hidden = true;
+    sheet.replaceChildren();
     renderForm();
+    refresh();
   }
 
   /** A locked field: its value, read only. */
@@ -260,9 +288,63 @@ export function renderVanityTab(c: WallCtx): void {
     return h('div', { class: 'field' }, h('span', {}, label), h('div', { class: 'readonly' }, value));
   }
 
+  /** Center up and down (or side to side) between two lines picked from the wall: a snap, not a rule (owner: "it is a visual thing"). */
+  function centerRow(axis: 'up' | 'side', refs: Ref[], cur: number, apply: (at: number, picked: string[]) => void): HTMLElement {
+    if (refs.length < 2) return h('span', {});
+    // Start on the things just below and above it (or left and right), or the last pair picked for it.
+    const memo = `${sheetObj}:${axis}`;
+    const below = [...refs].reverse().find((r) => r.at < cur - 1 / 32) ?? refs[0]!;
+    const above = refs.find((r) => r.at > cur + 1 / 32) ?? refs[refs.length - 1]!;
+    const [k1, k2] = centerPicks.get(memo) ?? [below.key, above.key];
+    const sel = (label: string, key: string) => {
+      const s2 = h('select', { class: 'mini-select', 'aria-label': label }, refs.map((r) => h('option', { value: r.key, selected: r.key === key }, r.label)));
+      s2.addEventListener('change', () => centerPicks.set(memo, [a.value, b.value]));
+      return s2;
+    };
+    const a = sel(`Center ${axis === 'up' ? 'up and down' : 'side to side'}: first`, k1);
+    const b = sel(`Center ${axis === 'up' ? 'up and down' : 'side to side'}: second`, k2);
+    const go = h('button', {
+      class: 'btn small-btn',
+      type: 'button',
+      onclick: () => {
+        const ra = refs.find((r) => r.key === a.value);
+        const rb = refs.find((r) => r.key === b.value);
+        if (!ra || !rb || ra.key === rb.key) return toast('Pick two different things to center between.', 'error');
+        undoD = null;
+        centerPicks.set(memo, [ra.key, rb.key]);
+        apply(midway(ra.at, rb.at), [ra.key, rb.key]);
+      },
+    }, axis === 'up' ? 'Center ↕' : 'Center ↔');
+    return h('div', { class: 'center-row' }, h('span', { class: 'center-label' }, axis === 'up' ? 'Center up and down between' : 'Center side to side between'), h('div', { class: 'center-picks' }, a, b, go));
+  }
+
+  function sheetShell(title: string, iconSvg: string, body: HTMLElement, head: HTMLElement[] = []) {
+    sheet.classList.toggle('adding', sheetObj === 'add');
+    sheet.replaceChildren(
+      h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
+      h(
+        'div',
+        { class: 'sheet-head' },
+        iconSvg ? Object.assign(h('span', { class: 'sheet-icon', 'aria-hidden': 'true' }), { innerHTML: iconSvg }) : null,
+        h('h2', {}, title),
+        h('span', { class: 'spacer' }),
+        ...head,
+        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, sheetObj === 'add' ? 'Close' : 'Done'),
+      ),
+      h('div', { class: 'sheet-body' }, body),
+    );
+  }
+
   function renderSheet() {
     if (!sheetObj) return;
-    const def = OBJECTS[sheetObj];
+    if (sheetObj === 'add') return sheetShell('Add to this wall', '', addGrid());
+    if (sheetObj.startsWith('item:')) {
+      const it = itemById(sheetObj.slice(5));
+      if (!it) return closeSheet();
+      return itemSheet(it);
+    }
+    const key = sheetObj as ObjKey;
+    const def = OBJECTS[key];
     const plan = (D._plan ?? '').split(',');
     // The vanity and toilet always sit on the floor plan; the drain and light box only when measured there.
     const locked = def.locked.filter((k) => !['exdx', 'lbx', 'lbh'].includes(k) || plan.includes(k));
@@ -276,7 +358,7 @@ export function renderVanityTab(c: WallCtx): void {
             'div',
             { class: 'row' },
             icon(isLocked ? LOCK : UNLOCK),
-            h('b', {}, isLocked ? 'Locked to the floor plan' : 'Unlocked: changes move it on the floor plan too'),
+            h('b', {}, isLocked ? 'Locked to the floor plan' : 'Unlocked: moves it on the floor plan too'),
             h('span', { class: 'spacer' }),
             h(
               'button',
@@ -295,11 +377,185 @@ export function renderVanityTab(c: WallCtx): void {
           lockedFields.length ? h('div', { class: 'form-grid' }, lockedFields) : null,
         )
       : null;
-    const fields = def.fields.map((k) => (FIELDS[k] ? fieldEl(FIELDS[k]!) : null)).filter((x): x is HTMLElement => !!x);
-    sheet.replaceChildren(
-      h('div', { class: 'sheet-grab' }),
-      h('div', { class: 'sheet-head' }, h('h2', {}, def.title(D)), h('span', { class: 'spacer' }), h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
-      h('div', { class: 'stack' }, lockBox, fields.length ? h('div', { class: 'form-grid' }, fields) : null),
+    const els = (ids: string[]) => ids.map((k) => (FIELDS[k] ? fieldEl(FIELDS[k]!) : null)).filter((x): x is HTMLElement => !!x);
+    const fields = els(def.fields);
+    const more = els(def.more);
+    let center: HTMLElement | null = null;
+    if (def.centerUp && lastR && (key !== 'light' || D.lt === 'bar')) {
+      const { up } = refsFor(D, lastR, wallItems(), key);
+      const cur = key === 'mirror' ? (lastR.mirs[0] ? (lastR.mirs[0].b + lastR.mirs[0].t) / 2 : 60) : (lastR.lights[0]?.box ?? 80);
+      center = centerRow('up', up, cur, (at, picked) => {
+        if (key === 'mirror') {
+          // Centered on the light box: hold the box where it is, or it would follow the mirror.
+          if (picked.includes('light') && D.lset !== 'aff' && lastR?.lights[0]) {
+            D.lset = 'aff';
+            D.laff = fmtN(lastR.lights[0].box);
+          }
+          D.place = 'bot';
+          D.mb = fmtN(Math.round((at - vOf(D, 'mh') / 2) * 16) / 16);
+        } else {
+          D.lset = 'aff';
+          D.laff = fmtN(at);
+        }
+        changed(true);
+      });
+    }
+    sheetShell(
+      def.title(D),
+      namedIcon(def.icon),
+      h(
+        'div',
+        { class: 'stack' },
+        lockBox,
+        fields.length ? h('div', { class: 'form-grid' }, fields) : null,
+        center,
+        more.length ? h('details', { class: 'more' }, h('summary', {}, 'More'), h('div', { class: 'form-grid' }, more)) : null,
+      ),
+    );
+  }
+
+  /* ---------- things added on the wall ---------- */
+
+  /** A short inch box for an added item. */
+  function itemBox(label: string, get: () => number, set: (v: number) => void): HTMLElement {
+    const input = h('input', { type: 'text', autocomplete: 'off', value: fmtN(get()), 'aria-label': label, ...keypadAttrs({ nudge: true }) });
+    input.addEventListener('input', () => {
+      const v = input.value.trim() === '' ? 0 : parseInches(input.value);
+      input.setAttribute('aria-invalid', String(v === null || v < 0));
+      if (v === null || v < 0) return;
+      set(v);
+      for (const other of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) if (other !== input) other.dispatchEvent(new Event('sync'));
+      itemChanged();
+    });
+    input.dataset.sync = '1';
+    input.addEventListener('sync', () => (input.value = fmtN(get())));
+    return h('label', { class: 'field num-box' }, h('span', {}, label), input);
+  }
+  function itemChanged(redraw = false) {
+    saver.schedule();
+    refresh();
+    if (redraw) renderSheet();
+  }
+
+  function itemSheet(it: Item) {
+    const L = vOf(D, 'wall');
+    const acc = isAccessory(it);
+    const boxes = [
+      itemBox('℄ from left', () => centerX(it), (v) => setCenterX(it, v)),
+      itemBox('℄ from right', () => L - centerX(it), (v) => setCenterX(it, L - v)),
+      itemBox(acc ? 'Height (℄)' : 'Height', () => aff(it), (v) => (it.elevation = Math.round(v * 16) / 16)),
+    ];
+    if (acc) boxes.push(itemBox('Length', () => it.width, (v) => {
+      const c = centerX(it);
+      it.width = v;
+      setCenterX(it, c);
+    }));
+    const snap = (where: 'left' | 'center' | 'right') => () => {
+      const half = acc ? it.width / 2 : 0;
+      setCenterX(it, where === 'left' ? half : where === 'right' ? L - half : L / 2);
+      itemChanged(true);
+    };
+    const snaps = h(
+      'div',
+      { class: 'snap-row', role: 'group', 'aria-label': 'Snap' },
+      acc ? h('button', { type: 'button', onclick: snap('left') }, '⇤ Left wall') : null,
+      h('button', { type: 'button', onclick: snap('center') }, 'Center on wall'),
+      acc ? h('button', { type: 'button', onclick: snap('right') }, 'Right wall ⇥') : null,
+    );
+    const { up, side } = lastR ? refsFor(D, lastR, wallItems(), it.id) : { up: [], side: [] };
+    const status = h(
+      'select',
+      { class: 'mini-select', 'aria-label': 'Existing or new' },
+      ((acc ? [['existing', 'Existing'], ['new', 'New']] : POINT_STATUS) as [string, string][]).map(([v, t]) => h('option', { value: v, selected: v === it.status }, t)),
+    );
+    status.addEventListener('change', () => {
+      it.status = status.value as Item['status'];
+      if (it.status === 'remove') {
+        toast(`${wallItemName(it)} capped: it shows as Cap in the floor plan.`);
+        closeSheet();
+      }
+      itemChanged(it.status !== 'remove');
+    });
+    sheetShell(
+      wallItemName(it),
+      itemIcon(it),
+      h(
+        'div',
+        { class: 'stack' },
+        h('div', { class: 'form-grid num-grid' }, boxes),
+        snaps,
+        centerRow('up', up, aff(it), (at) => {
+          it.elevation = at;
+          itemChanged(true);
+        }),
+        centerRow('side', side, centerX(it), (at) => {
+          setCenterX(it, at);
+          itemChanged(true);
+        }),
+        h(
+          'details',
+          { class: 'more' },
+          h('summary', {}, 'More'),
+          h(
+            'div',
+            { class: 'row' },
+            h('button', {
+              class: 'btn small-btn danger',
+              type: 'button',
+              onclick: () => {
+                doc.items = doc.items.filter((x) => x.id !== it.id);
+                closeSheet();
+                saver.schedule();
+              },
+            }, 'Delete'),
+          ),
+        ),
+      ),
+      [status],
+    );
+  }
+
+  /** The add grid: the vanity wall's own pieces, then outlets and switches, then accessories. */
+  function addGrid(): HTMLElement {
+    const L = vOf(D, 'wall');
+    const tile = (label: string, svg: string, run: () => void, on = false) => {
+      const b = h('button', { class: `add-tile${on ? ' on' : ''}`, type: 'button', onclick: run }, label);
+      b.prepend(Object.assign(h('span', { 'aria-hidden': 'true' }), { innerHTML: svg }));
+      return b;
+    };
+    const own = (label: string, iconName: string, on: boolean, turnOn: () => void, key: ObjKey) =>
+      tile(label, namedIcon(iconName), () => {
+        if (!on) {
+          turnOn();
+          changed(true);
+        }
+        openSheet(key);
+      }, on);
+    const addItem = (it: Item) => () => {
+      doc.items.push(it);
+      saver.schedule();
+      openSheet(`item:${it.id}`);
+    };
+    const group = (t: string, tiles: HTMLElement[]) => [h('h3', { class: 'add-group' }, t), h('div', { class: 'add-grid' }, tiles)];
+    return h(
+      'div',
+      { class: 'stack' },
+      ...group('Vanity wall', [
+        own('Mirror', 'mirror', D.mir === 'mirror', () => void (D.mir = 'mirror'), 'mirror'),
+        own('Med. cab.', 'medicine-cabinet', D.mir === 'surf', () => void (D.mir = 'surf'), 'mirror'),
+        own('Recessed cab.', 'medicine-cabinet', D.mir === 'rec', () => void (D.mir = 'rec'), 'mirror'),
+        own('Light box', 'lightBar', D.lt !== 'none', () => void (D.lt = 'bar'), D.lt === 'sconce' ? 'sconce' : 'light'),
+        own('Vanity outlet', 'outlet', D.rec !== 'none', () => void (D.rec = 'R'), 'outlet'),
+      ]),
+      ...group('Electrical', [
+        tile('Outlet', namedIcon('outlet'), addItem(newWallPoint('outlet', wallId, L))),
+        tile('Switch', namedIcon('switch'), addItem(newWallPoint('switch', wallId, L))),
+      ]),
+      ...group(
+        'Accessories',
+        ACCESSORY_KINDS.map((k) => tile(ACCESSORIES[k].name, namedIcon(k), addItem(newAccessory(k, wallId, L)))),
+      ),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'One mirror or cabinet per sink: picking another kind changes it. New things go in the middle of the wall at their usual height; set the numbers or center them.'),
     );
   }
   const checksList = h('ul', { class: 'checks' });
@@ -365,7 +621,8 @@ export function renderVanityTab(c: WallCtx): void {
   function refresh() {
     const R = solve(D);
     lastR = R;
-    svgWrap.innerHTML = drawElevation(D, R, view);
+    const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
+    svgWrap.innerHTML = drawElevation(D, R, view).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active)}</svg>`);
     const ck = checks(D, R);
     checksList.replaceChildren(
       ...ck.map(([level, text, fixes]) =>
@@ -404,7 +661,7 @@ export function renderVanityTab(c: WallCtx): void {
       ),
     );
     undoBtn.hidden = !undoD;
-    const rows = schedule(D, R);
+    const rows = [...schedule(D, R), ...wallItemRows(wallItems())];
     schedBody.replaceChildren(
       h(
         'table',
@@ -417,7 +674,7 @@ export function renderVanityTab(c: WallCtx): void {
 
   async function copySchedule() {
     const R = solve(D);
-    const rows = schedule(D, R);
+    const rows = [...schedule(D, R), ...wallItemRows(wallItems())];
     const ck = checks(D, R);
     const text = [
       `VANITY WALL ROUGH-IN — ${doc.job.name}, wall ${number}`,

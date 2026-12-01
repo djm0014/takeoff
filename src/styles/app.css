@@ -1386,3 +1386,30 @@ main.parts-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); gap:
 @media not ((orientation: landscape) and (min-width: 600px)) { .plan-layout { grid-template-columns: minmax(0, 1fr); } }
 .fixes .btn.fix { white-space: normal; text-align: left; height: auto; min-height: var(--tap); padding: 8px 12px; line-height: 1.25; }
 .checks li > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- Elevation builder, like the plan's (Dec 1) ---------- */
+/* Build mode: room above the drawing for the view tag and Exit, so they don't cover the CL and WC labels. */
+.build-mode .vanity-card { padding-top: 54px; }
+.vanity-card .add-fab { bottom: 10px; right: 10px; }
+.elev-svg .wi { fill: var(--surface); stroke: var(--accent); stroke-width: 1.2; }
+.elev-svg .wi-ex { stroke: var(--ink-2); stroke-dasharray: 3 2; }
+.elev-svg .wi-on { stroke-width: 2.4; }
+.elev-svg .wi-t { fill: var(--accent); }
+.elev-svg.pres .wi { stroke: #111; fill: #fff; }
+.elev-svg.pres .wi-t { display: none; }
+/* The sheet: short boxes and small chips, the way the floor plan's is. */
+.vanity-sheet .form-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px 10px; }
+.vanity-sheet .form-grid .field.wide { grid-column: 1 / -1; }
+.vanity-sheet .field > span { font-size: 13px; }
+.vanity-sheet .field input { min-height: 40px; padding: 6px 10px; }
+.vanity-sheet .field small { display: none; }
+.vanity-sheet .chips button { min-height: 36px; padding: 0 10px; font-size: 14.5px; }
+.vanity-sheet .lock-box { padding: 8px 10px; gap: 6px; }
+.vanity-sheet .lock-box .form-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.vanity-sheet .readonly { min-height: 32px; }
+.center-row { display: flex; flex-direction: column; gap: 4px; }
+.center-label { font-size: 13px; color: var(--ink-2); }
+.center-picks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.center-picks .mini-select { width: 100%; max-width: none; min-height: 38px; }
+.center-picks .btn { min-height: 38px; }
+.add-tile.on { border-color: var(--accent); background: var(--accent-soft); }

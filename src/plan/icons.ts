@@ -33,6 +33,15 @@ const ICONS: Record<string, string> = {
   tile: S('<rect x="3.5" y="3.5" width="17" height="17"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v5.7M14.8 3.5v5.7M6.4 9.2v5.6M12 9.2v5.6M17.6 9.2v5.6M9.2 14.8v5.7M14.8 14.8v5.7"/>'),
   takeoff: S('<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
   drawings: S('<path d="M5 2.5h10l4 4v15H5z"/><path d="M15 2.5v4h4M8 11h8v6H8zM8 14h3"/>'),
+  // Wall items on the elevation (Dec 1): light bar, towel bar and ring, TP holder, robe hook, grab bar.
+  lightBar: S('<rect x="3" y="8" width="18" height="5" rx="2.5"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/><path d="M12 13v2M9 17l-1 2M15 17l1 2M12 17.5v2"/>'),
+  towelBar: S('<path d="M5 9h14"/><circle cx="4" cy="9" r="1.5"/><circle cx="20" cy="9" r="1.5"/><path d="M7 9v9h10V9"/>'),
+  towelRing: S('<rect x="10" y="3" width="4" height="3" rx="1"/><circle cx="12" cy="13.5" r="6.5"/>'),
+  tpHolder: S('<path d="M4 6h10"/><circle cx="14" cy="12" r="5"/><circle cx="14" cy="12" r="1.5"/><path d="M14 17v4"/>'),
+  robeHook: S('<rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v9a3 3 0 0 0 6 0"/>'),
+  grabBar: S('<path d="M5 12h14"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>'),
+  outlet: S('<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 7v2M14 7v2M10 14v2M14 14v2"/>'),
+  switch: S('<rect x="6" y="3" width="12" height="18" rx="2"/><rect x="10.5" y="7" width="3" height="10" rx="1"/>'),
   // Medicine cabinet: two doors and pulls.
   'medicine-cabinet': S('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 12h0.01M14 12h0.01"/>'),
 };
@@ -56,5 +65,6 @@ export function itemIcon(it: Item): string {
     const size = info.tag.length > 1 ? 7.5 : 9;
     return `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="${color}" stroke-width="1.6"/><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="700" fill="currentColor" font-family="inherit">${info.tag}</text></svg>`;
   }
+  if (it.type === 'accessory' && typeof it.props.kind === 'string' && ICONS[it.props.kind]) return ICONS[it.props.kind]!;
   return ICONS[it.type] ?? S('<rect x="4" y="4" width="16" height="16" rx="2"/>');
 }

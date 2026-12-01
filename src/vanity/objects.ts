@@ -11,24 +11,31 @@ export type ObjKey = 'mirror' | 'light' | 'sconce' | 'lightbox' | 'faucet' | 'pl
 
 export interface ObjDef {
   title: (D: VanityD) => string;
+  /** Icon name (src/plan/icons.ts). */
+  icon: string;
   /** Fields that live on the floor plan: shown locked until unlocked. */
   locked: string[];
+  /** The few fields most often changed, shown first. */
   fields: string[];
+  /** The rest, under More. */
+  more: string[];
+  /** Can be centered up and down between two things. */
+  centerUp?: boolean;
 }
 
 export const OBJECTS: Record<ObjKey, ObjDef> = {
-  mirror: { title: (D) => (D.mir === 'mirror' ? 'Mirror' : 'Medicine cabinet'), locked: [], fields: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'mcd', 'mrd', 'place', 'mb', 'mc', 'mt', 'fgap'] },
-  light: { title: () => 'Light bar', locked: [], fields: ['lt', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'lbkeep'] },
-  sconce: { title: () => 'Sconces', locked: [], fields: ['lt', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'lbkeep'] },
-  lightbox: { title: () => 'Existing light box', locked: ['lbx', 'lbh'], fields: ['lbkeep', 'lset', 'laff'] },
-  faucet: { title: () => 'Faucet', locked: [], fields: ['fau', 'fh', 'spout', 'freach'] },
-  plumb: { title: () => 'Sink drain and supplies', locked: ['exdx'], fields: ['plumb', 'drain', 'sup', 'spread'] },
-  vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), locked: ['vw', 'vd', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['sink', 'vh', 'ctr', 'bs', 'sinks', 'space', 'prim'] },
-  toilet: { title: () => 'Toilet', locked: ['wcx', 'wcri'], fields: ['wcmove', 'wcseat', 'wct', 'wch', 'wcs'] },
-  outlet: { title: () => 'Vanity outlet', locked: [], fields: ['rec', 'rech'] },
-  bidet: { title: () => 'Bidet outlet', locked: [], fields: ['bid', 'bidx', 'bidh'] },
-  wallout: { title: () => 'Wall outlet', locked: [], fields: ['wo', 'wox', 'woh'] },
-  cab: { title: () => 'Storage cabinet', locked: [], fields: ['cabsnap', 'cabx', 'cabw', 'cabface', 'cabd', 'cabh', 'cabb', 'cabn'] },
+  mirror: { title: (D) => (D.mir === 'mirror' ? 'Mirror' : 'Medicine cabinet'), icon: 'mirror', locked: [], fields: ['mw', 'mh', 'place', 'mb', 'mc', 'mt'], more: ['mir', 'mm', 'mro', 'mroh', 'mcd', 'mrd', 'fgap'], centerUp: true },
+  light: { title: () => 'Light box', icon: 'lightBar', locked: [], fields: ['lset', 'lgap', 'laff'], more: ['lt', 'lw', 'lh', 'ldp', 'lbkeep'], centerUp: true },
+  sconce: { title: () => 'Sconces', icon: 'lightBar', locked: [], fields: ['saff', 'sgap'], more: ['lt', 'sw', 'sh', 'sdp', 'lbkeep'] },
+  lightbox: { title: () => 'Existing light box', icon: 'lightBar', locked: ['lbx', 'lbh'], fields: ['lbkeep'], more: ['lset', 'laff'] },
+  faucet: { title: () => 'Faucet', icon: 'faucet', locked: [], fields: ['fau', 'fh', 'spout', 'freach'], more: [] },
+  plumb: { title: () => 'Sink drain and supplies', icon: 'faucet', locked: ['exdx'], fields: ['drain', 'sup', 'spread'], more: ['plumb'] },
+  vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), icon: 'vanity', locked: ['vw', 'vd', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['vh', 'ctr', 'bs'], more: ['sink', 'sinks', 'space', 'prim'] },
+  toilet: { title: () => 'Toilet', icon: 'toilet', locked: ['wcx', 'wcri'], fields: ['wcseat', 'wct', 'wch'], more: ['wcmove', 'wcs'] },
+  outlet: { title: () => 'Vanity outlet', icon: 'outlet', locked: [], fields: ['rec', 'rech'], more: [] },
+  bidet: { title: () => 'Bidet outlet', icon: 'outlet', locked: [], fields: ['bidx', 'bidh'], more: ['bid'] },
+  wallout: { title: () => 'Wall outlet', icon: 'outlet', locked: [], fields: ['wox', 'woh'], more: ['wo'] },
+  cab: { title: () => 'Storage cabinet', icon: 'medicine-cabinet', locked: [], fields: ['cabsnap', 'cabx', 'cabw', 'cabh', 'cabb'], more: ['cabface', 'cabd', 'cabn'] },
 };
 
 /**

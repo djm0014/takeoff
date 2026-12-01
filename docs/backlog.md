@@ -153,6 +153,34 @@ From building it (Nov 26, 2026):
   plan too.
 - [x] The vanity screen ran wider than the phone (owner's screenshot, Dec 1):
   long quick-fix buttons now wrap.
+- [x] Elevation builder like the plan's (Dec 1). Owner: "I think the builder in
+  elevation should look and function identically to the builder in plan.
+  objects in the elevation view that are placed in plan like the vanity toilet
+  and tub should still be locked with an option to unlock." Same sheet (icon,
+  short boxes, More), + on the drawing with an add grid, Build mode tag no
+  longer covers the CL and WC labels.
+- [x] Add wall items (Dec 1): mirror, medicine cabinet (surface or recessed),
+  light box, vanity outlet, outlets, switches, towel bar, towel ring, TP holder,
+  robe hook, grab bar. Outlets and switches are the floor plan's points (they
+  show there, and in the changes list); accessories don't draw on the floor plan
+  (owner: "if it shows in the floor plan, it will be cluttered"). Added items go
+  in the rough-in schedule; a grab bar gets its blocking.
+- [x] Center between two things (Dec 1). Owner: "objects on a wall in elevation
+  should have the option to be centered between other objects. so the mirror
+  could be centered between light and vanity" ... "the reference can depend on
+  what is there. it is a visual thing". Pick two (backsplash top, counter,
+  faucet, light box, mirror, ceiling, corners, vanity edges, centerlines, other
+  items) and tap Center: a snap, not a rule. Centering the mirror on the light
+  box holds the box at its height.
+- [x] "Tile and niche" is now "Tile" (Dec 1).
+- [ ] Blocking for towel bars, rings, TP holders and robe hooks (owner: "no need
+  for blocking at this stage but keep it on the backlog. sometimes these things
+  aren't decided until it is too late"). The grab bar has blocking now.
+- [ ] Backsplash in the tile setup (owner, Dec 1: "it will be a backsplash so we
+  should also adjust the questionnaire to include 'backsplash' as one of the
+  answers on the first screen of the tile builder"; "4” is typical. it usually
+  runs the width of the vanity"). Next PR.
+- [ ] Accessories and outlets on the Tile and Existing tabs' elevations too.
 - [ ] Dims toggle on the wall screen; Build mode on the Tile and Existing tabs.
 - [ ] Drag the mirror or light up and down on the drawing (now: tap, then type
   or nudge).
