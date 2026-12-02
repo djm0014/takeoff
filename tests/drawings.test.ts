@@ -46,3 +46,40 @@ describe('a job’s sheets', () => {
     for (const s of sheets) expect(s.svg.startsWith('<svg')).toBe(true);
   });
 });
+
+import { jpegsToPdf } from '../src/drawings/pdf';
+import { pageSvg, previewSvg } from '../src/drawings/page';
+
+describe('drawings to a PDF (owner, Dec 2: printing through the share sheet)', () => {
+  it('writes a letter-size PDF with one image per page', () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const pdf = jpegsToPdf([{ jpeg, w: 1700, h: 2200 }, { jpeg, w: 1700, h: 2200 }]);
+    const text = new TextDecoder('latin1').decode(pdf);
+    expect(text.startsWith('%PDF-1.4')).toBe(true);
+    expect(text).toContain('/Count 2');
+    expect(text.match(/\/MediaBox \[0 0 612 792\]/g)?.length).toBe(2);
+    expect(text).toContain('/Filter /DCTDecode');
+    // The cross-reference table points at each object.
+    const xref = Number(/startxref\n(\d+)/.exec(text)![1]);
+    expect(text.slice(xref, xref + 4)).toBe('xref');
+    const first = Number(/0000000000 65535 f \n(\d{10})/.exec(text)![1]);
+    expect(text.slice(first, first + 7)).toBe('1 0 obj');
+  });
+
+  it('lays a sheet out on the page, turned when it’s landscape', () => {
+    const doc = createJob({ name: 'Smith Bath' });
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 60, 96);
+    const sheets = jobSheets(doc);
+    const p1 = pageSvg(doc, sheets[0]!, 0, sheets.length);
+    expect(p1).toContain('width="816" height="1056"');
+    expect(p1).toContain('P-1  FLOOR PLAN');
+    expect(p1).toContain('rotate(90)');
+    expect(p1).toContain('SMITH BATH');
+    expect(p1).toContain('sheet 1 of 2');
+    const pv = previewSvg(doc, sheets[0]!, 0, sheets.length);
+    expect(pv.landscape).toBe(true);
+    expect(pv.svg).toContain('width="1056" height="816"');
+    expect(pv.svg).not.toContain('rotate(90)');
+  });
+});

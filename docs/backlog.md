@@ -548,13 +548,16 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   desires a 36" vanity if it fits." Numbered bubbles pinned to the room, shown
   on the floor plan and wall screens too; resolve → archive; printed beside the
   drawing or on a notes page with a key plan.
-- [ ] Step 3: Send PDF; arrows and clouds on notes.
+- [x] Printing through a PDF (Dec 2). Owner: "the print button isn't
+  responding. should we treat it like the share button we use for notes and
+  such? that was working". iPhone won't open the print screen from a
+  home-screen app, so the app makes a PDF (letter pages at the drawing's scale,
+  200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
+- [ ] Step 3: arrows and clouds on notes.
 - [ ] Line weights on the printed sheets (owner: "line weights but I don't even
   know how we address that"). Start from even weights; tune once seen on paper.
 - [ ] The title block: company name, phone, license, logo (filler for now).
 - [ ] Existing elevations (walls with points but no vanity or tile) as sheets.
-- [ ] Printing from the home-screen app: if iPhone won't print from it, open the
-  site in Safari to print (not checked on a phone).
 
 ## Parts to order (Nov 30, 2026)
 

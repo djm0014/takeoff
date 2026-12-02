@@ -2,13 +2,16 @@
  * Drawings (owner, Dec 2, 2026; sketches 11–14 on the UI canvas): the job's
  * sheets, each viewed on the phone (fit to the screen, pinch to zoom, turn the
  * phone for more room) or as it prints on 8½×11, at a real scale with a scale
- * bar and a title block (filler for now). Print one sheet or all of them.
+ * bar and a title block (filler for now). Printing goes through a PDF made on
+ * the phone and the share sheet (iPhone won't print from a home-screen app).
  * Notes on the drawings come next.
  */
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
 import { h, icon, toast } from '../lib/dom';
-import { fitSheet, jobSheets, viewBoxOf, type Fit, type Sheet } from '../drawings/sheets';
+import { pageSvg, previewSvg, fitOf } from '../drawings/page';
+import { pagesToPdf } from '../drawings/pdf';
+import { jobSheets, type Sheet } from '../drawings/sheets';
 import { href } from '../router';
 import { topbar } from './shell';
 import { roomLine } from './jobSummary';
@@ -17,65 +20,41 @@ const PRINT = 'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z';
 const NEXT = 'M9 6l6 6-6 6';
 const PREV = 'M15 6l-6 6 6 6';
 
-const fitOf = (s: Sheet): Fit => {
-  const [, , w, hh] = viewBoxOf(s.svg);
-  return fitSheet(w, hh);
-};
+const SHARE = 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8';
 
-/** One printed page: the drawing at its scale, the sheet's name and scale bar, and the title block. */
-function pageEl(doc: JobDoc, s: Sheet, i: number, n: number): HTMLElement {
-  const f = fitOf(s);
-  const draw = h('div', { class: `pp-svg ${s.wrap}`, style: `width:${f.w.toFixed(3)}in;height:${f.h.toFixed(3)}in` });
-  draw.innerHTML = s.svg;
-  // Scale bar: 0, 1′, 2′, 4′ at the sheet's scale.
-  const ft = f.perFoot;
-  const bar = h('div', { class: 'pp-bar' });
-  bar.innerHTML = `<svg viewBox="0 0 48 4" width="${(4 * ft).toFixed(3)}in" height="0.1in" preserveAspectRatio="none"><rect x="0" y="0" width="12" height="4" fill="#111"/><rect x="12" y="0" width="12" height="4" fill="#fff" stroke="#111" stroke-width="0.4"/><rect x="24" y="0" width="24" height="4" fill="#111"/></svg>`;
-  const marks = h('div', { class: 'pp-marks', style: `width:${(4 * ft).toFixed(3)}in` }, h('span', { style: 'left:0' }, '0'), h('span', { style: `left:${25}%` }, '1′'), h('span', { style: 'left:50%' }, '2′'), h('span', { style: 'left:100%' }, '4′'));
-  const line = roomLine(doc);
-  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  const tb = h(
-    'div',
-    { class: 'pp-tb' },
-    h(
-      'div',
-      { class: 'pp-gen' },
-      h('b', {}, 'GENERAL'),
-      h('p', {}, 'Positions along a wall are from its left corner, as faced from inside the room. Heights are above the finished floor (AFF). Written dimensions govern: don’t scale a reprint.'),
-    ),
-    h(
-      'div',
-      { class: 'pp-id' },
-      h('b', { class: 'pp-job' }, doc.job.name.toUpperCase()),
-      h('span', {}, [doc.job.address, doc.job.client].filter(Boolean).join(' · ') || 'Address · Client'),
-      line ? h('span', {}, line) : null,
-      h('span', { class: 'pp-filler' }, doc.job.contractor || 'Company name · phone · license'),
-      h('span', {}, today),
-      h('span', { class: 'pp-sheetno' }, `${s.code} · sheet ${i + 1} of ${n}`),
-    ),
+/** The PDF of these sheets, made on the phone, then shared (Print is in the share sheet). */
+function pdfFlow(job: JobDoc, list: Sheet[], all: Sheet[], bar: HTMLElement, restore: () => void) {
+  const name = `${job.job.name || 'Drawings'}${list.length === 1 ? ` ${list[0]!.code}` : ''}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
+  const status = h('span', { class: 'small muted dw-status' }, 'Making the PDF…');
+  bar.replaceChildren(status);
+  const line = roomLine(job);
+  const svgs = list.map((s) => pageSvg(job, s, all.indexOf(s), all.length, line));
+  void pagesToPdf(svgs, (i) => (status.textContent = `Making the PDF… page ${i + 1} of ${svgs.length}`)).then(
+    (blob) => {
+      const file = new File([blob], name, { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const canShare = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+      // A second tap shares it: the share sheet only opens straight from a tap.
+      const share = canShare
+        ? h('button', {
+            class: 'btn primary continue',
+            type: 'button',
+            onclick: () => {
+              navigator.share({ files: [file], title: name }).catch((err: Error) => {
+                if (err?.name !== 'AbortError') toast('Couldn’t open the share sheet. Try Open the PDF.', 'error');
+              });
+            },
+          }, icon(SHARE), 'Print or send the PDF')
+        : null;
+      const open = h('a', { class: `btn${share ? '' : ' primary continue'}`, href: url, download: name, target: '_blank', rel: 'noopener' }, share ? 'Open' : 'Open the PDF');
+      const back = h('button', { class: 'btn', type: 'button', onclick: () => { URL.revokeObjectURL(url); restore(); } }, 'Done');
+      bar.replaceChildren(...([share, open, back] as (HTMLElement | null)[]).filter((x): x is HTMLElement => !!x));
+    },
+    (err: Error) => {
+      toast(err?.message || 'The PDF couldn’t be made.', 'error');
+      restore();
+    },
   );
-  const drawCol = h(
-    'div',
-    { class: 'pp-draw' },
-    h('div', { class: 'pp-head' }, h('b', {}, s.code), ' ', s.title.toUpperCase()),
-    h('div', { class: 'pp-art' }, draw),
-    h('div', { class: 'pp-scale' }, h('div', {}, bar, marks), h('span', {}, `${f.label} on 8½×11 · print at Actual size (100%)`)),
-  );
-  return h('div', { class: `pp ${f.orientation}` }, h('div', { class: 'pp-in' }, h('div', { class: 'pp-frame' }, drawCol, tb)));
-}
-
-/** Print these sheets: letter pages in a print-only layer, then the phone's print screen. */
-function printSheets(doc: JobDoc, list: Sheet[], all: Sheet[]) {
-  document.getElementById('print-root')?.remove();
-  const root = h('div', { id: 'print-root' }, list.map((s) => pageEl(doc, s, all.indexOf(s), all.length)));
-  document.body.append(root);
-  // Hidden on screen; cleared when leaving the screen (not on afterprint: some phones fire it before printing).
-  window.addEventListener('hashchange', () => root.remove(), { once: true });
-  try {
-    window.print();
-  } catch {
-    toast('This phone wouldn’t open printing from the app. Open the site in Safari and print from there.', 'error');
-  }
 }
 
 export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode?: string): Promise<void> {
@@ -113,11 +92,10 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       sheets.length ? h('div', { class: 'dw-list' }, cards) : h('p', { class: 'empty' }, 'Draw the room on the floor plan first. The plan and elevations show up here as you go.'),
       h('p', { class: 'small muted' }, 'Elevations come from every wall with a vanity or a finished tile layout. Notes on the drawings are coming next.'),
     );
-    const bar = h(
-      'div',
-      { class: 'bottom-actions' },
-      h('button', { class: 'btn primary continue', type: 'button', disabled: !sheets.length, onclick: () => printSheets(job, sheets, sheets) }, icon(PRINT), `Print all · 8½×11`),
-    );
+    const bar = h('div', { class: 'bottom-actions' });
+    const restore = () =>
+      bar.replaceChildren(h('button', { class: 'btn primary continue', type: 'button', disabled: !sheets.length, onclick: () => pdfFlow(job, sheets, sheets, bar, restore) }, icon(PRINT), 'PDF of all · 8½×11'));
+    restore();
     root.replaceChildren(topbar('Drawings', { back: href({ name: 'job', jobId }) }), main, bar);
     return;
   }
@@ -143,19 +121,14 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       view.replaceChildren(d, h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, 'Pinch to zoom. Turn the phone sideways for more room.'));
       return;
     }
-    // The page as it prints, scaled down to the screen.
-    const page = pageEl(job, s, idx, sheets.length);
-    page.classList.add('preview');
-    const holder = h('div', { class: 'pp-holder' }, page);
-    view.replaceChildren(holder);
-    requestAnimationFrame(() => {
-      const land = page.classList.contains('landscape');
-      const wPx = (land ? 11 : 8.5) * 96;
-      const hPx = (land ? 8.5 : 11) * 96;
-      const k = holder.clientWidth / wPx;
-      page.style.transform = `scale(${k})`;
-      holder.style.height = `${hPx * k}px`;
-    });
+    // The page as it prints, the way it reads (a landscape sheet is turned on the paper).
+    const pv = previewSvg(job, s, idx, sheets.length, roomLine(job));
+    const holder = h('div', { class: 'pp-holder' });
+    holder.innerHTML = pv.svg;
+    const svg = holder.querySelector('svg');
+    svg?.setAttribute('width', '100%');
+    svg?.removeAttribute('height');
+    view.replaceChildren(holder, h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, pv.landscape ? 'Prints sideways on the page.' : 'Prints upright on the page.'));
   };
   paint();
   const nav = h(
@@ -166,7 +139,12 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     idx < sheets.length - 1 ? h('a', { class: 'btn small-btn', href: href({ name: 'drawings', jobId, sheet: sheets[idx + 1]!.code }) }, sheets[idx + 1]!.code, icon(NEXT)) : h('span', {}),
   );
   const main = h('main', { class: 'stack dw-main' }, seg, view, nav);
-  const bar = h('div', { class: 'bottom-actions' }, h('button', { class: 'btn primary continue', type: 'button', onclick: () => printSheets(job, [s], sheets) }, icon(PRINT), 'Print this sheet'), h('button', { class: 'btn', type: 'button', onclick: () => printSheets(job, sheets, sheets) }, 'Print all'));
+  const bar = h('div', { class: 'bottom-actions' });
+  const restore = () =>
+    bar.replaceChildren(
+      h('button', { class: 'btn primary continue', type: 'button', onclick: () => pdfFlow(job, [s], sheets, bar, restore) }, icon(PRINT), 'PDF of this sheet'),
+      h('button', { class: 'btn', type: 'button', onclick: () => pdfFlow(job, sheets, sheets, bar, restore) }, 'All'),
+    );
+  restore();
   root.replaceChildren(topbar(`${s.code} · ${s.title}`, { back: href({ name: 'drawings', jobId }), home: href({ name: 'job', jobId }) }), main, bar);
-  window.addEventListener('resize', () => paper && paint(), { once: true });
 }
