@@ -25,7 +25,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 ## Tech
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
-  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/plan[/existing|demo|framing|design]`,
+  offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/drawings[/P-1]`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
@@ -83,6 +83,11 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `#/job/:id/punch`). `quick.ts` hands an item typed in the shortcuts menu to
   its list's screen, which adds it as it opens (so the screen you left saves
   first and can't write over it).
+- `src/drawings/sheets.ts` — the job's sheets (P-1 plan, P-2 existing and demo,
+  E-n vanity and tile elevations), made live from the record; `fitSheet` picks
+  the scale and page turn for 8½×11. Screen `screens/drawingsScreen.ts`: list,
+  one sheet (Screen / Paper), printing through a print-only layer
+  (`#print-root`, letter portrait, landscape sheets turned on the page).
 - `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
   (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job

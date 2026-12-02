@@ -31,3 +31,11 @@ describe('router', () => {
     }
   });
 });
+
+describe('drawings routes', () => {
+  it('opens the list and a sheet', () => {
+    expect(parseRoute('#/job/abc/drawings')).toEqual({ name: 'drawings', jobId: 'abc' });
+    expect(parseRoute('#/job/abc/drawings/P-1')).toEqual({ name: 'drawings', jobId: 'abc', sheet: 'P-1' });
+    expect(href({ name: 'drawings', jobId: 'a b', sheet: 'E-2' })).toBe('#/job/a%20b/drawings/E-2');
+  });
+});

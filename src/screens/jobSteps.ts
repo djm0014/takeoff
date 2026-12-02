@@ -142,8 +142,8 @@ export function jobSteps(doc: JobDoc, slow = true): Step[] {
   }
   steps.push({ key: 'takeoff', title: 'Takeoff', icon: 'takeoff', done: takeoffDone, status: takeoffStatus, link: href({ name: 'takeoff', jobId }) });
 
-  // Drawings: not built yet.
-  steps.push({ key: 'drawings', title: 'Drawings', icon: 'drawings', done: false, soon: true, status: 'Plans, elevations and lists to send · coming', link: null });
+  // Drawings (Dec 2): the sheets, made from the job as it stands. Not a step to finish, so it never counts as done.
+  steps.push({ key: 'drawings', title: 'Drawings', icon: 'drawings', done: false, soon: true, status: closed ? 'Plan and elevations · view or print on 8½×11' : 'Draw the room first', link: href({ name: 'drawings', jobId }) });
   return steps;
 }
 

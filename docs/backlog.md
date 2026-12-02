@@ -29,9 +29,9 @@ This is the short list of what's still open, most useful first.
 
 **2. Next big projects**
 
-- **Drawings**: the job home step that says "coming". Folds in the parked
-  later project: Print or share on every sheet, the crew page (what comes out,
-  what stays, what's new), the tile setter page.
+- **Drawings**: step 1 built Dec 2 (see Drawings). Next: notes on the
+  drawings. Later: the crew page (what comes out, what stays, what's new), the
+  tile setter page.
 - **"Just this wall"**: solve one wall without walking the room.
 - **What fits, for the client**: biggest vanity, toilet, mirror, light, with a
   decide-by date.
@@ -524,6 +524,37 @@ aren't measured today, but are worth measuring to say what moves and by how much
   light box from the points (read-only). A new vanity is compared on the vanity
   tab's sink centerlines, drain and supply heights and light boxes. Light boxes,
   outlets and switches the design doesn't touch stay (not "cap").
+
+## Drawings (Dec 2, 2026)
+
+Owner, what matters most: "an option scaled for print on 8.5x11 for ease of home
+printing", "an option scaled for excellent viewing on an iphone screen", "ability
+to add comments ... the idea being that if no physical drawing exists, notes can
+be made easily digitally and then printed later or simply edited on the plan
+itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
+"leave filler in for the title block for now". No finger sketching.
+
+- [x] Step 1: the Drawings screen (job home → Drawings): P-1 floor plan, P-2
+  existing and demo, an elevation for each vanity wall (with what was added on
+  it) and each finished tile wall. On the phone: fit to the screen, pinch to
+  zoom. Paper 8½×11: the biggest standard scale that fits (½″, ¾″…), the page
+  turned to allow it, a scale bar, general notes and a filler title block.
+  Print this sheet or Print all.
+- [ ] Step 2: notes on the drawings. Owner: "notes should also appear where they
+  correspond to. I think they should behave just like the punchlist list and
+  can be marked as resolved and go to an archive. the idea is that notes can be
+  made on the fly and can be resolved later. whether that is adjusting the plan
+  like moving something 5" or having confirmed with the boss that the client
+  desires a 36" vanity if it fits." Numbered bubbles pinned to the room, shown
+  on the floor plan and wall screens too; resolve → archive; printed beside the
+  drawing or on a notes page with a key plan.
+- [ ] Step 3: Send PDF; arrows and clouds on notes.
+- [ ] Line weights on the printed sheets (owner: "line weights but I don't even
+  know how we address that"). Start from even weights; tune once seen on paper.
+- [ ] The title block: company name, phone, license, logo (filler for now).
+- [ ] Existing elevations (walls with points but no vanity or tile) as sheets.
+- [ ] Printing from the home-screen app: if iPhone won't print from it, open the
+  site in Safari to print (not checked on a phone).
 
 ## Parts to order (Nov 30, 2026)
 

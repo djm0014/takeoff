@@ -11,6 +11,8 @@ export type Route =
   /** Parts to order: a job's list, or with no job the running list. */
   | { name: 'parts'; jobId?: string }
   | { name: 'punch'; jobId: string }
+  /** The job's drawings; with a sheet code (P-1, E-2…), that sheet. */
+  | { name: 'drawings'; jobId: string; sheet?: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   | { name: 'notFound' };
 
@@ -27,6 +29,12 @@ export function parseRoute(hash: string): Route {
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
     if (w[3]) r.tab = w[3] as WallTab;
+    return r;
+  }
+  const dw = /^\/job\/([^/]+)\/drawings(?:\/([^/]+))?\/?$/.exec(path);
+  if (dw) {
+    const r: Route = { name: 'drawings', jobId: decodeURIComponent(dw[1]!) };
+    if (dw[2]) r.sheet = decodeURIComponent(dw[2]);
     return r;
   }
   const pv = /^\/job\/([^/]+)\/plan\/(existing|demo|framing|design)\/?$/.exec(path);
@@ -50,6 +58,8 @@ export function href(route: Route): string {
       return `#/job/${encodeURIComponent(route.jobId)}/takeoff`;
     case 'parts':
       return route.jobId ? `#/job/${encodeURIComponent(route.jobId)}/parts` : '#/parts';
+    case 'drawings':
+      return `#/job/${encodeURIComponent(route.jobId)}/drawings${route.sheet ? '/' + encodeURIComponent(route.sheet) : ''}`;
     case 'punch':
       return `#/job/${encodeURIComponent(route.jobId)}/punch`;
     case 'wall':
