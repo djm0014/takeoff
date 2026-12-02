@@ -29,9 +29,9 @@ export interface Walk {
 }
 
 /** The corners of the walk so far. The last wall's turn is still to be picked, so it isn't used. */
-export function walkPath(walls: Wall[]): Walk {
+export function walkPath(walls: Wall[], start = 0): Walk {
   let p: V = [0, 0];
-  let h: V = [0, -1];
+  let h: V = turn([0, -1], start);
   const pts: V[] = [p];
   walls.forEach((w, i) => {
     if (i > 0) h = turn(h, walls[i - 1]!.turn);
@@ -53,9 +53,9 @@ export interface Close {
  * Can one more wall, turning left or right, come straight back to the start and
  * meet wall 1 square? (A walk of right angles closes on an even wall.)
  */
-export function closing(walls: Wall[], tol = 1 / 16): Close | null {
+export function closing(walls: Wall[], tol = 1 / 16, start = 0): Close | null {
   if (walls.length < 3 || !(walls[walls.length - 1]!.length > 0)) return null;
-  const { pts, heading } = walkPath(walls);
+  const { pts, heading } = walkPath(walls, start);
   const e = pts[pts.length - 1]!;
   const d: V = [-e[0], -e[1]];
   const len = Math.hypot(d[0], d[1]);
@@ -64,10 +64,12 @@ export function closing(walls: Wall[], tol = 1 / 16): Close | null {
   for (const [side, deg] of [['right', 90], ['left', -90]] as const) {
     const t = turn(heading, deg);
     if (Math.abs(t[0] - u[0]) < 1e-6 + tol / len && Math.abs(t[1] - u[1]) < 1e-6 + tol / len) {
-      // Then square into wall 1 (heading up).
+      // Then square into wall 1 (its starting direction).
+      const h1 = turn([0, -1], start);
       const right = turn(u, 90);
       const left = turn(u, -90);
-      const back = Math.abs(right[0]) < 1e-6 && right[1] < 0 ? 90 : Math.abs(left[0]) < 1e-6 && left[1] < 0 ? -90 : null;
+      const same = (a: V) => Math.abs(a[0] - h1[0]) < 1e-6 && Math.abs(a[1] - h1[1]) < 1e-6;
+      const back = same(right) ? 90 : same(left) ? -90 : null;
       if (back === null) return null;
       return { side, length: Math.round(len * 16) / 16, back };
     }
@@ -78,8 +80,8 @@ export function closing(walls: Wall[], tol = 1 / 16): Close | null {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** The walk as a simple line drawing, with the turn arrows (data-turn) at the end of the last wall. */
-export function walkSvg(walls: Wall[]): string {
-  const { pts, heading } = walkPath(walls);
+export function walkSvg(walls: Wall[], start = 0): string {
+  const { pts, heading } = walkPath(walls, start);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 48);
@@ -88,7 +90,7 @@ export function walkSvg(walls: Wall[]): string {
   const last = walls[walls.length - 1];
   const e = pts[pts.length - 1]!;
   const ready = !!last && last.length > 0;
-  const close = closing(walls);
+  const close = closing(walls, 1 / 16, start);
   let s = '';
   // Walls: plain lines, the one being entered in the accent color.
   for (let i = 0; i < walls.length; i++) {

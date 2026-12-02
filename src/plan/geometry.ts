@@ -119,10 +119,11 @@ export function signedArea(poly: Pt[]): number {
   return s / 2;
 }
 
-export function buildRoom(input: WallInput[]): RoomGeom {
+/** `start`: wall 1's direction, degrees (0 up, 90 right, 180 down, 270 left): the room keeps the way it was drawn (owner, Dec 2). */
+export function buildRoom(input: WallInput[], start = 0): RoomGeom {
   const n = input.length;
   const problems: string[] = [];
-  const hs = headings(input);
+  const hs = headings(input).map((h) => h + start);
   const dirs = hs.map(headingVector);
 
   // Walk the room.
@@ -151,7 +152,8 @@ export function buildRoom(input: WallInput[]): RoomGeom {
     problems.push('The walls do not meet back at the starting corner.');
   }
   if (closed) {
-    const total = hs[n - 1]! + closingTurn(input);
+    // The turns around the room, from wall 1's own direction (whichever way it was drawn).
+    const total = hs[n - 1]! - start + closingTurn(input);
     if (Math.abs(Math.abs(total) - 360) > 0.5) problems.push('The turns do not add up to one trip around the room.');
     for (let i = 0; i < n; i++) {
       for (let j = i + 2; j < n; j++) {

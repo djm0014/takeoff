@@ -583,6 +583,22 @@ First five minutes (built Dec 2):
   assumed 2×4 (change later by tapping a wall). "Back one wall", "Type every
   wall instead". Angles other than 90°: tap the wall afterwards.
 
+- [x] Draw the room full screen (Dec 2). Owner: "the process for building it
+  just isn't simple enough. I really think it should be a separate screen mode
+  that has no fields to input data except for when you input the wall
+  dimension. so a full screen experience ... I can see a vertical finger drag
+  followed by a dimension input and the option to add another, undo or close
+  off after each stroke." And: "keeping it in the orientation in which it is
+  drawn is important yes. one will likely position themselves in a way that
+  allows them to look into the room through the door and draw it that way. but
+  let's test that out." Draw the room: drag a line (snaps to up, down, left,
+  right) from anywhere; the number pad comes up for its length; Undo; ✓ Close
+  when one wall gets back to the start; tap a length to fix it. The room keeps
+  the direction wall 1 was drawn (Room.startHeading). Square corners only for
+  now; angles by tapping a wall after.
+- [ ] Draw the room: angled walls (long press?), and a way to start a stroke
+  from any corner; see how it tests in the field.
+
 Next, one at a time:
 
 - [ ] Existing or new: the add grid should say which it's adding ("Add

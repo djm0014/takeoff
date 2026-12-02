@@ -65,6 +65,8 @@ export interface Room {
   ceilingHeight: number;
   /** Demo: the floor comes up, the ceiling comes down. */
   demoFloor?: boolean;
+  /** Wall 1's direction on the drawing, degrees (0 up, 90 right, 180 down, 270 left): the way the room was drawn (Dec 2). */
+  startHeading?: number;
   demoCeiling?: boolean;
 }
 

@@ -35,7 +35,8 @@ export function roomWalls(doc: JobDoc, roomId: Id): Wall[] {
 }
 
 export function geometry(doc: JobDoc, roomId: Id): RoomGeom {
-  return buildRoom(roomWalls(doc, roomId).map((w) => ({ length: w.length, turn: w.turn, thickness: wallThickness(w) })));
+  const room = doc.rooms.find((r) => r.id === roomId);
+  return buildRoom(roomWalls(doc, roomId).map((w) => ({ length: w.length, turn: w.turn, thickness: wallThickness(w) })), room?.startHeading ?? 0);
 }
 
 export function newWall(roomId: Id, number: number, length = 0, turn = 90): Wall {

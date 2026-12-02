@@ -54,6 +54,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `elevation.ts` (a wall as found), `walk.ts` (walking the room on the drawing:
   plain lines, Left/Right arrows at the last wall's end, ✓ Close when one wall
   gets back to the start), `place.ts` (a new fixture's first open spot).
+  `screens/roomSketch.ts`: Draw the room full screen (finger strokes snap
+  straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
+  keeps wall 1's drawn direction (geometry starts from it).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
@@ -122,8 +125,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   code to give the same checks and numbers. Differences are bugs unless
   deliberate and noted. Port logic as is first; improve after.
 - **Rooms are walked** (on the drawing since Dec 2: type a length, tap the turn arrow): walls in the order walked from a starting corner,
-  each with a length and a turn (±90° or any angle up to 135°); wall 1 is drawn
-  going up. Bump-ins/alcoves are just walls. Positions along a wall are from
+  each with a length and a turn (±90° or any angle up to 135°); wall 1 runs the
+  way it was drawn (`Room.startHeading`, 0 = up for older rooms). Bump-ins/alcoves are just walls. Positions along a wall are from
   its **left corner as faced from inside**; `v` is into the room.
 - Existing → demo → design (plan in `docs/combined-app-plan.md`): points are
   recorded in Existing; the design ties into the ones that stay; 1″ = no change.
