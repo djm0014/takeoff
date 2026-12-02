@@ -9,13 +9,7 @@ import { go, href } from '../router';
 import { NOTEPAD } from './partsScreen';
 import { topbar } from './shell';
 
-const LEGACY_TOOLS: [string, string][] = [
-  ['Floor plan', 'floor-plan'],
-  ['Vanity wall', 'vanity-wall'],
-  ['Niche planner', 'niche-planner'],
-  ['Site survey', 'site-survey'],
-  ['Sheet goods calculator', 'takeoff-calculator'],
-];
+// The old tools stay at ./legacy/ (docs/legacy-tools.md); no links here since the switch-over (UX review, Dec 2).
 
 /** When this copy of the app was built, in the phone's own time, and its commit. */
 function buildLabel(): string {
@@ -160,12 +154,6 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
       'p',
       { class: 'small muted', style: 'margin-top:32px' },
       'Jobs are saved on this phone and work with no signal. Export a job file to back it up or move it to another device.',
-    ),
-    h(
-      'p',
-      { class: 'small muted' },
-      'Old tools, for reference only (jobs live in this app now): ',
-      LEGACY_TOOLS.flatMap(([label, path], i) => [i ? ' · ' : '', h('a', { href: `./legacy/${path}/` }, label)]),
     ),
   );
 

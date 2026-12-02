@@ -33,6 +33,7 @@ import {
   newPlanItem,
   type PlanItemType,
 } from '../plan/items';
+import { placeFree } from '../plan/place';
 import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -332,10 +333,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     'div',
     { class: 'plan-side stack' },
     hint,
-    h('section', { class: 'card stack' }, h('h2', {}, 'Checks'), checksList),
+    h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList),
     framingCard,
-    h('section', { class: 'card stack' }, h('h2', {}, 'Room'), roomBody),
-    h('section', { class: 'card stack' }, h('h2', {}, 'Doors, windows, fixtures'), itemsBody),
+    h('section', { class: 'card stack room-card' }, h('h2', {}, 'Room'), roomBody),
+    h('section', { class: 'card stack items-card' }, h('h2', {}, 'Doors, windows, fixtures'), itemsBody),
   );
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
@@ -584,6 +585,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const addItem = (t: PlanItemType) => () => {
       const it = newPlanItem(t, wallId, status);
       doc.items.push(it);
+      // The first open spot, not on top of what's there (UX review, Dec 2).
+      if (t !== 'window') placeFree(doc, room.id, it, wallId);
       lastWallId = wallId;
       changed(true);
       openSheet(it.id);
@@ -749,11 +752,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return h(
       'div',
       { class: 'stack' },
-      h('p', { class: 'muted' }, 'Start in a corner of the room. Wall 1 runs from that corner and is drawn going up.'),
+      h('p', { class: 'muted', style: 'margin:0' }, 'Two numbers for a square room, or walk around it wall by wall. The drawing shows up as soon as there’s a room.'),
       h(
         'div',
         { class: 'subcard stack' },
-        h('h3', {}, 'Rectangle'),
+        h('h3', {}, 'Square room: the two sides'),
         h('div', { class: 'form-grid' }, feetInches('Wall 1 (and 3)', 0, (v) => (a = v)), feetInches('Wall 2 (and 4)', 0, (v) => (b = v))),
         h(
           'button',
@@ -773,7 +776,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'div',
         { class: 'subcard stack' },
         h('h3', {}, 'Any other shape'),
-        h('p', { class: 'small muted' }, 'Go around the room from your sketch: each wall’s length, then which way you turn to the next one.'),
+        h('p', { class: 'small muted' }, 'Start in a corner and go around: each wall’s length, then which way you turn to the next one. Wall 1 is drawn going up.'),
         h(
           'button',
           {
@@ -1584,6 +1587,39 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
   }
 
+  /** Nothing placed yet: big buttons for what's in the room, the door first (owner, Dec 2: "a prompt for 'any windows?' or 'any doors'"). */
+  function whatsInTheRoom(ws: Wall[]): HTMLElement {
+    if (!geom().closed) return h('p', { class: 'note' }, 'Close the room first, then add what’s in it.');
+    const status = view === 'existing' ? 'existing' : 'new';
+    const tile = (t: PlanItemType) => {
+      const b = h(
+        'button',
+        {
+          class: 'add-tile',
+          type: 'button',
+          onclick: () => {
+            const it = newPlanItem(t, lastWallId && ws.some((w) => w.id === lastWallId) ? lastWallId : ws[0]!.id, status);
+            doc.items.push(it);
+            if (t !== 'window') placeFree(doc, room.id, it);
+            lastWallId = it.wallId;
+            changed(true);
+            openSheet(it.id);
+          },
+        },
+        ITEM_NAMES[t],
+      );
+      b.prepend(Object.assign(h('span', { 'aria-hidden': 'true' }), { innerHTML: namedIcon(t) }));
+      return b;
+    };
+    return h(
+      'div',
+      { class: 'subcard stack whats-in' },
+      h('h3', {}, view === 'existing' ? 'What’s in the room now?' : 'What’s going in?'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Start with the door. Each one goes in the first open spot; slide it into place or set its numbers. More with the + on the drawing.'),
+      h('div', { class: 'add-grid' }, (['door', 'window', 'tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map(tile)),
+    );
+  }
+
   function renderItems() {
     const ws = walls();
     if (!ws.length) {
@@ -1604,7 +1640,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       h('p', { class: 'small muted', style: 'margin:0' }, 'Add doors, windows, fixtures and plumbing with the + on the drawing.'),
       ...(changesEl ? [changesEl] : []),
       ...(placePointsRow(list) ? [placePointsRow(list)!] : []),
-      ...(list.length ? list.map((it) => itemCard(it, ws)) : [h('p', { class: 'note' }, 'Nothing yet. Add the door first, then fixtures.')]),
+      // The "what's in the room" buttons stay until there's a door and a fixture.
+      ...(!list.some((it) => it.type === 'door') || !list.some((it) => isFixture(it)) ? [whatsInTheRoom(ws)] : []),
+      ...list.map((it) => itemCard(it, ws)),
       ...(hiddenOut
         ? [h('p', { class: 'small muted', style: 'margin:0' }, `${hiddenOut} item${hiddenOut === 1 ? '' : 's'} coming out (marked in Demo) ${hiddenOut === 1 ? 'is' : 'are'} hidden here. Their plumbing points that stay still show, for the new work to tie into.`)]
         : []),
@@ -1623,6 +1661,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   function renderAll() {
+    // An empty job starts on the room, nothing else (UX review, Dec 2: "see something real pretty much immediately").
+    const ws0 = walls();
+    main.classList.toggle('room-empty', !ws0.length);
+    // The room just closed: fold the walls to one line each, so what's in the room comes next.
+    const nowClosed = ws0.length >= 3 && geom().closed;
+    if (nowClosed && !wasClosed) {
+      ws0.forEach((w) => folded.add(w.id));
+      saveFold();
+    }
+    wasClosed = nowClosed;
     renderTabs();
     renderRoom();
     renderItems();
@@ -1630,6 +1678,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderPlan();
     layoutPinned();
   }
+
+  let wasClosed = (() => {
+    try {
+      return walls().length >= 3 && geom().closed;
+    } catch {
+      return false;
+    }
+  })();
 
   /* ----- tap an item to edit it, or slide it along its wall ----- */
   // A touch that moves less than this many screen pixels is a tap, not a drag.

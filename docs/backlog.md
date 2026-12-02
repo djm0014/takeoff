@@ -525,6 +525,50 @@ aren't measured today, but are worth measuring to say what moves and by how much
   tab's sink centerlines, drain and supply heights and light boxes. Light boxes,
   outlets and switches the design doesn't touch stay (not "cap").
 
+## UX review (Dec 2, 2026)
+
+A new job walked from scratch on an iPhone-sized screen, looking for where a
+first-time user would stumble. Owner: "is there any way for you to review the
+workflow or the app so far as a whole and consider what might make it more user
+friendly?" On the room: "building a room should be as simple and fast as
+possible so the user can see something real pretty much immediately. I
+typically sketch out a room first with the measurements on paper and then input
+into the app. I can't say that is the same for everyone so I think we need a
+good clean direct to app input that is easy to do for anyone." On doors and
+windows: "do you think once the walls are closed in that a prompt for 'any
+windows?' or 'any doors' would be better?"
+
+First five minutes (built Dec 2):
+
+- [x] An empty job opens on the room entry only (two sides for a square room, or
+  walk it), no empty drawing, no red check before anything's entered.
+- [x] When the room closes, the walls fold to one line each.
+- [x] "What's in the room now?" (Existing) / "What's going in?" (Design): big
+  buttons, door first, then window, tub, shower, toilet, vanity. Stays until
+  there's a door and a fixture.
+- [x] New fixtures and doors go in the first open spot (no more piling up on
+  wall 1 with red overlap checks).
+- [x] The vanity setup no longer asks "Who is this bathroom for?" again (set on
+  the job, in Details; still in the vanity form).
+- [x] Jobs screen: the old tools' links are gone (still at /legacy/).
+- [x] Item labels off the printed sheets (owner: "we can simply name the drawing
+  sheet to specify demo vs new").
+
+Next, one at a time:
+
+- [ ] Existing or new: the add grid should say which it's adding ("Add
+  existing…" / "Add new…"); it depends on the view and is easy to miss.
+- [ ] The Tile tab in the same builder style as the plan and vanity wall.
+- [ ] The same small tool row on every drawing (Dims, Build, Whole drawing);
+  two-finger pan on the floor plan (one finger moves fixtures).
+- [ ] Notes in the shortcuts menu (now only on N-1).
+- [ ] The explanations on each screen ("Existing conditions as measured…", "How
+  it's figured") behind an ⓘ once read.
+- [ ] Takeoff: one "Set your prices once" note instead of "sample price" on
+  every line.
+- [ ] Contractor, homeowner, address on both the survey and job details (same
+  data, asked in two places).
+
 ## Drawings (Dec 2, 2026)
 
 Owner, what matters most: "an option scaled for print on 8.5x11 for ease of home
@@ -566,7 +610,7 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
 - [ ] Step 3: arrows and clouds on notes.
 - [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
-- [ ] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
+- [x] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
   into the flange tag, "Mirror (new)" and "Vanity (new)" print on top of each
   other, the shower label sits on its drain. Owner (Dec 2): "remove labels in
   the drawing since we can simply name the drawing sheet to specify demo vs new
