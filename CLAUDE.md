@@ -86,8 +86,10 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/drawings/sheets.ts` — the job's sheets (P-1 plan, P-2 existing and demo,
   E-n vanity and tile elevations), made live from the record; `fitSheet` picks
   the scale and page turn for 8½×11. Screen `screens/drawingsScreen.ts`: list,
-  one sheet (Screen / Paper), printing through a print-only layer
-  (`#print-root`, letter portrait, landscape sheets turned on the page).
+  one sheet (Screen / Paper). `page.ts` lays a sheet on an 8½×11 page as one
+  SVG (landscape turned); `pdf.ts` makes the PDF on the phone (computed styles
+  inlined, each page a 200 dpi JPEG) for the share sheet. iPhone won't open the
+  print screen from a home-screen app: print through the share sheet.
 - `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
   (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
