@@ -47,15 +47,19 @@ export function openRoomSketch(o: SketchOpts): void {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'sketch-svg');
   const hint = h('p', { class: 'sketch-hint' });
-  const input = h('input', { type: 'text', autocomplete: 'off', class: 'sketch-len', 'aria-label': 'Wall length', ...keypadAttrs({ unit: 'ft' }) });
+  // One plain length box (owner, Dec 2: "9 foot 2" and "110 1/2" both): 9, ft, 2 → 9′-2″; 110, ½ → 110 ½″.
+  // (A feet-only box hands off on "ft" or a fraction, which closed the pad here.)
+  const input = h('input', { type: 'text', autocomplete: 'off', class: 'sketch-len', 'aria-label': 'Wall length', ...keypadAttrs() });
   const lenLabel = h('span', { class: 'sketch-len-label' });
-  const lenRow = h('label', { class: 'sketch-len-row', hidden: true }, lenLabel, input);
+  const readout = h('span', { class: 'sketch-readout' });
+  const lenRow = h('label', { class: 'sketch-len-row', hidden: true }, lenLabel, input, readout);
+  const howTo = h('p', { class: 'sketch-howto', hidden: true }, 'Feet and inches: 9, ft, 2 for 9′-2″. Or inches: 110, ½. Done when it reads right.');
   const undoBtn = h('button', { class: 'btn', type: 'button' }, 'Undo');
   const closeBtn = h('button', { class: 'btn primary', type: 'button', hidden: true });
   const doneBtn = h('button', { class: 'btn link-btn', type: 'button' }, 'Leave');
   const bar = h('div', { class: 'sketch-bar' }, undoBtn, h('span', { class: 'spacer' }), closeBtn);
   const top = h('div', { class: 'sketch-top' }, h('b', {}, 'Draw the room'), h('span', { class: 'spacer' }), doneBtn);
-  const layer = h('div', { class: 'sketch', role: 'dialog', 'aria-label': 'Draw the room' }, top, hint, h('div', { class: 'sketch-canvas' }, svg), lenRow, bar);
+  const layer = h('div', { class: 'sketch', role: 'dialog', 'aria-label': 'Draw the room' }, top, hint, h('div', { class: 'sketch-canvas' }, svg), lenRow, howTo, bar);
   document.body.append(layer);
   document.documentElement.classList.add('sketching');
   // The number pad comes up from the bottom: the drawing shrinks above it instead of hiding under it.
@@ -92,7 +96,7 @@ export function openRoomSketch(o: SketchOpts): void {
     const ws = walls();
     const start = room.startHeading ?? 0;
     const { pts } = walkPath(ws, start);
-    const fs = vb[3] / 32;
+    const fs = vb[3] / 22;
     let s = '';
     ws.forEach((w, i) => {
       const p = pts[i]!;
@@ -126,9 +130,11 @@ export function openRoomSketch(o: SketchOpts): void {
   const edit = (w: Wall | null) => {
     editing = w;
     lenRow.hidden = !w;
+    howTo.hidden = !w;
     if (w) {
       lenLabel.textContent = `Wall ${w.number}`;
       input.value = w.length > 0 ? ft(w.length) : '';
+      readout.textContent = w.length > 0 ? `= ${formatInches(w.length, { feet: w.length >= 24 })}` : '';
       input.placeholder = 'e.g. 8\' 6';
       // Inside the finger's own event, so the number pad comes up.
       input.focus();
@@ -140,6 +146,7 @@ export function openRoomSketch(o: SketchOpts): void {
     if (!editing) return;
     const v = parseInches(input.value);
     input.setAttribute('aria-invalid', String(input.value.trim() !== '' && v === null));
+    readout.textContent = v !== null && v > 0 ? `= ${formatInches(v, { feet: v >= 24 })}` : '';
     if (v === null || v <= 0) return;
     editing.length = Math.round(v * 16) / 16;
     o.changed();
@@ -151,6 +158,7 @@ export function openRoomSketch(o: SketchOpts): void {
     if (editing && editing.length > 0) {
       editing = null;
       lenRow.hidden = true;
+      howTo.hidden = true;
       fit();
       paint();
     }
