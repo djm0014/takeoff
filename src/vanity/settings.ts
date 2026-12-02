@@ -233,7 +233,8 @@ export interface Step {
 }
 
 export const STEPS: Step[] = [
-  { t: 'Who is this bathroom for?', p: 'This sets starting heights and what the checks aim for. Any number can still be changed later.', f: ['preset'] },
+  // Asked once, on the job (Details), not again on every vanity wall (UX review, Dec 2). Still in the form.
+  { t: 'Who is this bathroom for?', show: () => false, p: 'This sets starting heights and what the checks aim for. Any number can still be changed later.', f: ['preset'] },
   { t: 'What’s on this wall?', p: 'The vanity or sink is always included, and a toilet on this wall comes from the floor plan. Pick everything else that goes on this wall.', f: ['has'] },
   { t: 'The wall', p: 'Width and ceiling come from the floor plan. Studs and finish are shared with the floor plan’s framing.', f: ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud'] },
   { t: 'Toilet', show: (D) => D.wc !== 'none', p: 'The flange usually decides where everything else on this wall goes. Its place comes from the floor plan.', f: ['wcmove', 'wcx', 'wcri', 'wcseat', 'wct', 'wch', 'wcs'] },

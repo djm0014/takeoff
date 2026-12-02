@@ -58,7 +58,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
     return [];
   }
   const plan = (view: 'design' | 'demo') =>
-    drawPlan({ room: g, walls, items: doc.items, view, zones: [], showDims: true, demoFloor: !!room.demoFloor, highlightWall: null });
+    drawPlan({ room: g, walls, items: doc.items, view, zones: [], showDims: true, demoFloor: !!room.demoFloor, highlightWall: null, labels: false });
   out.push({ code: 'P-1', title: 'Floor plan', sub: 'The design, with dimensions', svg: plan('design'), wrap: 'plan-svg', kind: 'plan', frame: { spot: { on: 'plan' } } });
   out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo'), wrap: 'plan-svg', kind: 'demo', frame: { spot: { on: 'plan' } } });
 

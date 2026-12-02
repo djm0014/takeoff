@@ -31,6 +31,8 @@ export interface DrawInput {
   demoFloor?: boolean;
   /** Design view: plumbing moves (existing point → where it goes) and new points, plan coordinates. */
   moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
+  /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
+  labels?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
 }
@@ -276,7 +278,7 @@ export function drawPlan(input: DrawInput): string {
       if (view === 'design' && it.status === 'new') label += ' (new)';
       if (view === 'design' && it.status === 'remove') label += ' (remove)';
       const c = toPlan(w, (u0 + u1) / 2, d + fs * 0.7);
-      s += `<text class="lbl" font-size="${r2(fs * 0.6)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
+      if (input.labels !== false) s += `<text class="lbl" font-size="${r2(fs * 0.6)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
     }
   }
 
@@ -314,7 +316,7 @@ export function drawPlan(input: DrawInput): string {
   }
 
   // Fixture labels, upright.
-  for (const it of vis.filter(isFixture)) {
+  for (const it of input.labels === false ? [] : vis.filter(isFixture)) {
     const w = geomOf(it);
     const [u0, u1, , d] = span(it);
     let label = itemName(it);

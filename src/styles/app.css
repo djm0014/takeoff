@@ -1470,3 +1470,12 @@ main.dw-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .note-sheet .sheet-head { gap: 8px; }
 /* Zoomed in, lines stay thin and sharp; the drawing gets bigger, not the pen (Dec 2). */
 .dw-screen .elev-svg * { vector-effect: non-scaling-stroke; }
+
+/* ---------- First five minutes (UX review, Dec 2) ---------- */
+/* An empty job: just the room entry, at the top. The drawing shows up once there's a room. */
+.room-empty .pinned, .room-empty .checks-card, .room-empty .items-card, .room-empty .plan-side > .note { display: none !important; }
+.room-empty ~ .plan-nav { display: none; }
+main.plan-main.room-empty { padding-bottom: 24px; }
+.room-empty .room-card h2::after { content: ': start here'; color: var(--accent); }
+.whats-in { border-color: var(--accent); }
+.whats-in .add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
