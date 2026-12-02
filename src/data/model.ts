@@ -176,6 +176,8 @@ export interface JobDoc {
   punch?: PunchItem[];
   /** Notes on the drawings (src/drawings/notes.ts). */
   drawNotes?: DrawNote[];
+  /** Sheets left out of the printed set, by sheetKey (src/drawings/sheets.ts). */
+  sheetsOff?: string[];
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

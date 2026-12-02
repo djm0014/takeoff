@@ -3,51 +3,68 @@
 Running list of changes to make, from field testing and ideas along the way.
 Newest notes at the top of each section. Check items off when they ship.
 
-## What's open, in order (cleaned up Dec 1, 2026)
+## What's open, in order (refreshed Dec 2, 2026)
 
 The sections below keep the history (the owner's words and what shipped).
 This is the short list of what's still open, most useful first.
 
-**1. Field fixes on what's built**
+**1. Next up (already asked for)**
+
+- Finish the drawings (see Drawings, "To finish the drawings").
+- Revisit drawing the floor plan. Owner, Dec 2: "I also want to add a note to
+  revisit the floor plan drawing again. I tried it on the fly today and
+  struggled to get something quickly and had to edit a lot."
+
+- Backsplash in the tile setup: a third choice on the first screen, starting at
+  the counter, the vanity's width, 4″ typical (owner, Dec 1).
+- UX review, the rest, one at a time: the add grid says whether it adds
+  existing or new; the Tile tab in the plan and vanity builder style; the same
+  tool row on every drawing (two-finger pan on the plan); Notes in the
+  shortcuts menu; the screen explanations behind an ⓘ; one "set your prices"
+  note on the takeoff; contractor, homeowner and address asked in one place.
+- Walking the room: refine once the owner has used it ("I still need to think
+  about how to refine it").
+
+**2. Field fixes on what's built**
 
 - Floor plan: snaps for doors and windows (a margin off the wall); door jamb
-  minimum from a corner; center things; walking the room more intuitive; Dims
-  and Build buttons over the top dimension string; crowded dimensions at short
-  walls.
-- Vanity wall: backsplash height from the tile courses; drag the mirror or
-  light up and down; recessed medicine cabinet against the studs; item details
-  and product link.
+  minimum from a corner; center things; Dims and Build buttons over the top
+  dimension string; crowded dimensions at short walls.
+- Vanity wall: drag the mirror or light up and down; recessed medicine cabinet
+  against the studs; item details and product link; blocking for towel bars,
+  rings, TP holders and robe hooks; accessories on the Tile and Existing tabs.
 - Tile and niche: "already framed" means between existing studs; furring and
   tub-fit rules (the biggest open rule question); Schluter rough-opening sizes;
   more sliver fixes; tub placement and the 60″ tub in a 60″ alcove; plumbing on
   the tub/shower wall (valve, head, handheld, spout); sheets hard to read on a
   phone.
 - Wall screen: Build mode and Dims on the Tile and Existing tabs.
+- Drawings: line weights once seen on paper; the real title block (company,
+  phone, license, logo); existing-condition elevations as sheets; arrows and
+  clouds on notes.
 - Checks: override a check by hand.
-- Takeoff: square feet per box; Ardex coverage per kit; your prices in place of
-  the samples; code checklist (flood test).
+- Takeoff: square feet per box; Ardex coverage per kit; code checklist (flood
+  test).
 
-**2. Next big projects**
+**3. Next big projects**
 
-- **Drawings**: step 1 built Dec 2 (see Drawings). Next: notes on the
-  drawings. Later: the crew page (what comes out, what stays, what's new), the
-  tile setter page.
 - **"Just this wall"**: solve one wall without walking the room.
-- **What fits, for the client**: biggest vanity, toilet, mirror, light, with a
-  decide-by date.
+- **Pages for other people**: the crew page (what comes out, what stays,
+  what's new), the tile setter page, "what fits" for the client (biggest
+  vanity, toilet, mirror, light, with a decide-by date).
 - Takeoff → ordering list (into the parts list); Milestone 7c (vanity,
   fixtures, electrical) and 7d (hand overrides).
 - Settle first: one bathroom per job, or several rooms in one job? (Open
   questions, at the bottom.)
 
-**3. Waiting on accounts (Milestone 8)**
+**4. Waiting on accounts (Milestone 8)**
 
-- Punch list shared with the crew (photos, which trade); client progress page;
-  a reminder that reads what's left to order, by text or email; running list off
-  the phone; tools-for-tomorrow list shared; prices hidden from crew; who
-  changed what.
+- Punch list and notes shared with the crew (photos, which trade); client
+  progress page; a reminder that reads what's left to order, by text or email;
+  running list off the phone; tools-for-tomorrow list shared; prices hidden
+  from crew; who changed what.
 
-**4. Ideas for later**
+**5. Ideas for later**
 
 - 3D view and AR; voice notes and hold-to-talk; Bluetooth laser measures; a
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
@@ -607,7 +624,7 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   single tap and drag to move around a zoomed in object". The app zooms the
   drawing itself: pinch redraws it sharp, one finger drags, double tap zooms in
   or back out, Whole drawing resets. Lines stay thin when zoomed.
-- [ ] Was step 2: notes on the drawings. Owner: "notes should also appear where they
+- [x] (Done above.) Notes on the drawings. Owner: "notes should also appear where they
   correspond to. I think they should behave just like the punchlist list and
   can be marked as resolved and go to an archive. the idea is that notes can be
   made on the fly and can be resolved later. whether that is adjusting the plan
@@ -620,6 +637,32 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   such? that was working". iPhone won't open the print screen from a
   home-screen app, so the app makes a PDF (letter pages at the drawing's scale,
   200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
+**To finish the drawings** (owner, Dec 2: "I think we should wrap that part up first"):
+
+- [x] Pick which sheets go in the set: "In the set" / "Left out" on each sheet;
+  PDF of the set.
+- [x] Plumbing and electrical plans (owner, Dec 2: "it would be wise to add a
+  plumbing plan and an electrical plan. these are pretty standard but they would
+  help declutter the floor plan. so we'll have to think about those 2 views in
+  the floor plan section of the design and existing tabs too"). P-3 Plumbing
+  plan and P-4 Electrical plan (the design, that trade's points, what moves and
+  what's new); P-1 is now walls, fixtures and dimensions only. On the floor
+  plan, a Points button in Existing and Design: Points (all), Plumbing,
+  Electrical, No points.
+- [x] Existing elevations as sheets: every wall with something on it, as found.
+- [x] Framing plan as a sheet (P-5).
+- [ ] Dimensions to each point on the plumbing and electrical plans (from the
+  wall's left corner, like a rough-in plan), and a legend of the letters.
+- [ ] The tile walls' framing elevations and niche details (the Tile tab's A-1
+  and A-2) in the set.
+- [ ] Lists as sheets: the rough-in schedule (vanity wall), the plumbing and
+  electrical changes, the demolition list (the job step said "plans,
+  elevations and lists").
+- [ ] The real title block: company name, phone, license (set once for every
+  job), and a logo.
+- [ ] Line weights tuned on paper; the PDF's lettering in Barlow, not Helvetica.
+- [x] Check a print's scale against the scale bar on paper. Owner, Dec 2: "I
+  verified that the scale is correct".
 - [ ] Step 3: arrows and clouds on notes.
 - [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
 - [x] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs

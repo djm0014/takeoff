@@ -31,6 +31,8 @@ export interface DrawInput {
   demoFloor?: boolean;
   /** Design view: plumbing moves (existing point → where it goes) and new points, plan coordinates. */
   moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
+  /** Which plumbing and electrical points to draw (default all): the plumbing and electrical plans, and the floor plan's Points button (owner, Dec 2). */
+  points?: 'all' | 'plumbing' | 'electrical' | 'none';
   /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
   labels?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
@@ -283,8 +285,9 @@ export function drawPlan(input: DrawInput): string {
   }
 
   // Plumbing and electrical points: a ring with its letter, on the wall's face or out on the floor.
-  if (!F) {
-    for (const it of vis.filter(isPoint)) {
+  const ptsOn = input.points ?? 'all';
+  if (!F && ptsOn !== 'none') {
+    for (const it of vis.filter((x) => isPoint(x) && (ptsOn === 'all' || pointInfo(x).trade === ptsOn))) {
       const w = geomOf(it);
       const info = pointInfo(it);
       const v = info.place === 'floor' ? it.depth : fs * 0.55;

@@ -17,7 +17,7 @@ import { newPunch } from '../parts/punch';
 import { pageSvg, previewSvg, fitOf } from '../drawings/page';
 import { archiveResolved, bubblesSvg, fromDrawing, groupNotes, newNote, notesOf, onSpot, toDrawing, type DrawNote } from '../drawings/notes';
 import { pagesToPdf } from '../drawings/pdf';
-import { jobSheets, notesSheet, viewBoxOf, type Sheet } from '../drawings/sheets';
+import { jobSheets, notesSheet, sheetKey, viewBoxOf, type Sheet } from '../drawings/sheets';
 import { href } from '../router';
 import { topbar } from './shell';
 import { roomLine } from './jobSummary';
@@ -38,7 +38,7 @@ function allSheets(job: JobDoc): Sheet[] {
 /** Where a note is, for the notes page: the sheet it shows on. */
 const whereOf = (all: Sheet[]) => (x: DrawNote) =>
   all
-    .filter((s) => s.kind !== 'notes' && s.kind !== 'demo' && onSpot(x.anchor, s.frame.spot))
+    .filter((s) => (s.kind === 'plan' || s.wallId) && onSpot(x.anchor, s.frame.spot))
     .map((s) => s.code)
     .join(', ') || (x.anchor.on === 'plan' ? 'plan' : 'a wall');
 
@@ -97,7 +97,31 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
 
   /* ---------- the list ---------- */
   if (!sheetCode) {
+    // Sheets left out of the printed set (owner, Dec 2: the sketch's "turn any off you don't need").
+    const off = new Set(job.sheetsOff ?? []);
+    const inSet = () => sheets.filter((s) => !off.has(sheetKey(s)));
+    const saver = autosave(store, () => job, () => {});
     const cards = sheets.map((s) => {
+      const toggle = h('button', { class: 'dw-in', type: 'button' });
+      const paintToggle = () => {
+        const isIn = !off.has(sheetKey(s));
+        toggle.textContent = isIn ? 'In the set' : 'Left out';
+        toggle.setAttribute('aria-pressed', String(isIn));
+        toggle.closest('.dw-card')?.classList.toggle('out', !isIn);
+      };
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const k = sheetKey(s);
+        if (off.has(k)) off.delete(k);
+        else off.add(k);
+        job.sheetsOff = [...off];
+        saver.schedule();
+        void saver.flush();
+        paintToggle();
+        restore();
+      });
+      queueMicrotask(paintToggle);
       const thumb = h('span', { class: `dw-thumb ${s.wrap}` });
       thumb.innerHTML = s.svg;
       const f = fitOf(s);
@@ -107,7 +131,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
         { class: 'dw-card', href: href({ name: 'drawings', jobId, sheet: s.code }) },
         thumb,
         h('span', { class: 'dw-body' }, h('b', { class: 'dw-code' }, s.code), h('b', {}, s.title), h('span', {}, s.kind === 'notes' ? s.sub : `${s.sub} · ${f.label}, ${f.orientation}${count ? ` · ${count} note${count === 1 ? '' : 's'}` : ''}`)),
-        icon(NEXT),
+        toggle,
       );
     });
     const main = h(
@@ -118,8 +142,10 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       h('p', { class: 'small muted' }, 'Elevations come from every wall with a vanity or a finished tile layout. The notes page shows up when there are open notes.'),
     );
     const bar = h('div', { class: 'bottom-actions' });
-    const restore = () =>
-      bar.replaceChildren(h('button', { class: 'btn primary continue', type: 'button', disabled: !sheets.length, onclick: () => pdfFlow(job, sheets, sheets, bar, restore) }, icon(PRINT), 'PDF of all · 8½×11'));
+    const restore = () => {
+      const set = inSet();
+      bar.replaceChildren(h('button', { class: 'btn primary continue', type: 'button', disabled: !set.length, onclick: () => pdfFlow(job, set, set, bar, restore) }, icon(PRINT), `PDF of the set · ${set.length} sheet${set.length === 1 ? '' : 's'}`));
+    };
     restore();
     root.replaceChildren(topbar('Drawings', { back: href({ name: 'job', jobId }) }), main, bar);
     return;
@@ -134,6 +160,11 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
   }
   const s: Sheet = s0;
   const saver = autosave(store, () => job, () => {});
+  const setNow = () => {
+    const off = new Set(job.sheetsOff ?? []);
+    const set = sheets.filter((x) => !off.has(sheetKey(x)));
+    return set.includes(s) ? set : [...set, s];
+  };
   const isNotesPage = s.kind === 'notes';
   const [, , vbw, vbh] = viewBoxOf(s.svg);
   const size = Math.max(vbw, vbh);
@@ -379,8 +410,8 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
   const bar = h('div', { class: 'bottom-actions' });
   const restore = () =>
     bar.replaceChildren(
-      h('button', { class: 'btn primary continue', type: 'button', onclick: () => pdfFlow(job, [s], sheets, bar, restore) }, icon(PRINT), 'PDF of this sheet'),
-      h('button', { class: 'btn', type: 'button', onclick: () => pdfFlow(job, sheets, sheets, bar, restore) }, 'All'),
+      h('button', { class: 'btn primary continue', type: 'button', onclick: () => pdfFlow(job, [s], setNow(), bar, restore) }, icon(PRINT), 'PDF of this sheet'),
+      h('button', { class: 'btn', type: 'button', onclick: () => pdfFlow(job, setNow(), setNow(), bar, restore) }, 'The set'),
     );
   restore();
   root.replaceChildren(topbar(`${s.code} · ${s.title}`, { back: href({ name: 'drawings', jobId }), home: href({ name: 'job', jobId }) }), main, bar, sheetEl);

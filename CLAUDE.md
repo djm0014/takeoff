@@ -85,8 +85,10 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   `#/job/:id/punch`). `quick.ts` hands an item typed in the shortcuts menu to
   its list's screen, which adds it as it opens (so the screen you left saves
   first and can't write over it).
-- `src/drawings/sheets.ts` — the job's sheets (P-1 plan, P-2 existing and demo,
-  E-n vanity and tile elevations), made live from the record; `fitSheet` picks
+- `src/drawings/sheets.ts` — the job's sheets (P-1 plan without points, P-2
+  existing and demo, P-3 plumbing, P-4 electrical, P-5 framing; E-n existing,
+  vanity and tile elevations), made live from the record; `JobDoc.sheetsOff`
+  leaves sheets out of the set (by `sheetKey`); `fitSheet` picks
   the scale and page turn for 8½×11. Screen `screens/drawingsScreen.ts`: list,
   one sheet (Screen / Paper). `page.ts` lays a sheet on an 8½×11 page as one
   SVG (landscape turned); `pdf.ts` makes the PDF on the phone (computed styles
