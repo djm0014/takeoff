@@ -11,7 +11,10 @@
 import type { Id, JobDoc } from '../data/model';
 import type { Frame } from './notes';
 import { cRv } from '../tile/solve';
+import { planChanges } from '../plan/changes';
 import { drawPlan } from '../plan/draw';
+import { drawExisting, existingOn } from '../plan/elevation';
+import { framing } from '../plan/framing';
 import { geometry, roomWalls } from '../plan/room';
 import { STEPS as TILE_STEPS } from '../tile/fields';
 import { readTile } from '../tile/bind';
@@ -33,7 +36,7 @@ export interface Sheet {
   wrap: string;
   /** The wall it's of, for elevations. */
   wallId?: Id;
-  kind: 'plan' | 'demo' | 'vanity' | 'tile' | 'notes';
+  kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'notes';
   /** Where its notes are, and how they map onto the drawing. */
   frame: Frame;
 }
@@ -57,14 +60,46 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   } catch {
     return [];
   }
-  const plan = (view: 'design' | 'demo') =>
-    drawPlan({ room: g, walls, items: doc.items, view, zones: [], showDims: true, demoFloor: !!room.demoFloor, highlightWall: null, labels: false });
-  out.push({ code: 'P-1', title: 'Floor plan', sub: 'The design, with dimensions', svg: plan('design'), wrap: 'plan-svg', kind: 'plan', frame: { spot: { on: 'plan' } } });
-  out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo'), wrap: 'plan-svg', kind: 'demo', frame: { spot: { on: 'plan' } } });
+  const plan = (view: 'design' | 'demo' | 'framing', points: 'all' | 'plumbing' | 'electrical' | 'none', moves?: 'plumbing' | 'electrical') =>
+    drawPlan({
+      room: g,
+      walls,
+      items: doc.items,
+      view,
+      zones: [],
+      showDims: true,
+      demoFloor: !!room.demoFloor,
+      highlightWall: null,
+      labels: false,
+      points,
+      framing: view === 'framing' && g.closed && !g.problems.length ? framing(g, walls, doc.items) : undefined,
+      // The plumbing and electrical plans show what moves (existing → new) and what's new.
+      moves: moves
+        ? planChanges(doc)
+            .list.filter((c) => c.trade === moves && (c.action === 'move' || c.action === 'new'))
+            .map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' }))
+        : undefined,
+    });
+  const P = { spot: { on: 'plan' as const } };
+  out.push({ code: 'P-1', title: 'Floor plan', sub: 'Walls, fixtures, dimensions', svg: plan('design', 'none'), wrap: 'plan-svg', kind: 'plan', frame: P });
+  out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo', 'all'), wrap: 'plan-svg', kind: 'demo', frame: P });
+  out.push({ code: 'P-3', title: 'Plumbing plan', sub: 'Drains, supplies, valves: new and moved', svg: plan('design', 'plumbing', 'plumbing'), wrap: 'plan-svg', kind: 'plumbing', frame: P });
+  out.push({ code: 'P-4', title: 'Electrical plan', sub: 'Boxes, outlets, switches: new and moved', svg: plan('design', 'electrical', 'electrical'), wrap: 'plan-svg', kind: 'electrical', frame: P });
+  if (g.closed && !g.problems.length) out.push({ code: 'P-5', title: 'Framing plan', sub: 'Studs, plates, blocking', svg: plan('framing', 'none'), wrap: 'plan-svg', kind: 'framing', frame: P });
 
   let e = 0;
   walls.forEach((w, k) => {
     const n = k + 1;
+    // The wall as found, when anything is on it (owner, Dec 2: the complete set).
+    if (existingOn(doc, w).length) {
+      try {
+        const d = drawExisting(doc, w, room.ceilingHeight);
+        const svg = `<svg class="ex-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} existing">${d.svg}</svg>`;
+        out.push({ code: `E-${++e}`, title: `Wall ${n} · Existing`, sub: 'As found, with its plumbing and electrical', svg, wrap: 'ex-wrap', wallId: w.id, kind: 'existing', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
+      } catch {
+        /* left off */
+      }
+    }
     if (vanityItemOf(doc, w.id)) {
       try {
         const D = readVanity(doc, w.id);
@@ -144,3 +179,6 @@ export function notesSheet(sheets: Sheet[], openCount: number): Sheet | null {
   if (!p1 || !openCount) return null;
   return { ...p1, code: 'N-1', title: 'Notes', sub: `${openCount} open note${openCount === 1 ? '' : 's'}, with a key plan`, kind: 'notes' };
 }
+
+/** A sheet's lasting name, for leaving it out of the set (its code can change as walls are added). */
+export const sheetKey = (s: Sheet): string => `${s.kind}:${s.wallId ?? ''}`;

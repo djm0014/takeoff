@@ -1497,3 +1497,8 @@ main.plan-main.walking { padding-bottom: 24px; }
 .walk-svg .walk-arrow.close text { fill: var(--ok); }
 .walk-svg .walk-arrow.close .walk-hit { fill: var(--ok); }
 .walk-btns { flex-wrap: wrap; gap: 8px; }
+/* Sheets in or out of the printed set (Dec 2). */
+.dw-in { flex: none; min-height: 34px; padding: 0 10px; border: 1px solid var(--accent); border-radius: 17px; background: var(--accent-soft); color: var(--accent); font: 600 13px var(--font-text); cursor: pointer; }
+.dw-in[aria-pressed='false'] { border-color: var(--line-2); background: transparent; color: var(--ink-3); }
+.dw-card.out { opacity: 0.55; }
+.pts-btn[hidden] { display: none; }

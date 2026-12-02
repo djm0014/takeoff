@@ -301,8 +301,38 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
 
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, 'Dims');
+  // Points: all, plumbing only, electrical only, or none, to declutter (owner, Dec 2: plumbing and electrical plans).
+  type PtsShow = 'all' | 'plumbing' | 'electrical' | 'none';
+  const PTS_KEY = `planPoints:${jobId}`;
+  let ptsShow: PtsShow = (() => {
+    try {
+      const v = localStorage.getItem(PTS_KEY);
+      return v === 'plumbing' || v === 'electrical' || v === 'none' ? v : 'all';
+    } catch {
+      return 'all';
+    }
+  })();
+  const PTS_LABEL: Record<PtsShow, string> = { all: 'Points', plumbing: 'Plumbing', electrical: 'Electrical', none: 'No points' };
+  const ptsBtn = h('button', { type: 'button', class: 'tool-btn pts-btn' });
+  const paintPts = () => {
+    ptsBtn.textContent = PTS_LABEL[ptsShow];
+    ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'all'));
+    ptsBtn.setAttribute('aria-label', `Showing ${ptsShow === 'all' ? 'all plumbing and electrical points' : ptsShow === 'none' ? 'no points' : ptsShow + ' points only'}; tap for the next`);
+    ptsBtn.hidden = view === 'demo' || view === 'framing';
+  };
+  ptsBtn.addEventListener('click', () => {
+    const order: PtsShow[] = ['all', 'plumbing', 'electrical', 'none'];
+    ptsShow = order[(order.indexOf(ptsShow) + 1) % order.length]!;
+    try {
+      localStorage.setItem(PTS_KEY, ptsShow);
+    } catch {
+      /* fine without */
+    }
+    paintPts();
+    renderPlan();
+  });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
-  const tools = h('div', { class: 'plan-tools' }, buildSaved, dimsBtn, buildBtn, sizeBtn);
+  const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
@@ -636,6 +666,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   function renderPlan() {
+    paintPts();
     const g = geom();
     const ws = walls();
     // Walking the room: plain lines and the turn arrows (owner, Dec 2).
@@ -658,6 +689,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           // In Demo the wall colors are the marks; no selection color on top.
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
           showDims: dims,
+          points: view === 'existing' || view === 'design' ? ptsShow : 'all',
           demoFloor: !!room.demoFloor,
           moves: view === 'design' ? planChanges(doc).list.filter((c) => c.action === 'move' || c.action === 'new').map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,

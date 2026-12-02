@@ -26,6 +26,7 @@ import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { newPlanItem } from '../src/plan/items';
 import { addVanity } from '../src/vanity/bind';
 import { newAccessory } from '../src/vanity/wallItems';
+import { newPoint } from '../src/plan/points';
 
 describe('a job’s sheets', () => {
   it('has the plan, existing and demo, and an elevation for the vanity wall', () => {
@@ -39,10 +40,18 @@ describe('a job’s sheets', () => {
     doc.items.push(t);
     addVanity(doc, w);
     doc.items.push(newAccessory('towelBar', w.id, w.length));
+    doc.items.push(newPoint('flange', w.id, 'existing', 75, 12), newPoint('outlet', w.id, 'new', 30, 42));
     const sheets = jobSheets(doc);
-    expect(sheets.map((s) => s.code)).toEqual(['P-1', 'P-2', 'E-1']);
-    expect(sheets[2]!.title).toBe('Wall 2 · Vanity wall');
-    expect(sheets[2]!.svg).toContain('class="wi'); // the towel bar is on it
+    // Plan, existing and demo, plumbing, electrical, framing; then wall 2 as found (the toilet) and its vanity wall.
+    expect(sheets.map((s) => s.code)).toEqual(['P-1', 'P-2', 'P-3', 'P-4', 'P-5', 'E-1', 'E-2']);
+    expect(sheets.map((s) => s.kind)).toEqual(['plan', 'demo', 'plumbing', 'electrical', 'framing', 'existing', 'vanity']);
+    expect(sheets[6]!.title).toBe('Wall 2 · Vanity wall');
+    expect(sheets[6]!.svg).toContain('class="wi'); // the towel bar is on it
+    // The floor plan has no points and no names; the plumbing plan has only plumbing points.
+    expect(sheets[0]!.svg).not.toContain('class="drag pt');
+    expect(sheets[0]!.svg).not.toContain('>Toilet<');
+    expect(sheets[2]!.svg).toContain('pt-p');
+    expect(sheets[2]!.svg).not.toContain('pt-e');
     for (const s of sheets) expect(s.svg.startsWith('<svg')).toBe(true);
   });
 });
@@ -76,7 +85,7 @@ describe('drawings to a PDF (owner, Dec 2: printing through the share sheet)', (
     expect(p1).toContain('P-1  FLOOR PLAN');
     expect(p1).toContain('rotate(90)');
     expect(p1).toContain('SMITH BATH');
-    expect(p1).toContain('sheet 1 of 2');
+    expect(p1).toContain(`sheet 1 of ${sheets.length}`);
     const pv = previewSvg(doc, sheets[0]!, 0, sheets.length);
     expect(pv.landscape).toBe(true);
     expect(pv.svg).toContain('width="1056" height="816"');

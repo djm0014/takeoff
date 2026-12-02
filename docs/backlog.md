@@ -10,6 +10,11 @@ This is the short list of what's still open, most useful first.
 
 **1. Next up (already asked for)**
 
+- Finish the drawings (see Drawings, "To finish the drawings").
+- Revisit drawing the floor plan. Owner, Dec 2: "I also want to add a note to
+  revisit the floor plan drawing again. I tried it on the fly today and
+  struggled to get something quickly and had to edit a lot."
+
 - Backsplash in the tile setup: a third choice on the first screen, starting at
   the counter, the vanity's width, 4″ typical (owner, Dec 1).
 - UX review, the rest, one at a time: the add grid says whether it adds
@@ -634,18 +639,30 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
 **To finish the drawings** (owner, Dec 2: "I think we should wrap that part up first"):
 
-- [ ] Pick which sheets go in the set (turn a sheet off; the sketch had it).
-- [ ] Existing elevations as sheets: every wall with something on it as found
-  (the wall screen's Existing tab already draws it).
-- [ ] Framing: the framing plan (P-3) and the tile walls' framing elevations
-  and niche details (the Tile tab's A-1 and A-2), so the set has rough-in.
+- [x] Pick which sheets go in the set: "In the set" / "Left out" on each sheet;
+  PDF of the set.
+- [x] Plumbing and electrical plans (owner, Dec 2: "it would be wise to add a
+  plumbing plan and an electrical plan. these are pretty standard but they would
+  help declutter the floor plan. so we'll have to think about those 2 views in
+  the floor plan section of the design and existing tabs too"). P-3 Plumbing
+  plan and P-4 Electrical plan (the design, that trade's points, what moves and
+  what's new); P-1 is now walls, fixtures and dimensions only. On the floor
+  plan, a Points button in Existing and Design: Points (all), Plumbing,
+  Electrical, No points.
+- [x] Existing elevations as sheets: every wall with something on it, as found.
+- [x] Framing plan as a sheet (P-5).
+- [ ] Dimensions to each point on the plumbing and electrical plans (from the
+  wall's left corner, like a rough-in plan), and a legend of the letters.
+- [ ] The tile walls' framing elevations and niche details (the Tile tab's A-1
+  and A-2) in the set.
 - [ ] Lists as sheets: the rough-in schedule (vanity wall), the plumbing and
   electrical changes, the demolition list (the job step said "plans,
   elevations and lists").
 - [ ] The real title block: company name, phone, license (set once for every
   job), and a logo.
 - [ ] Line weights tuned on paper; the PDF's lettering in Barlow, not Helvetica.
-- [ ] Check a print's scale against the scale bar on paper (owner).
+- [x] Check a print's scale against the scale bar on paper. Owner, Dec 2: "I
+  verified that the scale is correct".
 - [ ] Step 3: arrows and clouds on notes.
 - [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
 - [x] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
