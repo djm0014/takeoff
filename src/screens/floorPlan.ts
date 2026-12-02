@@ -35,6 +35,7 @@ import {
 } from '../plan/items';
 import { placeFree } from '../plan/place';
 import { closing, walkSvg } from '../plan/walk';
+import { openRoomSketch } from './roomSketch';
 import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -671,7 +672,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const ws = walls();
     // Walking the room: plain lines and the turn arrows (owner, Dec 2).
     if (walking()) {
-      svgWrap.innerHTML = walkSvg(ws);
+      svgWrap.innerHTML = walkSvg(ws, room.startHeading ?? 0);
       return;
     }
     const { checks, zones } = runChecks({ room: g, walls: ws, items: doc.items });
@@ -814,18 +815,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'div',
         { class: 'subcard stack' },
         h('h3', {}, 'Any other shape'),
-        h('p', { class: 'small muted' }, 'Start in a corner and go around: each wall’s length, then which way you turn to the next one. Wall 1 is drawn going up.'),
-        h(
-          'button',
-          {
-            class: 'btn',
-            type: 'button',
-            onclick: () => {
-              focusNewWall(insertWall(doc, room.id));
-            },
-          },
-          'Walk the room',
-        ),
+        h('p', { class: 'small muted' }, 'Draw it with your finger, wall by wall, the way you see it from the door. Each line snaps straight; type its length.'),
+        h('button', { class: 'btn primary', type: 'button', onclick: () => sketch() }, 'Draw the room'),
       ),
     );
   }
@@ -983,7 +974,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return;
     }
     roomBody.replaceChildren(
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Start in a corner. Wall 1 runs from there and is drawn going up. Enter each wall in the order you walk the room.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'The walls in the order they were drawn, from the starting corner. Tap one to change its length, turn or studs.'),
       h('div', { class: 'wall-list' }, ws.map((w, i) => wallRow(w, i === ws.length - 1, closed))),
       closeStatus,
       h(
@@ -1738,7 +1729,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const ws = walls();
     const last = ws[ws.length - 1];
     if (!last || !(last.length > 0)) return;
-    const c = closing(ws);
+    const c = closing(ws, 1 / 16, room.startHeading ?? 0);
     if (which === 'close' && c) {
       last.turn = c.side === 'right' ? 90 : -90;
       const w = insertWall(doc, room.id);
@@ -1758,6 +1749,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (t && walking()) walkTurn(t.getAttribute('data-turn') as 'left' | 'right' | 'close');
   });
 
+  /** Draw the room full screen (owner, Dec 2). */
+  function sketch() {
+    openRoomSketch({ doc, room, changed: () => saver.schedule(), done: () => changed(true) });
+  }
+
   /** The walker: this wall's length, the turn (arrows on the drawing, or these buttons), the walls so far. */
   function walker(): HTMLElement {
     const ws = walls();
@@ -1772,7 +1768,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const turns = h('div', { class: 'walk-turns' });
     const paintTurns = () => {
       const ready = last.length > 0;
-      const cc = closing(walls());
+      const cc = closing(walls(), 1 / 16, room.startHeading ?? 0);
       turns.replaceChildren(
         h('p', { class: 'small muted', style: 'margin:0' }, ready ? 'Which way does the room turn at the end of this wall? Tap an arrow on the drawing, or here.' : 'Type the length, then pick the turn.'),
         h(
@@ -1789,6 +1785,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return h(
       'div',
       { class: 'stack walker' },
+      h('button', { class: 'btn primary', type: 'button', onclick: () => sketch() }, 'Keep drawing the room (full screen)'),
       h('p', { class: 'muted', style: 'margin:0' }, last.number === 1 ? 'Stand in a corner. Wall 1 runs from there, drawn going up from the dot.' : `Wall ${last.number} starts where wall ${last.number - 1} ended.`),
       len,
       turns,

@@ -46,3 +46,22 @@ describe('walking the room on the drawing (owner, Dec 2)', () => {
     expect(walkSvg(walls)).not.toContain('data-turn="close"');
   });
 });
+
+describe('the room keeps the way it was drawn (owner, Dec 2)', () => {
+  it('closes with wall 1 drawn to the right, and draws it that way', () => {
+    const doc = createJob();
+    const room = ensureRoom(doc);
+    room.startHeading = 90;
+    for (const [l, t] of [[96, 90], [60, 90], [96, 90], [60, 90]] as const) {
+      const w = insertWall(doc, room.id);
+      w.length = l;
+      w.turn = t;
+    }
+    const g = geometry(doc, room.id);
+    expect(g.closed).toBe(true);
+    expect(g.problems).toEqual([]);
+    // Wall 1 runs to the right from the start.
+    expect(g.walls[0]!.end.x).toBeCloseTo(96);
+    expect(g.walls[0]!.end.y).toBeCloseTo(0);
+  });
+});
