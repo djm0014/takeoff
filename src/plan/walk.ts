@@ -1,0 +1,135 @@
+/**
+ * Walking the room on the drawing (owner, Dec 2, 2026): "instead of the turn
+ * left or right 90 buttons, is there a way to have arrows appear on the plan
+ * itself that can be tapped so one doesn't have to imagine walking along the
+ * wall ... maybe instead of wall thickness appearing we just keep a simple line
+ * drawing."
+ *
+ * The walk is drawn as plain lines from the starting corner (a dot), wall 1
+ * going up. At the end of the last wall two arrows show the ways the room can
+ * turn; when one wall can come straight back to the start, that arrow closes
+ * the room. Coordinates are plan inches, y down (up the screen is −y).
+ */
+import type { Wall } from '../data/model';
+import { formatInches } from '../lib/inches';
+
+type V = [number, number];
+
+/** Turn a heading `deg` degrees to the right (clockwise on the screen). */
+const turn = (h: V, deg: number): V => {
+  const t = (deg * Math.PI) / 180;
+  return [h[0] * Math.cos(t) - h[1] * Math.sin(t), h[0] * Math.sin(t) + h[1] * Math.cos(t)];
+};
+
+export interface Walk {
+  /** Corners, from the start; one more than walls with a length. */
+  pts: V[];
+  /** Heading of the last wall. */
+  heading: V;
+}
+
+/** The corners of the walk so far. The last wall's turn is still to be picked, so it isn't used. */
+export function walkPath(walls: Wall[]): Walk {
+  let p: V = [0, 0];
+  let h: V = [0, -1];
+  const pts: V[] = [p];
+  walls.forEach((w, i) => {
+    if (i > 0) h = turn(h, walls[i - 1]!.turn);
+    p = [p[0] + h[0] * w.length, p[1] + h[1] * w.length];
+    pts.push(p);
+  });
+  return { pts, heading: h };
+}
+
+export interface Close {
+  side: 'left' | 'right';
+  /** Length of the closing wall. */
+  length: number;
+  /** Its turn back into wall 1 (+90 right, −90 left). */
+  back: number;
+}
+
+/**
+ * Can one more wall, turning left or right, come straight back to the start and
+ * meet wall 1 square? (A walk of right angles closes on an even wall.)
+ */
+export function closing(walls: Wall[], tol = 1 / 16): Close | null {
+  if (walls.length < 3 || !(walls[walls.length - 1]!.length > 0)) return null;
+  const { pts, heading } = walkPath(walls);
+  const e = pts[pts.length - 1]!;
+  const d: V = [-e[0], -e[1]];
+  const len = Math.hypot(d[0], d[1]);
+  if (len < tol) return null;
+  const u: V = [d[0] / len, d[1] / len];
+  for (const [side, deg] of [['right', 90], ['left', -90]] as const) {
+    const t = turn(heading, deg);
+    if (Math.abs(t[0] - u[0]) < 1e-6 + tol / len && Math.abs(t[1] - u[1]) < 1e-6 + tol / len) {
+      // Then square into wall 1 (heading up).
+      const right = turn(u, 90);
+      const left = turn(u, -90);
+      const back = Math.abs(right[0]) < 1e-6 && right[1] < 0 ? 90 : Math.abs(left[0]) < 1e-6 && left[1] < 0 ? -90 : null;
+      if (back === null) return null;
+      return { side, length: Math.round(len * 16) / 16, back };
+    }
+  }
+  return null;
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+/** The walk as a simple line drawing, with the turn arrows (data-turn) at the end of the last wall. */
+export function walkSvg(walls: Wall[]): string {
+  const { pts, heading } = walkPath(walls);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 48);
+  const a = span * 0.28; // arrow length
+  const fs = span / 11;
+  const last = walls[walls.length - 1];
+  const e = pts[pts.length - 1]!;
+  const ready = !!last && last.length > 0;
+  const close = closing(walls);
+  let s = '';
+  // Walls: plain lines, the one being entered in the accent color.
+  for (let i = 0; i < walls.length; i++) {
+    const p = pts[i]!;
+    const q = pts[i + 1]!;
+    if (!(walls[i]!.length > 0)) continue;
+    const cur = i === walls.length - 1;
+    s += `<line class="walk-line${cur ? ' cur' : ''}" x1="${r2(p[0])}" y1="${r2(p[1])}" x2="${r2(q[0])}" y2="${r2(q[1])}"/>`;
+    const m: V = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const n = turn(walls[i]!.length > 0 ? [(q[0] - p[0]) / walls[i]!.length, (q[1] - p[1]) / walls[i]!.length] : [0, -1], -90);
+    const lp: V = [m[0] + n[0] * fs * 1.3, m[1] + n[1] * fs * 1.3];
+    s += `<text class="walk-dim" x="${r2(lp[0])}" y="${r2(lp[1])}" font-size="${r2(fs * 0.75)}" text-anchor="middle" dominant-baseline="central">${i + 1}: ${formatInches(walls[i]!.length, { mark: false, feet: walls[i]!.length >= 24 }).replace('′-', "'-")}</text>`;
+  }
+  // The starting corner.
+  s += `<circle class="walk-start" cx="0" cy="0" r="${r2(fs * 0.45)}"/>`;
+  s += `<text class="walk-dim" x="0" y="${r2(fs * 1.5)}" font-size="${r2(fs * 0.75)}" text-anchor="middle">start</text>`;
+  // Turn arrows at the end of the last wall.
+  if (ready) {
+    for (const [side, deg] of [['left', -90], ['right', 90]] as const) {
+      const isClose = close?.side === side;
+      const t = turn(heading, deg);
+      const L = isClose ? Math.min(a, close!.length * 0.6) : a;
+      const tip: V = [e[0] + t[0] * L, e[1] + t[1] * L];
+      const wing = turn(t, 150);
+      const wing2 = turn(t, -150);
+      const hd = fs * 0.7;
+      const lbl: V = [e[0] + t[0] * (L + fs * 2.4), e[1] + t[1] * (L + fs * 2.4)];
+      s += `<g class="walk-arrow${isClose ? ' close' : ''}" data-turn="${isClose ? 'close' : side}">`;
+      s += `<circle class="walk-hit" cx="${r2((e[0] + tip[0]) / 2)}" cy="${r2((e[1] + tip[1]) / 2)}" r="${r2(L * 0.75)}"/>`;
+      s += `<path d="M${r2(e[0])} ${r2(e[1])}L${r2(tip[0])} ${r2(tip[1])}M${r2(tip[0] + wing[0] * hd)} ${r2(tip[1] + wing[1] * hd)}L${r2(tip[0])} ${r2(tip[1])}L${r2(tip[0] + wing2[0] * hd)} ${r2(tip[1] + wing2[1] * hd)}"/>`;
+      s += `<text x="${r2(lbl[0])}" y="${r2(lbl[1])}" font-size="${r2(fs * 0.95)}" text-anchor="middle" dominant-baseline="central">${isClose ? '✓ Close' : side === 'left' ? 'Left' : 'Right'}</text>`;
+      s += '</g>';
+    }
+  }
+  // Frame: everything plus room for the arrows.
+  const ax = [...xs, e[0] - a - fs * 4.5, e[0] + a + fs * 4.5];
+  const ay = [...ys, e[1] - a - fs * 3, e[1] + a + fs * 3];
+  const pad = fs * 2.5;
+  const x0 = Math.min(...ax) - pad;
+  const y0 = Math.min(...ay) - pad;
+  const w = Math.max(...ax) - x0 + pad;
+  const hh = Math.max(...ay) - y0 + pad;
+  return `<svg class="walk-svg" viewBox="${r2(x0)} ${r2(y0)} ${r2(w)} ${r2(hh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The room so far">${s}</svg>`;
+}

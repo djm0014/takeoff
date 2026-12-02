@@ -1479,3 +1479,21 @@ main.plan-main.room-empty { padding-bottom: 24px; }
 .room-empty .room-card h2::after { content: ': start here'; color: var(--accent); }
 .whats-in { border-color: var(--accent); }
 .whats-in .add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- Walking the room on the drawing (Dec 2) ---------- */
+.walking .checks-card, .walking .items-card, .walking .plan-side > .note, .walking .plan-tools, .walking .add-fab { display: none !important; }
+.walking ~ .plan-nav { display: none; }
+main.plan-main.walking { padding-bottom: 24px; }
+.walk-svg { touch-action: manipulation; }
+.walk-svg .walk-line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.walk-svg .walk-line.cur { stroke: var(--accent); }
+.walk-svg .walk-start { fill: var(--accent); }
+.walk-svg .walk-dim { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
+.walk-svg .walk-arrow { cursor: pointer; }
+.walk-svg .walk-arrow path { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.walk-svg .walk-arrow text { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
+.walk-svg .walk-arrow .walk-hit { fill: var(--accent); fill-opacity: 0.1; stroke: none; }
+.walk-svg .walk-arrow.close path { stroke: var(--ok); }
+.walk-svg .walk-arrow.close text { fill: var(--ok); }
+.walk-svg .walk-arrow.close .walk-hit { fill: var(--ok); }
+.walk-btns { flex-wrap: wrap; gap: 8px; }

@@ -554,6 +554,18 @@ First five minutes (built Dec 2):
 - [x] Item labels off the printed sheets (owner: "we can simply name the drawing
   sheet to specify demo vs new").
 
+- [x] Walk the room on the drawing (Dec 2). Owner: "building the room is still
+  kind of clunky. instead of the turn left or right 90 buttons, is there a way
+  to have arrows appear on the plan itself that can be tapped so one doesn't
+  have to imagine walking along the wall ... instead of wall thickness
+  appearing we just keep a simple line drawing ... we have other data to
+  collect like 2x4 or 2x6 wall but in all honesty, one can't really know until
+  demo anyway. just assume." Type a wall's length; Left and Right arrows appear
+  at its end on the drawing (and as buttons); a ✓ Close arrow when one wall can
+  get back to the start fills in the last wall. Plain lines while walking, studs
+  assumed 2×4 (change later by tapping a wall). "Back one wall", "Type every
+  wall instead". Angles other than 90°: tap the wall afterwards.
+
 Next, one at a time:
 
 - [ ] Existing or new: the add grid should say which it's adding ("Add
