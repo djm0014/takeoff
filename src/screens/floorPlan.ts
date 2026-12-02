@@ -34,6 +34,7 @@ import {
   type PlanItemType,
 } from '../plan/items';
 import { placeFree } from '../plan/place';
+import { closing, walkSvg } from '../plan/walk';
 import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -637,6 +638,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function renderPlan() {
     const g = geom();
     const ws = walls();
+    // Walking the room: plain lines and the turn arrows (owner, Dec 2).
+    if (walking()) {
+      svgWrap.innerHTML = walkSvg(ws);
+      return;
+    }
     const { checks, zones } = runChecks({ room: g, walls: ws, items: doc.items });
     const F = view === 'framing' && g.closed && !g.problems.length ? framing(g, ws, doc.items) : undefined;
     const hl = focusWallId ? ws.findIndex((w) => w.id === focusWallId) : -1;
@@ -938,6 +944,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const closed = geom().closed;
     if (!ws.length) {
       roomBody.replaceChildren(quickStart());
+      return;
+    }
+    if (walking()) {
+      roomBody.replaceChildren(walker());
       return;
     }
     roomBody.replaceChildren(
@@ -1664,6 +1674,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // An empty job starts on the room, nothing else (UX review, Dec 2: "see something real pretty much immediately").
     const ws0 = walls();
     main.classList.toggle('room-empty', !ws0.length);
+    main.classList.toggle('walking', walking());
     // The room just closed: fold the walls to one line each, so what's in the room comes next.
     const nowClosed = ws0.length >= 3 && geom().closed;
     if (nowClosed && !wasClosed) {
@@ -1677,6 +1688,103 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (sheetFor && sheetFor !== 'add') renderSheet();
     renderPlan();
     layoutPinned();
+  }
+
+  /** Type every wall in a list instead of walking the room on the drawing. */
+  let typeWalls = false;
+  function walking(): boolean {
+    const ws = walls();
+    if (!ws.length || typeWalls) return false;
+    try {
+      return !geom().closed;
+    } catch {
+      return true;
+    }
+  }
+  /** Tap an arrow on the drawing: the room turns that way, and the next wall starts. Or it closes. */
+  function walkTurn(which: 'left' | 'right' | 'close') {
+    const ws = walls();
+    const last = ws[ws.length - 1];
+    if (!last || !(last.length > 0)) return;
+    const c = closing(ws);
+    if (which === 'close' && c) {
+      last.turn = c.side === 'right' ? 90 : -90;
+      const w = insertWall(doc, room.id);
+      w.length = c.length;
+      w.turn = c.back;
+      focusWallId = null;
+      changed(true);
+      toast(`The room closes: ${(geom().area / 144).toFixed(1)} sq ft.`);
+      return;
+    }
+    if (which === 'close') return;
+    last.turn = which === 'right' ? 90 : -90;
+    focusNewWall(insertWall(doc, room.id));
+  }
+  svgWrap.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest('[data-turn]');
+    if (t && walking()) walkTurn(t.getAttribute('data-turn') as 'left' | 'right' | 'close');
+  });
+
+  /** The walker: this wall's length, the turn (arrows on the drawing, or these buttons), the walls so far. */
+  function walker(): HTMLElement {
+    const ws = walls();
+    const last = ws[ws.length - 1]!;
+    const len = feetInches(`Wall ${last.number}: how long?`, last.length, (v) => {
+      last.length = v;
+      saver.schedule();
+      renderPlan();
+      paintTurns();
+    });
+    len.setAttribute('data-wall', last.id);
+    const turns = h('div', { class: 'walk-turns' });
+    const paintTurns = () => {
+      const ready = last.length > 0;
+      const cc = closing(walls());
+      turns.replaceChildren(
+        h('p', { class: 'small muted', style: 'margin:0' }, ready ? 'Which way does the room turn at the end of this wall? Tap an arrow on the drawing, or here.' : 'Type the length, then pick the turn.'),
+        h(
+          'div',
+          { class: 'row walk-btns' },
+          h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => walkTurn('left') }, '↰ Left'),
+          h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => walkTurn('right') }, 'Right ↱'),
+          cc ? h('button', { class: 'btn primary', type: 'button', disabled: !ready, onclick: () => walkTurn('close') }, `✓ Close the room (last wall ${formatInches(cc.length)})`) : null,
+        ),
+      );
+    };
+    paintTurns();
+    const done = ws.slice(0, -1).map((w) => `${w.number}: ${formatInches(w.length)} ${w.turn > 0 ? 'right' : 'left'}`);
+    return h(
+      'div',
+      { class: 'stack walker' },
+      h('p', { class: 'muted', style: 'margin:0' }, last.number === 1 ? 'Stand in a corner. Wall 1 runs from there, drawn going up from the dot.' : `Wall ${last.number} starts where wall ${last.number - 1} ended.`),
+      len,
+      turns,
+      done.length ? h('p', { class: 'small muted', style: 'margin:0' }, `So far: ${done.join(' · ')}`) : null,
+      h(
+        'div',
+        { class: 'row' },
+        ws.length > 1
+          ? h('button', {
+              class: 'btn small-btn',
+              type: 'button',
+              onclick: () => {
+                deleteWall(doc, last.id);
+                focusNewWall(walls()[walls().length - 1]!);
+              },
+            }, 'Back one wall')
+          : h('button', {
+              class: 'btn small-btn',
+              type: 'button',
+              onclick: () => {
+                deleteWall(doc, last.id);
+                changed(true);
+              },
+            }, 'Start over'),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn link-btn', type: 'button', onclick: () => { typeWalls = true; changed(true); } }, 'Type every wall instead'),
+      ),
+    );
   }
 
   let wasClosed = (() => {

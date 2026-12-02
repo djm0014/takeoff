@@ -51,7 +51,9 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
   is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
   new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
-  `elevation.ts` (a wall as found).
+  `elevation.ts` (a wall as found), `walk.ts` (walking the room on the drawing:
+  plain lines, Left/Right arrows at the last wall's end, ✓ Close when one wall
+  gets back to the start), `place.ts` (a new fixture's first open spot).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
@@ -117,7 +119,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   tool in a browser and write `tests/fixtures/*.json`; tests require the new
   code to give the same checks and numbers. Differences are bugs unless
   deliberate and noted. Port logic as is first; improve after.
-- **Rooms are walked**: walls in the order walked from a starting corner,
+- **Rooms are walked** (on the drawing since Dec 2: type a length, tap the turn arrow): walls in the order walked from a starting corner,
   each with a length and a turn (±90° or any angle up to 135°); wall 1 is drawn
   going up. Bump-ins/alcoves are just walls. Positions along a wall are from
   its **left corner as faced from inside**; `v` is into the room.
