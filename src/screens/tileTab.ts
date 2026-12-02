@@ -42,6 +42,8 @@ import {
 } from '../tile/solve';
 import { LOOKS, SHAPES, lookLine, lookName, shapeOf, solveLook, studBound, type LookKey, type LookResult, type Shape } from '../tile/looks';
 import type { WallCtx } from './wallScreen';
+import { bubblesSvg, notesOf } from '../drawings/notes';
+import { cRv } from '../tile/solve';
 import { FOLLOWED, courseKey } from '../tile/group';
 
 const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
@@ -1188,7 +1190,11 @@ export function renderTileTab(c: WallCtx): void {
       paint(draw, drawFraming(L.S, L.r, L.fr));
       draw.setAttribute('aria-label', 'Framing elevation with studs, plates and niche blocking');
     } else {
-      paint(draw, drawTile(L.S, L.r));
+      const d = drawTile(L.S, L.r);
+      // Notes on this wall (Drawings), at their spots: the tile wall runs stud to stud, ½″ past the finished corner.
+      const vb = d.vb.split(' ').map(Number);
+      const frame = { spot: { on: 'wall' as const, wallId: wall.id }, H: Math.max(L.S.ceilL, cRv(L.S)), xOff: 0.5 };
+      paint(draw, { vb: d.vb, h: d.h + bubblesSvg(notesOf(doc).filter((x) => !x.archived), frame, Math.max(vb[2] ?? 0, vb[3] ?? 0)) });
       draw.setAttribute('aria-label', 'Wall elevation with tile layout and niche');
     }
   }

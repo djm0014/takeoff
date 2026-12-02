@@ -13,6 +13,7 @@ import { href } from '../router';
 import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, type ObjKey } from '../vanity/objects';
+import { bubblesSvg, notesOf } from '../drawings/notes';
 import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
@@ -622,7 +623,8 @@ export function renderVanityTab(c: WallCtx): void {
     const R = solve(D);
     lastR = R;
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
-    svgWrap.innerHTML = drawElevation(D, R, view).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active)}</svg>`);
+    const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
+    svgWrap.innerHTML = drawElevation(D, R, view).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active)}${notesHere}</svg>`);
     const ck = checks(D, R);
     checksList.replaceChildren(
       ...ck.map(([level, text, fixes]) =>

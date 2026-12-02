@@ -9,6 +9,8 @@
  * it) or a tile layout (the tile elevation).
  */
 import type { Id, JobDoc } from '../data/model';
+import type { Frame } from './notes';
+import { cRv } from '../tile/solve';
 import { drawPlan } from '../plan/draw';
 import { geometry, roomWalls } from '../plan/room';
 import { STEPS as TILE_STEPS } from '../tile/fields';
@@ -31,7 +33,9 @@ export interface Sheet {
   wrap: string;
   /** The wall it's of, for elevations. */
   wallId?: Id;
-  kind: 'plan' | 'demo' | 'vanity' | 'tile';
+  kind: 'plan' | 'demo' | 'vanity' | 'tile' | 'notes';
+  /** Where its notes are, and how they map onto the drawing. */
+  frame: Frame;
 }
 
 /** The viewBox of an SVG string: [x, y, w, h] in inches. */
@@ -55,8 +59,8 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   }
   const plan = (view: 'design' | 'demo') =>
     drawPlan({ room: g, walls, items: doc.items, view, zones: [], showDims: true, demoFloor: !!room.demoFloor, highlightWall: null });
-  out.push({ code: 'P-1', title: 'Floor plan', sub: 'The design, with dimensions', svg: plan('design'), wrap: 'plan-svg', kind: 'plan' });
-  out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo'), wrap: 'plan-svg', kind: 'demo' });
+  out.push({ code: 'P-1', title: 'Floor plan', sub: 'The design, with dimensions', svg: plan('design'), wrap: 'plan-svg', kind: 'plan', frame: { spot: { on: 'plan' } } });
+  out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo'), wrap: 'plan-svg', kind: 'demo', frame: { spot: { on: 'plan' } } });
 
   let e = 0;
   walls.forEach((w, k) => {
@@ -66,7 +70,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         const D = readVanity(doc, w.id);
         const R = solve(D);
         const svg = drawElevation(D, R, 'elev').replace('</svg>', `${drawWallItems(wallItemsOn(doc, w.id), R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
-        out.push({ code: `E-${++e}`, title: `Wall ${n} · Vanity wall`, sub: 'Elevation and rough-in heights', svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity' });
+        out.push({ code: `E-${++e}`, title: `Wall ${n} · Vanity wall`, sub: 'Elevation and rough-in heights', svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
       } catch {
         /* a vanity wall that can't be drawn yet is left off */
       }
@@ -79,7 +83,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         if (!L) return;
         const d = drawTile(L.S, L.r);
         const svg = `<svg class="tile-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} tile layout">${d.h}</svg>`;
-        out.push({ code: `E-${++e}`, title: `Wall ${n} · Tile`, sub: 'Tile layout and courses', svg, wrap: 'tile-wrap', wallId: w.id, kind: 'tile' });
+        out.push({ code: `E-${++e}`, title: `Wall ${n} · Tile`, sub: 'Tile layout and courses', svg, wrap: 'tile-wrap', wallId: w.id, kind: 'tile', frame: { spot: { on: 'wall', wallId: w.id }, H: Math.max(L.S.ceilL, cRv(L.S)), xOff: 0.5 } });
       } catch {
         /* left off until its tile setup is finished */
       }
@@ -132,4 +136,11 @@ export function fitSheet(widthIn: number, heightIn: number): Fit {
   if (L.perFoot > P.perFoot) return L;
   if (P.perFoot > L.perFoot) return P;
   return widthIn >= heightIn ? L : P;
+}
+
+/** The notes page (N-1), when there are open notes: a key plan with the plan's bubbles, and every open note. */
+export function notesSheet(sheets: Sheet[], openCount: number): Sheet | null {
+  const p1 = sheets.find((s) => s.kind === 'plan');
+  if (!p1 || !openCount) return null;
+  return { ...p1, code: 'N-1', title: 'Notes', sub: `${openCount} open note${openCount === 1 ? '' : 's'}, with a key plan`, kind: 'notes' };
 }
