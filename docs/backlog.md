@@ -596,6 +596,13 @@ First five minutes (built Dec 2):
   when one wall gets back to the start; tap a length to fix it. The room keeps
   the direction wall 1 was drawn (Room.startHeading). Square corners only for
   now; angles by tapping a wall after.
+- [x] Lengths in feet and inches on the drawing screen (Dec 2). Owner: "when I
+  pressed 9 and then 'ft' it saved that and figured it was done ... sometimes a
+  user may get a measurement that someone calls out as 9 foot 2 ... when I input
+  inches I can type 110 but tapping the 1/2" or 1/8" doesn't register in the
+  length. it closes the number pad". One length box now: 9, ft, 2 → 9′-2″;
+  110, ½ → 110 ½″; a readout beside it says what it understood; the pad stays
+  up until Done. Bigger length labels on the drawing.
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
   from any corner; see how it tests in the field.
 

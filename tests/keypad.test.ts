@@ -78,3 +78,12 @@ describe('nudges', () => {
     expect(nudgeValue('abc', 1)).toBeNull();
   });
 });
+
+import { parseInches as _p } from '../src/lib/inches';
+describe('a wall length typed on the pad (owner, Dec 2: "9 foot 2", "110 1/2")', () => {
+  const type = (keys: Parameters<typeof applyKey>[1][]) => keys.reduce((v, k, i) => applyKey(v, k, i === 0), '');
+  it('9, ft, 2 is 9′-2″', () => expect(_p(type([{ digit: '9' }, 'feet', { digit: '2' }]))).toBe(110));
+  it('110, ½ is 110 ½″', () => expect(_p(type([{ digit: '1' }, { digit: '1' }, { digit: '0' }, { fraction: '1/2' }]))).toBe(110.5));
+  it('9, ft, 2, ½ is 9′-2 ½″', () => expect(_p(type([{ digit: '9' }, 'feet', { digit: '2' }, { fraction: '1/2' }]))).toBe(110.5));
+  it('reads its own way of writing it back', () => expect(_p("9'-2")).toBe(110));
+});

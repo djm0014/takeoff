@@ -1526,3 +1526,6 @@ main.plan-main.walking { padding-bottom: 24px; }
 .sketch-bar { display: flex; gap: 8px; align-items: center; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); }
 .sketch-bar .btn[hidden] { display: none; }
 .sketching .keypad { z-index: 80; }
+.sketch-readout { flex: none; min-width: 74px; font: 600 16px var(--font-text); color: var(--accent); }
+.sketch-howto { margin: 4px var(--gutter) 0; font-size: 13px; color: var(--ink-2); }
+.sketch-howto[hidden] { display: none; }
