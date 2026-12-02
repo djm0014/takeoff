@@ -554,6 +554,11 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   home-screen app, so the app makes a PDF (letter pages at the drawing's scale,
   200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
 - [ ] Step 3: arrows and clouds on notes.
+- [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
+- [ ] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
+  into the flange tag, "Mirror (new)" and "Vanity (new)" print on top of each
+  other, the shower label sits on its drain. Move or shorten labels on sheets
+  (e.g. drop "(new)" on P-1, where everything is the design).
 - [ ] Line weights on the printed sheets (owner: "line weights but I don't even
   know how we address that"). Start from even weights; tune once seen on paper.
 - [ ] The title block: company name, phone, license, logo (filler for now).
