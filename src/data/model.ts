@@ -13,6 +13,7 @@
 
 import type { Part } from '../parts/parts';
 import type { PunchItem } from '../parts/punch';
+import type { DrawNote } from '../drawings/notes';
 
 export const SCHEMA_VERSION = 1;
 
@@ -173,6 +174,8 @@ export interface JobDoc {
   parts?: Part[];
   /** The job's punch list (src/parts/punch.ts). */
   punch?: PunchItem[];
+  /** Notes on the drawings (src/drawings/notes.ts). */
+  drawNotes?: DrawNote[];
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */

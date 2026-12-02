@@ -90,6 +90,11 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   SVG (landscape turned); `pdf.ts` makes the PDF on the phone (computed styles
   inlined, each page a 200 dpi JPEG) for the share sheet. iPhone won't open the
   print screen from a home-screen app: print through the share sheet.
+  `notes.ts`: notes on the drawings (`JobDoc.drawNotes`), numbered bubbles
+  pinned to the plan (room inches) or a wall (along it, AFF); resolve and
+  archive like the punch list; shown on sheets, the floor plan and wall
+  screens; N-1 notes page. `src/lib/panzoom.ts`: the app's own pinch, drag and
+  double-tap zoom (viewBox; a tap's action runs on its click).
 - `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
   (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job

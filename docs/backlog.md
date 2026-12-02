@@ -540,7 +540,18 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   zoom. Paper 8½×11: the biggest standard scale that fits (½″, ¾″…), the page
   turned to allow it, a scale bar, general notes and a filler title block.
   Print this sheet or Print all.
-- [ ] Step 2: notes on the drawings. Owner: "notes should also appear where they
+- [x] Step 2: notes on the drawings (built Dec 2). Tap + Note, then the spot;
+  write it (the keyboard comes up). Numbered bubbles pinned to the room, shown
+  on every drawing of that spot and on the floor plan and wall screens. Resolve,
+  then Archive; Put back. "Also add to punch list". Printed: open notes as
+  bubbles and listed in the title block; a notes page (N-1) with a key plan and
+  every open note.
+- [x] Zoom on the drawings (Dec 2). Owner: "pinching to zoom is kind of clunky
+  ... it is acting like an image when you pinch to zoom ... I had envisioned a
+  single tap and drag to move around a zoomed in object". The app zooms the
+  drawing itself: pinch redraws it sharp, one finger drags, double tap zooms in
+  or back out, Whole drawing resets. Lines stay thin when zoomed.
+- [ ] Was step 2: notes on the drawings. Owner: "notes should also appear where they
   correspond to. I think they should behave just like the punchlist list and
   can be marked as resolved and go to an archive. the idea is that notes can be
   made on the fly and can be resolved later. whether that is adjusting the plan
@@ -557,8 +568,9 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
 - [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
 - [ ] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
   into the flange tag, "Mirror (new)" and "Vanity (new)" print on top of each
-  other, the shower label sits on its drain. Move or shorten labels on sheets
-  (e.g. drop "(new)" on P-1, where everything is the design).
+  other, the shower label sits on its drain. Owner (Dec 2): "remove labels in
+  the drawing since we can simply name the drawing sheet to specify demo vs new
+  etc." Take the item labels off the sheets; the sheet's name says which it is.
 - [ ] Line weights on the printed sheets (owner: "line weights but I don't even
   know how we address that"). Start from even weights; tune once seen on paper.
 - [ ] The title block: company name, phone, license, logo (filler for now).

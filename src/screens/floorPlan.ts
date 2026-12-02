@@ -36,6 +36,8 @@ import {
 import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
+import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
+import { viewBoxOf } from '../drawings/sheets';
 
 const HINTS: Record<PlanView, string> = {
   demo: 'Tap what comes out: a fixture, mirror, door or window (tap again: it stays). Tap a wall: gut to the studs, again: the wall comes out, again: it stays. Tap a plumbing point to cap it; points left alone stay for the new work to tie into.',
@@ -166,6 +168,12 @@ function feetInches(label: string, value: number, onValue: (v: number) => void):
 }
 
 /* ---------- the screen ---------- */
+
+/** The plan's notes (made on the Drawings), as bubbles at their spots. */
+function planNotes(doc: JobDoc, svg: string): string {
+  const [, , w, hh] = viewBoxOf(svg);
+  return withBubbles(svg, bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'plan' } }, Math.max(w, hh)));
+}
 
 export async function renderFloorPlan(root: HTMLElement, jobId: string, startView?: PlanView): Promise<void> {
   const store = jobs();
@@ -630,7 +638,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const F = view === 'framing' && g.closed && !g.problems.length ? framing(g, ws, doc.items) : undefined;
     const hl = focusWallId ? ws.findIndex((w) => w.id === focusWallId) : -1;
     svgWrap.innerHTML = ws.length
-      ? drawPlan({
+      ? planNotes(doc, drawPlan({
           room: g,
           walls: ws,
           items: doc.items,
@@ -644,7 +652,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           demoFloor: !!room.demoFloor,
           moves: view === 'design' ? planChanges(doc).list.filter((c) => c.action === 'move' || c.action === 'new').map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
-        })
+        }))
       : '';
     // Size the touch areas in screen pixels: redraw once if the drawing's scale changed a lot.
     const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;
