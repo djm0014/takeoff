@@ -1,0 +1,135 @@
+/**
+ * Drawings (owner, Dec 1–2, 2026): the job's sheets, made from the job as it
+ * stands, so they're never out of date. Each sheet is shown on the phone (fit
+ * to the screen) and printed on 8½×11 at a real scale with a scale bar and a
+ * title block (filler for now).
+ *
+ * Sheets: P-1 floor plan, P-2 existing and demo, then an elevation for every
+ * wall with a vanity (E-…, the vanity wall's elevation with what was added on
+ * it) or a tile layout (the tile elevation).
+ */
+import type { Id, JobDoc } from '../data/model';
+import { drawPlan } from '../plan/draw';
+import { geometry, roomWalls } from '../plan/room';
+import { STEPS as TILE_STEPS } from '../tile/fields';
+import { readTile } from '../tile/bind';
+import { drawTile } from '../tile/draw';
+import { layout } from '../tile/solve';
+import { readVanity, vanityItemOf } from '../vanity/bind';
+import { drawElevation } from '../vanity/draw';
+import { solve } from '../vanity/solve';
+import { drawWallItems, wallItemsOn } from '../vanity/wallItems';
+
+export interface Sheet {
+  /** P-1, P-2, E-1… */
+  code: string;
+  title: string;
+  sub: string;
+  /** Full SVG text, its coordinates in inches. */
+  svg: string;
+  /** The class the drawing's styles hang on (plan-svg for the plan; the others style their own svg). */
+  wrap: string;
+  /** The wall it's of, for elevations. */
+  wallId?: Id;
+  kind: 'plan' | 'demo' | 'vanity' | 'tile';
+}
+
+/** The viewBox of an SVG string: [x, y, w, h] in inches. */
+export function viewBoxOf(svg: string): [number, number, number, number] {
+  const m = /viewBox="([^"]+)"/.exec(svg);
+  const v = (m?.[1] ?? '0 0 100 100').trim().split(/[\s,]+/).map(Number);
+  return [v[0] ?? 0, v[1] ?? 0, v[2] ?? 100, v[3] ?? 100];
+}
+
+export function jobSheets(doc: JobDoc): Sheet[] {
+  const room = doc.rooms[0];
+  if (!room) return [];
+  const walls = roomWalls(doc, room.id);
+  if (walls.length < 1) return [];
+  const out: Sheet[] = [];
+  let g;
+  try {
+    g = geometry(doc, room.id);
+  } catch {
+    return [];
+  }
+  const plan = (view: 'design' | 'demo') =>
+    drawPlan({ room: g, walls, items: doc.items, view, zones: [], showDims: true, demoFloor: !!room.demoFloor, highlightWall: null });
+  out.push({ code: 'P-1', title: 'Floor plan', sub: 'The design, with dimensions', svg: plan('design'), wrap: 'plan-svg', kind: 'plan' });
+  out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo'), wrap: 'plan-svg', kind: 'demo' });
+
+  let e = 0;
+  walls.forEach((w, k) => {
+    const n = k + 1;
+    if (vanityItemOf(doc, w.id)) {
+      try {
+        const D = readVanity(doc, w.id);
+        const R = solve(D);
+        const svg = drawElevation(D, R, 'elev').replace('</svg>', `${drawWallItems(wallItemsOn(doc, w.id), R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
+        out.push({ code: `E-${++e}`, title: `Wall ${n} · Vanity wall`, sub: 'Elevation and rough-in heights', svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity' });
+      } catch {
+        /* a vanity wall that can't be drawn yet is left off */
+      }
+    }
+    if (w.tileLayout) {
+      try {
+        const { S, ui } = readTile(doc, w.id);
+        if (ui.cur < TILE_STEPS.length - 1) return;
+        const L = layout(S, ui.optIdx, ui);
+        if (!L) return;
+        const d = drawTile(L.S, L.r);
+        const svg = `<svg class="tile-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} tile layout">${d.h}</svg>`;
+        out.push({ code: `E-${++e}`, title: `Wall ${n} · Tile`, sub: 'Tile layout and courses', svg, wrap: 'tile-wrap', wallId: w.id, kind: 'tile' });
+      } catch {
+        /* left off until its tile setup is finished */
+      }
+    }
+  });
+  return out;
+}
+
+/* ---------- printing on 8½×11 ---------- */
+
+/** Architect's scales, inches on paper per foot, largest first. */
+export const SCALES: [number, string][] = [
+  [1, '1″ = 1′-0″'],
+  [0.75, '¾″ = 1′-0″'],
+  [0.5, '½″ = 1′-0″'],
+  [0.375, '⅜″ = 1′-0″'],
+  [0.25, '¼″ = 1′-0″'],
+  [0.1875, '³⁄₁₆″ = 1′-0″'],
+  [0.125, '⅛″ = 1′-0″'],
+];
+
+/** Room for the drawing on a letter page (inches), after margins and the title block. */
+export const AREA = {
+  landscape: { w: 7.6, h: 6.9 },
+  portrait: { w: 7.3, h: 7.9 },
+};
+
+export interface Fit {
+  orientation: 'landscape' | 'portrait';
+  /** Paper inches per foot. */
+  perFoot: number;
+  label: string;
+  /** Size of the drawing on paper, inches. */
+  w: number;
+  h: number;
+}
+
+/**
+ * The biggest standard scale the drawing fits at, and the page turned the way
+ * that allows it (landscape when it's a tie and the drawing is wider than tall).
+ */
+export function fitSheet(widthIn: number, heightIn: number): Fit {
+  const best = (o: 'landscape' | 'portrait') => {
+    const a = AREA[o];
+    const s = SCALES.find(([pf]) => (widthIn * pf) / 12 <= a.w && (heightIn * pf) / 12 <= a.h) ?? SCALES[SCALES.length - 1]!;
+    return { orientation: o, perFoot: s[0], label: s[1], w: (widthIn * s[0]) / 12, h: (heightIn * s[0]) / 12 } as Fit;
+  };
+  const L = best('landscape');
+  const P = best('portrait');
+  if (L.perFoot > P.perFoot) return L;
+  if (P.perFoot > L.perFoot) return P;
+  return widthIn >= heightIn ? L : P;
+}

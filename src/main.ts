@@ -8,6 +8,7 @@ import { renderFloorPlan } from './screens/floorPlan';
 import { renderJobHome } from './screens/jobHome';
 import { renderJobs } from './screens/jobs';
 import { renderParts } from './screens/partsScreen';
+import { renderDrawings } from './screens/drawingsScreen';
 import { renderPunch } from './screens/punchScreen';
 import { renderSurvey } from './screens/surveyScreen';
 import { renderTakeoff } from './screens/takeoffScreen';
@@ -40,6 +41,9 @@ async function render(): Promise<void> {
       break;
     case 'parts':
       await renderParts(root, route.jobId);
+      break;
+    case 'drawings':
+      await renderDrawings(root, route.jobId, route.sheet);
       break;
     case 'punch':
       await renderPunch(root, route.jobId);

@@ -1015,7 +1015,7 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .step.done .step-mark { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 .step.next { background: var(--accent-soft); border: 1.5px solid var(--accent); }
 .step.next .step-mark { border: 2px solid var(--accent); color: var(--accent); }
-.step.soon { opacity: 0.6; }
+div.step.soon { opacity: 0.6; }
 .step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .step-body b { font-weight: 600; font-size: 17px; }
 .step-body span { font-size: 14px; color: var(--ink-2); }
@@ -1419,3 +1419,79 @@ main.parts-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); gap:
 .punch-archive .part-card.archived { background: transparent; }
 .parts-head-row .btn.small-btn { min-height: 36px; padding: 0 10px; font-size: 14px; }
 .parts-head-row .btn.small-btn svg { width: 16px; height: 16px; }
+
+/* ---------- Drawings (Dec 2): the job's sheets on the phone and on 8½×11 ---------- */
+main.dw-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.dw-list { display: flex; flex-direction: column; gap: 8px; }
+.dw-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.dw-card > svg { flex: none; width: 20px; height: 20px; color: var(--ink-3); }
+.dw-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dw-body b { font-weight: 600; font-size: 17px; }
+.dw-body .dw-code { font-size: 13px; color: var(--accent); }
+.dw-body span { font-size: 13.5px; color: var(--ink-2); }
+.dw-thumb { flex: none; width: 72px; height: 60px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.dw-thumb.plan-svg { height: 60px; }
+.dw-thumb svg { width: 100%; height: 100%; }
+.dw-seg { --list: var(--accent); }
+.dw-screen { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 6px; }
+.dw-screen.plan-svg { height: auto; }
+.dw-screen svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 230px); touch-action: auto; }
+.dw-nav { display: flex; justify-content: space-between; align-items: center; }
+.dw-nav .btn svg { width: 18px; height: 18px; }
+.pp-holder { position: relative; overflow: hidden; border-radius: 4px; box-shadow: 0 2px 10px rgb(0 0 0 / 25%); }
+.pp-holder .pp { transform-origin: top left; position: absolute; top: 0; left: 0; }
+
+/* A printed page: always light, like paper. */
+.pp {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f5f5; --ink: #111111; --ink-2: #444444; --ink-3: #666666;
+  --line: #999999; --line-2: #777777; --accent: #c9541a; --accent-soft: #fbe9de; --wallc: #9aa5a1; --newfill: #fbe9de;
+  color-scheme: light;
+  width: 8.5in; height: 11in; background: #fff; color: #111; font-family: var(--font-text);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
+}
+.pp .pp-in { width: 8.5in; height: 11in; padding: 0.4in; box-sizing: border-box; }
+.pp.landscape { width: 8.5in; height: 11in; }
+/* Landscape sheets print on a portrait page, turned: the page reads sideways. */
+.pp.landscape .pp-in { width: 11in; height: 8.5in; transform-origin: top left; transform: translateX(8.5in) rotate(90deg); }
+.pp.preview.landscape { width: 11in; height: 8.5in; }
+.pp.preview.landscape .pp-in { transform: none; }
+.pp-frame { width: 100%; height: 100%; box-sizing: border-box; border: 1.5px solid #111; display: flex; }
+.pp.portrait .pp-frame { flex-direction: column; }
+.pp-draw { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0.12in 0.18in; }
+.pp-head { font: 600 13pt var(--font-head); letter-spacing: 0.04em; }
+.pp-head b { margin-right: 6px; }
+.pp-art { flex: 1; min-height: 0; display: grid; place-items: center; }
+.pp-svg svg { display: block; width: 100%; height: 100%; }
+.pp-svg.plan-svg { height: auto; }
+.pp-scale { display: flex; align-items: flex-end; gap: 12px; font-size: 8.5pt; color: #333; }
+.pp-bar svg { display: block; }
+.pp-marks { position: relative; height: 12px; font-size: 7pt; }
+.pp-marks span { position: absolute; top: 1px; transform: translateX(-50%); }
+.pp-tb { display: flex; flex-direction: column; font-size: 8.5pt; line-height: 1.4; }
+.pp.landscape .pp-tb { width: 2.4in; border-left: 1.5px solid #111; }
+.pp.portrait .pp-tb { height: 1.55in; border-top: 1.5px solid #111; flex-direction: row; }
+.pp-gen { flex: 1; padding: 0.1in 0.12in; }
+.pp-gen b, .pp-id b { display: block; letter-spacing: 0.06em; font-weight: 600; }
+.pp-gen p { margin: 4px 0 0; }
+.pp-id { display: flex; flex-direction: column; padding: 0.1in 0.12in; border-top: 1.5px solid #111; }
+.pp.portrait .pp-id { border-top: 0; border-left: 1.5px solid #111; width: 2.6in; }
+.pp-job { font: 600 13pt var(--font-head); }
+.pp-filler { color: #888; font-style: italic; }
+.pp-sheetno { font-weight: 600; margin-top: auto; }
+.pp .elev-svg .tech, .pp .elev-svg .gok, .pp .elev-svg .gbad { display: initial; }
+
+#print-root { display: none; }
+@media print {
+  @page { size: letter portrait; margin: 0; }
+  html, body { background: #fff !important; margin: 0; padding: 0; }
+  body > *:not(#print-root) { display: none !important; }
+  #print-root { display: block; }
+  #print-root .pp { break-after: page; page-break-after: always; }
+  #print-root .pp:last-child { break-after: auto; page-break-after: auto; }
+}
+/* On paper the drawings keep their light colors, whatever the phone's theme. */
+.pp .elev-svg { --face: #f1f3f2 !important; --glass: #dbe7ea !important; }
+.pp .tile-svg {
+  --tile: #ffffff !important; --tile-cut: #dbe5e8 !important; --grout: #5f6a66 !important; --recess: #3f4945 !important; --border-tile: #a9c4d4 !important;
+  --warn-fill: #f3cf8a !important; --bad-fill: #ee9a8f !important; --wall: #dfe4e2 !important; --tub: #f7f8f8 !important; --wood: #ebd7ad !important; --block: #cf8f45 !important; --marble: #ebe8e1 !important;
+}
