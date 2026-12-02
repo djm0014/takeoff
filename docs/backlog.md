@@ -619,7 +619,7 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   single tap and drag to move around a zoomed in object". The app zooms the
   drawing itself: pinch redraws it sharp, one finger drags, double tap zooms in
   or back out, Whole drawing resets. Lines stay thin when zoomed.
-- [ ] Was step 2: notes on the drawings. Owner: "notes should also appear where they
+- [x] (Done above.) Notes on the drawings. Owner: "notes should also appear where they
   correspond to. I think they should behave just like the punchlist list and
   can be marked as resolved and go to an archive. the idea is that notes can be
   made on the fly and can be resolved later. whether that is adjusting the plan
@@ -632,6 +632,20 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   such? that was working". iPhone won't open the print screen from a
   home-screen app, so the app makes a PDF (letter pages at the drawing's scale,
   200 dpi) and hands it to the share sheet: Print, Messages, Mail, Files.
+**To finish the drawings** (owner, Dec 2: "I think we should wrap that part up first"):
+
+- [ ] Pick which sheets go in the set (turn a sheet off; the sketch had it).
+- [ ] Existing elevations as sheets: every wall with something on it as found
+  (the wall screen's Existing tab already draws it).
+- [ ] Framing: the framing plan (P-3) and the tile walls' framing elevations
+  and niche details (the Tile tab's A-1 and A-2), so the set has rough-in.
+- [ ] Lists as sheets: the rough-in schedule (vanity wall), the plumbing and
+  electrical changes, the demolition list (the job step said "plans,
+  elevations and lists").
+- [ ] The real title block: company name, phone, license (set once for every
+  job), and a logo.
+- [ ] Line weights tuned on paper; the PDF's lettering in Barlow, not Helvetica.
+- [ ] Check a print's scale against the scale bar on paper (owner).
 - [ ] Step 3: arrows and clouds on notes.
 - [x] First printed sheet (Dec 2): "success!" (P-1 of Carl's Bath on paper).
 - [x] Labels crowd on the printed plan (seen on that print): "Toilet (new)" runs
