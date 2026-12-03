@@ -1550,3 +1550,11 @@ main.plan-main.walking { padding-bottom: 24px; }
 .gap-fixes { flex-wrap: wrap; gap: 6px; }
 .gap-group { gap: 4px; }
 .plan-svg .plan-guide line { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.5; vector-effect: non-scaling-stroke; }
+
+/* ---------- Small items (Dec 3) ---------- */
+.add-which { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; background: var(--surface-2); color: var(--ink-2); }
+.add-which.new { background: var(--accent-soft); color: var(--ink); }
+.prices-note { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.prices-note[hidden] { display: none; }
+.sample-mark { margin-left: 4px; color: var(--accent); font-weight: 700; }
+.sc-notes .sc-icon { color: var(--accent); }

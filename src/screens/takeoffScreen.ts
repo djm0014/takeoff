@@ -42,6 +42,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
   const bar = topbar('Takeoff', { back: href({ name: 'job', jobId }), actions: [savedNote] });
 
   const totalEl = h('div', { class: 'stats' });
+  const pricesNote = h('div', { class: 'prices-note', hidden: true });
   const linesEl = h('div', { class: 'stack' });
   const notesEl = h('ul', { class: 'checks' });
   const missingEl = h('div', {});
@@ -157,7 +158,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
       h(
         'summary',
         {},
-        h('span', { class: 'line-name' }, l.name, l.sample ? h('small', { class: 'tag' }, 'sample price') : null),
+        h('span', { class: 'line-name' }, l.name, l.sample ? h('small', { class: 'sample-mark', title: 'Sample price' }, '*') : null),
         h('span', { class: 'line-qty' }, h('b', {}, String(l.qty)), ` ${l.qty === 1 ? l.unit : unitPlural(l.unit)}`, h('small', {}, money(l.cost))),
       ),
       h('div', { class: 'stack line-body' }, h('ul', { class: 'how' }, l.how.map((t) => h('li', {}, t))), h('p', { class: 'small muted', style: 'margin:0' }, `${l.qty} × ${money(l.price)} = ${money(l.cost)}`), boxField(l), priceField(l)),
@@ -183,6 +184,13 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
     const sum = (keys: string[]) => t.lines.filter((l) => keys.includes(l.key)).reduce((n, l) => n + l.qty, 0);
     const tileBoxes = t.lines.filter((l) => l.key.startsWith('tile:')).reduce((n, l) => n + l.qty, 0);
     const anySample = t.lines.some((l) => l.sample);
+    // One note instead of "sample price" on every line (UX review, Dec 2).
+    const nSample = t.lines.filter((l) => l.sample).length;
+    pricesNote.hidden = !nSample;
+    pricesNote.replaceChildren(
+      h('b', {}, `Set your prices once`),
+      h('span', {}, `${nSample} line${nSample === 1 ? '' : 's'} (marked *) use${nSample === 1 ? 's' : ''} a sample price. Tap a line to put in yours: it's kept on this phone and used on every job.`),
+    );
     totalEl.replaceChildren(
       h('div', { class: 'stat' }, h('b', {}, money(t.total)), h('span', {}, anySample ? 'Total (some sample prices)' : 'Total')),
       h('div', { class: 'stat' }, h('b', {}, String(sum(['durock', 'denshield', 'wetOther']))), h('span', {}, 'Board sheets')),
@@ -260,6 +268,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
       { class: 'card stack' },
       h('div', { class: 'row' }, h('h2', {}, 'Summary'), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => void copy() }, 'Copy')),
       totalEl,
+      pricesNote,
     ),
     settings,
     linesEl,
