@@ -19,7 +19,7 @@ import { h, toast } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { deleteWall, insertWall, roomWalls } from '../plan/room';
-import { closing, walkPath } from '../plan/walk';
+import { closeHere, closing, lineUp, walkPath } from '../plan/walk';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const ft = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
@@ -56,10 +56,25 @@ export function openRoomSketch(o: SketchOpts): void {
   const howTo = h('p', { class: 'sketch-howto', hidden: true }, 'Feet and inches: 9, ft, 2 for 9′-2″. Or inches: 110, ½. Done when it reads right.');
   const undoBtn = h('button', { class: 'btn', type: 'button' }, 'Undo');
   const closeBtn = h('button', { class: 'btn primary', type: 'button', hidden: true });
+  const lineBtn = h('button', { class: 'btn sketch-line-up', type: 'button', hidden: true });
+  // Tapping these mustn't take focus off the length (that closes the pad and hides them before the tap lands).
+  for (const b of [lineBtn, closeBtn]) b.addEventListener('pointerdown', (e) => e.preventDefault());
+  lineBtn.addEventListener('click', () => {
+    const ws = walls();
+    const L = lineUp(ws, room.startHeading ?? 0);
+    const last = ws[ws.length - 1];
+    if (!L || !last) return;
+    last.length = L;
+    input.value = ft(L);
+    readout.textContent = `= ${formatInches(L, { feet: L >= 24 })}`;
+    o.changed();
+    fit();
+    paint();
+  });
   const doneBtn = h('button', { class: 'btn link-btn', type: 'button' }, 'Leave');
   const bar = h('div', { class: 'sketch-bar' }, undoBtn, h('span', { class: 'spacer' }), closeBtn);
   const top = h('div', { class: 'sketch-top' }, h('b', {}, 'Draw the room'), h('span', { class: 'spacer' }), doneBtn);
-  const layer = h('div', { class: 'sketch', role: 'dialog', 'aria-label': 'Draw the room' }, top, hint, h('div', { class: 'sketch-canvas' }, svg), lenRow, howTo, bar);
+  const layer = h('div', { class: 'sketch', role: 'dialog', 'aria-label': 'Draw the room' }, top, hint, h('div', { class: 'sketch-canvas' }, svg), lenRow, howTo, h('div', { class: 'sketch-extra' }, lineBtn), bar);
   document.body.append(layer);
   document.documentElement.classList.add('sketching');
   // The number pad comes up from the bottom: the drawing shrinks above it instead of hiding under it.
@@ -96,7 +111,10 @@ export function openRoomSketch(o: SketchOpts): void {
     const ws = walls();
     const start = room.startHeading ?? 0;
     const { pts } = walkPath(ws, start);
-    const fs = vb[3] / 22;
+    // Sized to the screen, not the drawing: lengths stay readable when the pad shrinks the drawing.
+    const rect = svg.getBoundingClientRect();
+    const ppu = rect.width && rect.height ? Math.min(rect.width / vb[2], rect.height / vb[3]) : 0;
+    const fs = ppu ? 16 / ppu : vb[3] / 22;
     let s = '';
     ws.forEach((w, i) => {
       const p = pts[i]!;
@@ -106,17 +124,27 @@ export function openRoomSketch(o: SketchOpts): void {
       // The length, beside the wall: tap it to change it.
       const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
       const n: [number, number] = [-(q[1] - p[1]) / len, (q[0] - p[0]) / len];
-      const lp = [(p[0] + q[0]) / 2 - n[0] * fs * 1.5, (p[1] + q[1]) / 2 - n[1] * fs * 1.5];
-      s += `<g class="sk-tag${cur ? ' cur' : ''}" data-wall="${w.id}"><circle cx="${r2(lp[0]!)}" cy="${r2(lp[1]!)}" r="${r2(fs * 2.2)}" class="sk-hit"/><text x="${r2(lp[0]!)}" y="${r2(lp[1]!)}" font-size="${r2(fs)}" text-anchor="middle" dominant-baseline="central">${w.length > 0 ? ft(w.length) : '?'}</text></g>`;
+      const lp = [(p[0] + q[0]) / 2 - n[0] * fs * 1.2, (p[1] + q[1]) / 2 - n[1] * fs * 1.2];
+      s += `<g class="sk-tag${cur ? ' cur' : ''}" data-wall="${w.id}"><circle cx="${r2(lp[0]!)}" cy="${r2(lp[1]!)}" r="${r2(fs * 1.55)}" class="sk-hit"/><text x="${r2(lp[0]!)}" y="${r2(lp[1]!)}" font-size="${r2(fs * 0.75)}" text-anchor="middle" dominant-baseline="central">${w.length > 0 ? ft(w.length) : '?'}</text></g>`;
     });
+    // A faint crosshair through the start: the line the walls have to reach to close.
+    if (ws.length >= 2) s = `<line class="sk-guide" x1="${r2(vb[0])}" y1="0" x2="${r2(vb[0] + vb[2])}" y2="0"/><line class="sk-guide" x1="0" y1="${r2(vb[1])}" x2="0" y2="${r2(vb[1] + vb[3])}"/>` + s;
     s += `<circle class="sk-start" cx="0" cy="0" r="${r2(fs * 0.55)}"/>`;
     const e = pts[pts.length - 1]!;
     s += `<circle class="sk-end" cx="${r2(e[0])}" cy="${r2(e[1])}" r="${r2(fs * 0.9)}"/>`;
     s += `<line class="sk-preview" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>`;
     svg.innerHTML = s;
-    const c = closing(ws, 1 / 16, start);
-    closeBtn.hidden = !c;
-    if (c) closeBtn.textContent = `✓ Close the room (last wall ${ft(c.length)})`;
+    // Close only on a straight shot: this wall runs right to the start, or one wall straight across gets there.
+    const last = ws[ws.length - 1];
+    const here = last && last.length > 0 ? closeHere(ws, start) : null;
+    const c = here ? null : closing(ws, 1 / 16, start);
+    closeBtn.hidden = !here && !c;
+    if (here) closeBtn.textContent = `✓ Close here (wall ${last!.number} to ${ft(here.length)})`;
+    else if (c) closeBtn.textContent = `✓ Close (last wall across, ${ft(c.length)})`;
+    // Line up the wall being typed with the start, so the next one can go straight across.
+    const L = editing && editing === last ? lineUp(ws, start) : null;
+    lineBtn.hidden = !L || Math.abs(L - (last?.length ?? 0)) < 1 / 32;
+    if (L) lineBtn.textContent = `Line up with the start: ${ft(L)}`;
     undoBtn.disabled = !ws.length;
     hint.textContent = !ws.length
       ? 'Drag a line for the first wall, the way you see it from the door. Any direction: it snaps straight.'
@@ -258,7 +286,17 @@ export function openRoomSketch(o: SketchOpts): void {
   });
   closeBtn.addEventListener('click', () => {
     const ws = walls();
-    const c = closing(ws, 1 / 16, room.startHeading ?? 0);
+    const st = room.startHeading ?? 0;
+    const here = closeHere(ws, st);
+    if (here) {
+      const last = ws[ws.length - 1]!;
+      last.length = here.length;
+      last.turn = here.back;
+      o.changed();
+      leave();
+      return;
+    }
+    const c = closing(ws, 1 / 16, st);
     if (!c) return;
     ws[ws.length - 1]!.turn = c.side === 'right' ? 90 : -90;
     const w = insertWall(doc, room.id);

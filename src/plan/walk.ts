@@ -135,3 +135,38 @@ export function walkSvg(walls: Wall[], start = 0): string {
   const hh = Math.max(...ay) - y0 + pad;
   return `<svg class="walk-svg" viewBox="${r2(x0)} ${r2(y0)} ${r2(w)} ${r2(hh)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The room so far">${s}</svg>`;
 }
+
+/**
+ * The length that puts the end of the last wall level with the start, so one
+ * straight wall across closes the room (owner, Dec 3: "extend to starting point
+ * line"). Only for a wall running the same way as wall 1 (or back against it),
+ * since the wall across has to meet wall 1 square. Null when it doesn't apply.
+ */
+export function lineUp(walls: Wall[], start = 0): number | null {
+  if (walls.length < 3) return null;
+  const { pts, heading } = walkPath(walls, start);
+  const p = pts[pts.length - 2]!;
+  const h1 = turn([0, -1], start);
+  if (Math.abs(heading[0] * h1[1] - heading[1] * h1[0]) > 1e-6) return null; // not parallel to wall 1
+  const L = -(p[0] * heading[0] + p[1] * heading[1]);
+  return L > 0.5 ? Math.round(L * 16) / 16 : null;
+}
+
+/**
+ * The last wall points straight at the start: it can run right to it and close
+ * (owner, Dec 3: "then simply a close button"). Its length to the start, and
+ * its turn into wall 1. Null when it doesn't line up.
+ */
+export function closeHere(walls: Wall[], start = 0, tol = 1 / 16): { length: number; back: number } | null {
+  if (walls.length < 4) return null;
+  const { pts, heading } = walkPath(walls, start);
+  const p = pts[pts.length - 2]!;
+  const toS: V = [-p[0], -p[1]];
+  const d = toS[0] * heading[0] + toS[1] * heading[1];
+  const off = Math.abs(toS[0] * heading[1] - toS[1] * heading[0]);
+  if (d <= 0.5 || off > tol) return null;
+  const h1 = turn([0, -1], start);
+  const same = (a: V) => Math.abs(a[0] - h1[0]) < 1e-6 && Math.abs(a[1] - h1[1]) < 1e-6;
+  const back = same(turn(heading, 90)) ? 90 : same(turn(heading, -90)) ? -90 : null;
+  return back === null ? null : { length: Math.round(d * 16) / 16, back };
+}

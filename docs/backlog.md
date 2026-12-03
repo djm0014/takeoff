@@ -603,6 +603,18 @@ First five minutes (built Dec 2):
   length. it closes the number pad". One length box now: 9, ft, 2 → 9′-2″;
   110, ½ → 110 ½″; a readout beside it says what it understood; the pad stays
   up until Done. Bigger length labels on the drawing.
+- [x] Closing the room without guessing (Dec 3). Owner: "I don't see the
+  option to close in the walls anymore. when I get to the wall before the
+  leftover connecting piece that will close the wall, I feel there should be an
+  option to 'extend to starting point line' ... then simply a 'close' button.
+  I think finishing the last 2 walls isn't always perfect ... I doubt
+  measurements from within a room will ever perfectly close a room ... it
+  closed up on a route I didn't understand and was incorrect." A faint
+  crosshair through the start; "Line up with the start: …" while typing a wall
+  that runs the way wall 1 does (only that wall changes); ✓ Close here (this
+  wall runs to the start) or ✓ Close (one wall straight across). No
+  fill-in-the-last-two on the drawing screen. Bubbles about 30% smaller, sized
+  to the screen so they stay readable when the pad is up.
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
   from any corner; see how it tests in the field.
 

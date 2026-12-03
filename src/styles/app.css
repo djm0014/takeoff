@@ -1529,3 +1529,7 @@ main.plan-main.walking { padding-bottom: 24px; }
 .sketch-readout { flex: none; min-width: 74px; font: 600 16px var(--font-text); color: var(--accent); }
 .sketch-howto { margin: 4px var(--gutter) 0; font-size: 13px; color: var(--ink-2); }
 .sketch-howto[hidden] { display: none; }
+.sketch-svg .sk-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.45; vector-effect: non-scaling-stroke; }
+.sketch-extra { margin: 6px var(--gutter) 0; }
+.sketch-extra .btn[hidden] { display: none; }
+.sketch-line-up { width: 100%; border-color: var(--accent); color: var(--accent); font-weight: 600; }
