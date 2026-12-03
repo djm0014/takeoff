@@ -22,7 +22,13 @@ export interface PanZoom {
 
 type VB = [number, number, number, number];
 
-export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: number) => void; maxZoom?: number } = {}): PanZoom {
+export type ViewBox = [number, number, number, number];
+
+/**
+ * `start`: the zoom to begin at (a screen that redraws its drawing keeps the
+ * zoom it had); `onChange` hears every zoom and pan, to keep it.
+ */
+export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: number) => void; maxZoom?: number; start?: ViewBox | null; onChange?: (vb: ViewBox) => void } = {}): PanZoom {
   const vb0 = (svg.getAttribute('viewBox') ?? '0 0 100 100').trim().split(/[\s,]+/).map(Number) as VB;
   let vb: VB = [...vb0];
   const maxZoom = opts.maxZoom ?? 10;
@@ -32,7 +38,10 @@ export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: numbe
   let lastTap = 0;
 
   svg.style.touchAction = 'none';
-  const apply = () => svg.setAttribute('viewBox', vb.map((v) => Math.round(v * 1000) / 1000).join(' '));
+  const apply = () => {
+    svg.setAttribute('viewBox', vb.map((v) => Math.round(v * 1000) / 1000).join(' '));
+    opts.onChange?.([...vb]);
+  };
 
   /** Screen point → drawing point, for the viewBox as it is now. */
   const toSvg = (cx: number, cy: number) => {
@@ -140,6 +149,10 @@ export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: numbe
       down = null;
     }
   };
+  if (opts.start) {
+    vb = clamp(opts.start);
+    svg.setAttribute('viewBox', vb.map((v) => Math.round(v * 1000) / 1000).join(' '));
+  }
   svg.addEventListener('pointerdown', onDown);
   svg.addEventListener('pointermove', onMove);
   svg.addEventListener('pointerup', onUp);
