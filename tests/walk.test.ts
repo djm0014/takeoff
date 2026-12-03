@@ -88,3 +88,16 @@ describe('closing the room without guessing (owner, Dec 3)', () => {
     expect(closeHere(walls)).toBeNull();
   });
 });
+
+import { gapFixes } from '../src/plan/walk';
+describe('closing a room opened by an edit (owner, Dec 3)', () => {
+  it('offers each wall that can take up the gap, one way at a time', () => {
+    // 96 × 60, wall 3 changed to 84: open by 12″ up and down.
+    const { doc, room, walls } = walk([[96, 90], [60, 90], [84, 90], [60, 90]]);
+    const fixes = gapFixes(geometry(doc, room.id), walls);
+    expect(fixes.map((f) => [f.number, f.to])).toEqual([[1, 84], [3, 96]]);
+    walls[2]!.length = 96;
+    expect(geometry(doc, room.id).closed).toBe(true);
+    expect(gapFixes(geometry(doc, room.id), walls)).toEqual([]);
+  });
+});

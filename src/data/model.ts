@@ -67,6 +67,8 @@ export interface Room {
   demoFloor?: boolean;
   /** Wall 1's direction on the drawing, degrees (0 up, 90 right, 180 down, 270 left): the way the room was drawn (Dec 2). */
   startHeading?: number;
+  /** Closed once: editing a wall afterwards shows the gap and ways to close it, not the walk (Dec 3). */
+  drawn?: boolean;
   demoCeiling?: boolean;
 }
 

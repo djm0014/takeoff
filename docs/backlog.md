@@ -623,6 +623,19 @@ First five minutes (built Dec 2):
   "Viewing. Tap Build to change it."; no +; nothing slides by accident; in
   Demo, marking needs Build. Build: drag along the wall, +, snaps, edit
   sheets, as before. Same on the vanity wall.
+- [x] Build shows what you're building (Dec 3). Owner: "I don't think we need to
+  see all the walls listed in build mode ... if I want to edit a wall, I can
+  click it and change dimensions." The wall list and item cards hide in Build
+  (checks stay).
+- [x] A wall edit that opens the room (Dec 3). Owner: "we need the same wall
+  extension logic as when we do the walkthrough where it can tell the distance
+  needed to close the gap ... I think the user would be better off deleting
+  the walls one at a time or maybe 2-3 connected walls and redrawing to close
+  the loop again." Crosshair through the starting corner; a card "The room is
+  open by …" with one-wall fixes (each changes one wall's length) and "Take off
+  and redraw: Last 1 / 2 / 3" (asks first, then Draw the room from there).
+  "Fill in last two walls" is gone; a drawn room no longer falls back to the
+  walk or its "Wall N →" arrow. No moving walls (by decision).
 - [ ] More ways to tell viewing and Build apart (owner: "after this change I'll
   keep track of some other ways to distinguish the two").
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke

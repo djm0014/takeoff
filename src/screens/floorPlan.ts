@@ -34,10 +34,10 @@ import {
   type PlanItemType,
 } from '../plan/items';
 import { placeFree } from '../plan/place';
-import { closing, walkSvg } from '../plan/walk';
+import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
-import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
+import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
 import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
@@ -303,6 +303,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const closeStatus = h('p', { class: 'note', role: 'status' });
   const itemsBody = h('div', { class: 'stack' });
   const framingCard = h('section', { class: 'card stack' });
+  /** The room is open (a wall was changed): how far, and ways to close it (Dec 3). */
+  const gapCard = h('section', { class: 'card stack gap-card', hidden: true });
 
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, 'Dims');
@@ -369,6 +371,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     'div',
     { class: 'plan-side stack' },
     hint,
+    gapCard,
     h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList),
     framingCard,
     h('section', { class: 'card stack room-card' }, h('h2', {}, 'Room'), roomBody),
@@ -704,12 +707,25 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           // In Demo the wall colors are the marks; no selection color on top.
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
           showDims: dims,
+          nextWall: !room.drawn,
           points: view === 'existing' || view === 'design' ? ptsShow : 'all',
           demoFloor: !!room.demoFloor,
           moves: view === 'design' ? planChanges(doc).list.filter((c) => c.action === 'move' || c.action === 'new').map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         }))
       : '';
+    // A drawn room opened by a change: the gap card (redrawn with the drawing, since a length edit only redraws it).
+    gapCard.hidden = !(!g.closed && ws.length >= 3 && !walking());
+    if (!gapCard.hidden) paintGap();
+    // An open room: a crosshair through the starting corner, the line the walls have to reach (Dec 3).
+    if (ws.length >= 2 && !g.closed) {
+      const sv = svgWrap.querySelector('svg');
+      const vb = (sv?.getAttribute('viewBox') ?? '').split(/\s+/).map(Number);
+      if (sv && vb.length === 4) {
+        const s0 = g.inner[0] ?? { x: 0, y: 0 };
+        sv.insertAdjacentHTML('beforeend', `<g class="plan-guide"><line x1="${vb[0]}" y1="${s0.y}" x2="${vb[0]! + vb[2]!}" y2="${s0.y}"/><line x1="${s0.x}" y1="${vb[1]}" x2="${s0.x}" y2="${vb[1]! + vb[3]!}"/></g>`);
+      }
+    }
     // Viewing (not Build): one finger pans, pinch zooms, double tap zooms; the zoom is kept across redraws (owner, Dec 3:
     // "Build is building. the other is for viewing").
     planPz?.destroy();
@@ -788,7 +804,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     const missing = ws.find((w) => !(w.length > 0));
     if (ws.length < 3) closeStatus.textContent = 'Keep adding walls until you are back at the starting corner.';
-    else if (missing) closeStatus.textContent = `Wall ${missing.number} needs a length. Or leave the last two blank and tap “Fill in last two walls”.`;
+    else if (missing) closeStatus.textContent = `Wall ${missing.number} needs a length.`;
     else if (g.closed) closeStatus.textContent = `The room closes. Floor area ${(g.area / 144).toFixed(1)} sq ft.`;
     else {
       const gap = Math.hypot(g.gap.x, g.gap.y);
@@ -798,7 +814,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         const parts: string[] = [];
         if (sq.across > 1 / 32) parts.push(`walls running across are off by ${formatInches(sq.across)}`);
         if (sq.upDown > 1 / 32) parts.push(`walls running up and down are off by ${formatInches(sq.upDown)}`);
-        t += ` The ${parts.join(', and the ')}. Recheck those, or fill in the last two walls.`;
+        t += ` The ${parts.join(', and the ')}. Recheck those, or use the ways to close it above.`;
       }
       closeStatus.textContent = t;
     }
@@ -1018,25 +1034,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           },
           'Add wall',
         ),
-        ws.length >= 3
-          ? h(
-              'button',
-              {
-                class: 'btn',
-                type: 'button',
-                onclick: () => {
-                  const last2 = ws.slice(-2);
-                  if (last2.some((w) => w.length > 0) && !confirm(`Replace the lengths of walls ${last2[0]!.number} and ${last2[1]!.number}?`)) return;
-                  if (!closeRoom(doc, room.id)) {
-                    toast('Those walls can’t close the room. Check the turns.', 'error');
-                    return;
-                  }
-                  changed(true);
-                },
-              },
-              'Fill in last two walls',
-            )
-          : null,
+        // "Fill in last two walls" is gone (owner, Dec 3: it guessed; the gap card closes it by one wall, or redraw).
+        null,
         menuButton('More room actions', [
           {
             label: 'Start over',
@@ -1727,6 +1726,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     main.classList.toggle('walking', walking());
     // The room just closed: fold the walls to one line each, so what's in the room comes next.
     const nowClosed = ws0.length >= 3 && geom().closed;
+    if (nowClosed && !room.drawn) {
+      room.drawn = true;
+      saver.schedule();
+    }
     if (nowClosed && !wasClosed) {
       ws0.forEach((w) => folded.add(w.id));
       saveFold();
@@ -1744,7 +1747,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   let typeWalls = false;
   function walking(): boolean {
     const ws = walls();
-    if (!ws.length || typeWalls) return false;
+    if (!ws.length || typeWalls || room.drawn) return false;
     try {
       return !geom().closed;
     } catch {
@@ -1840,6 +1843,47 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         h('span', { class: 'spacer' }),
         h('button', { class: 'btn link-btn', type: 'button', onclick: () => { typeWalls = true; changed(true); } }, 'Type every wall instead'),
       ),
+    );
+  }
+
+  function paintGap() {
+    const g = geom();
+    const ws = walls();
+    const gap = Math.hypot(g.gap.x, g.gap.y);
+    const fixes = gapFixes(g, ws);
+    const across = fixes.filter((f) => f.axis === 'across');
+    const upDown = fixes.filter((f) => f.axis === 'up and down');
+    const fixBtn = (f: GapFix) =>
+      h('button', {
+        class: 'btn small-btn',
+        type: 'button',
+        onclick: () => {
+          const w = ws.find((x) => x.id === f.wallId);
+          if (!w) return;
+          w.length = f.to;
+          changed(true);
+        },
+      }, `Wall ${f.number}: ${formatInches(f.from)} → ${formatInches(f.to)}`);
+    const group = (label: string, list: GapFix[]) => (list.length ? h('div', { class: 'stack gap-group' }, h('span', { class: 'small muted' }, label), h('div', { class: 'row gap-fixes' }, list.map(fixBtn))) : null);
+    const redraw = (k: number) =>
+      h('button', {
+        class: 'btn small-btn',
+        type: 'button',
+        disabled: ws.length - k < 1,
+        onclick: () => {
+          const gone = ws.slice(-k);
+          const things = doc.items.filter((i) => gone.some((w) => w.id === i.wallId)).length;
+          if (!confirm(`Take off wall${k > 1 ? 's' : ''} ${gone.map((w) => w.number).join(', ')}${things ? ` and the ${things} thing${things === 1 ? '' : 's'} on ${k > 1 ? 'them' : 'it'}` : ''}, then draw ${k > 1 ? 'them' : 'it'} again?`)) return;
+          gone.forEach((w) => deleteWall(doc, w.id));
+          saver.schedule();
+          sketch();
+        },
+      }, `Last ${k}`);
+    gapCard.replaceChildren(
+      h('h2', {}, `The room is open by ${formatInches(Math.round(gap * 16) / 16)}`),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'A change left the walls short of the starting corner (the crosshair on the drawing). Close it by changing one wall, or redraw the last walls.'),
+      ...[group('Close it across:', across), group('Close it up and down:', upDown)].filter((x): x is HTMLDivElement => !!x),
+      h('div', { class: 'stack gap-group' }, h('span', { class: 'small muted' }, 'Or take off and redraw:'), h('div', { class: 'row gap-fixes' }, redraw(1), redraw(2), redraw(3))),
     );
   }
 
