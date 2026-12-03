@@ -10,7 +10,7 @@ import { downloadText, h, icon, ICONS, menuButton, toast } from '../lib/dom';
 import { go, href } from '../router';
 import { topbar } from './shell';
 import { openChecks, roomLine } from './jobSummary';
-import { jobSteps, nextStep, type Step } from './jobSteps';
+import { jobSteps, nextPart, nextStep, type Step } from './jobSteps';
 import { namedIcon } from '../plan/icons';
 import { groupParts, listLine } from '../parts/parts';
 import { groupPunch, punchLine } from '../parts/punch';
@@ -222,11 +222,24 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
         icon.innerHTML = namedIcon(st.icon);
         const body = h('span', { class: 'step-body' }, h('b', {}, st.title), h('span', {}, st.status));
         const cls = `step${st.done ? ' done' : ''}${st === next ? ' next' : ''}${st.soon ? ' soon' : ''}`;
+        if (st.parts) {
+          // A step with parts (Dec 3): the head opens the first part not done; each part is its own slim row.
+          const head = st.link ? h('a', { class: 'step-head', href: st.link }, mark, body, icon) : h('div', { class: 'step-head' }, mark, body, icon);
+          const rows = st.parts.map((p) => {
+            const tick = h('span', { class: 'sp-mark', 'aria-hidden': 'true' });
+            if (p.done) tick.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+            const pb = h('span', { class: 'sp-body' }, h('b', {}, p.title), h('span', {}, p.status));
+            const pc = `step-part${p.done ? ' done' : ''}${st === next && p === nextPart(st) ? ' next' : ''}`;
+            return p.link ? h('a', { class: pc, href: p.link }, tick, pb, h('span', { class: 'sp-go', 'aria-hidden': 'true' }, '›')) : h('div', { class: `${pc} off` }, tick, pb);
+          });
+          return h('div', { class: `${cls} group` }, head, h('div', { class: 'step-parts' }, ...rows));
+        }
         return st.link ? h('a', { class: cls, href: st.link }, mark, body, icon) : h('div', { class: cls }, mark, body, icon);
       }),
     );
-    continueBtn.textContent = next ? `Continue: ${next.title}` : 'All steps done';
-    continueBtn.setAttribute('href', next?.link ?? '#');
+    const np = nextPart(next);
+    continueBtn.textContent = np ? `Continue: ${np.title}` : 'All steps done';
+    continueBtn.setAttribute('href', np?.link ?? '#');
     continueBtn.classList.toggle('disabled', !next);
   };
   paintSteps(jobSteps(current, false));

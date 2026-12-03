@@ -29,6 +29,29 @@ export interface Step {
   soon?: boolean;
   status: string;
   link: string | null;
+  /** A step made of parts (owner, Dec 3): Floor plan (Existing Conditions, Demo, Design) and Elevations (Vanity Wall, Tile). */
+  parts?: Step[];
+}
+
+/**
+ * One step from its parts (owner, Dec 3: "how relevant is the 'existing, demo
+ * and design' sections ... set up an 'Elevations' section"). Done when every
+ * part that applies is done; it opens the first part not done. A part with no
+ * link (no vanity, no tub or shower) doesn't apply and isn't counted.
+ */
+function group(key: string, title: string, icon: string, parts: Step[], none: string): Step {
+  const live = parts.filter((p) => p.link);
+  const done = live.filter((p) => p.done).length;
+  const first = live.find((p) => !p.done) ?? live[0];
+  return {
+    key,
+    title,
+    icon,
+    done: live.length > 0 && done === live.length,
+    status: live.length ? `${done} of ${live.length} part${live.length === 1 ? '' : 's'} done` : none,
+    link: first?.link ?? null,
+    parts,
+  };
 }
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -140,6 +163,14 @@ export function jobSteps(doc: JobDoc, slow = true): Step[] {
       takeoffStatus = 'Open to see';
     }
   }
+  // Floor plan and Elevations: one step each, with their parts inside.
+  const take = (k: string) => steps.splice(steps.findIndex((x) => x.key === k), 1)[0]!;
+  const vanity = take('vanity');
+  const tile = take('tile');
+  const plan = [take('existing'), take('demo'), take('design')];
+  steps.push(group('plan', 'Floor plan', 'existing', plan, 'Draw the room'));
+  steps.push(group('elevations', 'Elevations', 'vanity', [vanity, tile], 'Add a vanity, tub or shower in Design'));
+
   steps.push({ key: 'takeoff', title: 'Takeoff', icon: 'takeoff', done: takeoffDone, status: takeoffStatus, link: href({ name: 'takeoff', jobId }) });
 
   // Drawings (Dec 2): the sheets, made from the job as it stands. Not a step to finish, so it never counts as done.
@@ -149,3 +180,9 @@ export function jobSteps(doc: JobDoc, slow = true): Step[] {
 
 /** The step to continue to: the first one not done. */
 export const nextStep = (steps: Step[]): Step | undefined => steps.find((s) => !s.done && !s.soon && s.link);
+
+/** A step or part found by key, parts included. */
+export const findStep = (steps: Step[], key: string): Step | undefined => steps.flatMap((s) => [s, ...(s.parts ?? [])]).find((s) => s.key === key);
+
+/** What Continue opens: the step, or its first part not done. */
+export const nextPart = (step: Step | undefined): Step | undefined => step?.parts?.find((p) => p.link && !p.done) ?? step;
