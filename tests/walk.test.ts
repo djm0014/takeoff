@@ -65,3 +65,26 @@ describe('the room keeps the way it was drawn (owner, Dec 2)', () => {
     expect(g.walls[0]!.end.y).toBeCloseTo(0);
   });
 });
+
+import { closeHere, lineUp } from '../src/plan/walk';
+describe('closing the room without guessing (owner, Dec 3)', () => {
+  it('lines the wall up with the start so one wall straight across closes it', () => {
+    // Up 96, right 60, down 80 (measured short): line up says 96.
+    const { walls } = walk([[96, 90], [60, 90], [80, 0]]);
+    expect(lineUp(walls)).toBe(96);
+    walls[2]!.length = 96;
+    expect(closing(walls)).toEqual({ side: 'right', length: 60, back: 90 });
+  });
+  it('offers no line-up for a wall running across wall 1', () => {
+    const { walls } = walk([[96, 90], [60, 90], [96, 90], [40, 0]]);
+    expect(lineUp(walls)).toBeNull();
+  });
+  it('closes here when the last wall points right at the start', () => {
+    // Up 96, right 60, down 96, then left 50 drawn short: it runs on to the start, 60.
+    const { walls } = walk([[96, 90], [60, 90], [96, 90], [50, 0]]);
+    expect(closeHere(walls)).toEqual({ length: 60, back: 90 });
+    // Off the line (the down wall measured 95): no close here.
+    walls[2]!.length = 95;
+    expect(closeHere(walls)).toBeNull();
+  });
+});
