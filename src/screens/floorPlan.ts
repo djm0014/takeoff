@@ -352,8 +352,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
-  colAdd.b.classList.add('col-add');
-  const sideTools = h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colAdd.b, colPts.b, colDims.b, colSize.b, colExit.b);
+  // The + stays the round button it is in portrait, under the column (owner, Dec 3: continuity between the views).
+  const railAdd = h('button', { class: 'add-fab rail-add', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() }, icon(ICONS.plus));
+  void colAdd;
+  const sideTools = h(
+    'div',
+    { class: 'side-rail' },
+    h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colPts.b, colDims.b, colSize.b, colExit.b),
+    railAdd,
+  );
   const paintCol = () => {
     colPts.word.textContent = ({ all: 'Points', plumbing: 'Plumb', electrical: 'Elec', none: 'None' } as Record<string, string>)[ptsShow] ?? 'Points';
     colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'all'));
