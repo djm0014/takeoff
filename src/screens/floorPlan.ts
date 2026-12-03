@@ -340,6 +340,31 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
+  // Landscape Build: the same tools as a slim column of icons at the left of the right-hand panel, so nothing sits on
+  // the drawing (owner, Dec 3). Each one presses its twin above.
+  const colBtn = (d: string, label: string, run: () => void) => {
+    const word = h('span', { class: 'col-word' }, label);
+    const b = h('button', { class: 'col-btn', type: 'button', onclick: run }, icon(d), word);
+    return { b, word };
+  };
+  const colAdd = colBtn(ICONS.plus, 'Add', () => openAdd());
+  const colPts = colBtn(ICONS.pointRing, 'Points', () => ptsBtn.click());
+  const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
+  const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
+  const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
+  colAdd.b.classList.add('col-add');
+  const sideTools = h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colAdd.b, colPts.b, colDims.b, colSize.b, colExit.b);
+  const paintCol = () => {
+    colPts.word.textContent = ({ all: 'Points', plumbing: 'Plumb', electrical: 'Elec', none: 'None' } as Record<string, string>)[ptsShow] ?? 'Points';
+    colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'all'));
+    colPts.b.setAttribute('aria-label', ptsBtn.getAttribute('aria-label') ?? 'Points');
+    colDims.b.setAttribute('aria-pressed', String(dims));
+    colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    colSize.b.setAttribute('aria-label', sizeBtn.getAttribute('aria-label') ?? 'Size');
+    colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
+    colPts.b.hidden = view === 'demo' || view === 'framing';
+  };
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
@@ -370,6 +395,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const side = h(
     'div',
     { class: 'plan-side stack' },
+    sideTools,
     hint,
     gapCard,
     h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList),
@@ -400,6 +426,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sizeBtn.setAttribute('aria-label', next);
     // In landscape the drawing takes about half, or two thirds, of the width.
     sizeBtn.title = next;
+    paintCol();
     const topH = build ? 0 : bar.offsetHeight;
     const root = document.documentElement.style;
     root.setProperty('--topbar-h', `${topH}px`);
@@ -410,7 +437,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (landscape.matches) {
       // Side by side: the drawing fills its column; the number pad docks under the fields only.
       svgWrap.style.height = '';
-      root.setProperty('--keypad-left', `${Math.round(size === 'hidden' ? 0 : side.getBoundingClientRect().left - 8)}px`);
+      const sideLeft = Math.round(size === 'hidden' ? 0 : side.getBoundingClientRect().left - 8);
+      root.setProperty('--keypad-left', `${sideLeft}px`);
+      // Where the right-hand panel starts: sheets open over it, beside the tool column.
+      root.setProperty('--side-left', `${Math.round(side.getBoundingClientRect().left)}px`);
       root.scrollPaddingTop = `${topH + 8}px`;
       return;
     }
@@ -692,6 +722,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
 
   function renderPlan() {
     paintPts();
+    paintCol();
     const g = geom();
     const ws = walls();
     // Walking the room: plain lines and the turn arrows (owner, Dec 2).

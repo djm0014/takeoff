@@ -644,6 +644,26 @@ First five minutes (built Dec 2):
   every wall instead" and "Insert a wall after this one" are gone too (they
   needed turns). An angled corner, if a room has one, shows its angle and "Make
   it square".
+- [x] Landscape Build tool column (Dec 3). Owner: "I think a slim column is a
+  good idea. I also think they should be in the right hand panel with the
+  checks. so they might need to be icons. a tape measure for dimensions ...
+  perhaps the existing label can stay for now ... the + button menu is too wide.
+  I think it should pop up over the right hand panel and be two object icons
+  wide ... it may need a rounded box around the column". In landscape Build: a
+  rounded column at the left of the right-hand panel with Add (+), Points (a
+  point ring; its word says All/Plumb/Elec/None), Dims (tape measure), Size,
+  View (an eye: back to viewing). Nothing on the drawing but the view tag;
+  sheets and the + menu open over the right panel beside the column, two icons
+  wide. Portrait unchanged.
+- [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
+  sure what for the points"); now a point ring and an eye.
+- [ ] (Was:) Landscape Build mode: the buttons across the top (view tag, Points, Dims,
+  Exit, size) cover parts of the plan (owner, Dec 3: "lets add to backlog for UI
+  to have landscape build mode run the buttons to a better location. I don't
+  know where that is yet. and maybe develop some icons instead. still thinking
+  about it but I want to record it before I forget."). Ideas to try: a slim
+  column down one side in landscape; icons instead of words (points, dims,
+  build/exit, size).
 - [ ] More ways to tell viewing and Build apart (owner: "after this change I'll
   keep track of some other ways to distinguish the two").
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
