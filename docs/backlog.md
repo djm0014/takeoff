@@ -655,6 +655,11 @@ First five minutes (built Dec 2):
   View (an eye: back to viewing). Nothing on the drawing but the view tag;
   sheets and the + menu open over the right panel beside the column, two icons
   wide. Portrait unchanged.
+- [x] Column on the far right, + as the round button under it (Dec 3). Owner:
+  "let's swap the icon column with the points box so the column is on the
+  right ... remove the word add and move the + icon to the bottom of the
+  column ... go back to the original circle size ... that way there is
+  continuity between the views."
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
   sure what for the points"); now a point ring and an eye.
 - [ ] (Was:) Landscape Build mode: the buttons across the top (view tag, Points, Dims,
