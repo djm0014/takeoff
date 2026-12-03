@@ -80,7 +80,7 @@ export function closing(walls: Wall[], tol = 1 / 16, start = 0): Close | null {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** The walk as a simple line drawing, with the turn arrows (data-turn) at the end of the last wall. */
-export function walkSvg(walls: Wall[], start = 0): string {
+export function walkSvg(walls: Wall[], start = 0, arrows = true): string {
   const { pts, heading } = walkPath(walls, start);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -89,7 +89,7 @@ export function walkSvg(walls: Wall[], start = 0): string {
   const fs = span / 11;
   const last = walls[walls.length - 1];
   const e = pts[pts.length - 1]!;
-  const ready = !!last && last.length > 0;
+  const ready = arrows && !!last && last.length > 0;
   const close = closing(walls, 1 / 16, start);
   let s = '';
   // Walls: plain lines, the one being entered in the accent color.

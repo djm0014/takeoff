@@ -636,6 +636,14 @@ First five minutes (built Dec 2):
   and redraw: Last 1 / 2 / 3" (asks first, then Draw the room from there).
   "Fill in last two walls" is gone; a drawn room no longer falls back to the
   walk or its "Wall N →" arrow. No moving walls (by decision).
+- [x] No turn words in wall construction (Dec 3). Owner: "add to the backlog that
+  we can eliminate all language in wall construction about turning left or
+  right 90°." Gone from the wall cards and sheets ("Then turn to wall N", Right
+  90° / Left 90°, "turn right" in the folded line) and from the old arrow walk
+  (an unfinished room shows "Keep drawing the room" / "Start over"). "Type
+  every wall instead" and "Insert a wall after this one" are gone too (they
+  needed turns). An angled corner, if a room has one, shows its angle and "Make
+  it square".
 - [ ] More ways to tell viewing and Build apart (owner: "after this change I'll
   keep track of some other ways to distinguish the two").
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
@@ -643,16 +651,17 @@ First five minutes (built Dec 2):
 
 Next, one at a time:
 
-- [ ] Existing or new: the add grid should say which it's adding ("Add
-  existing…" / "Add new…"); it depends on the view and is easy to miss.
+- [x] Existing or new: the add grid says which it's adding ("Add what's there
+  now" / "Add new", with a line on switching views). Dec 3.
 - [ ] The Tile tab in the same builder style as the plan and vanity wall.
 - [ ] The same small tool row on every drawing (Dims, Build, Whole drawing);
   two-finger pan on the floor plan (one finger moves fixtures).
-- [ ] Notes in the shortcuts menu (now only on N-1).
+- [x] Notes in the shortcuts menu: "Notes on the drawings", n open, to N-1.
+  Dec 3.
 - [ ] The explanations on each screen ("Existing conditions as measured…", "How
   it's figured") behind an ⓘ once read.
-- [ ] Takeoff: one "Set your prices once" note instead of "sample price" on
-  every line.
+- [x] Takeoff: one "Set your prices once" note (lines with sample prices marked
+  *). Dec 3.
 - [ ] Contractor, homeowner, address on both the survey and job details (same
   data, asked in two places).
 

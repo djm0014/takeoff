@@ -19,7 +19,7 @@ import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks } from '../plan/checks';
 import { drawPlan, type PlanView } from '../plan/draw';
 import { blockingText, framing } from '../plan/framing';
-import { closingTurn, toLocal, type RoomGeom } from '../plan/geometry';
+import { toLocal, type RoomGeom } from '../plan/geometry';
 import {
   CHOICE_FIELDS,
   ITEM_NAMES,
@@ -569,7 +569,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     let iconSvg = '';
     if (sheetFor === 'add') {
       body = addGrid(ws);
-      title = 'Add';
+      // Which it adds depends on the view: say so (UX review, Dec 2).
+      title = view === 'existing' ? 'Add what’s there now' : 'Add new';
     } else if (sheetFor.startsWith('wall:')) {
       const id = sheetFor.slice(5);
       const i = ws.findIndex((w) => w.id === id);
@@ -624,6 +625,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const wallId = lastWallId && ids.has(lastWallId) ? lastWallId : ws[0]?.id;
     if (!wallId) return h('p', { class: 'note' }, 'Enter the room first.');
     const status = view === 'existing' ? 'existing' : 'new';
+    const which = h(
+      'p',
+      { class: `add-which ${status}` },
+      status === 'existing' ? 'Existing: what’s in the room today. For new work, switch to Design.' : 'New: part of the design. For what’s there today, switch to Existing.',
+    );
     const tile = (label: string, svg: string, run: () => void) => {
       const b = h('button', { class: 'add-tile', type: 'button', onclick: run }, label);
       const ic = h('span', { 'aria-hidden': 'true' });
@@ -651,6 +657,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return h(
       'div',
       { class: 'stack' },
+      which,
       h(
         'div',
         { class: 'field' },
@@ -689,7 +696,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const ws = walls();
     // Walking the room: plain lines and the turn arrows (owner, Dec 2).
     if (walking()) {
-      svgWrap.innerHTML = walkSvg(ws, room.startHeading ?? 0);
+      svgWrap.innerHTML = walkSvg(ws, room.startHeading ?? 0, false);
       return;
     }
     const { checks, zones } = runChecks({ room: g, walls: ws, items: doc.items });
@@ -864,65 +871,37 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
   }
 
+  /** An angled corner (rare; drawn rooms are square): its angle, or square it up. No turn words (owner, Dec 3). */
   function turnControls(w: Wall): HTMLElement {
     const mag = Math.abs(w.turn) || 90;
     const dir = w.turn < 0 ? -1 : 1;
-    const kind = w.turn === 90 ? 'right' : w.turn === -90 ? 'left' : 'other';
-    const wrap = h(
+    const deg = h('input', { type: 'text', autocomplete: 'off', value: String(mag), 'aria-label': 'Corner angle in degrees', ...keypadAttrs() });
+    deg.addEventListener('input', () => {
+      const v = Number(deg.value);
+      const ok = Number.isFinite(v) && v >= 1 && v <= 135;
+      deg.setAttribute('aria-invalid', String(!ok));
+      if (ok) {
+        w.turn = dir * v;
+        changed();
+      }
+    });
+    return h(
       'div',
       { class: 'field' },
-      h('span', {}, `Then turn to wall ${w.number + 1}`),
-      chips(
-        `Turn after wall ${w.number}`,
-        [
-          ['right', 'Right 90°'],
-          ['left', 'Left 90°'],
-          ['other', 'Other'],
-        ],
-        kind,
-        (v) => {
-          w.turn = v === 'right' ? 90 : v === 'left' ? -90 : dir * (mag === 90 ? 45 : mag);
-          changed(true);
-        },
+      h('span', {}, `Corner at the end of wall ${w.number}`),
+      h(
+        'div',
+        { class: 'row' },
+        h('div', { class: 'deg' }, deg, h('span', { class: 'unit' }, '°')),
+        h('button', { class: 'btn small-btn', type: 'button', onclick: () => { w.turn = dir * 90; changed(true); } }, 'Make it square'),
       ),
     );
-    if (kind === 'other') {
-      const deg = h('input', { type: 'text', autocomplete: 'off', value: String(mag), 'aria-label': 'Angle in degrees', ...keypadAttrs() });
-      deg.addEventListener('input', () => {
-        const v = Number(deg.value);
-        const ok = Number.isFinite(v) && v >= 1 && v <= 135;
-        deg.setAttribute('aria-invalid', String(!ok));
-        if (ok) {
-          w.turn = dir * v;
-          changed();
-        }
-      });
-      wrap.append(
-        h(
-          'div',
-          { class: 'row' },
-          h('div', { class: 'deg' }, deg, h('span', { class: 'unit' }, '°')),
-          chips(
-            'Direction',
-            [
-              [1, 'Right'],
-              [-1, 'Left'],
-            ],
-            dir,
-            (d) => {
-              w.turn = d * mag;
-              changed(true);
-            },
-          ),
-        ),
-      );
-    }
-    return wrap;
   }
 
   function wallRow(w: Wall, isLast: boolean, closed: boolean, open = false): HTMLElement {
     if (folded.has(w.id) && !open) {
-      const turn = isLast && closed ? '' : w.turn === 90 ? ' · turn right' : w.turn === -90 ? ' · turn left' : ` · turn ${Math.abs(w.turn)}° ${w.turn > 0 ? 'right' : 'left'}`;
+      // No turn words (owner, Dec 3): the drawing shows which way the walls go. Only an angled corner is named.
+      const turn = isLast && closed ? '' : Math.abs(w.turn) === 90 ? '' : ` · ${Math.abs(w.turn)}° corner`;
       return h(
         'div',
         { class: 'wall-row folded', 'data-wall': w.id },
@@ -935,8 +914,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         ),
       );
     }
-    const closing = closingTurn(walls());
-    const lastNote = `Then back to the start${Math.abs(closing) > 0.01 ? ` (a ${Math.abs(Math.round(closing * 10) / 10)}° ${closing > 0 ? 'right' : 'left'} turn into wall 1)` : ''}.`;
     return h(
       'div',
       { class: 'wall-row', 'data-wall': w.id },
@@ -969,7 +946,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           ),
         ),
         ),
-        isLast && closed ? h('p', { class: 'small muted', style: 'margin:0' }, lastNote) : turnControls(w),
+        // Square corners need no words (owner, Dec 3); an angled one keeps its angle box.
+        !(isLast && closed) && Math.abs(w.turn) !== 90 ? turnControls(w) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(w.id) }, `Finish wall ${w.number}`)),
       ),
       menuButton(`Wall ${w.number} actions`, [
@@ -983,12 +961,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           label: `Open wall ${w.number}: tile and niche`,
           run: () => {
             location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: 'tile' });
-          },
-        },
-        {
-          label: 'Insert a wall after this one',
-          run: () => {
-            focusNewWall(insertWall(doc, room.id, w.id));
           },
         },
         {
@@ -1017,7 +989,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return;
     }
     roomBody.replaceChildren(
-      h('p', { class: 'small muted', style: 'margin:0' }, 'The walls in the order they were drawn, from the starting corner. Tap one to change its length, turn or studs.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'The walls in the order they were drawn, from the starting corner. Tap one to change its length or studs.'),
       h('div', { class: 'wall-list' }, ws.map((w, i) => wallRow(w, i === ws.length - 1, closed))),
       closeStatus,
       h(
@@ -1784,64 +1756,28 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     openRoomSketch({ doc, room, changed: () => saver.schedule(), done: () => changed(true) });
   }
 
-  /** The walker: this wall's length, the turn (arrows on the drawing, or these buttons), the walls so far. */
+  /** A room started on the drawing screen and not closed yet: keep drawing it there (no turn words, owner Dec 3). */
   function walker(): HTMLElement {
     const ws = walls();
-    const last = ws[ws.length - 1]!;
-    const len = feetInches(`Wall ${last.number}: how long?`, last.length, (v) => {
-      last.length = v;
-      saver.schedule();
-      renderPlan();
-      paintTurns();
-    });
-    len.setAttribute('data-wall', last.id);
-    const turns = h('div', { class: 'walk-turns' });
-    const paintTurns = () => {
-      const ready = last.length > 0;
-      const cc = closing(walls(), 1 / 16, room.startHeading ?? 0);
-      turns.replaceChildren(
-        h('p', { class: 'small muted', style: 'margin:0' }, ready ? 'Which way does the room turn at the end of this wall? Tap an arrow on the drawing, or here.' : 'Type the length, then pick the turn.'),
-        h(
-          'div',
-          { class: 'row walk-btns' },
-          h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => walkTurn('left') }, '↰ Left'),
-          h('button', { class: 'btn', type: 'button', disabled: !ready, onclick: () => walkTurn('right') }, 'Right ↱'),
-          cc ? h('button', { class: 'btn primary', type: 'button', disabled: !ready, onclick: () => walkTurn('close') }, `✓ Close the room (last wall ${formatInches(cc.length)})`) : null,
-        ),
-      );
-    };
-    paintTurns();
-    const done = ws.slice(0, -1).map((w) => `${w.number}: ${formatInches(w.length)} ${w.turn > 0 ? 'right' : 'left'}`);
     return h(
       'div',
       { class: 'stack walker' },
-      h('button', { class: 'btn primary', type: 'button', onclick: () => sketch() }, 'Keep drawing the room (full screen)'),
-      h('p', { class: 'muted', style: 'margin:0' }, last.number === 1 ? 'Stand in a corner. Wall 1 runs from there, drawn going up from the dot.' : `Wall ${last.number} starts where wall ${last.number - 1} ended.`),
-      len,
-      turns,
-      done.length ? h('p', { class: 'small muted', style: 'margin:0' }, `So far: ${done.join(' · ')}`) : null,
+      h('p', { class: 'muted', style: 'margin:0' }, `${ws.length} wall${ws.length === 1 ? '' : 's'} so far; the room isn’t closed yet.`),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => sketch() }, 'Keep drawing the room'),
       h(
         'div',
         { class: 'row' },
-        ws.length > 1
-          ? h('button', {
-              class: 'btn small-btn',
-              type: 'button',
-              onclick: () => {
-                deleteWall(doc, last.id);
-                focusNewWall(walls()[walls().length - 1]!);
-              },
-            }, 'Back one wall')
-          : h('button', {
-              class: 'btn small-btn',
-              type: 'button',
-              onclick: () => {
-                deleteWall(doc, last.id);
-                changed(true);
-              },
-            }, 'Start over'),
         h('span', { class: 'spacer' }),
-        h('button', { class: 'btn link-btn', type: 'button', onclick: () => { typeWalls = true; changed(true); } }, 'Type every wall instead'),
+        h('button', {
+          class: 'btn small-btn danger',
+          type: 'button',
+          onclick: () => {
+            if (!confirm('Take off every wall and start the room over?')) return;
+            for (const w of walls()) deleteWall(doc, w.id);
+            delete room.startHeading;
+            changed(true);
+          },
+        }, 'Start over'),
       ),
     );
   }
