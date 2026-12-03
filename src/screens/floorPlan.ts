@@ -585,7 +585,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sheetFor = null;
     sheet.hidden = true;
     sheet.replaceChildren();
-    document.documentElement.classList.remove('sheet-open');
+    document.documentElement.classList.remove('sheet-open', 'sheet-adding');
   }
   /** Done: close the sheet and fold its card in the list (like its Finish button). */
   function sheetDone() {
@@ -635,6 +635,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const viewing = !build && sheetFor !== 'add';
     sheet.classList.toggle('viewing', viewing);
     document.documentElement.classList.add('sheet-open');
+    // Editing (not adding): in landscape Build the tool column steps aside and the sheet runs to the right edge (Dec 3).
+    document.documentElement.classList.toggle('sheet-adding', sheetFor === 'add');
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
       h(

@@ -660,6 +660,12 @@ First five minutes (built Dec 2):
   right ... remove the word add and move the + icon to the bottom of the
   column ... go back to the original circle size ... that way there is
   continuity between the views."
+- [x] Editing in landscape Build (Dec 3). Owner: "when editing an object, the icon
+  panel and + button get in the way. is it possible to hide those and expand
+  the edit window to the far right to fit all of its input fields? no side
+  scrolling." While an edit sheet is open the column and + step aside and the
+  sheet runs to the right edge; name and Done on top, the status and wall
+  pickers on the next line. The + menu still opens beside the column.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
   sure what for the points"); now a point ring and an eye.
 - [ ] (Was:) Landscape Build mode: the buttons across the top (view tag, Points, Dims,
