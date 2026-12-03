@@ -64,6 +64,10 @@ export const ICONS = {
   cart: 'M3 4h2.5l2.2 11h10.6l2-8H7M9.5 20h.01M17 20h.01',
   chevron: 'M9 6l6 6-6 6',
   send: 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8',
+  // Landscape Build's tool column (Dec 3): a tape measure for dims, a point ring, an eye for back to viewing.
+  tape: 'M3 7h11a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H3zM10.5 12a1.5 1.5 0 1 0 0 .01M18 15h3v2h-3M6 7v3M9 7v2',
+  pointRing: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 
