@@ -14,6 +14,7 @@ import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind
 import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, type ObjKey } from '../vanity/objects';
 import { bubblesSvg, notesOf } from '../drawings/notes';
+import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
@@ -36,6 +37,8 @@ export function renderVanityTab(c: WallCtx): void {
   let qi = 0;
   // Build mode (owner, Dec 1): no job bar or tabs, a bigger drawing, tap things on it to change them.
   let build = false;
+  let elevPz: PanZoom | null = null;
+  let elevVb: ViewBox | null = null;
   let lastR: VanityResult | null = null;
   let sheetObj: SheetKey | null = null;
   /** Fields shared with the floor plan, unlocked in the open sheet. */
@@ -229,6 +232,12 @@ export function renderVanityTab(c: WallCtx): void {
 
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
+    // Build is building; the rest is viewing (Dec 3): + only in Build, and the drawing pans and zooms when viewing.
+    addFab.hidden = !build;
+    tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
+    elevVb = null;
+    if (lastR) refresh();
+    if (sheetObj) renderSheet();
     buildBtn.textContent = build ? 'Exit' : 'Build';
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
     layoutPinned();
@@ -321,6 +330,8 @@ export function renderVanityTab(c: WallCtx): void {
 
   function sheetShell(title: string, iconSvg: string, body: HTMLElement, head: HTMLElement[] = []) {
     sheet.classList.toggle('adding', sheetObj === 'add');
+    const viewing = !build && sheetObj !== 'add';
+    sheet.classList.toggle('viewing', viewing);
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
       h(
@@ -332,6 +343,9 @@ export function renderVanityTab(c: WallCtx): void {
         ...head,
         h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, sheetObj === 'add' ? 'Close' : 'Done'),
       ),
+      ...(viewing
+        ? [h('div', { class: 'view-note' }, h('span', {}, 'Viewing. Tap Build to change it.'), h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'))]
+        : []),
       h('div', { class: 'sheet-body' }, body),
     );
   }
@@ -625,6 +639,10 @@ export function renderVanityTab(c: WallCtx): void {
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     svgWrap.innerHTML = drawElevation(D, R, view).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active)}${notesHere}</svg>`);
+    elevPz?.destroy();
+    elevPz = null;
+    const svgEl = svgWrap.querySelector('svg');
+    if (svgEl && !build) elevPz = panZoom(svgEl, { start: elevVb, onChange: (v) => (elevVb = v) });
     const ck = checks(D, R);
     checksList.replaceChildren(
       ...ck.map(([level, text, fixes]) =>

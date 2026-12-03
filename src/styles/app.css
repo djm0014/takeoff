@@ -1533,3 +1533,11 @@ main.plan-main.walking { padding-bottom: 24px; }
 .sketch-extra { margin: 6px var(--gutter) 0; }
 .sketch-extra .btn[hidden] { display: none; }
 .sketch-line-up { width: 100%; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+/* ---------- Viewing vs Build (Dec 3: "Build is building. the other is for viewing") ---------- */
+.viewing .plan-svg svg { touch-action: none; }
+.edit-sheet.viewing .sheet-body { pointer-events: none; opacity: 0.75; }
+.edit-sheet.viewing .sheet-head .mini-select { pointer-events: none; opacity: 0.6; }
+.view-note { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; }
+.view-note span { flex: 1; }
+.add-fab[hidden] { display: none; }

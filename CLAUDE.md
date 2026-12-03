@@ -130,6 +130,11 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   its **left corner as faced from inside**; `v` is into the room.
 - Existing → demo → design (plan in `docs/combined-app-plan.md`): points are
   recorded in Existing; the design ties into the ones that stay; 1″ = no change.
+- **Build is building; the rest is viewing** (owner, Dec 3). Viewing: pan
+  (one finger, once zoomed), pinch, double tap, taps show numbers read-only
+  (`.viewing` sheets), no +, no drags, Demo marks need Build. Build: drags, +,
+  snaps, edit sheets. Floor plan and vanity wall alike; zoom is kept across
+  redraws (`panZoom` `start`/`onChange`).
 - Floor plan: Existing / Demo / Framing / Design views (Design hides what
   comes out; Demo: tap to mark what
   comes out, walls gut/remove, floor/ceiling, cap points; no dragging); build mode (hides job bar

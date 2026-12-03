@@ -36,6 +36,7 @@ import {
 import { placeFree } from '../plan/place';
 import { closing, walkSvg } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
+import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { closeRoom, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -275,6 +276,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   let dims = loadDims();
   /** Build mode: job bar and view tabs hidden so the drawing gets the most room. Entered and left by hand. */
   let build = false;
+  let planPz: PanZoom | null = null;
+  let planVb: ViewBox | null = null;
+  let planHome = '';
   /** Screen pixels per plan inch at the last draw, for sizing touch areas. */
   let pxPerInch = 0;
 
@@ -383,6 +387,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     dimsBtn.setAttribute('aria-pressed', String(dims));
     dimsBtn.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
     buildBtn.textContent = build ? 'Exit' : 'Build';
+    addBtn.hidden = !build;
+    main.classList.toggle('viewing', !build);
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
     pinned.dataset.size = size;
     layout.dataset.size = size;
@@ -428,11 +434,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     layoutPinned();
     renderPlan();
   });
-  buildBtn.addEventListener('click', () => {
-    build = !build;
+  buildBtn.addEventListener('click', () => setBuild(!build));
+  /** Build is building; the rest is viewing. Building starts from the whole drawing. */
+  function setBuild(on: boolean) {
+    build = on;
+    planVb = null;
     layoutPinned();
     renderPlan();
-  });
+    if (sheetFor) renderSheet();
+  }
   sizeBtn.addEventListener('click', () => {
     size = size === 'half' ? 'large' : size === 'large' ? 'hidden' : 'half';
     savePlanSize(size);
@@ -580,6 +590,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sheet.hidden = false;
     // The add grid is short and sits at the very bottom, over the view tabs, so the plan stays in sight.
     sheet.classList.toggle('adding', sheetFor === 'add');
+    // Viewing: the numbers show, nothing changes; Build to change them.
+    const viewing = !build && sheetFor !== 'add';
+    sheet.classList.toggle('viewing', viewing);
     document.documentElement.classList.add('sheet-open');
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
@@ -591,6 +604,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         h('span', { class: 'spacer' }),
         h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => (sheetFor === 'add' ? closeSheet() : sheetDone()) }, sheetFor === 'add' ? 'Close' : 'Done'),
       ),
+      ...(viewing ? [h('div', { class: 'view-note' }, h('span', {}, 'Viewing. Tap Build to change it.'), h('button', { class: 'btn small-btn', type: 'button', onclick: () => setBuild(true) }, 'Build'))] : []),
       h('div', { class: 'sheet-body' }, body),
     );
     // The status and wall pickers ride in the sheet's header, next to the name, to save a line.
@@ -696,6 +710,19 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         }))
       : '';
+    // Viewing (not Build): one finger pans, pinch zooms, double tap zooms; the zoom is kept across redraws (owner, Dec 3:
+    // "Build is building. the other is for viewing").
+    planPz?.destroy();
+    planPz = null;
+    const svgEl = svgWrap.querySelector('svg');
+    if (svgEl && !build) {
+      const home = svgEl.getAttribute('viewBox') ?? '';
+      if (home !== planHome) {
+        planHome = home;
+        planVb = null;
+      }
+      planPz = panZoom(svgEl, { start: planVb, onChange: (v) => (planVb = v) });
+    }
     // Size the touch areas in screen pixels: redraw once if the drawing's scale changed a lot.
     const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;
     if (scale > 0 && Math.abs(scale - pxPerInch) / scale > 0.15) {
@@ -1863,6 +1890,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     const p = local(e, itemWall(it));
     if (!p) return;
+    if (!build) {
+      // Viewing: a tap shows it; a drag moves the drawing, not the item.
+      dragId = it.id;
+      start = { x: e.clientX, y: e.clientY };
+      moved = false;
+      return;
+    }
     dragId = it.id;
     focusItemId = it.id;
     focusWallId = it.wallId;
@@ -1875,7 +1909,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     el.classList.add('on');
   });
   svgWrap.addEventListener('pointermove', (e) => {
-    if (!dragId || !start) return;
+    if (!dragId || !start || !build) return;
     // Demo marks what comes out; nothing moves.
     if (view === 'demo') return;
     if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_SLOP) return;
@@ -1900,7 +1934,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const endDrag = (e: PointerEvent) => {
     if (!dragId) return;
     const it = doc.items.find((x) => x.id === dragId);
-    const wasTap = !moved && e.type === 'pointerup';
+    const wasTap = !moved && e.type === 'pointerup' && (build || (!!start && Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_SLOP));
     dragId = null;
     start = null;
     if (!wasTap) {
@@ -1910,8 +1944,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     // A tap: show the item's card, name first. Redraw after the browser's own click has gone by.
     swallowUntil = Date.now() + 400;
-    if (it && view === 'demo') toggleDemo(it);
-    else if (it) openSheet(it.id);
+    if (it && view === 'demo') {
+      // Marking what comes out is a change: Build first.
+      if (build) toggleDemo(it);
+      else toast('Tap Build to mark what comes out.');
+    } else if (it) openSheet(it.id);
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
@@ -1924,7 +1961,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     swallowUntil = Date.now() + 400;
     if (view === 'demo') {
       const w = walls().find((x) => x.id === t.id);
-      if (w) cycleWallDemo(w);
+      if (w && build) cycleWallDemo(w);
+      else if (w) toast('Tap Build to mark what comes out.');
       setTimeout(() => renderPlan(), 0);
       return;
     }

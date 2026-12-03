@@ -615,6 +615,16 @@ First five minutes (built Dec 2):
   wall runs to the start) or ✓ Close (one wall straight across). No
   fill-in-the-last-two on the drawing screen. Bubbles about 30% smaller, sized
   to the screen so they stay readable when the pad is up.
+- [x] Viewing vs Build (Dec 3). Owner: "there really isn't much of a difference
+  in the plan build mode ... should we differentiate the two more?" then "this
+  makes a lot of sense ... Build is building. the other is for viewing. let's
+  think of it that way moving forward." Viewing: one finger pans (once zoomed
+  in), pinch zooms, double tap zooms; a tap shows the numbers read-only with
+  "Viewing. Tap Build to change it."; no +; nothing slides by accident; in
+  Demo, marking needs Build. Build: drag along the wall, +, snaps, edit
+  sheets, as before. Same on the vanity wall.
+- [ ] More ways to tell viewing and Build apart (owner: "after this change I'll
+  keep track of some other ways to distinguish the two").
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
   from any corner; see how it tests in the field.
 
