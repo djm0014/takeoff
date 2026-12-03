@@ -644,6 +644,13 @@ First five minutes (built Dec 2):
   every wall instead" and "Insert a wall after this one" are gone too (they
   needed turns). An angled corner, if a room has one, shows its angle and "Make
   it square".
+- [ ] Landscape Build mode: the buttons across the top (view tag, Points, Dims,
+  Exit, size) cover parts of the plan (owner, Dec 3: "lets add to backlog for UI
+  to have landscape build mode run the buttons to a better location. I don't
+  know where that is yet. and maybe develop some icons instead. still thinking
+  about it but I want to record it before I forget."). Ideas to try: a slim
+  column down one side in landscape; icons instead of words (points, dims,
+  build/exit, size).
 - [ ] More ways to tell viewing and Build apart (owner: "after this change I'll
   keep track of some other ways to distinguish the two").
 - [ ] Draw the room: angled walls (long press?), and a way to start a stroke
