@@ -666,6 +666,12 @@ First five minutes (built Dec 2):
   scrolling." While an edit sheet is open the column and + step aside and the
   sheet runs to the right edge; name and Done on top, the status and wall
   pickers on the next line. The + menu still opens beside the column.
+- [ ] Build mode the same across every screen, in look and feel (owner, Dec 3:
+  "let's add a note to synchronize build mode across all areas in look and
+  feel. plan drawings favor landscape. elevations favor portrait. so they
+  should be optimized for each."). The floor plan's landscape column, the
+  vanity wall's Build, the Tile tab and Existing tab: one set of tools and
+  icons; plans laid out for landscape first, elevations for portrait first.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
   sure what for the points"); now a point ring and an eye.
 - [ ] (Was:) Landscape Build mode: the buttons across the top (view tag, Points, Dims,
