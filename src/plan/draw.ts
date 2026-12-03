@@ -33,6 +33,8 @@ export interface DrawInput {
   moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
   /** Which plumbing and electrical points to draw (default all): the plumbing and electrical plans, and the floor plan's Points button (owner, Dec 2). */
   points?: 'all' | 'plumbing' | 'electrical' | 'none';
+  /** The "Wall N →" arrow for the next wall of an open room (default true); off once a room has been drawn (Dec 3). */
+  nextWall?: boolean;
   /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
   labels?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
@@ -195,6 +197,7 @@ export function drawPlan(input: DrawInput): string {
   if (!room.closed && room.walls.length) {
     const last = room.walls[room.walls.length - 1]!;
     s += `<path class="gapline" d="M${r2(last.end.x)} ${r2(last.end.y)}L0 0"/><circle class="startpt" cx="0" cy="0" r="${r2(fs * 0.3)}"/>`;
+    if (input.nextWall !== false) {
     // Arrow showing which way the next wall goes: from the first wall without a length,
     // or from the end of the last wall, in the direction of the turn after it.
     const hs = headings(walls);
@@ -216,6 +219,7 @@ export function drawPlan(input: DrawInput): string {
     s += `<text class="nextlbl" font-size="${r2(fs * 0.8)}" text-anchor="middle" dominant-baseline="central" x="${r2(lp.x)}" y="${r2(lp.y)}">${label}</text>`;
     const half = fs * 2.2;
     extra.push({ x0: lp.x - half, y0: lp.y - fs, x1: lp.x + half, y1: lp.y + fs }, { x0: at.x, y0: at.y, x1: at.x, y1: at.y });
+    }
   }
 
   if (view === 'design') {

@@ -1541,3 +1541,12 @@ main.plan-main.walking { padding-bottom: 24px; }
 .view-note { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; }
 .view-note span { flex: 1; }
 .add-fab[hidden] { display: none; }
+
+/* ---------- Build shows what you're building (Dec 3) ---------- */
+.build-mode .room-card, .build-mode .items-card, .build-mode .plan-side > .note { display: none !important; }
+.gap-card { border-color: var(--warn); }
+.gap-card h2 { color: var(--warn); }
+.gap-card[hidden] { display: none; }
+.gap-fixes { flex-wrap: wrap; gap: 6px; }
+.gap-group { gap: 4px; }
+.plan-svg .plan-guide line { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.5; vector-effect: non-scaling-stroke; }

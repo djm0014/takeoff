@@ -170,3 +170,36 @@ export function closeHere(walls: Wall[], start = 0, tol = 1 / 16): { length: num
   const back = same(turn(heading, 90)) ? 90 : same(turn(heading, -90)) ? -90 : null;
   return back === null ? null : { length: Math.round(d * 16) / 16, back };
 }
+
+export interface GapFix {
+  wallId: string;
+  number: number;
+  from: number;
+  to: number;
+  /** Which way it closes: along the walls running across, or up and down (on the screen). */
+  axis: 'across' | 'up and down';
+}
+
+/**
+ * Ways to close an open room by changing one wall's length (owner, Dec 3: "the
+ * same wall extension logic ... it can tell the distance needed to close the
+ * gap"). Each wall running the way part of the gap runs can take it up; a gap
+ * both ways needs one fix each way. Square rooms only (walls along the axes).
+ */
+export function gapFixes(g: { walls: { index: number; start: { x: number; y: number }; end: { x: number; y: number }; length: number }[]; gap: { x: number; y: number }; closed: boolean }, walls: Wall[]): GapFix[] {
+  if (g.closed) return [];
+  const out: GapFix[] = [];
+  g.walls.forEach((wg, i) => {
+    const w = walls[i];
+    if (!w || !(wg.length > 0)) return;
+    const ux = (wg.end.x - wg.start.x) / wg.length;
+    const uy = (wg.end.y - wg.start.y) / wg.length;
+    if (Math.abs(ux) > 1e-6 && Math.abs(uy) > 1e-6) return; // angled: not offered
+    const d = g.gap.x * ux + g.gap.y * uy;
+    if (Math.abs(d) < 1 / 32) return;
+    const to = Math.round((w.length + d) * 16) / 16;
+    if (to < 1) return;
+    out.push({ wallId: w.id, number: w.number, from: w.length, to, axis: Math.abs(ux) > Math.abs(uy) ? 'across' : 'up and down' });
+  });
+  return out;
+}
