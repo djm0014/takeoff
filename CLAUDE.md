@@ -107,7 +107,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
-- `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
+- `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
   `vanityTab`, `tileTab`, `shell`.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
