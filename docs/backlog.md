@@ -681,6 +681,26 @@ First five minutes (built Dec 2):
   should be optimized for each."). The floor plan's landscape column, the
   vanity wall's Build, the Tile tab and Existing tab: one set of tools and
   icons; plans laid out for landscape first, elevations for portrait first.
+- [x] Demo only marks what comes out (Dec 4). Owner: "let's also remove the
+  ability to add items or objects in the Demo plan/build mode. it is only to
+  mark items for removal. including the floor. I added new toilets and they did
+  not appear in the demo plan but they did show up in the design plan." The +
+  was hidden in portrait Demo but still showed in landscape Build (and Build
+  brought it back in portrait). Now no + in Demo or Framing anywhere. (New
+  fixtures belong to Design, so they never show in Demo.)
+- [x] Landscape Build: the view as a header, a full-height column (Dec 4). Owner:
+  "move the 'design' label to its own bubble above the scrollable 'checks'
+  window ... a nice clear header that fills the space between the drawing
+  window and the column of buttons on the right. the + button should move to
+  the bottom of the screen and we should expand the column of buttons to fill
+  the space ... we need more buttons but I don't know what we need. any ideas
+  would be helpful". The header shows the view; tap it to switch views.
+  Column: Undo, Redo, Labels (fixture names on the drawing on/off), Points,
+  Dims, Size, View; + at the bottom.
+- [x] Build the same across screens, step 1 (Dec 4): Undo/Redo shared by the
+  floor plan and the vanity wall (Undo on the portrait tool row of both).
+- [ ] More Build column ideas to try: Notes (drop a note on the drawing),
+  Snap on/off, Whole drawing (zoom out), Checks on/off.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
   sure what for the points"); now a point ring and an eye.
 - [ ] (Was:) Landscape Build mode: the buttons across the top (view tag, Points, Dims,

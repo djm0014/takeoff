@@ -1588,15 +1588,42 @@ main.plan-main.walking { padding-bottom: 24px; }
 
 /* ---------- Landscape Build: a tool column at the far right (Dec 3) ---------- */
 .side-rail { display: none; }
+.side-head, .view-menu { display: none; }
+/* Undo on the drawing's tool row in portrait Build. */
+.undo-btn { display: inline-grid; place-items: center; }
+.undo-btn svg { width: 20px; height: 20px; }
+.undo-btn:disabled { opacity: 0.4; }
+.undo-btn[hidden] { display: none; }
 @media (orientation: landscape) and (min-width: 600px) {
   .build-mode .plan-tools, .build-mode .plan-card .add-fab { display: none !important; }
   .build-mode .plan-side { display: grid; grid-template-columns: minmax(0, 1fr) 62px; column-gap: 10px; align-content: start; }
   .build-mode .plan-side > * { grid-column: 1; }
   .build-mode .plan-side > .side-rail {
     grid-column: 2; grid-row: 1 / span 40; align-self: start; position: sticky; top: 8px;
-    display: flex; flex-direction: column; align-items: center; gap: 10px; max-height: calc(100dvh - 16px);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; height: calc(100dvh - 16px);
   }
-  .side-tools { display: flex; flex-direction: column; gap: 2px; width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  /* The column runs the full height, its buttons spread out, the + at the bottom (Dec 4). */
+  .side-tools { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .col-btn:disabled { opacity: 0.35; }
+  .side-tools .col-btn { flex: 1 1 0; min-height: 34px; max-height: 64px; }
+  .side-tools .col-btn svg { width: 22px; height: 22px; }
+  .side-rail .rail-add { flex: none; }
+  /* The view as a header above Checks, in place of the badge on the drawing (Dec 4). */
+  .build-mode .plan-card .build-view { display: none; }
+  .build-mode .side-head {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; padding: 6px 14px;
+    border-radius: 14px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    font: 600 20px var(--font-head); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .build-mode .side-head > span { flex: 1; text-align: left; }
+  .build-mode .side-head svg { width: 26px; height: 26px; flex: none; }
+  .build-mode .side-head > svg:last-child { width: 22px; height: 22px; }
+  .build-mode .side-head[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
+  .build-mode .view-menu:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .view-menu button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-text); }
+  .view-menu button[aria-current='true'] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .view-menu button span { display: grid; }
+  .view-menu button svg { width: 20px; height: 20px; }
   .col-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .col-btn svg { width: 24px; height: 24px; }
   .col-btn .col-word { font: 600 10.5px var(--font-text); color: var(--ink-2); }
