@@ -740,6 +740,21 @@ First five minutes (built Dec 2):
   hidden. Mechanical points to start: Exhaust fan (ceiling) and Register
   (floor), in the + menu. Drawings get a Mechanical plan sheet when a job has
   any. Design's move arrows follow the trade showing.
+- [x] MEP in every plan view, the rest drawn light (Dec 4). Owner: "the MEP
+  button should be available in all plan views. also, I think when MEP is
+  active, all objects lose any fill color or shading and get a light line
+  weight. I think it is important to be able to see the corresponding MEP
+  objects with ease. while a toilet is a plumbing object, the flange location
+  is more important ... the boxes for clearances goes away. the orange fill
+  goes away and the object lines become less important but still visible."
+  MEP shows in Existing, Demo, Framing and Design; with a trade on, fixtures,
+  doors and windows are thin gray lines, no fill, no clearance boxes, and the
+  points are heavier. The plumbing, electrical and mechanical sheets print the
+  same way. In Demo, turn a trade on to see and cap its points.
+- [ ] Ceiling lights and fans: dashed arcs back to their switch (owner, Dec 4:
+  "will eventually have dashed arc lines back to their corresponding switch but
+  that will be later if we decide to link them with objects"). Needs a link
+  from a light or fan to its switch.
 - [ ] More mechanical points if needed (duct runs, a wall register, heater);
   what else the owner wants under M.
 - [ ] More Build column ideas to try: Notes (drop a note on the drawing),

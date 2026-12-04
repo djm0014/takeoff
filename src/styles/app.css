@@ -927,6 +927,18 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }
 .plan-svg .pt.on .ptc { stroke: var(--accent); stroke-width: 2; }
 .plan-svg .ptl { fill: var(--ink-2); font-weight: 600; }
+/* MEP on (owner, Dec 4): "all objects lose any fill color or shading and get a light line weight" so the points
+   read first. Walls stay; fixtures, doors and windows go to thin lines; no clearance boxes. */
+.plan-svg.mep-on .zone { display: none; }
+.plan-svg.mep-on .fx, .plan-svg.mep-on .fx2, .plan-svg.mep-on .new .fx, .plan-svg.mep-on .new .fx2,
+.plan-svg.mep-on .demo .fx, .plan-svg.mep-on .demo .fx2, .plan-svg.mep-on .fx.wallhung { fill: none; stroke: var(--ink-3); stroke-width: 0.6; }
+.plan-svg.mep-on .ln, .plan-svg.mep-on .leaf, .plan-svg.mep-on .arc,
+.plan-svg.mep-on .new .ln, .plan-svg.mep-on .new .leaf, .plan-svg.mep-on .new .arc { stroke: var(--ink-3); stroke-width: 0.6; }
+.plan-svg.mep-on .lbl:not(.ptl) { fill: var(--ink-3); }
+.plan-svg.mep-on .pt .ptc { stroke-width: 1.8; }
+.plan-svg.mep-on .ptl { fill: var(--ink); font-weight: 700; }
+.plan-svg.mep-on .drag.on .fx, .plan-svg.mep-on .drag.on .fx2 { stroke: var(--accent); stroke-width: 1.2; fill: none; }
+.plan-svg.mep-on .pt.on .ptc { stroke: var(--accent); stroke-width: 2.4; }
 details.points > summary { font-weight: 600; font-size: 15px; padding: 6px 0; }
 details.points .point-card { background: var(--bg); }
 .plan-svg .fx.wallhung { fill: var(--surface); stroke-width: 1; }

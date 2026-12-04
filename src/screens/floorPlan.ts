@@ -366,7 +366,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     ptsBtn.replaceChildren(mepMark(), ...(ptsShow === 'none' ? [] : [h('span', { class: 'tb-word' }, MEP_NAME[ptsShow])]));
     ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'none'));
     ptsBtn.setAttribute('aria-label', ptsShow === 'none' ? 'MEP off. Tap for the mechanical plan' : `Showing the ${ptsShow} plan. Tap for the next`);
-    ptsBtn.hidden = view === 'demo' || view === 'framing';
   };
   ptsBtn.addEventListener('click', () => setMep(MEP_ORDER[(MEP_ORDER.indexOf(ptsShow) + 1) % MEP_ORDER.length]!));
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
@@ -416,7 +415,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
     colSize.b.setAttribute('aria-label', sizeBtn.getAttribute('aria-label') ?? 'Size');
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
-    colPts.b.hidden = view === 'demo' || view === 'framing';
     railAdd.hidden = !canAdd();
     addBtn.hidden = !canAdd();
     paintUndo();
@@ -809,6 +807,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const { checks, zones } = runChecks({ room: g, walls: ws, items: doc.items });
     const F = view === 'framing' && g.closed && !g.problems.length ? framing(g, ws, doc.items) : undefined;
     const hl = focusWallId ? ws.findIndex((w) => w.id === focusWallId) : -1;
+    // MEP on: everything else goes light, no fill or clearance shading, so the points read first (owner, Dec 4).
+    svgWrap.classList.toggle('mep-on', ptsShow !== 'none');
     svgWrap.innerHTML = ws.length
       ? planNotes(doc, drawPlan({
           room: g,
@@ -823,7 +823,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           showDims: dims,
           labels,
           nextWall: !room.drawn,
-          points: view === 'existing' || view === 'design' ? ptsShow : 'all',
+          // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.
+          points: ptsShow,
           demoFloor: !!room.demoFloor,
           moves: view === 'design' && ptsShow !== 'none' ? planChanges(doc).list.filter((c) => c.trade === ptsShow && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
