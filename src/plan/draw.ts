@@ -335,6 +335,27 @@ export function drawPlan(input: DrawInput): string {
     s += `<text class="lbl" font-size="${r2(fs * 0.72)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
   }
 
+  // MEP on: the points of that trade (not capped ones in Design) are what gets dimensioned.
+  const mepPts = !F && ptsOn !== 'all' && ptsOn !== 'none' ? vis.filter((x) => isPoint(x) && pointInfo(x).trade === ptsOn && !(view === 'design' && x.status === 'remove')) : null;
+  // Floor and ceiling points (flange, drains, fan, register): how far out from the wall, to the center.
+  if (mepPts && dims) {
+    for (const it of mepPts) {
+      if (pointInfo(it).place === 'wall' || !(it.depth > 0)) continue;
+      const w = geomOf(it);
+      if (!w) continue;
+      const a = toPlan(w, it.position, 0);
+      const b = toPlan(w, it.position, it.depth);
+      const tk = fs * 0.32;
+      const ux = (b.x - a.x) / it.depth;
+      const uy = (b.y - a.y) / it.depth;
+      const nx = -uy * tk;
+      const ny = ux * tk;
+      s += `<path class="dim" d="M${r2(a.x)} ${r2(a.y)}L${r2(b.x)} ${r2(b.y)}M${r2(a.x - nx)} ${r2(a.y - ny)}L${r2(a.x + nx)} ${r2(a.y + ny)}"/>`;
+      const m = { x: (a.x + b.x) / 2 + -uy * fs * 0.7, y: (a.y + b.y) / 2 + ux * fs * 0.7 };
+      s += `<text class="dt" font-size="${r2(fs * 0.72)}" text-anchor="middle" dominant-baseline="central" x="${r2(m.x)}" y="${r2(m.y)}">${esc(dimText(it.depth))}</text>`;
+    }
+  }
+
   // Dimensions and wall numbers. A wall whose labels would land on labels
   // already drawn (short walls at a jog) gets its strings moved farther out.
   boxes = [];
@@ -348,6 +369,12 @@ export function drawPlan(input: DrawInput): string {
       const f = F.walls[w.index]!;
       us = [f.u0, f.u1, ...f.openings.flatMap((r) => [r.a, r.b])];
       overall = [f.u0, f.u1];
+    } else if (mepPts) {
+      // MEP on (owner, Dec 4): only the points are dimensioned, to their centerlines ("their centerlines are what
+      // matters. sometimes they get put in place before objects go in").
+      us = [0, w.length, ...mepPts.filter((it) => geomOf(it) === w).map((it) => it.position)];
+      us = us.filter((u) => u >= -0.01 && u <= w.length + 0.01);
+      overall = [0, w.length];
     } else {
       us = [0, w.length];
       for (const it of vis) {

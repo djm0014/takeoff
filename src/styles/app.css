@@ -930,6 +930,8 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 /* MEP on (owner, Dec 4): "all objects lose any fill color or shading and get a light line weight" so the points
    read first. Walls stay; fixtures, doors and windows go to thin lines; no clearance boxes. */
 .plan-svg.mep-on .zone { display: none; }
+/* Only the trade's points can be tapped (Dec 4). */
+.plan-svg.mep-on .drag:not(.pt), .plan-svg.mep-on .wall, .plan-svg.mep-on .tagc { cursor: default; }
 .plan-svg.mep-on .fx, .plan-svg.mep-on .fx2, .plan-svg.mep-on .new .fx, .plan-svg.mep-on .new .fx2,
 .plan-svg.mep-on .demo .fx, .plan-svg.mep-on .demo .fx2, .plan-svg.mep-on .fx.wallhung { fill: none; stroke: var(--ink-3); stroke-width: 0.6; }
 .plan-svg.mep-on .ln, .plan-svg.mep-on .leaf, .plan-svg.mep-on .arc,

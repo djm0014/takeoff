@@ -1976,6 +1976,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   svgWrap.addEventListener('pointerdown', (e) => {
     const el = (e.target as Element).closest('[data-id]');
     const it = el && doc.items.find((x) => x.id === el.getAttribute('data-id'));
+    // MEP on (owner, Dec 4): only that trade's points can be tapped or moved; fixtures, doors, windows and walls are
+    // just there to see.
+    if (ptsShow !== 'none' && !(it && isPoint(it) && pointInfo(it).trade === ptsShow)) {
+      wallTap = null;
+      return;
+    }
     if (!it) {
       const wEl = (e.target as Element).closest('[data-wall-index]');
       const w = wEl ? walls()[Number(wEl.getAttribute('data-wall-index'))] : undefined;
