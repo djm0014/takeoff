@@ -68,6 +68,11 @@ export const ICONS = {
   tape: 'M3 7h11a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H3zM10.5 12a1.5 1.5 0 1 0 0 .01M18 15h3v2h-3M6 7v3M9 7v2',
   pointRing: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  // More Build tools (Dec 4): undo, redo, labels on the drawing, a down arrow for the view picker.
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  label: 'M3 12.5V4h8.5l9 9-8.5 8.5zM7.5 8a.5.5 0 1 0 0 .01',
+  down: 'M6 9l6 6 6-6',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 

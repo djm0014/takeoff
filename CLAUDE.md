@@ -41,7 +41,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   changes (optional new fields need no migration).
 - `src/data/storage.ts` — the only place that touches IndexedDB (Stage 2 sync
   swaps this). Reads wait for saves in progress. `jobfile.ts` export/import.
-- `src/lib/` — `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),
+- `src/lib/` — `undo.ts` (Undo/Redo in Build: every save noted, restored in place), `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),
   `keypad.ts` (the app's own number pad; fields opt in with `keypadAttrs()`),
   `autosave.ts`, `dom.ts`, `theme.ts`.
 - `src/plan/` — floor plan: `geometry.ts` (walk-the-room → walls, local

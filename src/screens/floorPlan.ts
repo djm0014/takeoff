@@ -8,6 +8,7 @@
  */
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
+import { noteSaves, undoStack } from '../lib/undo';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
@@ -120,6 +121,8 @@ function chips<T extends string | number>(
 }
 
 const inchText = (v: number) => (v ? formatInches(v, { mark: false }) : '');
+const VIEW_NAMES: Record<PlanView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing', design: 'Design' };
+
 /** A wall length the way the drawing labels it: 8'-0. */
 const ftIn = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
 
@@ -289,6 +292,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     buildSaved.textContent = t;
   });
   if (!hadRoom) saver.schedule();
+  // Undo and Redo in Build (Dec 4): every save is noted; a restore redraws everything.
+  const hist = undoStack(doc, { onChange: () => paintUndo() });
+  noteSaves(saver, hist);
+  // Labels on the drawing ("Toilet (new)") on or off, to see the fixtures without words on them (Dec 4).
+  const LABELS_KEY = `planLabels:${jobId}`;
+  let labels = (() => {
+    try {
+      return localStorage.getItem(LABELS_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  })();
 
   const walls = (): Wall[] => roomWalls(doc, room.id);
   const geom = (): RoomGeom => geometry(doc, room.id);
@@ -340,6 +355,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
+  // (undoBtn goes first in the row once it's made, below.)
   // Landscape Build: the same tools as a slim column of icons at the left of the right-hand panel, so nothing sits on
   // the drawing (owner, Dec 3). Each one presses its twin above.
   const colBtn = (d: string, label: string, run: () => void) => {
@@ -347,33 +363,67 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const b = h('button', { class: 'col-btn', type: 'button', onclick: run }, icon(d), word);
     return { b, word };
   };
-  const colAdd = colBtn(ICONS.plus, 'Add', () => openAdd());
+  const colUndo = colBtn(ICONS.undo, 'Undo', () => doUndo(false));
+  const colRedo = colBtn(ICONS.redo, 'Redo', () => doUndo(true));
+  const colLabels = colBtn(ICONS.label, 'Labels', () => {
+    labels = !labels;
+    try {
+      localStorage.setItem(LABELS_KEY, labels ? 'on' : 'off');
+    } catch {
+      /* fine without */
+    }
+    paintCol();
+    renderPlan();
+  });
   const colPts = colBtn(ICONS.pointRing, 'Points', () => ptsBtn.click());
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
-  // The + stays the round button it is in portrait, under the column (owner, Dec 3: continuity between the views).
+  // The + at the bottom of the column, the round button it is in portrait (owner, Dec 4: "the + button should move to the
+  // bottom of the screen and we should expand the column of buttons to fill the space").
   const railAdd = h('button', { class: 'add-fab rail-add', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() }, icon(ICONS.plus));
-  void colAdd;
   const sideTools = h(
     'div',
     { class: 'side-rail' },
-    h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colPts.b, colDims.b, colSize.b, colExit.b),
+    h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colUndo.b, colRedo.b, colLabels.b, colPts.b, colDims.b, colSize.b, colExit.b),
     railAdd,
   );
+  // Undo in portrait Build, on the drawing's tool row.
+  const undoBtn = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Undo', onclick: () => doUndo(false) }, icon(ICONS.undo));
+  function doUndo(redo: boolean) {
+    if (!(redo ? hist.redo() : hist.undo())) return;
+    closeSheet();
+    saver.schedule();
+    renderAll();
+    toast(redo ? 'Redone' : 'Undone');
+  }
+  function paintUndo() {
+    colUndo.b.disabled = !hist.canUndo;
+    colRedo.b.disabled = !hist.canRedo;
+    undoBtn.disabled = !hist.canUndo;
+  }
+  /** Nothing is added in Demo (it only marks what comes out, owner Dec 4) or Framing; only in Build. */
+  const canAdd = () => build && view !== 'demo' && view !== 'framing';
   const paintCol = () => {
     colPts.word.textContent = ({ all: 'Points', plumbing: 'Plumb', electrical: 'Elec', none: 'None' } as Record<string, string>)[ptsShow] ?? 'Points';
     colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'all'));
     colPts.b.setAttribute('aria-label', ptsBtn.getAttribute('aria-label') ?? 'Points');
     colDims.b.setAttribute('aria-pressed', String(dims));
     colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+    colLabels.b.setAttribute('aria-pressed', String(labels));
+    colLabels.b.setAttribute('aria-label', labels ? 'Hide the labels on the drawing' : 'Show the labels on the drawing');
     colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
     colSize.b.setAttribute('aria-label', sizeBtn.getAttribute('aria-label') ?? 'Size');
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
     colPts.b.hidden = view === 'demo' || view === 'framing';
+    railAdd.hidden = !canAdd();
+    addBtn.hidden = !canAdd();
+    undoBtn.hidden = !build;
+    paintUndo();
   };
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  tools.insertBefore(undoBtn, ptsBtn);
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
@@ -399,10 +449,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */
   let sheetFor: string | null = null;
   // Fields, checks and schedules: under the drawing in portrait, beside it in landscape.
+  // Landscape Build: the view as a clear header above Checks, between the drawing and the tool column (owner, Dec 4).
+  // Tap it to switch views (the tabs at the bottom are hidden in Build).
+  const sideHead = h('button', { class: 'side-head', type: 'button', 'aria-expanded': 'false' });
+  const viewMenu = h('div', { class: 'view-menu', hidden: true, role: 'menu' });
+  sideHead.addEventListener('click', () => {
+    viewMenu.hidden = !viewMenu.hidden;
+    sideHead.setAttribute('aria-expanded', String(!viewMenu.hidden));
+  });
   const side = h(
     'div',
     { class: 'plan-side stack' },
     sideTools,
+    sideHead,
+    viewMenu,
     hint,
     gapCard,
     h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList),
@@ -423,7 +483,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     dimsBtn.setAttribute('aria-pressed', String(dims));
     dimsBtn.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
     buildBtn.textContent = build ? 'Exit' : 'Build';
-    addBtn.hidden = !build;
     main.classList.toggle('viewing', !build);
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
     pinned.dataset.size = size;
@@ -545,13 +604,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           {
             type: 'button',
             'aria-current': v === view ? 'page' : null,
-            onclick: () => {
-              view = v;
-              closeSheet();
-              renderPlan();
-              renderTabs();
-              renderItems();
-            },
+            onclick: () => setView(v),
           },
           label,
         );
@@ -562,11 +615,31 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       }),
     );
     // Nothing is added in Demo (it marks what comes out) or Framing.
-    addBtn.hidden = view === 'demo' || view === 'framing';
-    const names: Record<PlanView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing', design: 'Design' };
+    paintCol();
     buildView.innerHTML = VIEW_ICONS[view];
-    buildView.append(names[view]);
-    buildView.setAttribute('aria-label', `Building in the ${names[view]} view`);
+    buildView.append(VIEW_NAMES[view]);
+    buildView.setAttribute('aria-label', `Building in the ${VIEW_NAMES[view]} view`);
+    sideHead.innerHTML = VIEW_ICONS[view];
+    sideHead.append(h('span', {}, VIEW_NAMES[view]), icon(ICONS.down));
+    sideHead.setAttribute('aria-label', `Building in the ${VIEW_NAMES[view]} view. Tap to switch views.`);
+    viewMenu.hidden = true;
+    sideHead.setAttribute('aria-expanded', 'false');
+    viewMenu.replaceChildren(
+      ...(['existing', 'demo', 'framing', 'design'] as PlanView[]).map((v) => {
+        const b = h('button', { type: 'button', role: 'menuitem', 'aria-current': v === view ? 'true' : null, onclick: () => setView(v) }, VIEW_NAMES[v]);
+        const ic = h('span', { 'aria-hidden': 'true' });
+        ic.innerHTML = VIEW_ICONS[v];
+        b.prepend(ic);
+        return b;
+      }),
+    );
+  }
+  function setView(v: PlanView) {
+    view = v;
+    closeSheet();
+    renderPlan();
+    renderTabs();
+    renderItems();
   }
 
   /* ----- the pull-up sheet ----- */
@@ -754,6 +827,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           // In Demo the wall colors are the marks; no selection color on top.
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
           showDims: dims,
+          labels,
           nextWall: !room.drawn,
           points: view === 'existing' || view === 'design' ? ptsShow : 'all',
           demoFloor: !!room.demoFloor,
@@ -2003,4 +2077,5 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   svgWrap.addEventListener('pointercancel', endDrag);
 
   renderAll();
+  hist.reset();
 }

@@ -5,6 +5,7 @@
  */
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
+import { noteSaves, undoStack } from '../lib/undo';
 import { itemIcon, namedIcon } from '../plan/icons';
 import { POINT_STATUS } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
@@ -223,7 +224,26 @@ export function renderVanityTab(c: WallCtx): void {
   const svgWrap = h('div', { class: 'plan-svg vanity-svg' });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' }, 'Vanity wall');
-  const tools = h('div', { class: 'plan-tools' }, buildBtn);
+  // Undo and Redo in Build, the same as the floor plan's (Dec 4: one Build across screens).
+  const hist = undoStack(doc, { onChange: () => paintUndo() });
+  noteSaves(saver, hist);
+  const doUndo = (redo: boolean) => {
+    if (!(redo ? hist.redo() : hist.undo())) return;
+    D = readVanity(doc, wallId);
+    closeSheet();
+    saver.schedule();
+    refresh();
+    renderForm();
+    toast(redo ? 'Redone' : 'Undone');
+  };
+  const buildUndo = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Undo', onclick: () => doUndo(false) }, icon(ICONS.undo));
+  const buildRedo = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Redo', onclick: () => doUndo(true) }, icon(ICONS.redo));
+  function paintUndo() {
+    buildUndo.disabled = !hist.canUndo;
+    buildRedo.disabled = !hist.canRedo;
+    buildUndo.hidden = buildRedo.hidden = !build;
+  }
+  const tools = h('div', { class: 'plan-tools' }, buildUndo, buildRedo, buildBtn);
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
@@ -234,6 +254,7 @@ export function renderVanityTab(c: WallCtx): void {
     document.documentElement.classList.toggle('build-mode', build);
     // Build is building; the rest is viewing (Dec 3): + only in Build, and the drawing pans and zooms when viewing.
     addFab.hidden = !build;
+    paintUndo();
     tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
     elevVb = null;
     if (lastR) refresh();
@@ -812,4 +833,5 @@ export function renderVanityTab(c: WallCtx): void {
     layoutPinned();
   }
   render();
+  hist.reset();
 }
