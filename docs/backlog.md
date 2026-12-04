@@ -751,6 +751,15 @@ First five minutes (built Dec 2):
   doors and windows are thin gray lines, no fill, no clearance boxes, and the
   points are heavier. The plumbing, electrical and mechanical sheets print the
   same way. In Demo, turn a trade on to see and cap its points.
+- [x] MEP on: only its points can be tapped, only its points dimensioned
+  (Dec 4). Owner: "let's also make the only objects selectable in MEP mode the
+  corresponding MEP points. I'm also thinking that when getting dimensions in
+  MEP mode, the only objects that should be dimensioned are the MEP objects
+  themselves. since their centerlines are what matters. sometimes they get put
+  in place before objects go in." Fixtures, doors, windows and walls don't
+  respond to taps while a trade is on. Dims: along each wall from the corner
+  to each point's centerline, plus the out-from-wall number for floor and
+  ceiling points (flange, drains, fan, register).
 - [ ] Ceiling lights and fans: dashed arcs back to their switch (owner, Dec 4:
   "will eventually have dashed arc lines back to their corresponding switch but
   that will be later if we decide to link them with objects"). Needs a link
