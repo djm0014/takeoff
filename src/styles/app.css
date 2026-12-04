@@ -910,6 +910,18 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 /* ---------- Plumbing and electrical points on the plan ---------- */
 .plan-svg .pt .ptc { fill: var(--surface); stroke: #2f6fb4; stroke-width: 1.1; }
 .plan-svg .pt-e .ptc { stroke: #b07d12; }
+.plan-svg .pt-m .ptc { stroke: #2f8a57; }
+/* MEP button (Dec 4): the letters M E P, the trade showing lit in its color (the same colors as the points). */
+.pts-btn { display: inline-flex; align-items: center; gap: 6px; }
+.mep { display: inline-flex; gap: 1px; font: 700 15px var(--font-head); letter-spacing: 0.02em; }
+.mep b { font-weight: 700; color: var(--ink); }
+.mep:not(.mep-none) b { color: var(--ink-3); }
+.mep b.on { color: #fff; border-radius: 4px; padding: 0 3px; }
+.mep-mechanical b.on { background: #2f8a57; }
+.mep-electrical b.on { background: #b07d12; }
+.mep-plumbing b.on { background: #2f6fb4; }
+.pts-btn[aria-pressed='true'] { background: var(--surface); border-color: var(--line-2); }
+.col-btn .mep { font-size: 14px; }
 .plan-svg .pt.new .ptc { fill: var(--newfill); stroke: var(--accent); }
 .plan-svg .pt.rem .ptc { stroke: var(--ink-2); stroke-dasharray: 2 2; }
 .plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }
@@ -984,6 +996,7 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-pt { fill: var(--surface); stroke-width: 0.6; }
 .ex-svg .ex-pp { stroke: #2f6fb4; }
 .ex-svg .ex-pe { stroke: #b07d12; }
+.ex-svg .ex-pm { stroke: #2f8a57; }
 .ex-svg .ex-cl { stroke: var(--accent); stroke-width: 0.4; stroke-dasharray: 3 1 0.6 1; }
 .ex-svg text { font-family: var(--font-body, inherit); }
 .ex-svg .ex-lbl { fill: var(--ink-2); }

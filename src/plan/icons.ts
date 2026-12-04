@@ -61,7 +61,7 @@ export const namedIcon = (name: string): string => ICONS[name] ?? VIEW_ICONS[nam
 export function itemIcon(it: Item): string {
   if (isPoint(it)) {
     const info = pointInfo(it);
-    const color = info.trade === 'electrical' ? '#b07d12' : '#2f6fb4';
+    const color = info.trade === 'electrical' ? '#b07d12' : info.trade === 'mechanical' ? '#2f8a57' : '#2f6fb4';
     const size = info.tag.length > 1 ? 7.5 : 9;
     return `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="${color}" stroke-width="1.6"/><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="700" fill="currentColor" font-family="inherit">${info.tag}</text></svg>`;
   }

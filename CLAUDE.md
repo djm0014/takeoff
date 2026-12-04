@@ -47,8 +47,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/plan/` — floor plan: `geometry.ts` (walk-the-room → walls, local
   frames), `items.ts` (door, window, tub, shower, toilet, vanity), `checks.ts`,
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
-  to Key Dimensions rows), `points.ts` (plumbing and electrical points: flange,
-  drains, supplies, valve, head, boxes; item type 'point', stay when a fixture
+  to Key Dimensions rows), `points.ts` (MEP points: mechanical (exhaust fan in the ceiling, register), electrical, plumbing (flange,
+  drains, supplies, valve, head); the plan's MEP button shows one trade at a time, off by default; item type 'point', stay when a fixture
   is demoed), `demo.ts` (demolition list from the Demo view's marks), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
   new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
   `elevation.ts` (a wall as found), `walk.ts` (walking the room on the drawing:

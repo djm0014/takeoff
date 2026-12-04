@@ -715,6 +715,22 @@ First five minutes (built Dec 2):
 - [ ] Tile tab: tap the drawing to edit (the niche, the courses) in the sheet,
   as the plan and vanity wall do; for now its fields stay in the panel beside
   the drawing in Build. And what the Tile + adds (a niche? a bench?).
+- [x] MEP instead of Points (Dec 4). Owner: "in the view screen, instead of
+  'points' what if we change it to MEP for mechanical, electrical, plumbing? I
+  don't know how much mechanical there will be but they are all known to be
+  together in traditional plans. this would act as a view that shows each
+  category isolated so solves our challenge of showing an electrical plan and
+  plumbing plan. I think the default should be off. tapping the button turns
+  on mechanical first ... then electrical ... then plumbing ... restarts the
+  cycle. UI wise, I don't know what would be best." One button that cycles
+  (one tap each, as described): the letters M E P with the one showing lit in
+  its color (green, gold, blue, the points' colors), plus the trade's name when
+  not in Build. Off by default. Adding a point turns on its trade so it isn't
+  hidden. Mechanical points to start: Exhaust fan (ceiling) and Register
+  (floor), in the + menu. Drawings get a Mechanical plan sheet when a job has
+  any. Design's move arrows follow the trade showing.
+- [ ] More mechanical points if needed (duct runs, a wall register, heater);
+  what else the owner wants under M.
 - [ ] More Build column ideas to try: Notes (drop a note on the drawing),
   Snap on/off, Whole drawing (zoom out), Checks on/off.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not

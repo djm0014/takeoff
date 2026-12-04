@@ -92,3 +92,20 @@ describe('drawings to a PDF (owner, Dec 2: printing through the share sheet)', (
     expect(pv.svg).not.toContain('rotate(90)');
   });
 });
+
+describe('Mechanical (MEP, Dec 4)', () => {
+  it('adds a mechanical plan only when the job has a fan or register, after the other plans', () => {
+    const doc = createJob({ name: 'M' });
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 60, 96);
+    const w = roomWalls(doc, room.id);
+    expect(jobSheets(doc).some((s) => s.kind === 'mechanical')).toBe(false);
+    doc.items.push(newPoint('fan', w[0]!.id, 'new', 30, 36));
+    const sheets = jobSheets(doc);
+    const m = sheets.find((s) => s.kind === 'mechanical')!;
+    expect(m.title).toBe('Mechanical plan');
+    expect(m.code).toBe('P-6');
+    expect(m.svg).toContain('pt-m');
+    expect(sheets.find((s) => s.kind === 'electrical')!.svg).not.toContain('pt-m');
+  });
+});

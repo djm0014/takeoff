@@ -112,10 +112,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
   // Points: wall points at their height, floor points (flange, drains) on the floor line.
   for (const p of items.filter(isPoint)) {
     const info = pointInfo(p);
+    // A ceiling point (exhaust fan) isn't on the wall's face.
+    if (info.place === 'ceiling') continue;
     const k = kindOf(p);
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
     const r = fs * 0.5;
-    const color = info.trade === 'electrical' ? 'ex-pe' : 'ex-pp';
+    const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
     s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
     if (info.place === 'wall') s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
@@ -149,7 +151,7 @@ export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][
   for (const it of existingOn(doc, wall)) {
     if (isPoint(it)) {
       const info = POINTS[kindOf(it)];
-      rows.push([info.name + (it.status === 'remove' ? ' (cap)' : ''), formatInches(it.position), info.place === 'floor' ? `${formatInches(it.depth)} out` : `${formatInches(it.elevation ?? 0)} AFF`]);
+      rows.push([info.name + (it.status === 'remove' ? ' (cap)' : ''), formatInches(it.position), info.place !== 'wall' ? `${formatInches(it.depth)} out${info.place === 'ceiling' ? ' (ceiling)' : ''}` : `${formatInches(it.elevation ?? 0)} AFF`]);
     }
   }
   return rows.sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
