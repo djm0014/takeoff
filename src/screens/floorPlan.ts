@@ -9,6 +9,7 @@
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
+import { colBtn, rail, undoTools, viewHead } from './buildRail';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
@@ -322,7 +323,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const gapCard = h('section', { class: 'card stack gap-card', hidden: true });
 
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
-  const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, 'Dims');
+  // In Build the row is icons, like the column (Dec 4), so it fits beside the view badge in portrait.
+  const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
   // Points: all, plumbing only, electrical only, or none, to declutter (owner, Dec 2: plumbing and electrical plans).
   type PtsShow = 'all' | 'plumbing' | 'electrical' | 'none';
   const PTS_KEY = `planPoints:${jobId}`;
@@ -337,7 +339,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const PTS_LABEL: Record<PtsShow, string> = { all: 'Points', plumbing: 'Plumbing', electrical: 'Electrical', none: 'No points' };
   const ptsBtn = h('button', { type: 'button', class: 'tool-btn pts-btn' });
   const paintPts = () => {
-    ptsBtn.textContent = PTS_LABEL[ptsShow];
+    ptsBtn.replaceChildren(h('span', { class: 'tb-icon' }, icon(ICONS.pointRing)), h('span', { class: 'tb-word' }, PTS_LABEL[ptsShow]));
     ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'all'));
     ptsBtn.setAttribute('aria-label', `Showing ${ptsShow === 'all' ? 'all plumbing and electrical points' : ptsShow === 'none' ? 'no points' : ptsShow + ' points only'}; tap for the next`);
     ptsBtn.hidden = view === 'demo' || view === 'framing';
@@ -355,16 +357,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
-  // (undoBtn goes first in the row once it's made, below.)
-  // Landscape Build: the same tools as a slim column of icons at the left of the right-hand panel, so nothing sits on
-  // the drawing (owner, Dec 3). Each one presses its twin above.
-  const colBtn = (d: string, label: string, run: () => void) => {
-    const word = h('span', { class: 'col-word' }, label);
-    const b = h('button', { class: 'col-btn', type: 'button', onclick: run }, icon(d), word);
-    return { b, word };
-  };
-  const colUndo = colBtn(ICONS.undo, 'Undo', () => doUndo(false));
-  const colRedo = colBtn(ICONS.redo, 'Redo', () => doUndo(true));
+  // Landscape Build: the same tools as a column at the far right, shared with the wall screens (src/screens/buildRail.ts).
+  // Each one presses its twin above.
+  const ut = undoTools(hist, (redo) => doUndo(redo));
   const colLabels = colBtn(ICONS.label, 'Labels', () => {
     labels = !labels;
     try {
@@ -379,17 +374,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
-  // The + at the bottom of the column, the round button it is in portrait (owner, Dec 4: "the + button should move to the
-  // bottom of the screen and we should expand the column of buttons to fill the space").
-  const railAdd = h('button', { class: 'add-fab rail-add', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() }, icon(ICONS.plus));
-  const sideTools = h(
-    'div',
-    { class: 'side-rail' },
-    h('div', { class: 'side-tools', role: 'toolbar', 'aria-label': 'Build tools' }, colUndo.b, colRedo.b, colLabels.b, colPts.b, colDims.b, colSize.b, colExit.b),
-    railAdd,
-  );
-  // Undo in portrait Build, on the drawing's tool row.
-  const undoBtn = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Undo', onclick: () => doUndo(false) }, icon(ICONS.undo));
+  // The + at the bottom of the column (owner, Dec 4).
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  const railAdd = sideRail.add;
+  const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
     if (!(redo ? hist.redo() : hist.undo())) return;
     closeSheet();
@@ -398,9 +386,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     toast(redo ? 'Redone' : 'Undone');
   }
   function paintUndo() {
-    colUndo.b.disabled = !hist.canUndo;
-    colRedo.b.disabled = !hist.canRedo;
-    undoBtn.disabled = !hist.canUndo;
+    ut.paint(build);
   }
   /** Nothing is added in Demo (it only marks what comes out, owner Dec 4) or Framing; only in Build. */
   const canAdd = () => build && view !== 'demo' && view !== 'framing';
@@ -418,12 +404,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     colPts.b.hidden = view === 'demo' || view === 'framing';
     railAdd.hidden = !canAdd();
     addBtn.hidden = !canAdd();
-    undoBtn.hidden = !build;
     paintUndo();
   };
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  tools.insertBefore(undoBtn, ptsBtn);
+  tools.insertBefore(ut.rowUndo, ptsBtn);
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
@@ -451,12 +436,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // Fields, checks and schedules: under the drawing in portrait, beside it in landscape.
   // Landscape Build: the view as a clear header above Checks, between the drawing and the tool column (owner, Dec 4).
   // Tap it to switch views (the tabs at the bottom are hidden in Build).
-  const sideHead = h('button', { class: 'side-head', type: 'button', 'aria-expanded': 'false' });
-  const viewMenu = h('div', { class: 'view-menu', hidden: true, role: 'menu' });
-  sideHead.addEventListener('click', () => {
-    viewMenu.hidden = !viewMenu.hidden;
-    sideHead.setAttribute('aria-expanded', String(!viewMenu.hidden));
-  });
+  const vh = viewHead<PlanView>((['existing', 'demo', 'framing', 'design'] as PlanView[]).map((v) => ({ key: v, name: VIEW_NAMES[v], icon: VIEW_ICONS[v] })), (v) => setView(v), 'Floor plan');
+  const sideHead = vh.head;
+  const viewMenu = vh.menu;
   const side = h(
     'div',
     { class: 'plan-side stack' },
@@ -619,20 +601,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     buildView.innerHTML = VIEW_ICONS[view];
     buildView.append(VIEW_NAMES[view]);
     buildView.setAttribute('aria-label', `Building in the ${VIEW_NAMES[view]} view`);
-    sideHead.innerHTML = VIEW_ICONS[view];
-    sideHead.append(h('span', {}, VIEW_NAMES[view]), icon(ICONS.down));
-    sideHead.setAttribute('aria-label', `Building in the ${VIEW_NAMES[view]} view. Tap to switch views.`);
-    viewMenu.hidden = true;
-    sideHead.setAttribute('aria-expanded', 'false');
-    viewMenu.replaceChildren(
-      ...(['existing', 'demo', 'framing', 'design'] as PlanView[]).map((v) => {
-        const b = h('button', { type: 'button', role: 'menuitem', 'aria-current': v === view ? 'true' : null, onclick: () => setView(v) }, VIEW_NAMES[v]);
-        const ic = h('span', { 'aria-hidden': 'true' });
-        ic.innerHTML = VIEW_ICONS[v];
-        b.prepend(ic);
-        return b;
-      }),
-    );
+    vh.paint(view);
   }
   function setView(v: PlanView) {
     view = v;

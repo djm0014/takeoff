@@ -109,7 +109,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
-  `vanityTab`, `tileTab`, `shell`.
+  `vanityTab`, `tileTab`, `shell`, `buildRail` (one Build for all three: view header, landscape tool column, + at its bottom, Undo tools).
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
   Never edit them.

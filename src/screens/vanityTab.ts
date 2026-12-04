@@ -6,6 +6,7 @@
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
+import { colBtn, rail, undoTools, viewHead } from './buildRail';
 import { itemIcon, namedIcon } from '../plan/icons';
 import { POINT_STATUS } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
@@ -236,24 +237,57 @@ export function renderVanityTab(c: WallCtx): void {
     renderForm();
     toast(redo ? 'Redone' : 'Undone');
   };
-  const buildUndo = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Undo', onclick: () => doUndo(false) }, icon(ICONS.undo));
-  const buildRedo = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Redo', onclick: () => doUndo(true) }, icon(ICONS.redo));
+  const ut = undoTools(hist, (redo) => doUndo(redo));
   function paintUndo() {
-    buildUndo.disabled = !hist.canUndo;
-    buildRedo.disabled = !hist.canRedo;
-    buildUndo.hidden = buildRedo.hidden = !build;
+    ut.paint(build);
   }
-  const tools = h('div', { class: 'plan-tools' }, buildUndo, buildRedo, buildBtn);
+  // The drawing bigger or back (in landscape: two thirds of the width or half), as the floor plan's Size.
+  let size: 'half' | 'large' = 'half';
+  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => setSize(size === 'half' ? 'large' : 'half') });
+  function setSize(v: 'half' | 'large') {
+    size = v;
+    paintSize();
+    layoutPinned();
+  }
+  // Landscape Build, the same as the floor plan's (owner, Dec 4: "identical in its function and appearance"):
+  // the view as a header above Checks, the tool column at the far right, + at its bottom.
+  const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
+  const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colSize.b, colExit.b], { label: 'Add to this wall', run: () => openSheet('add') });
+  const vh = viewHead<ElevationView>(
+    [
+      { key: 'elev', name: 'Elevation', icon: namedIcon('vanity') },
+      { key: 'pres', name: 'Presentation', icon: namedIcon('vanity') },
+    ],
+    (v) => {
+      view = v;
+      renderTabs();
+      refresh();
+    },
+    `Wall ${number} · Vanity`,
+  );
+  function paintSize() {
+    pinned.dataset.size = size;
+    layout.dataset.size = size;
+    const next = size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
+    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : ICONS.collapse));
+    sizeBtn.setAttribute('aria-label', next);
+    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    colSize.b.setAttribute('aria-label', next);
+    colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
+  }
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, buildBtn, sizeBtn);
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
-  const tapHint = h('p', { class: 'small muted tap-hint' }, 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.');
+  const tapHint = h('p', { class: 'small muted tap-hint build-hide' }, 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.');
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
 
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
     // Build is building; the rest is viewing (Dec 3): + only in Build, and the drawing pans and zooms when viewing.
     addFab.hidden = !build;
+    sideRail.add.hidden = !build;
     paintUndo();
     tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
     elevVb = null;
@@ -306,6 +340,7 @@ export function renderVanityTab(c: WallCtx): void {
     unlocked.clear();
     sheet.hidden = true;
     sheet.replaceChildren();
+    document.documentElement.classList.remove('sheet-open', 'sheet-adding');
     renderForm();
     refresh();
   }
@@ -351,6 +386,9 @@ export function renderVanityTab(c: WallCtx): void {
 
   function sheetShell(title: string, iconSvg: string, body: HTMLElement, head: HTMLElement[] = []) {
     sheet.classList.toggle('adding', sheetObj === 'add');
+    // Editing (not adding): in landscape Build the column steps aside and the sheet runs to the right edge, as the plan's.
+    document.documentElement.classList.add('sheet-open');
+    document.documentElement.classList.toggle('sheet-adding', sheetObj === 'add');
     const viewing = !build && sheetObj !== 'add';
     sheet.classList.toggle('viewing', viewing);
     sheet.replaceChildren(
@@ -597,14 +635,18 @@ export function renderVanityTab(c: WallCtx): void {
   const checksList = h('ul', { class: 'checks' });
   const undoBtn = h('button', { class: 'btn small-btn', type: 'button' }, 'Undo fix');
   const schedBody = h('div', {});
-  const formBody = h('div', { class: 'stack' });
+  const formBody = h('div', { class: 'stack build-hide' });
   const side = h(
     'div',
     { class: 'plan-side stack' },
+    sideRail.el,
+    vh.head,
+    vh.menu,
     h('section', { class: 'card stack' }, h('div', { class: 'row' }, h('h2', {}, 'Checks'), h('span', { class: 'spacer' }), undoBtn), checksList),
     h(
       'section',
-      { class: 'card stack' },
+      // Build: the schedule and the fields step aside; tap the drawing to change things (as the floor plan's Build).
+      { class: 'card stack build-hide' },
       h(
         'div',
         { class: 'row' },
@@ -618,7 +660,8 @@ export function renderVanityTab(c: WallCtx): void {
     formBody,
   );
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
-  side.prepend(tapHint);
+  side.insertBefore(tapHint, vh.menu.nextSibling);
+  paintSize();
 
   undoBtn.addEventListener('click', () => {
     if (!undoD) return;
@@ -629,6 +672,10 @@ export function renderVanityTab(c: WallCtx): void {
   });
 
   function renderTabs() {
+    vh.paint(view);
+    // The badge on the drawing (portrait Build): the view's icon and name, as the floor plan's.
+    buildBadge.innerHTML = namedIcon('vanity');
+    buildBadge.append(view === 'pres' ? 'Presentation' : 'Elevation');
     tabs.replaceChildren(
       ...(
         [
@@ -787,11 +834,13 @@ export function renderVanityTab(c: WallCtx): void {
     if (landscape.matches) {
       svgWrap.style.height = '';
       rootStyle.setProperty('--keypad-left', `${Math.round(side.getBoundingClientRect().left - 8)}px`);
+      // Where the right-hand panel starts: sheets open over it, beside the tool column (as the floor plan).
+      rootStyle.setProperty('--side-left', `${Math.round(side.getBoundingClientRect().left)}px`);
       rootStyle.scrollPaddingTop = `${topH + 8}px`;
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * (build ? 0.62 : 0.45);
+    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
     svgWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
@@ -808,7 +857,7 @@ export function renderVanityTab(c: WallCtx): void {
     'hashchange',
     () => {
       offKeypad();
-      document.documentElement.classList.remove('build-mode');
+      document.documentElement.classList.remove('build-mode', 'sheet-open', 'sheet-adding');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
       const s = document.documentElement.style;
