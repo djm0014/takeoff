@@ -6,7 +6,11 @@
  * the rough-in sheet, the cuts and the Adjust card. Same flow and words as
  * the old tool.
  */
-import { h, toast } from '../lib/dom';
+import { h, icon, ICONS, toast } from '../lib/dom';
+import { noteSaves, undoStack } from '../lib/undo';
+import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
+import { colBtn, rail, undoTools, viewHead } from './buildRail';
+import { namedIcon } from '../plan/icons';
 import { parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
@@ -408,9 +412,87 @@ export function renderTileTab(c: WallCtx): void {
   const viewTabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Drawing' });
   const draw = svgEl('tile-svg', 'Wall elevation with tile layout');
   const drawWrap = h('div', { class: 'tile-draw' }, draw);
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, viewTabs), h('section', { class: 'card plan-card' }, drawWrap));
+
+  /* ---------- Build, the same as the floor plan and vanity wall (owner, Dec 4) ---------- */
+  // "I want it to be the exact same as the plan landscape builder ... the horizontal build mode in landscape should be
+  // the same throughout this app." Viewing: pinch, drag and double tap. Build: the job bar and tabs hide, Undo and
+  // Redo, and in landscape the view header and the tool column. The fields stay in the panel beside the drawing.
+  let build = false;
+  let tilePz: PanZoom | null = null;
+  let tileVb: ViewBox | null = null;
+  let tileHome = '';
+  let size: 'half' | 'large' = 'half';
+  const hist = undoStack(doc, { onChange: () => ut.paint(build) });
+  noteSaves(saver, hist);
+  const doUndo = (redo: boolean) => {
+    if (!(redo ? hist.redo() : hist.undo())) return;
+    const keepView = ui.view;
+    const r = readTile(doc, wall.id);
+    S = r.S;
+    ui = r.ui;
+    ui.view = keepView;
+    saver.schedule();
+    keepAdjust = null;
+    // Undone back into the setup steps: show them.
+    if (STEPS[ui.cur]?.id === 'results') results(true, true, false);
+    else render();
+    toast(redo ? 'Redone' : 'Undone');
+  };
+  const ut = undoTools(hist, (redo) => doUndo(redo));
+  const buildBtn = h('button', { type: 'button', class: 'tool-btn', onclick: () => setBuild(!build) });
+  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => setSize(size === 'half' ? 'large' : 'half') });
+  const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' }, 'Tile');
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, buildBtn, sizeBtn);
+  const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
+  const colExit = colBtn(ICONS.eye, 'View', () => setBuild(false));
+  // Nothing to add on a tile wall yet: the + stays hidden, as in the floor plan's Demo.
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colSize.b, colExit.b], { label: 'Add', run: () => {} });
+  sideRail.add.hidden = true;
+  const TILE_VIEWS: [TileUI['view'], string][] = [
+    ['tile', 'Tile'],
+    ['present', 'Presentation'],
+    ['frame', 'Framing'],
+    ['draw', 'Sheets'],
+  ];
+  const vh = viewHead<TileUI['view']>(
+    TILE_VIEWS.map(([key, name]) => ({ key, name, icon: namedIcon(key === 'frame' ? 'framing' : 'tile') })),
+    (v) => {
+      ui.view = v;
+      results(true, true);
+    },
+    `Wall ${number} · Tile`,
+  );
+  const tileCard = h('section', { class: 'card plan-card tile-card' }, drawWrap, buildBadge, tools);
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, viewTabs), tileCard);
   const side = h('div', { class: 'plan-side stack' });
   const grid = h('div', { class: 'plan-layout' }, pinned, side);
+  function setSize(v: 'half' | 'large') {
+    size = v;
+    paintBuild();
+  }
+  function setBuild(on: boolean) {
+    build = on;
+    tileVb = null;
+    paintBuild();
+    if (lastL) paintDrawing(lastL);
+  }
+  function paintBuild() {
+    document.documentElement.classList.toggle('build-mode', build);
+    buildBtn.textContent = build ? 'Exit' : 'Build';
+    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
+    pinned.dataset.size = size;
+    grid.dataset.size = size;
+    const next = size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
+    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : ICONS.collapse));
+    sizeBtn.setAttribute('aria-label', next);
+    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    colSize.b.setAttribute('aria-label', next);
+    colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
+    ut.paint(build);
+    layoutPinned();
+  }
+  /** Rails and header go first in the panel, ahead of the cards. */
+  const buildBits = [sideRail.el, vh.head, vh.menu];
   let lastL: Layout | null = null;
 
   /* ---------- style (auto mode) ---------- */
@@ -1148,6 +1230,10 @@ export function renderTileTab(c: WallCtx): void {
     );
 
   function renderTabs() {
+    vh.paint(ui.view);
+    // The badge on the drawing (portrait Build): the view's icon and name, as the floor plan's.
+    buildBadge.innerHTML = namedIcon(ui.view === 'frame' ? 'framing' : 'tile');
+    buildBadge.append(TILE_VIEWS.find(([k]) => k === ui.view)?.[1] ?? 'Tile');
     viewTabs.replaceChildren(
       ...(
         [
@@ -1197,6 +1283,16 @@ export function renderTileTab(c: WallCtx): void {
       paint(draw, { vb: d.vb, h: d.h + bubblesSvg(notesOf(doc).filter((x) => !x.archived), frame, Math.max(vb[2] ?? 0, vb[3] ?? 0)) });
       draw.setAttribute('aria-label', 'Wall elevation with tile layout and niche');
     }
+    // Viewing: pinch, drag and double tap, the zoom kept across redraws of the same drawing (as the floor plan).
+    tilePz?.destroy();
+    tilePz = null;
+    const home = draw.getAttribute('viewBox') ?? '';
+    if (home !== tileHome) {
+      tileHome = home;
+      tileVb = null;
+    }
+    if (!build) tilePz = panZoom(draw, { start: tileVb, onChange: (v) => (tileVb = v) });
+    else draw.style.touchAction = '';
   }
 
   function downloadSheet(L: Layout) {
@@ -1255,6 +1351,7 @@ export function renderTileTab(c: WallCtx): void {
       draw.setAttribute('viewBox', '0 0 10 10');
       draw.innerHTML = '';
       side.replaceChildren(
+        ...buildBits,
         h('section', { class: 'card stack' }, h('h2', {}, 'No layout fits'), h('p', {}, 'The niche doesn’t fit on this wall with these sizes. Check the wall height, the niche size and where it sits, then try again.')),
         answersCard(),
       );
@@ -1267,7 +1364,7 @@ export function renderTileTab(c: WallCtx): void {
       keepInside = L.r.plain ? null : insideCard(L);
     }
     refreshLooks();
-    place(side, [looksEl, optionsCard(L), viewCard(L), ...(L.r.plain ? [] : [tuneCard(L), keepInside!]), sheetCard(L), cutsCard(L), keepAdjust, answersCard(), howCard()]);
+    place(side, [...buildBits, looksEl, optionsCard(L), viewCard(L), ...(L.r.plain ? [] : [tuneCard(L), keepInside!]), sheetCard(L), cutsCard(L), keepAdjust, answersCard(), howCard()]);
     layoutPinned();
   }
 
@@ -1284,11 +1381,12 @@ export function renderTileTab(c: WallCtx): void {
     if (landscape.matches) {
       drawWrap.style.height = '';
       rootStyle.setProperty('--keypad-left', `${Math.round(side.getBoundingClientRect().left - 8)}px`);
+      rootStyle.setProperty('--side-left', `${Math.round(side.getBoundingClientRect().left)}px`);
       rootStyle.scrollPaddingTop = `${topH + 8}px`;
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * 0.45;
+    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
     drawWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
@@ -1304,6 +1402,7 @@ export function renderTileTab(c: WallCtx): void {
     'hashchange',
     () => {
       offKeypad();
+      document.documentElement.classList.remove('build-mode');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
       const s = document.documentElement.style;
@@ -1325,9 +1424,14 @@ export function renderTileTab(c: WallCtx): void {
     }
     const s = document.documentElement.style;
     s.scrollPaddingTop = '';
+    // Setup steps aren't Build: the job bar and tabs come back.
+    build = false;
+    document.documentElement.classList.remove('build-mode');
     renderStep(st);
   }
   render();
+  paintBuild();
+  hist.reset();
 }
 
 /**

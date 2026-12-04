@@ -699,6 +699,22 @@ First five minutes (built Dec 2):
   Dims, Size, View; + at the bottom.
 - [x] Build the same across screens, step 1 (Dec 4): Undo/Redo shared by the
   floor plan and the vanity wall (Undo on the portrait tool row of both).
+- [x] One Build across the app (Dec 4). Owner: "ok let's move forward with the
+  vanity and tile landscape. I want it to be the exact same as the plan
+  landscape builder. it should be identical in its function and appearance. if
+  this means rewriting how it is portrayed now, that is fine. I think the
+  horizontal build mode in landscape should be the same throughout this app.
+  even if portrait is preferable in elevation. that may just be for the user
+  to determine". Floor plan, vanity wall and Tile share one Build
+  (`src/screens/buildRail.ts`): landscape has the view header ("Wall 1 · Tile /
+  Tile", tap to switch views), the full-height column (Undo, Redo, the screen's
+  own toggles, Size, View) and + at the bottom (kept as a blank spot where
+  there's nothing to add); portrait has the view badge and one row (Undo, the
+  toggles as icons, Exit, Size). Viewing pinches and pans on all three. The
+  Tile tab got Build for the first time.
+- [ ] Tile tab: tap the drawing to edit (the niche, the courses) in the sheet,
+  as the plan and vanity wall do; for now its fields stay in the panel beside
+  the drawing in Build. And what the Tile + adds (a niche? a bench?).
 - [ ] More Build column ideas to try: Notes (drop a note on the drawing),
   Snap on/off, Whole drawing (zoom out), Checks on/off.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
