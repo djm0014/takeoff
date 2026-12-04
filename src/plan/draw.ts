@@ -290,7 +290,8 @@ export function drawPlan(input: DrawInput): string {
 
   // Plumbing and electrical points: a ring with its letter, on the wall's face or out on the floor.
   const ptsOn = input.points ?? 'all';
-  if (!F && ptsOn !== 'none') {
+  // In Framing they show only when one trade is picked (MEP): where the blocking and rough-ins meet the points.
+  if ((!F || ptsOn !== 'all') && ptsOn !== 'none') {
     for (const it of vis.filter((x) => isPoint(x) && (ptsOn === 'all' || pointInfo(x).trade === ptsOn))) {
       const w = geomOf(it);
       const info = pointInfo(it);

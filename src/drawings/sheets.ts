@@ -84,12 +84,12 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   const P = { spot: { on: 'plan' as const } };
   out.push({ code: 'P-1', title: 'Floor plan', sub: 'Walls, fixtures, dimensions', svg: plan('design', 'none'), wrap: 'plan-svg', kind: 'plan', frame: P });
   out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo', 'all'), wrap: 'plan-svg', kind: 'demo', frame: P });
-  out.push({ code: 'P-3', title: 'Plumbing plan', sub: 'Drains, supplies, valves: new and moved', svg: plan('design', 'plumbing', 'plumbing'), wrap: 'plan-svg', kind: 'plumbing', frame: P });
-  out.push({ code: 'P-4', title: 'Electrical plan', sub: 'Boxes, outlets, switches: new and moved', svg: plan('design', 'electrical', 'electrical'), wrap: 'plan-svg', kind: 'electrical', frame: P });
+  out.push({ code: 'P-3', title: 'Plumbing plan', sub: 'Drains, supplies, valves: new and moved', svg: plan('design', 'plumbing', 'plumbing'), wrap: 'plan-svg mep-on', kind: 'plumbing', frame: P });
+  out.push({ code: 'P-4', title: 'Electrical plan', sub: 'Boxes, outlets, switches: new and moved', svg: plan('design', 'electrical', 'electrical'), wrap: 'plan-svg mep-on', kind: 'electrical', frame: P });
   // Mechanical (Dec 4: MEP), only when the job has a fan or register: after the others, so their numbers don't change.
   const mech = doc.items.some((i) => isPoint(i) && pointInfo(i).trade === 'mechanical');
   if (g.closed && !g.problems.length) out.push({ code: 'P-5', title: 'Framing plan', sub: 'Studs, plates, blocking', svg: plan('framing', 'none'), wrap: 'plan-svg', kind: 'framing', frame: P });
-  if (mech) out.push({ code: `P-${out.length + 1}`, title: 'Mechanical plan', sub: 'Exhaust fan, registers', svg: plan('design', 'mechanical', 'mechanical'), wrap: 'plan-svg', kind: 'mechanical', frame: P });
+  if (mech) out.push({ code: `P-${out.length + 1}`, title: 'Mechanical plan', sub: 'Exhaust fan, registers', svg: plan('design', 'mechanical', 'mechanical'), wrap: 'plan-svg mep-on', kind: 'mechanical', frame: P });
 
   let e = 0;
   walls.forEach((w, k) => {
