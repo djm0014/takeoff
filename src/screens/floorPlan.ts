@@ -325,36 +325,50 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
   // In Build the row is icons, like the column (Dec 4), so it fits beside the view badge in portrait.
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
-  // Points: all, plumbing only, electrical only, or none, to declutter (owner, Dec 2: plumbing and electrical plans).
-  type PtsShow = 'all' | 'plumbing' | 'electrical' | 'none';
-  const PTS_KEY = `planPoints:${jobId}`;
+  // MEP (owner, Dec 4: "instead of 'points' what if we change it to MEP for mechanical, electrical, plumbing"): one
+  // trade at a time, so the drawing is the mechanical, electrical or plumbing plan. Off by default; each tap goes
+  // to the next: off → mechanical → electrical → plumbing → off.
+  type PtsShow = 'none' | 'mechanical' | 'electrical' | 'plumbing';
+  const MEP_ORDER: PtsShow[] = ['none', 'mechanical', 'electrical', 'plumbing'];
+  const PTS_KEY = `planMep:${jobId}`;
   let ptsShow: PtsShow = (() => {
     try {
-      const v = localStorage.getItem(PTS_KEY);
-      return v === 'plumbing' || v === 'electrical' || v === 'none' ? v : 'all';
+      const v = localStorage.getItem(PTS_KEY) as PtsShow | null;
+      return v && MEP_ORDER.includes(v) ? v : 'none';
     } catch {
-      return 'all';
+      return 'none';
     }
   })();
-  const PTS_LABEL: Record<PtsShow, string> = { all: 'Points', plumbing: 'Plumbing', electrical: 'Electrical', none: 'No points' };
-  const ptsBtn = h('button', { type: 'button', class: 'tool-btn pts-btn' });
-  const paintPts = () => {
-    ptsBtn.replaceChildren(h('span', { class: 'tb-icon' }, icon(ICONS.pointRing)), h('span', { class: 'tb-word' }, PTS_LABEL[ptsShow]));
-    ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'all'));
-    ptsBtn.setAttribute('aria-label', `Showing ${ptsShow === 'all' ? 'all plumbing and electrical points' : ptsShow === 'none' ? 'no points' : ptsShow + ' points only'}; tap for the next`);
-    ptsBtn.hidden = view === 'demo' || view === 'framing';
-  };
-  ptsBtn.addEventListener('click', () => {
-    const order: PtsShow[] = ['all', 'plumbing', 'electrical', 'none'];
-    ptsShow = order[(order.indexOf(ptsShow) + 1) % order.length]!;
+  const MEP_NAME: Record<PtsShow, string> = { none: 'Off', mechanical: 'Mechanical', electrical: 'Electrical', plumbing: 'Plumbing' };
+  const MEP_SHORT: Record<PtsShow, string> = { none: 'MEP', mechanical: 'Mech', electrical: 'Elec', plumbing: 'Plumb' };
+  /** The letters M E P, the one showing lit in its trade's color. */
+  const mepMark = () =>
+    h(
+      'span',
+      { class: `mep mep-${ptsShow}`, 'aria-hidden': 'true' },
+      h('b', { class: ptsShow === 'mechanical' ? 'on' : '' }, 'M'),
+      h('b', { class: ptsShow === 'electrical' ? 'on' : '' }, 'E'),
+      h('b', { class: ptsShow === 'plumbing' ? 'on' : '' }, 'P'),
+    );
+  const setMep = (v: PtsShow) => {
+    ptsShow = v;
     try {
       localStorage.setItem(PTS_KEY, ptsShow);
     } catch {
       /* fine without */
     }
     paintPts();
+    paintCol();
     renderPlan();
-  });
+  };
+  const ptsBtn = h('button', { type: 'button', class: 'tool-btn pts-btn' });
+  const paintPts = () => {
+    ptsBtn.replaceChildren(mepMark(), ...(ptsShow === 'none' ? [] : [h('span', { class: 'tb-word' }, MEP_NAME[ptsShow])]));
+    ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'none'));
+    ptsBtn.setAttribute('aria-label', ptsShow === 'none' ? 'MEP off. Tap for the mechanical plan' : `Showing the ${ptsShow} plan. Tap for the next`);
+    ptsBtn.hidden = view === 'demo' || view === 'framing';
+  };
+  ptsBtn.addEventListener('click', () => setMep(MEP_ORDER[(MEP_ORDER.indexOf(ptsShow) + 1) % MEP_ORDER.length]!));
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
   // Landscape Build: the same tools as a column at the far right, shared with the wall screens (src/screens/buildRail.ts).
@@ -370,7 +384,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     paintCol();
     renderPlan();
   });
-  const colPts = colBtn(ICONS.pointRing, 'Points', () => ptsBtn.click());
+  const colPts = colBtn(ICONS.pointRing, 'MEP', () => ptsBtn.click());
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
@@ -391,8 +405,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Nothing is added in Demo (it only marks what comes out, owner Dec 4) or Framing; only in Build. */
   const canAdd = () => build && view !== 'demo' && view !== 'framing';
   const paintCol = () => {
-    colPts.word.textContent = ({ all: 'Points', plumbing: 'Plumb', electrical: 'Elec', none: 'None' } as Record<string, string>)[ptsShow] ?? 'Points';
-    colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'all'));
+    colPts.word.textContent = ptsShow === 'none' ? 'Off' : MEP_SHORT[ptsShow];
+    colPts.b.replaceChildren(mepMark(), colPts.word);
+    colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'none'));
     colPts.b.setAttribute('aria-label', ptsBtn.getAttribute('aria-label') ?? 'Points');
     colDims.b.setAttribute('aria-pressed', String(dims));
     colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
@@ -729,6 +744,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     };
     const addPoint = (kind: PointKind) => () => {
       const pt = placePoint(kind, wallId, status);
+      // Show the trade of what was just added, so it doesn't land hidden.
+      if (ptsShow !== POINTS[kind].trade) {
+        ptsShow = POINTS[kind].trade;
+        try {
+          localStorage.setItem(PTS_KEY, ptsShow);
+        } catch {
+          /* fine without */
+        }
+        paintPts();
+      }
       lastWallId = wallId;
       changed(true);
       openSheet(pt.id);
@@ -764,8 +789,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
       ),
       ...group(
-        'Plumbing and electrical',
-        (['valve', 'head', 'handheld', 'light', 'outlet', 'switch'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
+        'Mechanical, electrical, plumbing',
+        (['fan', 'register', 'light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
       h('p', { class: 'small muted', style: 'margin:0' }, 'It goes on that wall at its middle: slide it into place on the drawing, or set its numbers.'),
     );
@@ -800,7 +825,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           nextWall: !room.drawn,
           points: view === 'existing' || view === 'design' ? ptsShow : 'all',
           demoFloor: !!room.demoFloor,
-          moves: view === 'design' ? planChanges(doc).list.filter((c) => c.action === 'move' || c.action === 'new').map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
+          moves: view === 'design' && ptsShow !== 'none' ? planChanges(doc).list.filter((c) => c.trade === ptsShow && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         }))
       : '';
@@ -1292,7 +1317,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /* ----- plumbing and electrical points ----- */
   function pointCard(pt: Item, ws: Wall[], open = false): HTMLElement {
     const info = pointInfo(pt);
-    const floor = info.place === 'floor';
+    const floor = info.place !== 'wall';
     if (folded.has(pt.id) && !open) {
       const wall = `wall ${ws.find((w) => w.id === pt.wallId)?.number ?? '?'}`;
       return foldedCard(pt, info.name, `${wall} · ${formatInches(pt.position)} from left · ${floor ? formatInches(pt.depth) + ' out' : formatInches(pt.elevation ?? 0) + ' AFF'}`);
@@ -1383,7 +1408,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // A handheld goes 6″ off the shower head's line, so its hose and mount clear the handle.
     const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
     const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
-    const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60 }[kind as 'light'] ?? 36;
+    const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60, register: 6, fan: 36 }[kind as 'light'] ?? 36;
     const pt = newPoint(kind, wallId, status, at, height);
     doc.items.push(pt);
     focusItemId = pt.id;
@@ -1616,7 +1641,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** One line per plumbing point inside a fixture's card: its ring, name, and where it is. Tap the ring for all of it. */
   function pointRow(p: Item): HTMLElement {
     const info = pointInfo(p);
-    const floor = info.place === 'floor';
+    const floor = info.place !== 'wall';
     const gets = new Map<string, () => number>([
       ['position', () => p.position],
       ['h', () => (floor ? p.depth : (p.elevation ?? 0))],
@@ -1686,6 +1711,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               type: 'button',
               onclick: () => {
                 for (const it of without) doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
+                // They're plumbing: show the plumbing plan so they can be seen and slid into place.
+                if (ptsShow !== 'plumbing') {
+                  ptsShow = 'plumbing';
+                  paintPts();
+                }
                 toast(`Plumbing points placed for ${without.length} fixture${without.length === 1 ? '' : 's'}: measure and correct each one.`);
                 changed(true);
               },

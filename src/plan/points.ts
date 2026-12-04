@@ -15,14 +15,18 @@ import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data
 import { geometry, roomWalls } from './room';
 import { roughIn, toiletCenter } from './items';
 
-export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch';
+export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch' | 'fan' | 'register';
+
+/** MEP (owner, Dec 4): mechanical, electrical, plumbing, as on traditional plans. */
+export type Trade = 'mechanical' | 'electrical' | 'plumbing';
 
 export interface PointInfo {
   name: string;
   /** One or two letters on the plan. */
   tag: string;
-  place: 'floor' | 'wall';
-  trade: 'plumbing' | 'electrical';
+  /** Floor and ceiling points sit out from the wall (on the plan); wall points at a height. */
+  place: 'floor' | 'wall' | 'ceiling';
+  trade: Trade;
 }
 
 export const POINTS: Record<PointKind, PointInfo> = {
@@ -40,7 +44,13 @@ export const POINTS: Record<PointKind, PointInfo> = {
   light: { name: 'Light box', tag: 'L', place: 'wall', trade: 'electrical' },
   outlet: { name: 'Outlet', tag: 'O', place: 'wall', trade: 'electrical' },
   switch: { name: 'Switch', tag: 'SW', place: 'wall', trade: 'electrical' },
+  // Mechanical (Dec 4): the exhaust fan in the ceiling, a heat or AC register in the floor.
+  fan: { name: 'Exhaust fan', tag: 'EF', place: 'ceiling', trade: 'mechanical' },
+  register: { name: 'Register', tag: 'R', place: 'floor', trade: 'mechanical' },
 };
+
+/** A floor or ceiling point: placed out from the wall rather than at a height. */
+export const isOut = (info: PointInfo): boolean => info.place !== 'wall';
 export const POINT_KINDS = Object.keys(POINTS) as PointKind[];
 
 /** A handheld sits this far off the valve and shower head line (owner, Nov 29: "offset ... by 6”"). */
@@ -62,7 +72,7 @@ export const POINT_STATUS: [ItemStatus, string][] = [
 
 /** A point on a wall: `at` along the wall from the left corner, `h` its height AFF (wall points) or `out` from the wall (floor points). */
 export function newPoint(kind: PointKind, wallId: Id, status: ItemStatus, at: number, hOrOut: number, of?: Id): Item {
-  const floor = POINTS[kind].place === 'floor';
+  const floor = POINTS[kind].place !== 'wall';
   return {
     id: newId(),
     wallId,
@@ -162,4 +172,4 @@ function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; a
 }
 
 /** Where a point is, in words: "18″ AFF" or "12″ from the wall". */
-export const pointHeightLabel = (it: Item) => (pointInfo(it).place === 'floor' ? 'Out from the wall' : 'Height AFF');
+export const pointHeightLabel = (it: Item) => (pointInfo(it).place !== 'wall' ? 'Out from the wall' : 'Height AFF');

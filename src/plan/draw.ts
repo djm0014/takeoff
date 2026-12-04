@@ -32,7 +32,7 @@ export interface DrawInput {
   /** Design view: plumbing moves (existing point → where it goes) and new points, plan coordinates. */
   moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
   /** Which plumbing and electrical points to draw (default all): the plumbing and electrical plans, and the floor plan's Points button (owner, Dec 2). */
-  points?: 'all' | 'plumbing' | 'electrical' | 'none';
+  points?: 'all' | 'plumbing' | 'electrical' | 'mechanical' | 'none';
   /** The "Wall N →" arrow for the next wall of an open room (default true); off once a room has been drawn (Dec 3). */
   nextWall?: boolean;
   /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
@@ -294,10 +294,10 @@ export function drawPlan(input: DrawInput): string {
     for (const it of vis.filter((x) => isPoint(x) && (ptsOn === 'all' || pointInfo(x).trade === ptsOn))) {
       const w = geomOf(it);
       const info = pointInfo(it);
-      const v = info.place === 'floor' ? it.depth : fs * 0.55;
+      const v = info.place !== 'wall' ? it.depth : fs * 0.55;
       const r = fs * 0.42;
       const capped = it.status === 'remove' && (view === 'design' || view === 'demo');
-      const cls = ['drag', 'pt', info.trade === 'electrical' ? 'pt-e' : 'pt-p', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
+      const cls = ['drag', 'pt', info.trade === 'electrical' ? 'pt-e' : info.trade === 'mechanical' ? 'pt-m' : 'pt-p', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
       const x = capped ? `<path class="ptx" d="M${r2(it.position - r)} ${r2(v - r)}L${r2(it.position + r)} ${r2(v + r)}M${r2(it.position + r)} ${r2(v - r)}L${r2(it.position - r)} ${r2(v + r)}"/>` : '';
       s += grp(
         w,

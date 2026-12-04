@@ -222,6 +222,17 @@ Idea (Nov 25, 2026):
 
 ## Tile and niche (Milestone 4)
 
+- [ ] **Niche builder in section** (Dec 4, 2026): "in tile builder, a niche
+  builder in section that allows the user to adjust thicknesses of material so
+  they get the best configuration for framing. essentially a virtual layout
+  tool of the tile, backer board, thinset etc. they can set that as their
+  standard". A cut through the niche and wall showing each layer (stud or
+  blocking, backer board, waterproofing, thinset, tile), each thickness
+  adjustable, with the framing rough opening worked out from the finished
+  size. The builder saves their usual build-up as their standard for new
+  walls. Ties into the build-up already written as the wall's finish
+  thickness.
+
 From the first phone test (Nov 27, 2026):
 
 - [x] **Move the niche left or right one stud bay** when it has to fit an
@@ -715,6 +726,22 @@ First five minutes (built Dec 2):
 - [ ] Tile tab: tap the drawing to edit (the niche, the courses) in the sheet,
   as the plan and vanity wall do; for now its fields stay in the panel beside
   the drawing in Build. And what the Tile + adds (a niche? a bench?).
+- [x] MEP instead of Points (Dec 4). Owner: "in the view screen, instead of
+  'points' what if we change it to MEP for mechanical, electrical, plumbing? I
+  don't know how much mechanical there will be but they are all known to be
+  together in traditional plans. this would act as a view that shows each
+  category isolated so solves our challenge of showing an electrical plan and
+  plumbing plan. I think the default should be off. tapping the button turns
+  on mechanical first ... then electrical ... then plumbing ... restarts the
+  cycle. UI wise, I don't know what would be best." One button that cycles
+  (one tap each, as described): the letters M E P with the one showing lit in
+  its color (green, gold, blue, the points' colors), plus the trade's name when
+  not in Build. Off by default. Adding a point turns on its trade so it isn't
+  hidden. Mechanical points to start: Exhaust fan (ceiling) and Register
+  (floor), in the + menu. Drawings get a Mechanical plan sheet when a job has
+  any. Design's move arrows follow the trade showing.
+- [ ] More mechanical points if needed (duct runs, a wall register, heater);
+  what else the owner wants under M.
 - [ ] More Build column ideas to try: Notes (drop a note on the drawing),
   Snap on/off, Whole drawing (zoom out), Checks on/off.
 - [ ] Icons for Points and Exit to settle (owner: "not sure what for exit ... not
@@ -965,6 +992,15 @@ nice."
   listed but marked (who/when/why), drops out of the job summary's count, and
   prints on the sheets as accepted. Applies to floor plan clearances, vanity
   checks and survey flags.
+- [ ] **Your own checks** (Dec 4, 2026): "ability for user to set their own
+  'checks' as to be compliant with their own code and rules of thumb. this
+  isn't an architect stamping app but a way for builders to keep rules and
+  applicable codes within reach when planning and building." Each builder
+  keeps their own set: change the numbers on the built-in checks (e.g. toilet
+  side room 15″ → 16″, clear in front 21″ → 24″), turn checks off, and add
+  their own rules with a note on where it comes from (local code, inspector,
+  rule of thumb). Saved as their standard for every job. Goes with the Key
+  Dimensions rows (`src/plan/rules.ts`) and the override above.
 
 ## App
 
@@ -973,6 +1009,51 @@ nice."
   update. The app updates itself in the background; the open copy keeps
   running until it's closed and reopened (Nov 27, 2026).
 - [ ] Custom domain for the site.
+
+### App Store version: things to plan for (Dec 4, 2026)
+
+Owner: "if I do decide to pursue building an app store ready app with your
+help, what are some real world problems I'll need to consider broadly.
+especially if it is a way to make money". What we talked through:
+
+- [ ] **Prove people will pay first.** Get 5–10 other remodelers using it free
+  through TestFlight (Apple's test copies) before building payments. Places to
+  find them: supply houses, tile shops, builder groups, Facebook remodeling
+  groups, NARI. Decide who pays: the working owner, or a company for its crews.
+- [ ] **Apple's rules and costs.** $99/year developer account (set up an LLC
+  first). Every release is reviewed (a day or two); apps that are just a
+  website in a wrapper get rejected, so it has to work like an app (offline,
+  camera, sharing, notifications). Apple's cut: 15% under $1M a year (small
+  business program), else 30%; the rules on paying outside the app have been
+  changing in the US, so check what's current then.
+- [ ] **Accounts and sync (Milestone 8).** Paying users expect jobs on every
+  device, shared with a helper, safe if a phone dies. Needs a server and
+  logins (a monthly bill that grows with users); Apple requires account
+  deletion inside the app and "Sign in with Apple" when other logins are
+  offered; two people editing the same job offline has to merge cleanly.
+- [ ] **Clients' data and privacy.** Jobs hold names, addresses, photos: a
+  privacy policy, Apple's privacy labels, secure storage, backups (lost data
+  loses customers fastest).
+- [ ] **Liability.** The app gives clearances, rough-in heights and checks.
+  Terms of service ("verify in the field"), say "typical" rather than "code
+  required", ask the insurance agent about errors-and-omissions coverage.
+  Codes differ by town: see "Your own checks" above.
+- [ ] **Pricing.** Trade apps usually charge a monthly subscription (often
+  $10–40/month a user) with a free trial; a one-time price doesn't pay for
+  servers or upkeep. Common setup: one job free; more jobs, sync and PDF
+  sheets paid.
+- [ ] **Upkeep and support.** iOS changes every year and can break things;
+  paying customers expect answers. Android from the same code (Capacitor) is
+  possible later, but it's another store, more phones to test, more support.
+- [ ] **Keep the code handoff-ready.** The owner owns the code and decisions;
+  keep the notes (CLAUDE.md, this backlog), tests and plain structure so
+  another developer could pick it up.
+- [ ] **Name and business side.** Check the app name for trademarks and in the
+  App Store. Apple collects sales tax in most places; the income is business
+  income: talk to an accountant.
+- [ ] **Suggested order:** keep field testing on your own jobs → other
+  remodelers on TestFlight free → accounts and sync → free trial and
+  subscription → submit to the App Store.
 
 ## Open questions (from the plan)
 

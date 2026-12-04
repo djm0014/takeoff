@@ -61,7 +61,7 @@ export function renderExistingTab(c: WallCtx): void {
       const info = POINTS[kindOf(it)];
       return [
         field('From left corner', it.position, (v) => (it.position = v)),
-        info.place === 'floor' ? field('Out from the wall', it.depth, (v) => (it.depth = v)) : field('Height AFF', it.elevation ?? 0, (v) => (it.elevation = v)),
+        info.place !== 'wall' ? field('Out from the wall', it.depth, (v) => (it.depth = v)) : field('Height AFF', it.elevation ?? 0, (v) => (it.elevation = v)),
       ];
     }
     switch (it.type) {
