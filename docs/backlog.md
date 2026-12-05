@@ -287,13 +287,28 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   Width and place along the wall stay on the floor plan (shown locked with a Floor plan link). Shipped Dec 5: tap anything for its numbers, + add grid in Build, "On this wall now" list, changes in one line.
 - [x] Build hides the wall arrows: "build mode is for building one thing at a
   time."
-- [ ] Defaults marked and accepted: "filled in heights that are a guess should
+- [x] Outlets and switches drawn as the devices (Dec 5, after #73): "by
+  default the elevation in existing, demo framing and design should show
+  outlets and switches in their rendered form. not as points. it is important
+  to see at a glance where existing outlets and switches are. same for in demo
+  so one can know if that box is staying or moving or being eliminated. when
+  cycling through MEP you should see points for measurement." MEP off draws
+  cover plates (and a light box as a round canopy) on Existing, Design and
+  Framing; Demo always draws them (red when capped); MEP Electrical shows the
+  points.
+- [x] Defaults marked and accepted: "filled in heights that are a guess should
   be labeled 'default'... anything for that matter that is a default should
   have a check mark next to it to indicate that it needs to be accepted. just
   a visual reminder that the object was placed without an actual measurement.
   once the user checks it, they have said, 'yes that will do or I have
   measured it or I don't care but accept it for visual purposes'." Typing a
   number accepts it too.
+  Shipped Dec 5 for things put on a wall in Existing and Design (+ add grid):
+  "default" with an open orange ✓ by each guessed number, a ✓ badge on the
+  drawing, "N defaults to accept" in Existing's status line, "Accept all on
+  this wall". Old jobs count as accepted.
+- [ ] Defaults, next: the floor plan's new items (door, window, fixtures);
+  the vanity's own numbers in Design (counter height, mirror, light box…).
 - [ ] My defaults: the default heights and sizes come from a list the user
   builds (their own standards) instead of numbers built into the app; later
   synced with their account.

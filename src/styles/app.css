@@ -1079,6 +1079,10 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-dimt { fill: var(--ink); font-weight: 600; }
 .ex-svg .wi { fill: var(--surface); stroke: var(--ink); stroke-width: 0.6; }
 .ex-svg .wi-t { fill: var(--ink-2); }
+/* Outlets, switches and light boxes drawn as the devices (MEP off, Demo, Framing; Dec 5). */
+.ex-svg .ex-dev { fill: var(--surface); stroke: var(--ink); stroke-width: 0.45; }
+.ex-svg .ex-dev.ex-out { stroke: var(--bad); }
+.ex-svg .fr-dev { stroke-width: 0.4 !important; }
 .ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
 .ex-svg .ex-item { cursor: pointer; }
 .ex-rows { display: flex; flex-direction: column; }
@@ -1788,3 +1792,26 @@ main.plan-main.walking { padding-bottom: 24px; }
 .check-line .cl-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .check-line .cl-more { flex: none; color: var(--ink-2); font-size: 13px; }
 .check-line svg { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+
+/* ---------- Defaults to accept (owner, Dec 5): "default" with an open orange ✓ ---------- */
+.field.num-box > .nb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 28px; margin-bottom: 4px; font-size: 13px; color: var(--ink-2); overflow: visible; white-space: normal; }
+.nb-head .nb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.def-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto;
+  min-height: 26px; padding: 0 7px 0 2px; border: 1px solid var(--accent); border-radius: 13px;
+  background: var(--surface); color: var(--accent); font: 600 11.5px var(--font-text); letter-spacing: 0.02em;
+}
+.def-ring {
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px;
+  border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent); background: var(--surface);
+}
+.def-ring svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.def-ring.small { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; }
+.def-ring.small svg { width: 10px; height: 10px; }
+.def-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; color: var(--ink); }
+.def-bar > span:nth-child(2) { flex: 1 1 180px; }
+.lock-box .def-chip { margin: 6px 0 0 26px; width: fit-content; }
+.check-line .def-ring { width: 18px; height: 18px; }
+.def-badge circle { fill: var(--surface); stroke: var(--accent); stroke-width: 0.5; vector-effect: none; }
+.def-badge path { fill: none; stroke: var(--accent); stroke-width: 0.55; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.plan-svg .elev-svg .def-badge * { vector-effect: none; }

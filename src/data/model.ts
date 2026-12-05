@@ -157,6 +157,8 @@ export interface Item {
   label: string;
   /** Type-specific fields: toilet rough-in, drain side, drawer direction, faucet reach… */
   props: Record<string, unknown>;
+  /** Numbers still at their default (a guess) until accepted or typed; see src/data/defaults.ts. Missing = all accepted. */
+  defaults?: string[];
 }
 
 export interface JobDoc {

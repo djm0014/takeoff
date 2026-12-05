@@ -97,23 +97,56 @@ export function extent(it: Item): [number, number, number, number] {
 
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** The open orange ✓ on a thing whose numbers are still defaults (owner, Dec 5), at its top right; x, y in SVG units. */
+export function defaultBadge(x: number, y: number, r: number): string {
+  return `<g class="def-badge"><circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}"/><path d="M${r2(x - r * 0.45)} ${r2(y + r * 0.05)}l${r2(r * 0.3)} ${r2(r * 0.32)}l${r2(r * 0.55)} ${r2(-r * 0.62)}"/></g>`;
+}
+
+/** Badges for the wall items that still have defaults, in the elevation's coordinates. */
+export function defaultBadges(items: Item[], H: number, fs: number): string {
+  return items
+    .filter((it) => it.defaults?.length)
+    .map((it) => {
+      const [, x1, , t] = extent(it);
+      return defaultBadge(x1, H - t, fs * 0.42);
+    })
+    .join('');
+}
+
+/** Outlets, switches and light boxes: drawn as the device when MEP is off (owner, Dec 5). */
+export const isDevice = (it: Item): boolean => isPoint(it) && (kindOf(it) === 'outlet' || kindOf(it) === 'switch' || kindOf(it) === 'light');
+
+/** The device itself on the elevation: a cover plate with its outlet faces or toggle; a light box as a round canopy. */
+export function devicePlate(it: Item, H: number, cls: string): string {
+  const Y = (a: number) => r2(H - a);
+  const c = centerX(it);
+  const y = aff(it);
+  const k = kindOf(it);
+  if (k === 'light') return `<circle class="${cls}" cx="${r2(c)}" cy="${Y(y)}" r="2.75"/><circle class="${cls}" cx="${r2(c)}" cy="${Y(y)}" r="1.5"/>`;
+  const [x0, x1, b, t] = extent(it);
+  let s = `<rect class="${cls}" x="${r2(x0)}" y="${Y(t)}" width="${r2(x1 - x0)}" height="${r2(t - b)}" rx="0.4"/>`;
+  s += k === 'switch'
+    ? `<path class="${cls}" d="M${r2(c)} ${Y(y - 0.9)}V${Y(y + 0.9)}"/>`
+    : `<path class="${cls}" d="M${r2(c - 0.5)} ${Y(y + 1.3)}v0.9M${r2(c + 0.5)} ${Y(y + 1.3)}v0.9M${r2(c - 0.5)} ${Y(y - 0.4)}v0.9M${r2(c + 0.5)} ${Y(y - 0.4)}v0.9"/>`;
+  return s;
+}
+
 /** SVG for the wall items, in the elevation's coordinates (inches; y down from the ceiling at H). */
 export function drawWallItems(items: Item[], H: number, fs: number, activeId?: string | null, mep: ElevMep = 'all'): string {
   const Y = (a: number) => r2(H - a);
   let s = '';
   for (const it of items) {
-    // Outlets and switches are rough-in: shown with their trade, as the plan's MEP (Dec 5).
-    if (isPoint(it) && mep !== 'all' && mep !== pointInfo(it).trade) continue;
-    const cls = `wi${isPoint(it) ? ' mp' : ''}${it.status === 'existing' ? ' wi-ex' : ''}${it.id === activeId ? ' wi-on' : ''}`;
+    // MEP off (owner, Dec 5): outlets and switches drawn as the things themselves, "important to see at a glance".
+    // A trade on: its points, for measuring. Other rough-in stays hidden until its trade is on.
+    if (isPoint(it) && (mep === 'none' ? !isDevice(it) : mep !== 'all' && mep !== pointInfo(it).trade)) continue;
+    const plain = isPoint(it) && mep === 'none';
+    const cls = `wi${isPoint(it) && !plain ? ' mp' : ''}${it.status === 'existing' ? ' wi-ex' : ''}${it.id === activeId ? ' wi-on' : ''}`;
     const [x0, x1, b, t] = extent(it);
     const c = centerX(it);
     const y = aff(it);
     if (isPoint(it)) {
-      s += `<rect class="${cls}" x="${r2(x0)}" y="${Y(t)}" width="${r2(x1 - x0)}" height="${r2(t - b)}" rx="0.4"/>`;
-      s += kindOf(it) === 'switch'
-        ? `<path class="${cls}" d="M${r2(c)} ${Y(y - 0.9)}V${Y(y + 0.9)}"/>`
-        : `<path class="${cls}" d="M${r2(c - 0.5)} ${Y(y + 1.3)}v0.9M${r2(c + 0.5)} ${Y(y + 1.3)}v0.9M${r2(c - 0.5)} ${Y(y - 0.4)}v0.9M${r2(c + 0.5)} ${Y(y - 0.4)}v0.9"/>`;
-      s += `<text class="dl wi-t" font-size="${r2(fs * 0.5)}" text-anchor="middle" x="${r2(c)}" y="${r2(Y(t) - fs * 0.25)}">${POINTS[kindOf(it)].tag}${it.status === 'existing' ? ' ex.' : ''}</text>`;
+      s += devicePlate(it, H, cls);
+      if (!plain) s += `<text class="dl wi-t" font-size="${r2(fs * 0.5)}" text-anchor="middle" x="${r2(c)}" y="${r2(Y(t) - fs * 0.25)}">${POINTS[kindOf(it)].tag}${it.status === 'existing' ? ' ex.' : ''}</text>`;
       continue;
     }
     switch (accessoryKind(it)) {

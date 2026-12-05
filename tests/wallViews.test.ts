@@ -5,7 +5,7 @@ import { newPlanItem } from '../src/plan/items';
 import { keyPlanSvg } from '../src/plan/keyPlan';
 import { newPoint } from '../src/plan/points';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
-import { studCenters, wallFraming } from '../src/plan/wallFraming';
+import { drawWallFraming, studCenters, wallFraming } from '../src/plan/wallFraming';
 import { parseRoute, href } from '../src/router';
 import { newAccessory } from '../src/vanity/wallItems';
 
@@ -97,7 +97,8 @@ describe('wall views', () => {
     expect(elec.svg).toContain(`data-id="${out.id}"`);
     expect(elec.svg).not.toContain(`data-id="${drain.id}"`);
     const none = drawExisting(doc, wall, 96, { tap: true, mep: 'none' });
-    expect(none.svg).not.toContain(`data-id="${out.id}"`);
+    expect(none.svg).toContain(`data-id="${out.id}"`); // drawn as the outlet (Dec 5)
+    expect(none.svg).not.toContain(`data-id="${drain.id}"`);
     expect(none.svg).not.toContain('ex-dimt');
     expect(drawExisting(doc, wall, 96, { tap: true, dims: true }).svg).toContain('ex-dimt');
   });
@@ -107,5 +108,29 @@ describe('wall views', () => {
     const s = keyPlanSvg(doc, doc.rooms[0]!.id, wallId);
     expect(s.match(/data-wall=/g)).toHaveLength(4);
     expect(s).toContain('kp-on');
+  });
+});
+
+// Owner, Dec 5: "by default the elevation ... should show outlets and switches in their rendered form".
+describe('outlets and switches drawn as devices', () => {
+  it('MEP off draws plates; electrical shows points; Demo and Framing draw plates', () => {
+    const { doc, wallId } = job();
+    const wall = doc.walls.find((w) => w.id === wallId)!;
+    const out = newPoint('outlet', wallId, 'existing', 30, 42);
+    const sw = newPoint('switch', wallId, 'remove', 50, 48);
+    const drain = newPoint('sinkDrain', wallId, 'existing', 30, 18);
+    doc.items.push(out, sw, drain);
+    const off = drawExisting(doc, wall, 96, { tap: true, mep: 'none' });
+    expect(off.svg).toContain(`data-id="${out.id}"`);
+    expect(off.svg).toContain('ex-dev');
+    expect(off.svg).not.toContain(`data-id="${drain.id}"`);
+    const elec = drawExisting(doc, wall, 96, { tap: true, mep: 'electrical' });
+    expect(elec.svg).not.toContain('ex-dev');
+    expect(elec.svg).toContain('ex-pt');
+    const demo = drawExisting(doc, wall, 96, { demo: true, plates: true });
+    expect(demo.svg).toContain('ex-dev ex-out');
+    expect(demo.svg).toContain(`data-id="${drain.id}"`);
+    const fr = drawWallFraming(doc, wall, 96).svg;
+    expect(fr.match(/class="fr-dev"/g)?.length).toBe(2); // the outlet's plate and face; the capped switch isn't drawn
   });
 });

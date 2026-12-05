@@ -61,7 +61,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
   shared with the floor plan start locked), `draw.ts` options: Dims (off to start), Lines (dashed to the heights,
-  left side), MEP (the plan's `mepTool` in `buildRail.ts`, shared per job), `wallItems.ts` (things added on the
+  left side), MEP (the plan's `mepTool` in `buildRail.ts`, shared per job), `wallItems.ts` (`devicePlate`: outlets, switches, light boxes drawn as the device when MEP is off, on all four wall views, points when Electrical is on (owner, Dec 5); things added on the
   elevation: outlets and switches as the plan's points, accessories as item
   type 'accessory' (not drawn on the plan); centering between two lines).
   Build mode, + add grid and a plan-style sheet on the vanity tab.
@@ -111,6 +111,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
   `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, the wall name, "Wall N of M" and size in the top bar with a small key plan `plan/keyPlan.ts` that opens big to pick a wall, wall arrows at the screen edges, the vanity checks in one line under the drawing; Design = the vanity, or the tile on a wall with no vanity; the vanity's tool row has Tile), `existingTab` (As found, built like Design: tap for numbers, Build + add grid for what's there, door head and window sill/head; `drawExisting` opts tap/active/mep/dims), `wallViews` (Demo marks, Framing from `plan/wallFraming.ts`),
   `vanityTab`, `tileTab`, `shell`, `buildRail` (one Build for all three: view header, landscape tool column, + at its bottom, Undo tools).
+- `src/data/defaults.ts` — numbers still at a default (`Item.defaults`, owner Dec 5): "default" ✓ in sheets (`screens/defaultMark.ts`), badge on drawings; typing or ✓ accepts; missing = accepted.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
   Never edit them.

@@ -46,7 +46,7 @@ export function renderDemoTab(c: WallCtx): void {
     redraw();
   };
   function redraw() {
-    const d = drawExisting(doc, wall, room.ceilingHeight, { demo: true });
+    const d = drawExisting(doc, wall, room.ceilingHeight, { demo: true, plates: true });
     svg.setAttribute('viewBox', d.vb);
     svg.innerHTML = d.svg;
     svg.classList.toggle('marking', build);

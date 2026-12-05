@@ -7,7 +7,7 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { drawWallItems, extent, isAccessory } from '../vanity/wallItems';
+import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 
@@ -85,6 +85,10 @@ export interface ExistingOpts {
   mep?: 'all' | 'none' | Trade;
   /** Heights up the left and the string along the floor (Dims, off to start). */
   dims?: boolean;
+  /** Outlets, switches and light boxes drawn as the devices (MEP off does this too; Demo always). */
+  plates?: boolean;
+  /** An open orange ✓ on things with numbers still at their defaults (owner, Dec 5; screen only). */
+  defaults?: boolean;
 }
 
 export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: ExistingOpts = {}): Elevation {
@@ -122,7 +126,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const gone = demo && it.status === 'remove';
     s =
       s.slice(0, at) +
-      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${on}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
+      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${on}${opts.defaults && it.defaults?.length ? defaultBadge(b, Y(hi), fs * 0.42) : ''}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
   };
   if (demo) s += `<defs><pattern id="exHatch" width="${r2(fs * 0.7)}" height="${r2(fs * 0.7)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="ex-hatchln" d="M0 0V${r2(fs * 0.7)}"/></pattern></defs>`;
   if (demo && wall.demo) {
@@ -215,9 +219,17 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const info = pointInfo(p);
     // A ceiling point (exhaust fan) isn't on the wall's face. MEP (Dec 5, as Design): off shows none, a trade shows its own.
     if (info.place === 'ceiling') continue;
-    if (mep !== 'all' && mep !== info.trade) continue;
     const k = kindOf(p);
     const at = s.length;
+    // Owner, Dec 5: "by default the elevation ... should show outlets and switches in their rendered form ... it is
+    // important to see at a glance where existing outlets and switches are." MEP on electrical shows them as points.
+    if ((mep === 'none' || opts.plates) && mep !== 'electrical' && isDevice(p)) {
+      s += devicePlate(p, H, `ex-dev${p.status === 'remove' ? ' ex-out' : ''}`);
+      heights.push({ at: p.elevation ?? 0, x: p.position, label: info.name });
+      wrap(p, at);
+      continue;
+    }
+    if (mep !== 'all' && mep !== info.trade) continue;
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
     const r = fs * 0.5;
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';

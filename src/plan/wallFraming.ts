@@ -7,7 +7,7 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { ACCESSORIES, accessoryKind, isAccessory } from '../vanity/wallItems';
+import { ACCESSORIES, accessoryKind, devicePlate, isAccessory, isDevice } from '../vanity/wallItems';
 import { EXISTING, doorHead } from './elevation';
 import { isPoint, kindOf } from './points';
 
@@ -115,6 +115,8 @@ export function drawWallFraming(doc: JobDoc, wall: Wall, ceiling: number): { vb:
   const fr = wallFraming(doc, { ...wall, length: W }, H);
   let s = `<rect class="fr-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   for (const mb of fr.members) s += `<rect class="fr-${mb.kind}${mb.isNew ? ' fr-new' : ''}" x="${r2(mb.x)}" y="${r2(Y(mb.y + mb.h))}" width="${r2(mb.w)}" height="${r2(mb.h)}"/>`;
+  // The boxes that stay or go in, drawn as the devices (owner, Dec 5); new ones in orange.
+  for (const it of doc.items) if (it.wallId === wall.id && isDevice(it) && it.status !== 'remove') s += devicePlate(it, H, `fr-dev${it.status === 'new' ? ' fr-new' : ''}`);
   for (const mb of fr.members) {
     if (!mb.label) continue;
     s += `<text class="fr-lbl" x="${r2(mb.x + mb.w / 2)}" y="${r2(Y(mb.y + mb.h) - fs * 0.3)}" font-size="${r2(fs * 0.6)}" text-anchor="middle">${mb.label}</text>`;
