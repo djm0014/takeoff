@@ -253,6 +253,19 @@ Screens drawn on a design canvas (Wall Elevations Screens, Dec 5).
   screen's edges, no box; Design opens the vanity on a vanity wall (the tile
   on a wall without one); a Tile button in the vanity's tool row opens the
   tile builder, and Design at the bottom comes back.
+- [x] Bigger drawing on the wall screen (Dec 5, with a screenshot): "my main
+  challenge with the last request although unstated, was to increase the size
+  of the elevation by eliminating the Vanity/Tile header and the wall name and
+  size header. the issue is the wall elevation locator which is very helpful.
+  I don't want to lose that. the checks are also helpful at a glance on that
+  screen, though not easy to notice without some scrolling." And: "the key
+  plan should definitely increase in size in order to make a specific wall
+  selection when tapped." Done: the wall's name, number and size and a small
+  key plan in the top bar (the header above the drawing is gone); tapping the
+  key plan opens it big to pick a wall; the vanity's checks in one line under
+  the drawing (worst first, +N more), tap it for the Checks card.
+- [ ] One-line status under Existing, Demo and Framing too (e.g. "2 things
+  come out", "3 blocking spots").
 - [ ] Ask: does the Tile tab's own Presentation view go too?
 - [ ] Step 2: one Design drawing per wall, vanity and tile together.
 - [ ] Later: all walls unfolded side by side (landscape), tap one to open it.

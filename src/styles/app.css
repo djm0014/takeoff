@@ -701,8 +701,7 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 /* ---------- Tile and niche (colors and drawing styles from the old Niche Rough-In Planner) ---------- */
 
 /* The wall screen (Dec 5): Wall N of M and a key plan, arrows at the screen's edges; views along the bottom. */
-.wall-tabs { margin-bottom: 12px; display: grid; gap: 8px; }
-.wall-nav { display: flex; align-items: center; gap: 8px; }
+.wall-tabs { display: contents; }
 .wall-step {
   position: fixed; top: 50%; z-index: 15; width: 30px; height: 88px; margin-top: -44px;
   display: grid; place-items: center; color: var(--ink-3); -webkit-tap-highlight-color: transparent;
@@ -711,10 +710,20 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .wall-step.right { right: max(0px, env(safe-area-inset-right)); }
 .wall-step svg { width: 22px; height: 30px; stroke-width: 1.75; }
 .wall-step:active { color: var(--accent); }
-.wall-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.wall-title small { font: 500 13px var(--font-text); color: var(--ink-2); }
-.wall-title strong { font: 700 19px var(--font-text); }
-.key-btn { flex: none; width: 60px; height: 60px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.topbar .wall-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.wall-title { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+.wall-title strong { font: 700 18px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-title small { font: 500 12px var(--font-text); opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.key-btn { flex: none; width: 40px; height: 40px; padding: 2px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 8px; background: var(--surface); }
+.key-btn .kp-hit { pointer-events: none; }
+.key-btn .kp-n { display: none; }
+/* The key plan big, to pick a wall (owner, Dec 5: "tapping a small icon to get to a specific wall will just cause frustration"). */
+.key-pop { position: fixed; inset: 0; z-index: 45; background: rgb(0 0 0 / 35%); display: grid; place-items: start center; padding: 70px 16px 16px; }
+.key-pop[hidden] { display: none; }
+.key-card { width: min(100%, 380px); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 30%); }
+.key-big { width: 100%; aspect-ratio: 1; }
+.key-big .key-plan .kp-n { font-size: 8px; }
+.key-big .key-plan .kp-hit { stroke-width: 14; }
 .key-plan { width: 100%; height: 100%; display: block; }
 .key-plan .kp-room { fill: none; stroke: var(--ink-3); stroke-width: 3; stroke-linejoin: round; }
 .key-plan .kp-hit { stroke: transparent; stroke-width: 18; cursor: pointer; }
@@ -1742,10 +1751,13 @@ main.plan-main.walking { padding-bottom: 24px; }
   .build-mode .edit-sheet:not(.adding) .sheet-head::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
 }
 
-/* Landscape: the wall header as one short row so the drawing keeps the height. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .wall-tabs { margin-bottom: 6px; }
-  .wall-title { flex-direction: row; align-items: baseline; justify-content: center; gap: 10px; }
-  .wall-title strong { font-size: 17px; }
-  .key-btn { width: 44px; height: 44px; }
+/* The vanity's checks in one line under the drawing (Dec 5). */
+.check-line {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; margin: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+  font: 500 15px var(--font-text); text-align: left; cursor: pointer;
 }
+.check-line .dot { flex: none; }
+.check-line .cl-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check-line .cl-more { flex: none; color: var(--ink-2); font-size: 13px; }
+.check-line svg { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
