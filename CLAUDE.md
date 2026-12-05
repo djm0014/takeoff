@@ -4,7 +4,9 @@ A phone-first field app for bathroom remodel layout, replacing four separate
 tools (Claude artifacts) with one app on a shared job record. The owner is a
 remodeling carpenter who tests every change on an iPhone in the field.
 
-Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
+Read first: `docs/design-rules.md` (look and behavior rules; **read before any screen change**),
+`docs/decisions.md` (what the owner decided and why, newest first; add entries the same day),
+`docs/combined-app-plan.md` (goals, scope, milestones),
 `docs/backlog.md` (what's left, field-test notes), `README.md` (status).
 
 ## Working with the owner
@@ -109,7 +111,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
-  `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, the wall name, "Wall N of M" and size in the top bar with a small key plan `plan/keyPlan.ts` that opens big to pick a wall, wall arrows at the screen edges, the vanity checks in one line under the drawing; Design = the vanity, or the tile on a wall with no vanity; the vanity's tool row has Tile), `existingTab` (As found, built like Design: tap for numbers, Build + add grid for what's there, door head and window sill/head; `drawExisting` opts tap/active/mep/dims), `wallViews` (Demo marks, Framing from `plan/wallFraming.ts`),
+  `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, the wall name, "Wall N of M" and size in the top bar with a small key plan `plan/keyPlan.ts` that opens big to pick a wall, wall arrows at the screen edges, the vanity checks in one line under the drawing; Design = the vanity, or the tile on a wall with no vanity; the vanity's tool row has Tile), `existingTab` (one frame for Existing, Demo and Framing (design rule 1): Existing = tap for numbers, Build + add grid for what's there, door head and window sill/head; Demo = Build taps mark what comes out, tap the wall for gut/comes out; Framing from `plan/wallFraming.ts`, its unused tools greyed; all on `elevFrame`/`wallFace` in `plan/elevation.ts`, the vanity's compact drawing too; `scripts/check-wall-views.cjs` checks the four line up),
   `vanityTab`, `tileTab`, `shell`, `buildRail` (one Build for all three: view header, landscape tool column, + at its bottom, Undo tools).
 - `src/data/defaults.ts` — numbers still at a default (`Item.defaults`, owner Dec 5): "default" ✓ in sheets (`screens/defaultMark.ts`), badge on drawings; typing or ✓ accepts; missing = accepted.
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.

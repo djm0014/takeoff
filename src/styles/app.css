@@ -504,6 +504,8 @@ table.schedule th { border-top: 0; font-size: 13px; text-transform: uppercase; l
   box-shadow: 0 6px 12px -10px rgb(0 0 0 / 0.35);
 }
 .pinned > * + * { margin-top: 8px; }
+/* A hidden strip above the card takes no gap: the drawing sits in the same spot in every view (design rule 1). */
+.pinned > [hidden] + * { margin-top: 0; }
 .pin-bar { display: flex; align-items: center; gap: 6px; }
 .pin-bar .tabs { flex: 1; min-width: 0; }
 .pin-bar .tabs button { flex: 1; min-height: 40px; padding: 0 6px; }
@@ -652,9 +654,9 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .checks .dot.ans { background: var(--accent); }
 .checks li.answer { font-weight: 600; }
 
-.elev-svg { --face: #f1f3f2; --glass: #dbe7ea; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .elev-svg { --face: #222a28; --glass: #2c3b3f; } }
-:root[data-theme='dark'] .elev-svg { --face: #222a28; --glass: #2c3b3f; }
+.elev-svg, .ex-svg { --face: #f1f3f2; --glass: #dbe7ea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .elev-svg, :root:not([data-theme='light']) .ex-svg { --face: #222a28; --glass: #2c3b3f; } }
+:root[data-theme='dark'] .elev-svg, :root[data-theme='dark'] .ex-svg { --face: #222a28; --glass: #2c3b3f; }
 .plan-svg .elev-svg * { vector-effect: non-scaling-stroke; }
 .elev-svg .face { fill: var(--face); stroke: none; }
 .elev-svg .side { fill: var(--wallc); }
@@ -1071,7 +1073,22 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-cll { fill: var(--accent); font-weight: 600; }
 .ex-svg .ex-ln { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
 /* Existing in the plan-style card (Dec 5): strokes in inches, as the static drawing. */
-.plan-svg .ex-svg * { vector-effect: none; }
+/* On screen the four wall views share Design's line weights (design rule 5, Dec 5): screen pixels, not inches. */
+.plan-svg .ex-svg * { vector-effect: non-scaling-stroke; }
+.ex-svg .face { fill: var(--face); stroke: none; }
+.ex-svg .side { fill: var(--wallc); stroke: none; }
+.ex-svg .edge { fill: none; stroke: var(--ink); stroke-width: 0.6; }
+.plan-svg .ex-svg .ex-fx, .plan-svg .ex-svg .ex-mir, .plan-svg .ex-svg .ex-open, .plan-svg .ex-svg .wi, .plan-svg .ex-svg .ex-dev { stroke-width: 1.2; }
+.plan-svg .ex-svg .ex-ln { stroke-width: 0.7; }
+.plan-svg .ex-svg .ex-cl { stroke-width: 0.8; }
+.plan-svg .ex-svg .ex-pt { stroke-width: 1.3; }
+.plan-svg .ex-svg .ex-sel { stroke-width: 2.4; }
+.plan-svg .ex-svg .ex-dim, .plan-svg .ex-svg .ex-lead { stroke-width: 0.6; }
+.plan-svg .ex-svg .ex-hatch { stroke-width: 1; }
+.plan-svg .ex-svg .ex-hatchln { stroke-width: 0.6; }
+.plan-svg .ex-svg [class^='fr-']:not(.fr-lbl) { stroke-width: 0.8; }
+.plan-svg .ex-svg .fr-new { stroke-width: 1.2 !important; }
+.plan-svg .ex-svg .def-badge * { vector-effect: none; }
 .plan-svg .ex-svg { max-height: none; }
 .ex-svg .ex-sel { fill: var(--accent-soft); fill-opacity: 0.35; stroke: var(--accent); stroke-width: 0.9; }
 .ex-svg .ex-dim { stroke: var(--ink-2); stroke-width: 0.35; }
@@ -1082,7 +1099,7 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 /* Outlets, switches and light boxes drawn as the devices (MEP off, Demo, Framing; Dec 5). */
 .ex-svg .ex-dev { fill: var(--surface); stroke: var(--ink); stroke-width: 0.45; }
 .ex-svg .ex-dev.ex-out { stroke: var(--bad); }
-.ex-svg .fr-dev { stroke-width: 0.4 !important; }
+.plan-svg .ex-svg .fr-dev { stroke-width: 1 !important; }
 .ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
 .ex-svg .ex-item { cursor: pointer; }
 .ex-rows { display: flex; flex-direction: column; }
@@ -1713,6 +1730,8 @@ main.plan-main.walking { padding-bottom: 24px; }
 .undo-btn { display: inline-grid; place-items: center; }
 .undo-btn svg { width: 20px; height: 20px; }
 .undo-btn:disabled { opacity: 0.4; }
+/* A tool a view doesn't use: greyed out, not dropped, so nothing shifts (design rule 2). */
+.plan-tools .tool-btn:disabled { opacity: 0.35; }
 .undo-btn[hidden] { display: none; }
 @media (orientation: landscape) and (min-width: 600px) {
   .build-mode .plan-tools, .build-mode .plan-card .add-fab { display: none !important; }

@@ -307,6 +307,17 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   "default" with an open orange ✓ by each guessed number, a ✓ badge on the
   drawing, "N defaults to accept" in Existing's status line, "Accept all on
   this wall". Old jobs count as accepted.
+- [x] The four wall views the same (Dec 5, after the design rules): Demo and
+  Framing get Existing's frame and tool row (MEP · Dims · Build · Size;
+  Framing greys out the ones it doesn't use); the wall sits in the same spot
+  at the same size in all four; the wall is drawn the same way (face and side
+  walls); Demo hides plumbing points until MEP is on; Existing draws the light
+  fixture, Demo and Framing the box; Tile moved after Build on Design.
+  Demo in Build: tap a fixture or box to mark it, tap the wall itself for gut
+  or comes out. `scripts/check-wall-views.cjs` checks the four line up.
+- [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
+- [ ] The Tile view (Design on a wall with no vanity) still uses the old tool's
+  drawing and frame, so it doesn't line up with the other three.
 - [ ] Defaults, next: the floor plan's new items (door, window, fixtures);
   the vanity's own numbers in Design (counter height, mirror, light box…).
 - [ ] My defaults: the default heights and sizes come from a list the user
@@ -1152,6 +1163,15 @@ nice."
   update. The app updates itself in the background; the open copy keeps
   running until it's closed and reopened (Nov 27, 2026).
 - [ ] Custom domain for the site.
+
+### Subscription tiers (idea, Dec 5, 2026)
+
+Owner: "perhaps we have a basic plan that covers floor plans and elevations.
+another tier adds the tile builder for walls, niches and floors. another tier
+adds takeoff. top tier has all features." Planned, not now: needs accounts
+(Milestone 8). See `decisions.md`, Dec 5.
+
+- [ ] Tiers: basic (plan + elevations), + tile, + takeoff, all.
 
 ### App Store version: things to plan for (Dec 4, 2026)
 

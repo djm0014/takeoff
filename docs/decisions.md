@@ -1,0 +1,230 @@
+# Decisions
+
+What the owner chose on purpose, newest first: the decision, the owner's words
+where we have them, and where it's written up. Read this when you want the
+"why" behind something. Add an entry the same day a decision is made. A
+decision about how the app looks or behaves also goes in `design-rules.md`.
+
+To change a decision, add a new entry that says so. Don't edit the old one.
+
+---
+
+## Dec 5, 2026
+
+- **Design rules are written down and read before every screen change.**
+  The owner approved the first set. "I think we need to start keeping app
+  design rules written down." (`design-rules.md`)
+- **Decisions get a dated log** (this file), filled in after the design
+  rules were settled.
+- **Subscription tiers: planned, not now.** If the app is sold, it could be
+  tiered: basic (floor plans and elevations), then the tile builder (walls,
+  niches, floors), then takeoff, then everything. Held until accounts exist
+  (Milestone 8). Use the tiers now only as a test: a feature no tier would
+  sell is probably extra. Keep each part's code separate so tiers stay cheap
+  to add. (backlog, App) Approved as design rule 10.
+- **Keep it lean.** Make what exists behave the same before adding more
+  features. A new feature has to replace something done today on paper, in
+  your head or in another tool. Everything else goes on the "someday" list.
+- **Light fixtures**: Existing and Design draw the fixture, Demo and Framing
+  just the box. "seeing the whole fixture can be distracting unless it is
+  part of the design or existing view." (design rules 5)
+- **Defaults need a ✓ to accept.** Guessed numbers show "default"; typing
+  a number or tapping its ✓ accepts it. Old jobs count as accepted. "anything
+  for that matter that is a default should have a check mark next to it to
+  indicate that it needs to be accepted." (backlog 299)
+- **Outlets and switches are drawn as the devices** when MEP is off; MEP on
+  shows the points. "by default the elevation ... should show outlets and
+  switches in their rendered form. not as points." (backlog 290)
+- **Build hides the wall arrows.** "build mode is for building one thing at a
+  time." (backlog 288)
+- **All four elevation views look and work like Design.** Existing gets
+  Build. Door and window heights are set on the elevation; width and place
+  along the wall stay on the floor plan. "all the views existing, demo,
+  framing and design should look and feel the same just like in plan mode."
+  (backlog 275)
+- **Bigger elevation.** The header above the drawing is gone. The key plan
+  moved to the top bar and opens big. The checks show in one line. "the key
+  plan should definitely increase in size in order to make a specific wall
+  selection when tapped." (backlog 256)
+- **No Vanity / Tile sub-header.** Design opens the vanity; Tile is a button
+  in its tool row. "the sub header for Vanity and Tile is more confusing than
+  it is helpful." (backlog 246)
+- **Wall elevations are linked like the plans**: Existing, Demo, Framing,
+  Design in the bottom bar. (backlog 225)
+- **No Presentation view on the vanity wall.** "presentation can go away
+  completely. it is a vestige of an earlier idea." (backlog 229)
+- **Vanity elevation**: Dims off to start, heights on the left side, no
+  toilet tank-top height. "we can lose that one." (backlog 856)
+
+## Dec 4, 2026
+
+- **Demo only marks what comes out.** There's no + in Demo or Framing. "it is
+  only to mark items for removal." (backlog 788)
+- **One Build for the plan, the vanity and Tile**, the same in landscape:
+  the view name as a header, a full-height button column, + at the bottom.
+  "it should be identical in its function and appearance." (backlog 795, 806)
+- **MEP replaces Points.** Off by default; each tap moves to the next trade
+  (Mechanical, Electrical, Plumbing). With a trade on, everything else is
+  drawn light, and only that trade's points can be tapped and dimensioned.
+  "I think the default should be off." (backlog 822–855)
+- **Later:** dashed lines from lights and fans back to their switch. (backlog
+  882)
+
+## Dec 3, 2026
+
+- **Build is building; the rest is viewing.** "let's think of it that way
+  moving forward." (backlog 722)
+- **Closing the room is never guessed.** There's no "fill in the last two
+  walls". To fix a room that won't close, change one wall or take walls off
+  and redraw them. Walls aren't dragged. "I think the user would be better
+  off deleting the walls one at a time ... and redrawing." (backlog 710, 734)
+- **No turn-left or turn-right words when building walls.** (backlog 743)
+- **Build hides the wall list and item cards.** (backlog 730)
+- **Fewer steps on the job home**: the floor plan is one step, and
+  Elevations (vanity, tile) is one step. (backlog 773)
+- **Plans favor landscape, elevations favor portrait.** (backlog 782)
+
+## Dec 2, 2026
+
+- **A new job starts by drawing the room full screen.** The drawing keeps the
+  direction it was drawn, and its walls are plain lines. "What's in the room
+  now?" prompts come after. Studs are assumed to be 2×4: "one can't really
+  know until demo anyway. just assume." (backlog 659–702)
+- **The vanity doesn't ask who the bathroom is for.** That's set once on
+  the job. The old tools' links are off the Jobs screen. (backlog 659)
+- **Drawings**: an 8½×11 print option plus a phone view, printing through a
+  PDF and the share sheet, a filler title block for now, and separate
+  plumbing (P-3) and electrical (P-4) plans. P-1 shows walls, fixtures and
+  dimensions only. Item labels come off the sheets; the sheet name says demo
+  or new. (backlog 922–991)
+- **Notes on drawings work like the punch list**: resolve, then archive.
+  (backlog 946)
+- **Zoom redraws the drawing** instead of stretching it like a picture.
+  (backlog 941)
+- **Finish the drawings before other work.** (backlog 959)
+
+## Dec 1, 2026
+
+- **The vanity wall gets Build**, and its builder looks and works like the
+  plan's. (backlog 155, 173)
+- **Things placed on the plan start locked on the elevation**, with Unlock
+  to change them. (backlog 166)
+- **The vanity light** can be set by the gap above the mirror or by its
+  height AFF. (backlog 161)
+- **Wall accessories don't draw on the floor plan**: "it will be cluttered".
+  (backlog 179)
+- **Centering between two things is a snap, not a rule.** "it is a visual
+  thing". (backlog 185)
+- **"Tile and niche" is now "Tile".** (backlog 192)
+- **Later:** blocking for towel bars, rings, toilet paper holders and robe
+  hooks. (backlog 193)
+- **Done punch items get sent, then archived** into a master list.
+  (backlog 1046)
+
+## Nov 30, 2026
+
+- **Who it's for**: the working owner of a small remodeling outfit first,
+  their lead carpenters second. A carpenter should be able to solve a wall or
+  print a page alone. It isn't aimed at large general contractors, single-trade
+  subs or homeowners. (plan 22–44)
+- **The test for a feature**: does it save time, paper or texts on the job
+  that day? If it only feeds a report, it doesn't belong. What Contractor
+  Foreman already does stays there. (plan 54)
+- **Pages for other people** (crew, tile setter, client) are a later project.
+  They go out as PDFs by text until accounts exist. (backlog 1068)
+- **Parts to order**: a list per job plus a running list, searching Home
+  Depot, Lowe's and Amazon. The end-of-day reminder is a calendar alert for
+  now. Lists are sent as a text with a dash per item. (backlog 999–1058)
+- **A shortcuts button** sits beside dark mode. (backlog 1031)
+- **Voice entry** would be hold to talk; Bluetooth laser measures come later.
+  (backlog 1111)
+- **Names on screen**: "Job Planning Progress", "Existing" ("Existing
+  Conditions" on that page only), "Tile Layout and Planning", "Vanity Wall
+  Layout", "Drawings". Plan views sit in a bottom bar, with + on the drawing.
+  (backlog 568)
+- **Build shows which view it's in**, and you leave Build to switch views.
+  It guards against accidental edits. (backlog 582)
+
+## Nov 29, 2026
+
+- **Existing, then demo, then design.** New fixtures tie into the points
+  that stay. A point within 1″ of where it was counts as "no change" ("it may
+  change later after some testing"). (plan 195–226)
+- **Demo is mostly a gut to the studs, and the room rarely grows.** A wall
+  coming out is drawn dashed and doesn't reshape the room. (backlog 537, 619)
+- **Design hides what comes out.** (backlog 630)
+- **Plumbing points go in after the fixtures**, all at once. (backlog 549)
+- **Mirror and medicine cabinet** can be placed in Existing. (backlog 554)
+- **Cards fold to one line**: tap the icon. The Finish buttons stay.
+  (backlog 557)
+- **The drain's centerline stops at the drain.** (backlog 635)
+- **No import from the old tools.** They're kept for comparison only. "I
+  don't have any crucial jobs to port over". (legacy-tools)
+- **On linked shower walls, the back wall leads.** The end walls change it
+  only by a manual override. (backlog 455)
+- **Shower plumbing**: the valve and head line up, a handheld is offset 6″,
+  and the app asks which wall they go on. (backlog 461)
+- **Takeoff**:
+  - Boards: Durock 60×36, DensShield 32×60, Other 48×96.
+  - Waterproofing: Kerdi pan, curb and band, plus 2 coats of Ardex 8+9, to
+    72″ AFF by default, with a warning when set lower.
+  - Drywall on every wall that isn't around the tub or shower; ceiling
+    drywall is off by default.
+  - Prices shown.
+  - Framing left off "until I can figure out something reliable".
+  - Doors and windows aren't deducted.
+  - Hand overrides come later (7d).
+  
+  (takeoffs.md)
+
+## Nov 28, 2026
+
+- **Tile looks**: Classic and Balanced on every wall; Simple only for a
+  niche between studs, as a framing choice, not a style. You pick the style
+  first and the niche fits it ("the rule makes the style after all").
+  Classic is running bond only. Balanced is stacked or a 1/3 or 1/4 offset.
+  Organic's smallest step is 2″. (backlog 353–402)
+- **Niche sizes are targets, not limits**, and the sill and head land on
+  grout lines. (backlog 358)
+- **"Already framed" means between existing studs.** (backlog 364)
+- **Prefab niche** with a 1/16″ gap on each side. (backlog 373)
+- **After a quick fix**, the niche size and first course stay locked until
+  you revert. (backlog 415)
+
+## Nov 27, 2026
+
+- **Slivers**: a quick fix moves the layout line off center by about a
+  quarter tile for half bond. (backlog 333)
+- **Future**: 3D/AR with three.js and AR Quick Look, not photo-real. An App
+  Store version later by wrapping this code with Capacitor, not a rewrite.
+  (backlog 485)
+
+## Nov 25, 2026
+
+- **The app has its own number pad**; the phone keyboard stays down.
+  (backlog 77)
+- **A tap selects an item**; it doesn't open the number pad. (backlog 99)
+
+## Nov 22, 2026 (the plan)
+
+- **Not a drafting program**: no freeform drawing, and things drag only
+  along a wall. (plan 18)
+- **Not in the first version**: accounts, sync, takeoffs, marketing pages.
+  (plan 16)
+- **Storage**: on the phone first (IndexedDB), Supabase later. Airtable isn't
+  used as storage. (plan 146)
+- **Hosted on GitHub Pages** at the owner's domain. (plan 14)
+
+## Standing rules (from the start)
+
+- **A measurement lives in one place.**
+- **Match the old tools first**: port as is, then improve. Differences from
+  the old tools are bugs unless they're on purpose and written down.
+- **Positions along a wall are from its left corner**, as you face it from
+  inside the room.
+- **No section view at the sink** on the vanity wall (by request).
+- **The toilet comes from the floor plan**: there's no "measured from the
+  right wall" option.
+- **The Tile tab's wall width is stud to stud**, read only, from the floor
+  plan.
+- **Colors and fonts match the old tools.**

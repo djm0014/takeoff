@@ -18,7 +18,6 @@ import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
 import { renderVanityTab } from './vanityTab';
-import { renderDemoTab, renderFramingTab } from './wallViews';
 
 /** What a tab gets to work with. */
 export interface WallCtx {
@@ -147,8 +146,6 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
 
   const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which) };
   if (which === 'tile') renderTileTab(ctx);
-  else if (which === 'existing') renderExistingTab(ctx);
-  else if (which === 'demo') renderDemoTab(ctx);
-  else if (which === 'framing') renderFramingTab(ctx);
+  else if (which === 'existing' || which === 'demo' || which === 'framing') renderExistingTab(ctx, which);
   else renderVanityTab(ctx);
 }

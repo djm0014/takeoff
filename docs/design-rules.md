@@ -1,0 +1,165 @@
+# Design rules
+
+The app's look and behavior rules, in one place. **Read this before changing
+any screen.** When the owner gives a new rule, add it here the same day, dated,
+in their words where possible. If a change breaks a rule, either fix the change
+or ask the owner and update the rule. Don't let them quietly drift apart.
+
+Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* were Claude's proposals that the owner approved.
+
+---
+
+## 1. One frame, four views
+
+> "all the views existing, demo, framing and design should look and feel the
+> same just like in plan mode." (Dec 5)
+
+- Every drawing mode has the same four views, in this order, in the bar at the
+  bottom: **Existing · Demo · Framing · Design**. Today that's the floor plan
+  and each wall's elevation.
+- All four views of a drawing use **one shared frame**: the same card, the same
+  tool row, the same drawing size. A view changes *what is drawn*, never *where
+  the room or wall sits or how big it is*.
+- **Same scale across the four views.** The room (plan) or the wall (elevation)
+  lands in the same spot at the same size in every view. The scale comes from
+  the room or wall itself, never from what's on it (labels, dims, points).
+  Room for labels and dims is set aside the same way in every view.
+- Switching views keeps the zoom and pan where they were.
+- The drawing is pinned at the top. The page scrolls under it.
+
+## 2. The tool row
+
+- Same buttons, same order, every view: **MEP · Dims · Build · Size**
+  (+ Undo while building). A view that doesn't use a tool shows it greyed
+  out rather than dropping it, so nothing shifts. *(Approved Dec 5)*
+- A view may add **one** link at the end of the row for a tool of its own
+  (Design's **Tile**). It sits after Build, before Size.
+- Landscape: the same tools in a column at the side, + at the bottom of it.
+
+## 3. Viewing and Build
+
+> "Build is building; the rest is viewing." (Dec 3)
+> "build mode is for building one thing at a time." (Dec 5)
+
+- Every view opens in **viewing**: pan (one finger, once zoomed), pinch,
+  double tap to zoom; tap anything to see its numbers, read only.
+- **Build** is needed to change anything: drags, +, snaps, Demo marks,
+  typing numbers.
+- Build hides the job bar, the view bar and the wall arrows. It ends when you
+  tap Exit, never on its own.
+- The edit sheet looks the same everywhere: icon, name, Done; a
+  "Viewing. Tap Build to change it." note when read only.
+
+## 4. What shows when a view opens
+
+> "by default the elevation in existing, demo framing and design should show
+> outlets and switches in their rendered form. not as points." (Dec 5)
+
+- **MEP off, Dims off** when a view opens (MEP is remembered per job, the same
+  for the plan and the walls).
+- MEP off: fixtures, doors, windows, mirrors and accessories, drawn as the real
+  thing. **Outlets and switches are drawn as cover plates**, light boxes too.
+  Plumbing, mechanical and other rough-in points are hidden.
+- MEP on a trade: that trade's **points**, with their heights, for measuring.
+  Everything else fades back. One trade at a time.
+- Dims on: heights up the left side, the string of distances along the floor,
+  the overall length.
+- What each view adds:
+  - **Existing**: what's there now.
+  - **Demo**: what's there now, with what comes out in red dashed and hatched,
+    and points to be capped in red. Same MEP rule as the others: with MEP
+    off, plumbing points are hidden. Turn MEP on to cap points. *(Approved Dec 5)*
+  - **Framing**: studs, plates, headers, blocking. New framing in orange.
+    Boxes that stay or go in are shown, capped ones aren't.
+  - **Design**: the finished room. New things in orange.
+
+## 5. Drawing style
+
+- **Walls look the same in all four views of a drawing.** Plan: walls are
+  grey bands. Elevation: the wall face and its side walls are drawn the same
+  way in every view.
+- **The same thing is drawn the same way in every view** (a toilet is the
+  same toilet on Existing, Demo and Design). Only its color and line change
+  with its status.
+- **Light fixtures** (owner, Dec 5): "Just showing the box in these views is
+  understandable. seeing the whole fixture can be distracting unless it is
+  part of the design or existing view." Existing and Design draw the fixture;
+  Demo and Framing draw just the box.
+- Colors and lines by status:
+  - existing / stays: ink (black) lines
+  - new: orange (`--accent`) lines, light orange fill (`--newfill`)
+  - coming out / capped: red (`--bad`) dashed, hatched in Demo
+  - selected: orange outline
+  - a default still to accept: an open orange circle with a ✓
+- Centerlines: orange dash-dot, labeled above (℄ toilet 44″).
+- Presentation (paper) is black on white.
+- Colors and fonts match the old tools (`src/styles/app.css`, Barlow, light
+  and dark).
+
+## 6. Under the drawing
+
+- **One status line** first: the most important thing for this view (worst
+  check, "N defaults to accept", changes), "+N more", and a chevron. Tap it
+  to bring its card up.
+- Then the cards. Same card style everywhere.
+- No headings or hints above the drawing ("Demo", "Build to mark…"). Help
+  text goes under the drawing, short. *(Approved Dec 5)*
+
+## 7. Numbers and defaults
+
+> "filled in heights that are a guess should be labeled 'default' ... once the
+> user checks it, they have said, 'yes that will do or I have measured it or I
+> don't care but accept it for visual purposes'." (Dec 5)
+
+- Measurements always with ″; heights as AFF; positions from the wall's left
+  corner as faced from inside.
+- Number entry with the app's keypad (Next, nudges); the phone keyboard stays
+  down.
+- A number that is a guess shows **default** with an open orange ✓. The ✓ or
+  typing the number accepts it. Things with defaults left get the ✓ on the
+  drawing; the status line counts them.
+- **A measurement lives in one place.** If a number belongs to another screen
+  (width and place along a wall → floor plan), show it locked with a link
+  there; don't copy it.
+
+## 8. Words
+
+- Plain trade language, no jargon. "Existing" (not "as found"), "Existing
+  Conditions" only on the job home; "Tile Layout and Planning", "Vanity Wall
+  Layout", "Drawings"; the wall screen's tab is "Tile".
+
+## 9. Phone behavior (iPhone Safari)
+
+- Focus a field only inside the tap's own handler.
+- Never redraw the drawing under a finger on touch-down; act on the tap.
+- Swallow stray clicks after a tap.
+- Tap targets at least 44px. *(Approved Dec 5)*
+
+## 10. Structure
+
+- Each part (floor plan, elevations, tile, takeoff, survey,
+  parts and punch) keeps its code in its own folder, sharing only the job
+  record, so it could be switched on or off later, for example for
+  subscription tiers (decisions, Dec 5). *(Approved Dec 5)*
+
+---
+
+## How these are checked
+
+- Before a screen change: read this file; say in the PR which rules it touches.
+- A browser check cycles the four views of a wall and fails if the wall
+  outline moves or changes size (`scripts/check-wall-views.cjs`, prints each
+  view's tool row and saves screenshots). The floor plan's views: planned.
+- PRs that change a screen attach side-by-side screenshots of the four views.
+
+## Known gaps (Dec 5, 2026)
+
+Fixed Dec 5 (elevation consistency PR): Demo and Framing on the shared frame
+and tool row, same wall spot and size in all four views, the wall drawn the
+same way, Demo's MEP rule, light fixtures. Still open:
+
+- The Tile view (Design on a wall with no vanity) uses the old tool's drawing
+  and frame, so the wall doesn't line up with the other three (rules 1, 5).
+- Framing has no MEP points yet; its MEP, Dims and Build are greyed out (rule 2).
+- The browser check covers the wall views only; the floor plan's four views
+  aren't checked yet.
