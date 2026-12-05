@@ -779,6 +779,13 @@ First five minutes (built Dec 2):
   heights and dimensions their centerlines along the floor, draws the rest
   light, and only its points open when tapped. Tank top is gone. The
   presentation and the E- sheets still show everything.
+- [x] Vanity wall: a bigger drawing with Dims on in portrait (Dec 5). Owner:
+  "in portrait the dimensions shrink the drawing too much which defeats the
+  benefit in portrait mode ... how can we get the plan to be bigger?" Built:
+  only the numbers up the left; each name sits small on its dashed line inside
+  the wall (none with Lines off). Pinch, drag and double tap zoom work in Build
+  too on the vanity wall (nothing there drags). Sheets keep the names in the
+  column.
 - [ ] Ceiling lights and fans: dashed arcs back to their switch (owner, Dec 4:
   "will eventually have dashed arc lines back to their corresponding switch but
   that will be later if we decide to link them with objects"). Needs a link
