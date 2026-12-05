@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createJob, type JobDoc } from '../src/data/model';
-import { drawExisting } from '../src/plan/elevation';
+import { EXISTING, doorHead, drawExisting, windowHead, windowSill } from '../src/plan/elevation';
 import { newPlanItem } from '../src/plan/items';
 import { keyPlanSvg } from '../src/plan/keyPlan';
 import { newPoint } from '../src/plan/points';
@@ -60,6 +60,46 @@ describe('wall views', () => {
     expect(d.svg).toContain('ex-item gone');
     expect(d.svg).toContain('Gut to the studs');
     expect(drawExisting(doc, wall, 96).svg).not.toContain('data-id');
+  });
+
+  it('existing: door head and window sill/head set on the elevation, framing follows', () => {
+    const { doc, wallId } = job();
+    const wall = doc.walls.find((w) => w.id === wallId)!;
+    const door = newPlanItem('door', wallId, 'existing');
+    door.position = 40;
+    const win = newPlanItem('window', wallId, 'existing');
+    win.position = 4;
+    doc.items.push(door, win);
+    expect(doorHead(door)).toBe(EXISTING.doorHead);
+    door.height = 84;
+    expect(doorHead(door)).toBe(84);
+    win.elevation = 40;
+    win.height = 30;
+    expect(windowSill(win)).toBe(40);
+    expect(windowHead(win)).toBe(70);
+    const f = wallFraming(doc, wall, 96);
+    const header = f.members.find((m) => m.kind === 'header' && m.x < 60 && m.x + m.w > 40);
+    expect(header?.y).toBeGreaterThanOrEqual(86);
+  });
+
+  it('existing: tap targets, the chosen one outlined, trades shown one at a time, dims', () => {
+    const { doc, wallId } = job();
+    const wall = doc.walls.find((w) => w.id === wallId)!;
+    const out = newPoint('outlet', wallId, 'existing', 30, 42);
+    const drain = newPoint('sinkDrain', wallId, 'existing', 30, 18);
+    const bar = newAccessory('towelBar', wallId, 96, 'existing');
+    doc.items.push(out, drain, bar);
+    const all = drawExisting(doc, wall, 96, { tap: true, active: out.id });
+    expect(all.svg).toContain(`data-id="${out.id}"`);
+    expect(all.svg).toContain(`data-id="${bar.id}"`);
+    expect(all.svg).toContain('ex-sel');
+    const elec = drawExisting(doc, wall, 96, { tap: true, mep: 'electrical' });
+    expect(elec.svg).toContain(`data-id="${out.id}"`);
+    expect(elec.svg).not.toContain(`data-id="${drain.id}"`);
+    const none = drawExisting(doc, wall, 96, { tap: true, mep: 'none' });
+    expect(none.svg).not.toContain(`data-id="${out.id}"`);
+    expect(none.svg).not.toContain('ex-dimt');
+    expect(drawExisting(doc, wall, 96, { tap: true, dims: true }).svg).toContain('ex-dimt');
   });
 
   it('key plan lights the wall and makes each wall a tap target', () => {

@@ -281,11 +281,11 @@ the user places wall mounted items and adjusts heights of things like doors and
 windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
 (Existing row); "the assumed workflow is good for now."
 
-- [ ] Existing elevation: the Design view's look and tools (MEP, Dims, Build,
+- [x] Existing elevation: the Design view's look and tools (MEP, Dims, Build,
   size), Build to place outlets, switches, boxes, plumbing points and wall
-  items as existing, and to set door and window heights (sill, head, casing).
-  Width and place along the wall stay on the floor plan.
-- [ ] Build hides the wall arrows: "build mode is for building one thing at a
+  items as existing, and to set door and window heights (door head; window sill and head).
+  Width and place along the wall stay on the floor plan (shown locked with a Floor plan link). Shipped Dec 5: tap anything for its numbers, + add grid in Build, "On this wall now" list, changes in one line.
+- [x] Build hides the wall arrows: "build mode is for building one thing at a
   time."
 - [ ] Defaults marked and accepted: "filled in heights that are a guess should
   be labeled 'default'... anything for that matter that is a default should

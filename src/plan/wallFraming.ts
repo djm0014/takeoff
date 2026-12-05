@@ -8,7 +8,7 @@
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { ACCESSORIES, accessoryKind, isAccessory } from '../vanity/wallItems';
-import { EXISTING } from './elevation';
+import { EXISTING, doorHead } from './elevation';
 import { isPoint, kindOf } from './points';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -53,11 +53,11 @@ export function wallFraming(doc: JobDoc, wall: Wall, ceiling: number): Framing {
   const f = (v: number) => formatInches(Math.round(v * 16) / 16);
   m.push({ kind: 'plate', x: 0, y: 0, w: W, h: S }, { kind: 'plate', x: 0, y: H - S, w: W, h: S }, { kind: 'plate', x: 0, y: H - 2 * S, w: W, h: S });
   const items = kept(doc, wall);
-  // Openings: a door's rough opening is its slab plus 2″, 82″ high; a window's is its size.
+  // Openings: a door's rough opening is its slab plus 2″, 2″ over its head (82″ for an 80″ door); a window's is its size.
   const openings = items
     .filter((i) => i.type === 'door' || i.type === 'window')
     .map((i) => {
-      if (i.type === 'door') return { item: i, x0: i.position, x1: i.position + i.width, b: S, t: 82 };
+      if (i.type === 'door') return { item: i, x0: i.position, x1: i.position + i.width, b: S, t: doorHead(i) + 2 };
       const sill = i.elevation ?? EXISTING.windowSill;
       return { item: i, x0: i.position, x1: i.position + i.width, b: sill, t: i.height ? sill + i.height : EXISTING.windowHead };
     });

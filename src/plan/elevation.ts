@@ -7,14 +7,25 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
+import { drawWallItems, extent, isAccessory } from '../vanity/wallItems';
 import { doorSize, roughIn, toiletCenter } from './items';
-import { POINTS, isPoint, kindOf, pointInfo } from './points';
+import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 
 /** Default heights for things measured only along the wall so far. */
 export const EXISTING = { vanityTop: 32, doorHead: 80, windowSill: 36, windowHead: 72, tubRim: 15, toiletTank: 30, toiletSeat: 15 };
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
+const ACCESSORY_LABEL = (it: Item): string => {
+  const k = typeof it.props.kind === 'string' ? it.props.kind : '';
+  return ({ towelBar: 'Towel bar', towelRing: 'Towel ring', tpHolder: 'TP holder', robeHook: 'Robe hook', grabBar: 'Grab bar' } as Record<string, string>)[k] ?? 'Accessory';
+};
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/** A door's head height AFF (Dec 5: set on the elevation; 80″ until it is). */
+export const doorHead = (it: Item): number => it.height ?? EXISTING.doorHead;
+/** A window's sill and head AFF. */
+export const windowSill = (it: Item): number => it.elevation ?? EXISTING.windowSill;
+export const windowHead = (it: Item): number => (it.height ? windowSill(it) + it.height : EXISTING.windowHead);
 
 export interface Elevation {
   vb: string;
@@ -34,6 +45,10 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
     const y = pointInfo(it).place === 'floor' ? 0 : (it.elevation ?? 0);
     return [x0 - fs, x0 + fs, y - fs, y + fs];
   }
+  if (isAccessory(it)) {
+    const [a, b, lo, hi] = extent(it);
+    return [a - 1, b + 1, lo - 1, hi + 1];
+  }
   switch (it.type) {
     case 'vanity':
       return [x0, x0 + w, 0, (it.height ?? EXISTING.vanityTop) + 6];
@@ -46,11 +61,9 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
     case 'shower':
       return [x0, x0 + w, 0, 8];
     case 'door':
-      return [x0, x0 + w, 0, EXISTING.doorHead];
-    case 'window': {
-      const sill = it.elevation ?? EXISTING.windowSill;
-      return [x0, x0 + w, sill, it.height ? sill + it.height : EXISTING.windowHead];
-    }
+      return [x0, x0 + w, 0, doorHead(it)];
+    case 'window':
+      return [x0, x0 + w, windowSill(it), windowHead(it)];
     case 'mirror':
     case 'medicine-cabinet': {
       const b = it.elevation ?? 40;
@@ -61,15 +74,24 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
   }
 }
 
-/**
- * `demo` (the wall screen's Demo view, Dec 5): each thing is a tap target
- * (`data-id`), what comes out is hatched, and a gutted or removed wall is
- * hatched over its face.
- */
-export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { demo?: boolean } = {}): Elevation {
+export interface ExistingOpts {
+  /** The wall screen's Demo view (Dec 5): what comes out is hatched, and a gutted or removed wall is hatched over its face. */
+  demo?: boolean;
+  /** Each thing a tap target (`data-id`): Demo, and the Existing view (Dec 5, built like Design). */
+  tap?: boolean;
+  /** The one picked: outlined. */
+  active?: string | null;
+  /** Points shown: all (sheets, Demo), none (MEP off), or one trade (the plan's MEP button). */
+  mep?: 'all' | 'none' | Trade;
+  /** Heights up the left and the string along the floor (Dims, off to start). */
+  dims?: boolean;
+}
+
+export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: ExistingOpts = {}): Elevation {
   const W = Math.max(wall.length, 12);
   const H = Math.max(ceiling, 60);
-  const fs = Math.max(W, H) * 0.03;
+  // On screen (tap) the words read bigger; the sheets keep the old size.
+  const fs = Math.max(W, H) * (opts.tap ? 0.042 : 0.03);
   const Y = (y: number) => H - y;
   const items = existingOn(doc, wall);
   let s = `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
@@ -83,15 +105,24 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
   const cls: { x: number; label: string }[] = [];
 
   const demo = !!opts.demo;
-  /** Demo: wrap what was just drawn for one item in its tap target, hatched if it comes out. */
+  const tap = demo || !!opts.tap;
+  const mep = opts.mep ?? 'all';
+  const dims = !!opts.dims;
+  /** What Dims writes up the left: a height and what it's the height of. */
+  const heights: { at: number; x: number; label: string }[] = [];
+  /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
   const wrap = (it: Item, at: number) => {
-    if (!demo) return;
     const [a, b, lo, hi] = existingBox(it, fs * 0.9);
+    const on = opts.active === it.id ? R(a, lo, b - a, hi - lo, 'ex-sel') : '';
+    if (!tap) {
+      s += on;
+      return;
+    }
     const body = s.slice(at);
-    const gone = it.status === 'remove';
+    const gone = demo && it.status === 'remove';
     s =
       s.slice(0, at) +
-      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
+      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${on}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
   };
   if (demo) s += `<defs><pattern id="exHatch" width="${r2(fs * 0.7)}" height="${r2(fs * 0.7)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="ex-hatchln" d="M0 0V${r2(fs * 0.7)}"/></pattern></defs>`;
   if (demo && wall.demo) {
@@ -119,6 +150,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
         // Faucet: base, low handles, a short spout.
         s += P(`M${c - 4} ${top}h8v1h-8zM${c - 4.5} ${top + 2.5}h3M${c + 1.5} ${top + 2.5}h3M${c - 3} ${top + 1}v1.5M${c + 3} ${top + 1}v1.5M${c} ${top + 1}v4.5a2 2 0 0 0-4 0`, 'ex-ln' + o);
         s += T(c, leg + (top - leg) * 0.42, 'Vanity');
+        heights.push({ at: top, x: x0, label: 'Vanity top' });
         break;
       }
       case 'toilet': {
@@ -137,20 +169,29 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
       case 'tub': {
         const rim = it.height ?? EXISTING.tubRim;
         s += R(x0, 0, w, rim, 'ex-fx' + out(it)) + T(x0 + w / 2, rim / 2, 'Tub');
+        heights.push({ at: rim, x: x0, label: 'Tub rim' });
         break;
       }
       case 'shower':
         s += R(x0, 0, w, 4, 'ex-fx' + out(it)) + T(x0 + w / 2, 6, 'Shower');
         break;
-      case 'door':
-        s += R(x0, 0, w, EXISTING.doorHead, 'ex-open' + out(it)) + T(x0 + w / 2, EXISTING.doorHead / 2, `Door ${formatInches(doorSize(it))}`);
-        break;
-      case 'window': {
-        const sill = it.elevation ?? EXISTING.windowSill;
-        const head = it.height ? sill + it.height : EXISTING.windowHead;
-        s += R(x0, sill, w, head - sill, 'ex-open' + out(it)) + T(x0 + w / 2, (sill + head) / 2, 'Window');
+      case 'door': {
+        const head = doorHead(it);
+        s += R(x0, 0, w, head, 'ex-open' + out(it)) + T(x0 + w / 2, head / 2, `Door ${formatInches(doorSize(it))}`);
+        heights.push({ at: head, x: x0, label: 'Door head' });
         break;
       }
+      case 'window': {
+        const sill = windowSill(it);
+        const head = windowHead(it);
+        s += R(x0, sill, w, head - sill, 'ex-open' + out(it)) + T(x0 + w / 2, (sill + head) / 2, 'Window');
+        heights.push({ at: head, x: x0, label: 'Window head' }, { at: sill, x: x0, label: 'Sill' });
+        break;
+      }
+      case 'accessory':
+        s += drawWallItems([it], H, fs, null, 'all').replace(/wi-ex/g, '');
+        heights.push({ at: it.elevation ?? 0, x: it.position, label: ACCESSORY_LABEL(it) });
+        break;
       case 'mirror':
       case 'medicine-cabinet': {
         const b = it.elevation ?? 40;
@@ -161,6 +202,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
         if (it.type === 'mirror') s += P(`M${x0 + w * 0.3} ${b + h * 0.8}l${-w * 0.08} ${-w * 0.08}M${x0 + w * 0.7} ${b + h * 0.7}l${-w * 0.35} ${-w * 0.35}M${x0 + w * 0.78} ${b + h * 0.18}l${-w * 0.08} ${-w * 0.08}`, 'ex-ln' + out(it));
         else s += P(`M${x0 + w / 2} ${b + f}V${b + h - f}`, 'ex-ln' + out(it));
         s += T(x0 + w / 2, b + h / 2, it.type === 'mirror' ? 'Mirror' : 'Med. cab.');
+        heights.push({ at: b + h, x: x0, label: it.type === 'mirror' ? 'Mirror top' : 'Cabinet top' }, { at: b, x: x0, label: it.type === 'mirror' ? 'Mirror' : 'Cabinet' });
         cls.push({ x: x0 + w / 2, label: it.type === 'mirror' ? '℄ mirror' : '℄ cabinet' });
         break;
       }
@@ -171,8 +213,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
   // Points: wall points at their height, floor points (flange, drains) on the floor line.
   for (const p of items.filter(isPoint)) {
     const info = pointInfo(p);
-    // A ceiling point (exhaust fan) isn't on the wall's face.
+    // A ceiling point (exhaust fan) isn't on the wall's face. MEP (Dec 5, as Design): off shows none, a trade shows its own.
     if (info.place === 'ceiling') continue;
+    if (mep !== 'all' && mep !== info.trade) continue;
     const k = kindOf(p);
     const at = s.length;
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
@@ -180,7 +223,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
     s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
-    if (info.place === 'wall') s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
+    if (info.place === 'wall' && (dims || !tap)) s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
     // The drain's centerline stops at the drain: the mirror and lights work off the sink centerline, not the drain
     // (owner, Nov 29). Its distance is written under the floor line.
     if (k === 'sinkDrain') {
@@ -200,10 +243,53 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { d
     seen.push(c.x);
     s += T(c.x, H + fs * (0.6 + row * 1.6), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
   }
-  s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
+  let left = fs * 1.2;
+  let below = fs * 2.4;
+  if (dims) {
+    // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
+    const col = -fs * 1.2;
+    s += `<line class="ex-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
+    let last = -Infinity;
+    for (const hgt of [...heights, { at: H, x: 0, label: 'Ceiling' }].sort((a, b) => a.at - b.at)) {
+      const ty = Math.max(hgt.at, last + fs * 0.75);
+      last = ty;
+      s += `<line class="ex-dim" x1="${r2(col - fs * 0.25)}" y1="${r2(Y(hgt.at))}" x2="${r2(col + fs * 0.25)}" y2="${r2(Y(hgt.at))}"/>`;
+      if (hgt.x > 0) s += `<line class="ex-lead" x1="${r2(col)}" y1="${r2(Y(hgt.at))}" x2="${r2(hgt.x)}" y2="${r2(Y(hgt.at))}"/>`;
+      s += T(col - fs * 0.45, ty - fs * 0.2, formatInches(hgt.at, { mark: false }), 'ex-dimt', 'end', fs * 0.6);
+      s += T(fs * 0.3, hgt.at + fs * 0.2, hgt.label, 'ex-h', 'start', fs * 0.45);
+    }
+    left = fs * 4.2;
+    // Along the floor: each thing's edges and centerlines, then the whole wall.
+    const xs = new Set<number>([0, W]);
+    for (const it of items) {
+      if (isPoint(it)) {
+        if (pointInfo(it).place !== 'ceiling' && (mep === 'all' || mep === pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
+        continue;
+      }
+      if (it.type === 'toilet') xs.add(toiletCenter(it));
+      else {
+        xs.add(Math.round(it.position * 16) / 16);
+        xs.add(Math.round((it.position + it.width) * 16) / 16);
+      }
+    }
+    const stops = [...xs].filter((x) => x >= 0 && x <= W).sort((a, b) => a - b);
+    const y1 = -fs * 2.2;
+    const y2 = -fs * 3.8;
+    const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.25)}" y1="${r2(Y(y) + fs * 0.25)}" x2="${r2(x + fs * 0.25)}" y2="${r2(Y(y) - fs * 0.25)}"/>`;
+    s += `<line class="ex-dim" x1="0" y1="${r2(Y(y1))}" x2="${r2(W)}" y2="${r2(Y(y1))}"/>`;
+    stops.forEach((x, i) => {
+      s += tick(x, y1);
+      const nx = stops[i + 1];
+      if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y1 + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', fs * 0.55);
+    });
+    s += `<line class="ex-dim" x1="0" y1="${r2(Y(y2))}" x2="${r2(W)}" y2="${r2(Y(y2))}"/>` + tick(0, y2) + tick(W, y2);
+    s += T(W / 2, y2 + fs * 0.3, formatInches(wall.length, { mark: false }), 'ex-dimt', 'middle', fs * 0.6);
+    below = fs * 4.6;
+  }
+  s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
   const pad = fs * 1.2;
   const top = fs * (0.6 + 3 * 1.6) + pad;
-  return { vb: `${r2(-pad)} ${r2(-top)} ${r2(W + 2 * pad)} ${r2(H + top + fs * 2.4)}`, svg: s };
+  return { vb: `${r2(-left)} ${r2(-top)} ${r2(W + left + pad)} ${r2(H + top + below)}`, svg: s };
 }
 
 /** The measurements on the wall as found, as text rows: name, along the wall, height. */

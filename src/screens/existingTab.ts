@@ -1,127 +1,581 @@
 /**
- * The wall screen's "Existing" tab (existing → demo → design, step 4): the
- * wall's existing elevation, the measurements that place its plumbing and
- * electrical (saved on the same items the floor plan uses, so each is entered
- * once), and the changes the design makes on this wall.
+ * The wall screen's Existing view (owner, Dec 5, 2026: "match the style of the
+ * design view ... I should have the ability to build in the existing view as
+ * well so that placing existing outlets and wall items are easy"). The wall as
+ * found, drawn and worked the same way as Design: MEP, Dims, Build, Size; tap
+ * anything for its numbers (read only until Build); + in Build adds what's
+ * there. The floor plan sets where things sit along a wall and how wide;
+ * this view sets heights (sill, head, top, AFF) and the things on the wall.
+ * Everything is saved on the same items the floor plan uses, so each number is
+ * entered once.
  */
 import type { Item } from '../data/model';
-import { h } from '../lib/dom';
+import { h, icon, ICONS, toast } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
-import { keypadAttrs } from '../lib/keypad';
+import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
+import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
+import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
-import { EXISTING, drawExisting, existingOn } from '../plan/elevation';
-import { itemName, toiletCenter } from '../plan/items';
-import { POINTS, isPoint, kindOf } from '../plan/points';
+import { EXISTING, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../plan/elevation';
+import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
+import { doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
+import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { href } from '../router';
+import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, newAccessory, setCenterX } from '../vanity/wallItems';
+import { colBtn, mepTool, rail, undoTools } from './buildRail';
 import type { WallCtx } from './wallScreen';
 
-const SVGNS = 'http://www.w3.org/2000/svg';
+const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
+const fmtN = (v: number) => formatInches(v, { mark: false });
+const f = (v: number) => formatInches(Math.round(v * 16) / 16);
+const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
+/** Things that stand on the floor: they go in (and come out) on the floor plan. */
+const FIXTURES = ['vanity', 'toilet', 'tub', 'shower'];
+
+const nameOf = (it: Item): string => (isPoint(it) ? pointInfo(it).name : isAccessory(it) ? ACCESSORIES[accessoryKind(it)].name : itemName(it));
+
+/** Its place along the wall and its height, in words, for the list under the drawing. */
+function placeOf(it: Item): [string, string] {
+  if (isPoint(it)) {
+    const info = pointInfo(it);
+    return [`℄ ${f(it.position)}`, info.place === 'wall' ? `${f(it.elevation ?? 0)} AFF` : `${f(it.depth)} out`];
+  }
+  if (isAccessory(it)) return [`℄ ${f(centerX(it))}`, `${f(aff(it))} AFF`];
+  switch (it.type) {
+    case 'door':
+      return [`${f(it.position)} to ${f(it.position + it.width)}`, `head ${f(doorHead(it))}`];
+    case 'window':
+      return [`${f(it.position)} to ${f(it.position + it.width)}`, `${f(windowSill(it))} to ${f(windowHead(it))}`];
+    case 'vanity':
+      return [`${f(it.position)} to ${f(it.position + it.width)}`, `top ${f(it.height ?? EXISTING.vanityTop)}`];
+    case 'toilet':
+      return [`℄ ${f(toiletCenter(it))}`, `${f(roughIn(it))} rough-in`];
+    case 'tub':
+      return [`${f(it.position)} to ${f(it.position + it.width)}`, `rim ${f(it.height ?? EXISTING.tubRim)}`];
+    case 'mirror':
+    case 'medicine-cabinet':
+      return [`℄ ${f(it.position + it.width / 2)}`, `${f(it.elevation ?? 40)} to ${f((it.elevation ?? 40) + (it.height ?? 30))}`];
+    default:
+      return [`${f(it.position)} to ${f(it.position + it.width)}`, ''];
+  }
+}
 
 export function renderExistingTab(c: WallCtx): void {
-  const { doc, wall, number, jobId, saver } = c;
+  const { doc, wall, number, jobId, bar, saver } = c;
+  const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
-  const svg = document.createElementNS(SVGNS, 'svg');
-  svg.setAttribute('class', 'ex-svg');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Wall ${number}, existing`);
-  const changesEl = h('div', { class: 'stack' });
+  const L = wall.length;
+  // Build is building; the rest is viewing (Dec 3), the same as Design and the floor plan.
+  let build = false;
+  let pz: PanZoom | null = null;
+  let vb: ViewBox | null = null;
+  /** What the sheet shows: an item's id, or the add grid. */
+  let sheetKey: string | null = null;
 
-  const redraw = () => {
-    const d = drawExisting(doc, wall, room.ceilingHeight);
-    svg.setAttribute('viewBox', d.vb);
-    svg.innerHTML = d.svg;
-    const list = planChanges(doc).list.filter((x) => x.wallId === wall.id);
-    changesEl.replaceChildren(
-      ...(list.length
-        ? [h('ul', { class: 'checks' }, list.map((x) => h('li', {}, h('i', { class: `dot ${x.action === 'reuse' ? 'ok' : x.action === 'check' ? 'bad' : x.action === 'new' ? 'ans' : 'warn'}` }), h('span', {}, x.text))))]
-        : [h('p', { class: 'small muted', style: 'margin:0' }, 'No new fixtures on this wall in the design yet. Add them in the floor plan’s Design view or the Vanity tab.')]),
-    );
-  };
-  const changed = () => {
+  const svgWrap = h('div', { class: 'plan-svg ex-plan' });
+  const hist = undoStack(doc, { onChange: () => ut.paint(build) });
+  noteSaves(saver, hist);
+  const ut = undoTools(hist, (redo) => {
+    if (!(redo ? hist.redo() : hist.undo())) return;
+    closeSheet();
     saver.schedule();
-    redraw();
-  };
+    refresh();
+    toast(redo ? 'Redone' : 'Undone');
+  });
 
-  /** An inch field writing straight to an item: saved where the floor plan keeps it. */
-  const field = (label: string, value: number, set: (v: number) => void) => {
-    const input = h('input', { type: 'text', autocomplete: 'off', value: value ? formatInches(value, { mark: false }) : '', ...keypadAttrs({ nudge: true }) });
+  // Size: the drawing bigger or back, as Design's.
+  let size: 'half' | 'large' = 'half';
+  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => setSize(size === 'half' ? 'large' : 'half') });
+  const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
+  const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
+  const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
+  function setSize(v: 'half' | 'large') {
+    size = v;
+    paintSize();
+    layoutPinned();
+  }
+  // MEP: the floor plan's button, set the same for the job.
+  const mep = mepTool(jobId, () => {
+    vb = null;
+    refresh();
+    if (sheetKey) renderSheet();
+  }, 'elevation');
+  // Dims: heights up the left and the string along the floor, off to start; one setting with Design's.
+  let dims = (() => {
+    try {
+      return localStorage.getItem(`elevDims:${jobId}`) === 'on';
+    } catch {
+      return false;
+    }
+  })();
+  const toggleDims = () => {
+    dims = !dims;
+    try {
+      localStorage.setItem(`elevDims:${jobId}`, dims ? 'on' : 'off');
+    } catch {
+      /* fine without */
+    }
+    vb = null;
+    paintDims();
+    refresh();
+  };
+  const dimsBtn = h('button', { type: 'button', class: 'tool-btn', onclick: toggleDims }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
+  const colDims = colBtn(ICONS.tape, 'Dims', toggleDims);
+  function paintDims() {
+    for (const b of [dimsBtn, colDims.b]) {
+      b.setAttribute('aria-pressed', String(dims));
+      b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+    }
+  }
+  const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
+  buildBadge.innerHTML = VIEW_ICONS.existing;
+  buildBadge.append(h('span', { class: 'bv-word' }, 'Existing'));
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
+  const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colSize.b, colExit.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
+  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, buildBadge, tools, addFab));
+  const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
+
+  // Under the drawing, one line (as Design's checks): the changes the design makes here. Tap it for the list.
+  const changesCard = h('section', { class: 'card stack checks-card build-hide' });
+  const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(changesCard) });
+  const listCard = h('section', { class: 'card stack build-hide' });
+  const side = h('div', { class: 'plan-side stack' }, sideRail.el, statusLine, listCard, changesCard);
+  const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
+
+  function showCard(card: HTMLElement) {
+    const pin = pinned.getBoundingClientRect();
+    if (card.getBoundingClientRect().left < pin.right - 40) window.scrollBy({ top: card.getBoundingClientRect().top - pin.bottom - 8, behavior: 'smooth' });
+    else card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function fitBadge() {
+    requestAnimationFrame(() => {
+      buildBadge.classList.remove('tight');
+      const first = [...tools.children].find((e) => (e as HTMLElement).offsetParent) as HTMLElement | undefined;
+      if (first && buildBadge.offsetParent && buildBadge.getBoundingClientRect().right > first.getBoundingClientRect().left - 4) buildBadge.classList.add('tight');
+    });
+  }
+  function paintSize() {
+    pinned.dataset.size = size;
+    layout.dataset.size = size;
+    const next = size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
+    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : ICONS.collapse));
+    sizeBtn.setAttribute('aria-label', next);
+    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    colSize.b.setAttribute('aria-label', next);
+    colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
+  }
+  function paintBuild() {
+    document.documentElement.classList.toggle('build-mode', build);
+    addFab.hidden = !build;
+    sideRail.add.hidden = !build;
+    ut.paint(build);
+    buildBtn.textContent = build ? 'Exit' : 'Build';
+    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build: place what is on this wall and set heights');
+    vb = null;
+    refresh();
+    if (sheetKey) renderSheet();
+    fitBadge();
+    layoutPinned();
+  }
+  buildBtn.addEventListener('click', () => {
+    build = !build;
+    paintBuild();
+  });
+
+  const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
+
+  // A tap (click), never pointerdown: nothing redraws under a finger. With a trade on, only its points answer (as Design).
+  svgWrap.addEventListener('click', (e) => {
+    const g = (e.target as Element).closest('[data-id]');
+    const it = g && itemById(g.getAttribute('data-id') ?? '');
+    if (!it) return;
+    if (mep.show !== 'none' && !(isPoint(it) && pointInfo(it).trade === mep.show)) return;
+    openSheet(it.id);
+  });
+
+  function openSheet(key: string) {
+    const ae = document.activeElement;
+    if (ae instanceof HTMLInputElement && ae.hasAttribute('data-keypad')) ae.blur();
+    sheetKey = key;
+    renderSheet();
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+    refresh();
+  }
+  function closeSheet() {
+    if (!sheetKey) return;
+    sheetKey = null;
+    sheet.hidden = true;
+    sheet.replaceChildren();
+    document.documentElement.classList.remove('sheet-open', 'sheet-adding');
+    refresh();
+  }
+  function sheetShell(title: string, iconSvg: string, body: HTMLElement) {
+    const adding = sheetKey === 'add';
+    sheet.classList.toggle('adding', adding);
+    document.documentElement.classList.add('sheet-open');
+    document.documentElement.classList.toggle('sheet-adding', adding);
+    const viewing = !build && !adding;
+    sheet.classList.toggle('viewing', viewing);
+    sheet.replaceChildren(
+      h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
+      h(
+        'div',
+        { class: 'sheet-head' },
+        iconSvg ? Object.assign(h('span', { class: 'sheet-icon', 'aria-hidden': 'true' }), { innerHTML: iconSvg }) : null,
+        h('h2', {}, title),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, adding ? 'Close' : 'Done'),
+      ),
+      ...(viewing
+        ? [
+            h(
+              'div',
+              { class: 'view-note' },
+              h('span', {}, 'Viewing. Tap Build to change it.'),
+              h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'),
+            ),
+          ]
+        : []),
+      h('div', { class: 'sheet-body' }, body),
+    );
+  }
+  function renderSheet() {
+    if (!sheetKey) return;
+    if (sheetKey === 'add') return sheetShell('Add what’s there', '', addGrid());
+    const it = itemById(sheetKey);
+    if (!it) return closeSheet();
+    itemSheet(it);
+  }
+
+  /** An inch box writing straight to the item. */
+  function numBox(label: string, get: () => number, set: (v: number) => void): HTMLElement {
+    const input = h('input', { type: 'text', autocomplete: 'off', value: fmtN(get()), 'aria-label': label, ...keypadAttrs({ nudge: true }) });
     input.addEventListener('input', () => {
       const v = input.value.trim() === '' ? 0 : parseInches(input.value);
       input.setAttribute('aria-invalid', String(v === null || v < 0));
-      if (v !== null && v >= 0) {
-        set(v);
-        changed();
-      }
+      if (v === null || v < 0) return;
+      set(Math.round(v * 16) / 16);
+      for (const other of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) if (other !== input) other.dispatchEvent(new Event('sync'));
+      saver.schedule();
+      refresh();
     });
-    return h('label', { class: 'field' }, h('span', {}, label), input);
-  };
-
-  function itemFields(it: Item): HTMLElement[] {
+    input.dataset.sync = '1';
+    input.addEventListener('sync', () => (input.value = fmtN(get())));
+    return h('label', { class: 'field num-box' }, h('span', {}, label), input);
+  }
+  /** Width and place along the wall live on the floor plan (owner, Dec 5): shown, not changed here. */
+  function fromPlan(text: string): HTMLElement {
+    return h(
+      'div',
+      { class: 'lock-box' },
+      h('div', { class: 'row' }, icon(LOCK), h('b', {}, text), h('span', { class: 'spacer' }), h('a', { class: 'btn small-btn', href: href({ name: 'plan', jobId, view: 'existing' }) }, 'Floor plan')),
+    );
+  }
+  function itemSheet(it: Item) {
+    const boxes: HTMLElement[] = [];
+    let plan: HTMLElement | null = null;
+    let kinds: HTMLElement | null = null;
+    let snap = false;
     if (isPoint(it)) {
-      const info = POINTS[kindOf(it)];
-      return [
-        field('From left corner', it.position, (v) => (it.position = v)),
-        info.place !== 'wall' ? field('Out from the wall', it.depth, (v) => (it.depth = v)) : field('Height AFF', it.elevation ?? 0, (v) => (it.elevation = v)),
-      ];
+      const info = pointInfo(it);
+      boxes.push(numBox('℄ from left', () => it.position, (v) => (it.position = v)));
+      if (info.place === 'wall') boxes.push(numBox('Height AFF', () => it.elevation ?? 0, (v) => (it.elevation = v)));
+      else boxes.push(numBox('Out from the wall', () => it.depth, (v) => (it.depth = v)));
+      snap = info.place === 'wall';
+      // An outlet, switch or light box can turn into one of the others.
+      if (info.trade === 'electrical') {
+        kinds = h(
+          'div',
+          { class: 'chips', role: 'group', 'aria-label': 'What it is' },
+          (['outlet', 'switch', 'light'] as PointKind[]).map((k) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'chip',
+                'aria-pressed': String(kindOf(it) === k),
+                onclick: () => {
+                  it.props.kind = k;
+                  saver.schedule();
+                  refresh();
+                  renderSheet();
+                },
+              },
+              POINTS[k].name,
+            ),
+          ),
+        );
+      }
+    } else if (isAccessory(it)) {
+      boxes.push(
+        numBox('℄ from left', () => centerX(it), (v) => setCenterX(it, v)),
+        numBox('Height (℄) AFF', () => aff(it), (v) => (it.elevation = v)),
+        numBox('Length', () => it.width, (v) => {
+          const cx = centerX(it);
+          it.width = v;
+          setCenterX(it, cx);
+        }),
+      );
+      snap = true;
+    } else {
+      switch (it.type) {
+        case 'door':
+          boxes.push(numBox('Head AFF', () => doorHead(it), (v) => (it.height = v)));
+          plan = fromPlan(`${f(doorSize(it))} door, jamb ${f(it.position)} from the left corner`);
+          break;
+        case 'window':
+          boxes.push(
+            numBox('Sill AFF', () => windowSill(it), (v) => {
+              const head = windowHead(it);
+              it.elevation = v;
+              it.height = Math.max(1, head - v);
+            }),
+            numBox('Head AFF', () => windowHead(it), (v) => (it.height = Math.max(1, v - windowSill(it)))),
+            numBox('Opening height', () => windowHead(it) - windowSill(it), (v) => (it.height = v)),
+          );
+          plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
+          break;
+        case 'vanity':
+          boxes.push(numBox('Top AFF', () => it.height ?? EXISTING.vanityTop, (v) => (it.height = v)));
+          plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
+          break;
+        case 'tub':
+          boxes.push(numBox('Rim AFF', () => it.height ?? EXISTING.tubRim, (v) => (it.height = v)));
+          plan = fromPlan(`${f(it.width)} long, ${f(it.position)} from the left corner`);
+          break;
+        case 'toilet':
+          plan = fromPlan(`℄ ${f(toiletCenter(it))} from the left corner, ${f(roughIn(it))} rough-in`);
+          break;
+        case 'mirror':
+        case 'medicine-cabinet':
+          boxes.push(
+            numBox('℄ from left', () => it.position + it.width / 2, (v) => (it.position = v - it.width / 2)),
+            numBox('Width', () => it.width, (v) => {
+              const cx = it.position + it.width / 2;
+              it.width = v;
+              it.position = cx - v / 2;
+            }),
+            numBox('Height', () => it.height ?? 30, (v) => (it.height = v)),
+            numBox('Bottom AFF', () => it.elevation ?? 40, (v) => (it.elevation = v)),
+          );
+          break;
+        default:
+          plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
+      }
     }
-    switch (it.type) {
-      case 'vanity':
-        return [field('Top AFF', it.height ?? EXISTING.vanityTop, (v) => (it.height = v)), field('Left edge from left corner', it.position, (v) => (it.position = v)), field('Width', it.width, (v) => (it.width = v))];
-      case 'tub':
-        return [field('Rim AFF', it.height ?? EXISTING.tubRim, (v) => (it.height = v))];
-      case 'toilet':
-        return [field('Centerline from left corner', toiletCenter(it), (v) => (it.position = v - it.width / 2))];
-      case 'window':
-        return [field('Sill AFF', it.elevation ?? EXISTING.windowSill, (v) => (it.elevation = v)), field('Height', it.height ?? EXISTING.windowHead - EXISTING.windowSill, (v) => (it.height = v))];
-      case 'mirror':
-      case 'medicine-cabinet':
-        return [
-          field('Centerline from left corner', it.position + it.width / 2, (v) => (it.position = v - it.width / 2)),
-          field('Width', it.width, (v) => {
-            const cl = it.position + it.width / 2;
-            it.width = v;
-            it.position = cl - v / 2;
-          }),
-          field('Height', it.height ?? 30, (v) => (it.height = v)),
-          field('Bottom AFF', it.elevation ?? 40, (v) => (it.elevation = v)),
-        ];
-      default:
-        return [];
-    }
+    const snaps = snap
+      ? h(
+          'div',
+          { class: 'snap-row', role: 'group', 'aria-label': 'Snap' },
+          h('button', {
+            type: 'button',
+            onclick: () => {
+              if (isAccessory(it)) setCenterX(it, L / 2);
+              else it.position = Math.round((L / 2) * 16) / 16;
+              saver.schedule();
+              refresh();
+              renderSheet();
+            },
+          }, 'Center on wall'),
+        )
+      : null;
+    const fixture = FIXTURES.includes(it.type);
+    const del = fixture
+      ? h('p', { class: 'small muted', style: 'margin:0' }, 'Fixtures come out in the Demo view.')
+      : h(
+          'div',
+          { class: 'row' },
+          h('button', {
+            class: 'btn small-btn danger',
+            type: 'button',
+            onclick: () => {
+              doc.items = doc.items.filter((x) => x.id !== it.id);
+              toast(`${nameOf(it)} taken off this wall`);
+              closeSheet();
+              saver.schedule();
+            },
+          }, 'Delete'),
+          h('span', { class: 'small muted' }, 'Not there after all. (Coming out in the remodel? Mark it in Demo.)'),
+        );
+    sheetShell(
+      nameOf(it),
+      itemIcon(it),
+      h(
+        'div',
+        { class: 'stack' },
+        kinds,
+        boxes.length ? h('div', { class: 'form-grid num-grid' }, boxes) : null,
+        snaps,
+        plan,
+        h('details', { class: 'more' }, h('summary', {}, 'More'), del),
+      ),
+    );
   }
 
-  const items = existingOn(doc, wall).sort((a, b) => (isPoint(a) ? 1 : 0) - (isPoint(b) ? 1 : 0) || a.position - b.position);
-  const rows = items
-    .map((it) => {
-      const fs = itemFields(it);
-      if (!fs.length) return null;
-      const name = isPoint(it) ? POINTS[kindOf(it)].name : itemName(it);
-      return h('div', { class: 'subcard stack' }, h('h3', { style: 'margin:0' }, name + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : '')), h('div', { class: 'form-grid' }, fs));
-    })
-    .filter((x): x is HTMLDivElement => !!x);
+  /** The add grid: what's on the wall now, all going in as existing. */
+  function addGrid(): HTMLElement {
+    const tile = (label: string, svg: string, run: () => void) => {
+      const b = h('button', { class: 'add-tile', type: 'button', onclick: run }, label);
+      b.prepend(Object.assign(h('span', { 'aria-hidden': 'true' }), { innerHTML: svg }));
+      return b;
+    };
+    const add = (make: () => Item) => () => {
+      const it = make();
+      doc.items.push(it);
+      // Show its trade, so it doesn't land hidden.
+      if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+      if (!isPoint(it) && mep.show !== 'none') mep.set('none');
+      saver.schedule();
+      openSheet(it.id);
+    };
+    const opening = (type: 'door' | 'window') => () => {
+      const it = newPlanItem(type, wall.id, 'existing');
+      it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
+      return it;
+    };
+    const wallHung = (type: 'mirror' | 'medicine-cabinet') => () => {
+      const it = newPlanItem(type, wall.id, 'existing');
+      it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
+      return it;
+    };
+    const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'new');
+    const pt = (k: PointKind, at: number, hgt: number) => () => newPoint(k, wall.id, 'existing', at, hgt);
+    const ptIcon = (k: PointKind) => itemIcon(newPoint(k, wall.id, 'existing', 0, 0));
+    const group = (t: string, tiles: HTMLElement[]) => [h('h3', { class: 'add-group' }, t), h('div', { class: 'add-grid' }, tiles)];
+    return h(
+      'div',
+      { class: 'stack' },
+      ...group('Openings', [tile('Door', namedIcon('door'), add(opening('door'))), tile('Window', namedIcon('window'), add(opening('window')))]),
+      ...group('Electrical', [
+        tile('Outlet', namedIcon('outlet'), add(pt('outlet', L / 2, 42))),
+        tile('Switch', namedIcon('switch'), add(pt('switch', L / 2, 48))),
+        tile('Light box', namedIcon('lightBar'), add(pt('light', L / 2, 80))),
+      ]),
+      ...group('Plumbing', [
+        tile('Sink drain', ptIcon('sinkDrain'), add(pt('sinkDrain', L / 2, TYPICAL.sinkDrain))),
+        tile('Hot', ptIcon('sinkHot'), add(pt('sinkHot', L / 2 - TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
+        tile('Cold', ptIcon('sinkCold'), add(pt('sinkCold', L / 2 + TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
+        tile('Toilet supply', ptIcon('toiletSupply'), add(pt('toiletSupply', L / 2, TYPICAL.toiletSupply))),
+        tile('Valve', ptIcon('valve'), add(pt('valve', L / 2, wet && doc.items.some((i) => i.wallId === wall.id && i.type === 'tub') ? TYPICAL.tubValve : TYPICAL.showerValve))),
+        tile('Shower head', ptIcon('head'), add(pt('head', L / 2, TYPICAL.head))),
+      ]),
+      ...group('On the wall', [
+        tile('Mirror', namedIcon('mirror'), add(wallHung('mirror'))),
+        tile('Med. cab.', namedIcon('medicine-cabinet'), add(wallHung('medicine-cabinet'))),
+        ...ACCESSORY_KINDS.map((k) => tile(ACCESSORIES[k].name, namedIcon(k), add(() => newAccessory(k, wall.id, L, 'existing')))),
+      ]),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'New things go in the middle of the wall at their usual height; set the numbers. The vanity, toilet and tub go in on the floor plan and show here on their wall.'),
+    );
+  }
 
-  c.body.replaceChildren(
-    h(
-      'section',
-      { class: 'card stack' },
-      h('h2', {}, `Wall ${number}, existing`),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Facing the wall from inside the room. What comes out is dashed. Centerlines show where the drain, mirror and light box are now.'),
-      h('div', { class: 'ex-wrap' }, svg),
-    ),
-    h(
-      'section',
-      { class: 'card stack' },
-      h('h2', {}, 'Measurements'),
-      h(
-        'p',
-        { class: 'small muted', style: 'margin:0' },
-        'Heights and centerlines as they are now. They’re the same numbers the floor plan uses, so each is entered once. ',
-        h('a', { href: href({ name: 'plan', jobId }) }, 'Add or move items in the floor plan'),
-        '.',
-      ),
-      rows.length ? rows : h('p', { class: 'note' }, 'Nothing on this wall yet. Add the existing fixtures in the floor plan, then Place plumbing points.'),
-    ),
-    h('section', { class: 'card stack' }, h('h2', {}, 'Changes on this wall'), changesEl),
+  function refresh() {
+    const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
+    const d = drawExisting(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims });
+    svgWrap.innerHTML = `<svg class="ex-svg${mep.show !== 'none' ? ` mep-on mep-${mep.show}` : ''}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number} as found">${d.svg}</svg>`;
+    pz?.destroy();
+    pz = null;
+    const svgEl = svgWrap.querySelector('svg');
+    if (svgEl) pz = panZoom(svgEl, { start: vb, onChange: (v) => (vb = v) });
+
+    const on = existingOn(doc, wall)
+      .filter((i) => !(isPoint(i) && pointInfo(i).place === 'ceiling'))
+      .sort((a, b) => a.position - b.position);
+    listCard.replaceChildren(
+      h('div', { class: 'row' }, h('h2', {}, 'On this wall now'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, on.length === 1 ? '1 thing' : `${on.length} things`)),
+      on.length
+        ? h(
+            'div',
+            { class: 'ex-rows' },
+            on.map((it) => {
+              const [along, up] = placeOf(it);
+              const row = h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'ex-row',
+                  onclick: () => {
+                    if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+                    if (!isPoint(it) && mep.show !== 'none') mep.set('none');
+                    openSheet(it.id);
+                  },
+                },
+                h('span', { class: 'ex-row-ic', 'aria-hidden': 'true' }),
+                h('span', { class: 'ex-row-name' }, nameOf(it) + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : '')),
+                h('span', { class: 'ex-row-num' }, along),
+                h('span', { class: 'ex-row-num' }, up),
+              );
+              (row.firstChild as HTMLElement).innerHTML = itemIcon(it);
+              return row;
+            }),
+          )
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'Nothing on this wall yet. Tap Build, then + to add the outlets, switches and things on it. Fixtures go in on the floor plan.'),
+    );
+
+    const list = planChanges(doc).list.filter((x) => x.wallId === wall.id);
+    changesCard.replaceChildren(
+      h('h2', {}, 'Changes on this wall'),
+      list.length
+        ? h('ul', { class: 'checks' }, list.map((x) => h('li', {}, h('i', { class: `dot ${x.action === 'reuse' ? 'ok' : x.action === 'check' ? 'bad' : x.action === 'new' ? 'ans' : 'warn'}` }), h('span', {}, x.text))))
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'No new fixtures on this wall in the design yet.'),
+    );
+    const first = list[0];
+    statusLine.replaceChildren(
+      h('i', { class: `dot ${first ? (first.action === 'reuse' ? 'ok' : first.action === 'check' ? 'bad' : first.action === 'new' ? 'ans' : 'warn') : 'ok'}` }),
+      h('span', { class: 'cl-text' }, first ? first.text : 'No changes from the design on this wall yet'),
+      ...(list.length > 1 ? [h('span', { class: 'cl-more' }, `+${list.length - 1} more`)] : []),
+      icon(ICONS.chevron),
+    );
+  }
+
+  function layoutPinned() {
+    const topH = bar.offsetHeight;
+    const rootStyle = document.documentElement.style;
+    pinned.style.top = `${topH}px`;
+    rootStyle.setProperty('--topbar-h', `${topH}px`);
+    const kp = keypadHeight();
+    rootStyle.scrollPaddingBottom = kp ? `${kp + 8}px` : '';
+    if (landscape.matches) {
+      svgWrap.style.height = '';
+      rootStyle.setProperty('--keypad-left', `${Math.round(side.getBoundingClientRect().left - 8)}px`);
+      rootStyle.setProperty('--side-left', `${Math.round(side.getBoundingClientRect().left)}px`);
+      rootStyle.scrollPaddingTop = `${topH + 8}px`;
+      return;
+    }
+    rootStyle.removeProperty('--keypad-left');
+    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
+    if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
+    svgWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
+    rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
+  }
+  const offKeypad = onKeypadChange(() => {
+    layoutPinned();
+    sheet.style.setProperty('--kb', `${keypadHeight()}px`);
+    const a = document.activeElement;
+    if (a instanceof HTMLElement && keypadHeight()) a.scrollIntoView({ block: 'nearest' });
+  });
+  window.addEventListener('resize', layoutPinned);
+  landscape.addEventListener('change', layoutPinned);
+  window.addEventListener(
+    'hashchange',
+    () => {
+      offKeypad();
+      pz?.destroy();
+      document.documentElement.classList.remove('build-mode', 'sheet-open', 'sheet-adding');
+      window.removeEventListener('resize', layoutPinned);
+      landscape.removeEventListener('change', layoutPinned);
+      const s = document.documentElement.style;
+      s.removeProperty('--keypad-left');
+      s.scrollPaddingTop = '';
+      s.scrollPaddingBottom = '';
+    },
+    { once: true },
   );
-  redraw();
+
+  main.replaceChildren(layout, sheet);
+  paintSize();
+  paintDims();
+  paintBuild();
+  hist.reset();
 }
