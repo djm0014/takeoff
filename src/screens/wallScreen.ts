@@ -92,7 +92,6 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
 
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
   const saver = autosave(store, () => doc, (t) => (savedNote.textContent = t));
-  const bar = topbar(`Wall ${number}`, { back: href({ name: 'plan', jobId, view: which === 'vanity' || which === 'tile' ? 'design' : which }), home: href({ name: 'job', jobId }), actions: [savedNote] });
   // Linked like the floor plan (owner, Dec 5): Existing, Demo, Framing, Design along the bottom; Design is the vanity
   // drawing (Tile from its tool row) or, on a wall with no vanity, the tile. The arrows and the key plan go from wall to wall in the same view.
   const walls = roomWalls(doc, wall.roomId);
@@ -104,25 +103,32 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   // The arrows sit at the screen's edges beside the drawing, no box (owner, Dec 5), so the drawing keeps its width.
   const arrow = (w: Wall, d: string, label: string, side: string) =>
     h('a', { class: `wall-step ${side}`, href: href({ name: 'wall', jobId, wallId: w.id, tab: tabFor(w, view) }), 'aria-label': label }, icon(d));
-  const keyBtn = h('div', { class: 'key-btn', role: 'group', 'aria-label': 'Key plan: tap a wall to go to it' });
+  // The top bar carries the wall (owner, Dec 5: the header above the drawing took room from it): the key plan small,
+  // the wall's name and size. Tapping the key plan opens it big, to tap a wall without fighting a small target.
+  const keyBtn = h('button', { class: 'key-btn', type: 'button', 'aria-label': 'Key plan: open it to pick a wall' });
   keyBtn.innerHTML = keyPlanSvg(doc, wall.roomId, wallId);
-  keyBtn.addEventListener('click', (e) => {
+  const bigKey = h('div', { class: 'key-big' });
+  bigKey.innerHTML = keyPlanSvg(doc, wall.roomId, wallId);
+  const keyPop = h(
+    'div',
+    { class: 'key-pop', hidden: true, role: 'dialog', 'aria-label': 'Pick a wall' },
+    h('div', { class: 'key-card' }, h('div', { class: 'row' }, h('strong', {}, 'Tap a wall to go to it'), h('span', { class: 'spacer' }), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => (keyPop.hidden = true) }, icon('M6 6l12 12M18 6L6 18'))), bigKey),
+  );
+  keyBtn.addEventListener('click', () => (keyPop.hidden = false));
+  keyPop.addEventListener('click', (e) => {
     const t = (e.target as Element).closest('[data-wall]');
     const w = t && walls.find((x) => x.id === t.getAttribute('data-wall'));
     if (w && w.id !== wallId) location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: tabFor(w, view) });
+    else if (!(e.target as Element).closest('.key-card')) keyPop.hidden = true;
   });
-  const wallNav = h(
-    'div',
-    { class: 'wall-nav' },
-    h('div', { class: 'wall-title' }, h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`), h('strong', {}, wallName(doc, wall, number))),
-    keyBtn,
-  );
+  const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall, number)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
+  const bar = topbar(title, { back: href({ name: 'plan', jobId, view: which === 'vanity' || which === 'tile' ? 'design' : which }), home: href({ name: 'job', jobId }), actions: [savedNote] });
   const tabs = h(
     'div',
     { class: 'wall-tabs' },
-    wallNav,
     walls.length > 1 ? arrow(prev, 'M15 4l-8 8 8 8', `Wall ${prev.number}`, 'left') : null,
     walls.length > 1 ? arrow(next, 'M9 4l8 8-8 8', `Wall ${next.number}`, 'right') : null,
+    keyPop,
   );
   const nav = h(
     'nav',

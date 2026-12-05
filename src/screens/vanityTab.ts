@@ -346,7 +346,9 @@ export function renderVanityTab(c: WallCtx): void {
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
-  const tapHint = h('p', { class: 'small muted tap-hint build-hide' }, 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.');
+  // Under the drawing, the checks in one line (owner, Dec 5: "the checks are also helpful at a glance on that screen,
+  // though not easy to notice without some scrolling"). Tap it to go to the Checks card.
+  const tapHint = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showChecks() });
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
 
   function paintBuild() {
@@ -356,7 +358,6 @@ export function renderVanityTab(c: WallCtx): void {
     addFab.hidden = !build;
     sideRail.add.hidden = !build;
     paintUndo();
-    tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory. Pinch to zoom in.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
     elevVb = null;
     if (lastR) refresh();
     if (sheetObj) renderSheet();
@@ -708,16 +709,25 @@ export function renderVanityTab(c: WallCtx): void {
     );
   }
   const checksList = h('ul', { class: 'checks' });
+  const checksCard = h('section', { class: 'card stack checks-card' });
+  /** Bring the Checks card up to just under the drawing (it stays pinned in portrait), or into view beside it. */
+  function showChecks() {
+    const pin = pinned.getBoundingClientRect();
+    const top = checksCard.getBoundingClientRect().top;
+    if (checksCard.getBoundingClientRect().left < pin.right - 40) window.scrollBy({ top: top - pin.bottom - 8, behavior: 'smooth' });
+    else checksCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
   const undoBtn = h('button', { class: 'btn small-btn', type: 'button' }, 'Undo fix');
   const schedBody = h('div', {});
   const formBody = h('div', { class: 'stack build-hide' });
+  checksCard.append(h('div', { class: 'row' }, h('h2', {}, 'Checks'), h('span', { class: 'spacer' }), undoBtn), checksList);
   const side = h(
     'div',
     { class: 'plan-side stack' },
     sideRail.el,
     vh.head,
     vh.menu,
-    h('section', { class: 'card stack' }, h('div', { class: 'row' }, h('h2', {}, 'Checks'), h('span', { class: 'spacer' }), undoBtn), checksList),
+    checksCard,
     h(
       'section',
       // Build: the schedule and the fields step aside; tap the drawing to change things (as the floor plan's Build).
@@ -768,6 +778,14 @@ export function renderVanityTab(c: WallCtx): void {
     // Pinch and drag in Build too (Dec 5): nothing on the elevation drags, so a finger is free to zoom in on the rough-in.
     if (svgEl) elevPz = panZoom(svgEl, { start: elevVb, onChange: (v) => (elevVb = v) });
     const ck = checks(D, R);
+    const open = ck.filter(([level]) => level !== 'good' && level !== 'ans');
+    const first = open[0];
+    tapHint.replaceChildren(
+      h('i', { class: `dot ${first ? first[0] : 'ok'}` }),
+      h('span', { class: 'cl-text' }, first ? String(first[1]) : 'All checks pass'),
+      ...(open.length > 1 ? [h('span', { class: 'cl-more' }, `+${open.length - 1} more`)] : []),
+      icon(ICONS.chevron),
+    );
     checksList.replaceChildren(
       ...ck.map(([level, text, fixes]) =>
         h(

@@ -4,7 +4,7 @@ import { applyTheme, loadTheme, nextTheme, THEME_LABELS } from '../lib/theme';
 
 /** The top bar every screen shares. */
 /** `home`: a one-tap way back to the job home from screens deeper than the floor plan (owner, Nov 30). */
-export function topbar(title: string, opts: { back?: string; home?: string; actions?: HTMLElement[] } = {}): HTMLElement {
+export function topbar(title: string | Node, opts: { back?: string; home?: string; actions?: HTMLElement[] } = {}): HTMLElement {
   let theme = loadTheme();
   const themeBtn = h(
     'button',
