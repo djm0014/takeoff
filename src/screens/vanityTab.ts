@@ -339,7 +339,9 @@ export function renderVanityTab(c: WallCtx): void {
     colSize.b.setAttribute('aria-label', next);
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
   }
-  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, linesBtn, buildBtn, sizeBtn);
+  // Into the tile builder from the drawing (owner, Dec 5: the Vanity / Tile switch confused more than it helped).
+  const tileLink = h('a', { class: 'tool-btn tile-link', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }), 'aria-label': 'Tile layout for this wall' }, h('span', { class: 'tb-word' }, 'Tile'));
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, linesBtn, tileLink, buildBtn, sizeBtn);
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));

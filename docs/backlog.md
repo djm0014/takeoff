@@ -241,8 +241,18 @@ Screens drawn on a design canvas (Wall Elevations Screens, Dec 5).
   "Framing to do" list. Demo marks need Build, the same marks as the plan's
   Demo view (fixtures out, points capped, wall gut / comes out).
 - [x] Remove the vanity Presentation view.
-- [ ] Landscape: the wall header (title, arrows, key plan, Vanity/Tile) takes
-  a lot of height; fold it into one short row.
+- [x] Landscape: the wall header (title, arrows, key plan, Vanity/Tile) takes
+  a lot of height; fold it into one short row. (Dec 5: one row in landscape.)
+- [x] Wall arrows beside the drawing, Vanity / Tile switch gone (Dec 5, with a
+  screenshot): "let's move the arrows that change the wall to the left and
+  right of the elevation itself as close to the edge of the screen as possible
+  while still looking thought out. I don't think they need a box around them
+  but they need to not be obtrusive." And: "the sub header for Vanity and Tile
+  is more confusing than it is helpful. we still need the ability to enter the
+  tile builder from the elevation view I think." Done: thin chevrons at the
+  screen's edges, no box; Design opens the vanity on a vanity wall (the tile
+  on a wall without one); a Tile button in the vanity's tool row opens the
+  tile builder, and Design at the bottom comes back.
 - [ ] Ask: does the Tile tab's own Presentation view go too?
 - [ ] Step 2: one Design drawing per wall, vanity and tile together.
 - [ ] Later: all walls unfolded side by side (landscape), tap one to open it.

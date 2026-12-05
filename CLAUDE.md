@@ -109,7 +109,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
-  `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, "Wall N of M" arrows, key plan `plan/keyPlan.ts`; Design = Vanity or Tile), `existingTab` (As found), `wallViews` (Demo marks, Framing from `plan/wallFraming.ts`),
+  `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, "Wall N of M", wall arrows at the screen edges, key plan `plan/keyPlan.ts`; Design = the vanity, or the tile on a wall with no vanity; the vanity's tool row has Tile), `existingTab` (As found), `wallViews` (Demo marks, Framing from `plan/wallFraming.ts`),
   `vanityTab`, `tileTab`, `shell`, `buildRail` (one Build for all three: view header, landscape tool column, + at its bottom, Undo tools).
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
