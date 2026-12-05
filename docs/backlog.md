@@ -229,13 +229,21 @@ way? I don't know how this would handle multiple walls however." And:
 "presentation can go away completely. it is a vestige of an earlier idea."
 Screens drawn on a design canvas (Wall Elevations Screens, Dec 5).
 
-- [ ] Step 1: the plan's bottom bar on the wall screen (Existing, Demo,
+- [x] Step 1: the plan's bottom bar on the wall screen (Existing, Demo,
   Framing, Design); "Wall 2 of 4" with arrows; a key plan in the corner (tap a
   wall to go to it); the view stays the same going between the plan and a
   wall. Design shows the vanity or tile drawing (a small switch when a wall
   has both); Existing is today's As found; Framing is the tile tab's framing;
   Demo marks on the wall are new.
-- [ ] Remove the vanity Presentation view.
+  Built Dec 5: Framing is a new drawing of the wall's studs (16″ o.c. from the
+  first stud, else 16″ from the left corner), plates, door and window
+  openings, and blocking for grab bars, the valve and the vanity, with a
+  "Framing to do" list. Demo marks need Build, the same marks as the plan's
+  Demo view (fixtures out, points capped, wall gut / comes out).
+- [x] Remove the vanity Presentation view.
+- [ ] Landscape: the wall header (title, arrows, key plan, Vanity/Tile) takes
+  a lot of height; fold it into one short row.
+- [ ] Ask: does the Tile tab's own Presentation view go too?
 - [ ] Step 2: one Design drawing per wall, vanity and tile together.
 - [ ] Later: all walls unfolded side by side (landscape), tap one to open it.
 

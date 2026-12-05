@@ -19,13 +19,14 @@ export type Route =
 /** The floor plan's views, for a link that opens one. */
 export type PlanTab = 'existing' | 'demo' | 'framing' | 'design';
 
-export type WallTab = 'existing' | 'vanity' | 'tile';
+/** A wall's views (Dec 5): Existing, Demo, Framing, and Design, which is the vanity or the tile drawing. */
+export type WallTab = 'existing' | 'demo' | 'framing' | 'vanity' | 'tile';
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'jobs' };
   if (/^\/parts\/?$/.test(path)) return { name: 'parts' };
-  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|vanity|tile))?\/?$/.exec(path);
+  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|demo|framing|vanity|tile))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
     if (w[3]) r.tab = w[3] as WallTab;

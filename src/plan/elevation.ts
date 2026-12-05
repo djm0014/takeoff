@@ -26,7 +26,47 @@ export function existingOn(doc: JobDoc, wall: Wall): Item[] {
   return doc.items.filter((i) => i.wallId === wall.id && i.status !== 'new');
 }
 
-export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevation {
+/** Where an item sits on the elevation, for a tap: [left, right, bottom, top] in inches. */
+export function existingBox(it: Item, fs = 3): [number, number, number, number] {
+  const x0 = it.position;
+  const w = it.width;
+  if (isPoint(it)) {
+    const y = pointInfo(it).place === 'floor' ? 0 : (it.elevation ?? 0);
+    return [x0 - fs, x0 + fs, y - fs, y + fs];
+  }
+  switch (it.type) {
+    case 'vanity':
+      return [x0, x0 + w, 0, (it.height ?? EXISTING.vanityTop) + 6];
+    case 'toilet': {
+      const c = toiletCenter(it);
+      return [c - 10, c + 10, 0, EXISTING.toiletTank];
+    }
+    case 'tub':
+      return [x0, x0 + w, 0, it.height ?? EXISTING.tubRim];
+    case 'shower':
+      return [x0, x0 + w, 0, 8];
+    case 'door':
+      return [x0, x0 + w, 0, EXISTING.doorHead];
+    case 'window': {
+      const sill = it.elevation ?? EXISTING.windowSill;
+      return [x0, x0 + w, sill, it.height ? sill + it.height : EXISTING.windowHead];
+    }
+    case 'mirror':
+    case 'medicine-cabinet': {
+      const b = it.elevation ?? 40;
+      return [x0, x0 + w, b, b + (it.height ?? 30)];
+    }
+    default:
+      return [x0, x0 + w, 0, 6];
+  }
+}
+
+/**
+ * `demo` (the wall screen's Demo view, Dec 5): each thing is a tap target
+ * (`data-id`), what comes out is hatched, and a gutted or removed wall is
+ * hatched over its face.
+ */
+export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: { demo?: boolean } = {}): Elevation {
   const W = Math.max(wall.length, 12);
   const H = Math.max(ceiling, 60);
   const fs = Math.max(W, H) * 0.03;
@@ -42,9 +82,27 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
   const out = (it: Item) => (it.status === 'remove' ? ' ex-out' : '');
   const cls: { x: number; label: string }[] = [];
 
+  const demo = !!opts.demo;
+  /** Demo: wrap what was just drawn for one item in its tap target, hatched if it comes out. */
+  const wrap = (it: Item, at: number) => {
+    if (!demo) return;
+    const [a, b, lo, hi] = existingBox(it, fs * 0.9);
+    const body = s.slice(at);
+    const gone = it.status === 'remove';
+    s =
+      s.slice(0, at) +
+      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
+  };
+  if (demo) s += `<defs><pattern id="exHatch" width="${r2(fs * 0.7)}" height="${r2(fs * 0.7)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="ex-hatchln" d="M0 0V${r2(fs * 0.7)}"/></pattern></defs>`;
+  if (demo && wall.demo) {
+    s += R(0, 0, W, H, 'ex-hatch ex-gut');
+    s += T(W / 2, H - fs * 2.2, wall.demo === 'gut' ? 'Gut to the studs' : 'Wall comes out', 'ex-gutl', 'middle', fs * 0.9);
+  }
+
   for (const it of items) {
     const x0 = it.position;
     const w = it.width;
+    const at = s.length;
     switch (it.type) {
       case 'vanity': {
         // Cabinet in elevation (owner's reference, no bowl): top, doors with pulls, legs, and a short faucet on its centerline.
@@ -107,6 +165,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
         break;
       }
     }
+    if (!isPoint(it)) wrap(it, at);
   }
 
   // Points: wall points at their height, floor points (flange, drains) on the floor line.
@@ -115,6 +174,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
     // A ceiling point (exhaust fan) isn't on the wall's face.
     if (info.place === 'ceiling') continue;
     const k = kindOf(p);
+    const at = s.length;
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
     const r = fs * 0.5;
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
@@ -127,6 +187,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number): Elevatio
       s += `<line class="ex-cl" x1="${r2(p.position)}" y1="${r2(Y(0))}" x2="${r2(p.position)}" y2="${r2(Y(y))}"/>`;
       s += T(p.position, -fs * 0.95, `℄ drain ${formatInches(p.position)}`, 'ex-cll', 'middle', fs * 0.55);
     }
+    wrap(p, at);
     if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
