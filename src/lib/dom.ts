@@ -71,6 +71,7 @@ export const ICONS = {
   // More Build tools (Dec 4): undo, redo, labels on the drawing, a down arrow for the view picker.
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  leaders: 'M4 3v18M2 7h4M2 17h4M8 7h2M13 7h2M18 7h2M8 17h2M13 17h2M18 17h2',
   label: 'M3 12.5V4h8.5l9 9-8.5 8.5zM7.5 8a.5.5 0 1 0 0 .01',
   down: 'M6 9l6 6 6-6',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',

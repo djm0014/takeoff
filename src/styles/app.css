@@ -670,6 +670,16 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .elev-svg .dl { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
 .elev-svg .ct { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
 .elev-svg text { pointer-events: none; }
+.elev-svg .lead { fill: none; stroke: var(--ink-2); stroke-width: 0.6; stroke-dasharray: 4 3; }
+/* MEP on the elevation (Dec 5), as the plan's: everything but the trade's points light, no fill. */
+.elev-svg.mep-plumbing { --mepc: #2f6fb4; }
+.elev-svg.mep-electrical { --mepc: #b07d12; }
+.elev-svg.mep-mechanical { --mepc: #2f8a57; }
+.elev-svg.mep-on .ob:not(.mp), .elev-svg.mep-on .ob2, .elev-svg.mep-on .glass, .elev-svg.mep-on .hid:not(.mp),
+.elev-svg.mep-on .wi:not(.mp) { fill: none; stroke: var(--ink-3); stroke-width: 0.6; }
+.elev-svg.mep-on .gok, .elev-svg.mep-on .gbad { display: none; }
+.elev-svg.mep-on .mk, .elev-svg.mep-on .mp, .elev-svg.mep-on .ro { stroke: var(--mepc); stroke-width: 1.8; }
+.elev-svg.mep-on .mp.wi-on { stroke: var(--accent); }
 /* Presentation: black on white, like a printed sheet, in either theme. */
 .elev-svg.pres .sheet { fill: #fff; }
 .elev-svg.pres .stud, .elev-svg.pres .hid, .elev-svg.pres .mk, .elev-svg.pres .cl, .elev-svg.pres .ct,
@@ -1202,6 +1212,7 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
 .sheet-body > [data-item-card] > .row:first-child > h4 { display: none; }
 /* Build mode: which view it's building in, top left, like the selected tab. */
 .build-view { display: none; }
+.build-view.tight .bv-word { display: none; }
 .build-mode .build-view {
   position: absolute;
   top: 10px;

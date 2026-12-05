@@ -4,6 +4,7 @@
  */
 import { formatInches } from '../lib/inches';
 import type { VanityD } from './settings';
+import type { Trade } from '../plan/points';
 import { optOf, vOf, type VanityResult } from './solve';
 
 export type ElevationView = 'elev' | 'pres';
@@ -11,51 +12,125 @@ export type ElevationView = 'elev' | 'pres';
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
 const fmtN = (v: number) => formatInches(v, { mark: false });
 
-function heights(D: VanityD, R: VanityResult): [string, number][] {
-  const v = (k: string) => vOf(D, k);
-  const pts: [string, number][] = [
-    ['Ceiling', R.H],
-    ['Drain', v('drain')],
-    ['Supply', v('sup')],
-    [R.ped ? 'Rim' : 'Counter', R.counter],
+/** A height on the column: its name, AFF, and where the dashed line runs to (null: none, e.g. the ceiling). */
+type Ht = [string, number, number | null];
+
+/** What MEP shows on the elevation: everything (sheets), no points (MEP off), or one trade. */
+export type ElevMep = 'all' | 'none' | Trade;
+
+export interface ElevOpts {
+  /** The dimension string along the floor and the heights column at the left (owner, Dec 5: off until Dims is on). Default on. */
+  dims?: boolean;
+  /** Dashed lines from the heights column over to each thing. Default off. */
+  lines?: boolean;
+  /** Default 'all'. With a trade, everything else is drawn light and only its points are dimensioned. */
+  mep?: ElevMep;
+  /** Points added on the wall (outlets, switches): dimensioned with their trade. */
+  pts?: { label: string; x: number; aff: number; trade: Trade }[];
+}
+
+/** The fixtures' and finishes' heights (no tank top, owner Dec 5). */
+function objectHeights(D: VanityD, R: VanityResult): Ht[] {
+  const c0 = R.cls[0] ?? R.vc;
+  const pts: Ht[] = [
+    ['Ceiling', R.H, null],
+    [R.ped ? 'Rim' : 'Counter', R.counter, R.x0],
   ];
-  if (R.bs > 0) pts.push(['Splash', R.bsTop]);
-  if (D.sink === 'vessel') pts.push(['Rim', R.rim]);
-  pts.push([D.fau === 'deck' ? 'Faucet' : 'Spout', D.fau === 'deck' ? R.fTop : R.spoutAFF]);
-  if (R.mirs.length) pts.push([D.mir === 'mirror' ? 'Mirror' : 'Cab', R.mirs[0]!.b], [D.mir === 'mirror' ? 'Mirror top' : 'Cab top', R.mirs[0]!.t]);
-  if (R.lights.length) pts.push(['Light box', R.lights[0]!.box]);
-  if (R.sconces.length) pts.push(['Sconce box', R.sconces[0]!.box]);
-  if (R.rec) pts.push(['Vanity outlet', R.rec.aff]);
-  R.outs.forEach((o) => pts.push([o.key === 'bid' ? 'Bidet outlet' : 'Wall outlet', o.aff]));
-  if (R.wc) pts.push(['WC supply', v('wch')], ['Tank top', v('wct')]);
+  if (R.bs > 0) pts.push(['Splash', R.bsTop, R.x0]);
+  if (D.sink === 'vessel') pts.push(['Rim', R.rim, c0 - 8]);
+  pts.push([D.fau === 'deck' ? 'Faucet' : 'Spout', D.fau === 'deck' ? R.fTop : R.spoutAFF, c0 - 1.5]);
+  if (R.mirs.length) {
+    const m = R.mirs[0]!;
+    pts.push([D.mir === 'mirror' ? 'Mirror' : 'Cab', m.b, m.x], [D.mir === 'mirror' ? 'Mirror top' : 'Cab top', m.t, m.x]);
+  }
   if (R.cab) {
-    pts.push(['Cabinet top', R.cab.t]);
-    if (R.cab.b > 0) pts.push(['Cabinet bottom', R.cab.b]);
+    pts.push(['Cabinet top', R.cab.t, R.cab.x]);
+    if (R.cab.b > 0) pts.push(['Cabinet bottom', R.cab.b, R.cab.x]);
   }
   return pts;
 }
 
-function presHeights(D: VanityD, R: VanityResult): [string, number][] {
-  const pts: [string, number][] = [
-    ['Ceiling', R.H],
-    [R.ped ? 'Sink rim' : 'Counter', R.counter],
+/** Rough-in heights for one trade, where their centers are along the wall too (for the dimension string). */
+function tradeHeights(D: VanityD, R: VanityResult, trade: Trade, extra: ElevOpts['pts'] = []): { hs: Ht[]; xs: number[] } {
+  const v = (k: string) => vOf(D, k);
+  const hs: Ht[] = [];
+  const xs: number[] = [];
+  if (trade === 'plumbing') {
+    for (const c of R.cls) {
+      const dx = R.drainX !== null && R.n === 1 ? R.drainX : c;
+      xs.push(dx, c - v('spread') / 2, c + v('spread') / 2);
+    }
+    if (R.cls.length) {
+      const c = R.cls[0]!;
+      hs.push(['Drain', v('drain'), (R.drainX !== null && R.n === 1 ? R.drainX : c) - 1], ['Supply', v('sup'), c - v('spread') / 2 - 0.7]);
+    }
+    if (R.wc && R.tc !== null) {
+      hs.push(['WC supply', v('wch'), R.tc - v('wcs') - 0.9]);
+      xs.push(R.tc - v('wcs'));
+    }
+  }
+  if (trade === 'electrical') {
+    if (R.lights.length) hs.push(['Light box', R.lights[0]!.box, R.lights[0]!.c - 2]);
+    for (const l of R.lights) xs.push(l.c);
+    if (R.sconces.length) hs.push(['Sconce box', R.sconces[0]!.box, R.sconces[0]!.c - 2]);
+    for (const c of R.sconces) xs.push(c.c);
+    if (R.rec) {
+      hs.push(['Vanity outlet', R.rec.aff, R.rec.x - 1.4]);
+      xs.push(R.rec.x);
+    }
+    R.outs.forEach((o) => {
+      hs.push([o.key === 'bid' ? 'Bidet outlet' : 'Wall outlet', o.aff, o.x - 1.4]);
+      xs.push(o.x);
+    });
+    const lbx = optOf(D, 'lbx');
+    const lbh = optOf(D, 'lbh');
+    if (D.lt !== 'none' && D.lbkeep === 'keep' && lbx !== null && lbh !== null) {
+      hs.push(['Existing box', lbh, lbx - 2]);
+      xs.push(lbx);
+    }
+  }
+  for (const p of extra) {
+    if (p.trade !== trade) continue;
+    hs.push([p.label, p.aff, p.x - 1.5]);
+    xs.push(p.x);
+  }
+  return { hs, xs };
+}
+
+function presHeights(D: VanityD, R: VanityResult): Ht[] {
+  const pts: Ht[] = [
+    ['Ceiling', R.H, null],
+    [R.ped ? 'Sink rim' : 'Counter', R.counter, R.x0],
   ];
   if (R.mirs.length) {
     const cab = D.mir !== 'mirror';
-    pts.push([cab ? 'Cabinet bottom' : 'Mirror bottom', R.mirs[0]!.b], [cab ? 'Cabinet top' : 'Mirror top', R.mirs[0]!.t]);
+    const m = R.mirs[0]!;
+    pts.push([cab ? 'Cabinet bottom' : 'Mirror bottom', m.b, m.x], [cab ? 'Cabinet top' : 'Mirror top', m.t, m.x]);
   }
-  if (R.lights.length) pts.push(['Light', R.lights[0]!.box]);
-  if (R.sconces.length) pts.push(['Sconces', R.sconces[0]!.box]);
+  if (R.lights.length) pts.push(['Light', R.lights[0]!.box, R.lights[0]!.x]);
+  if (R.sconces.length) pts.push(['Sconces', R.sconces[0]!.box, R.sconces[0]!.x]);
   if (D.fig !== 'none') {
     const fh = Math.max(36, Math.min(84, vOf(D, 'figh')));
-    pts.push([`Eye (${fmtN(Math.floor(fh / 12))}′ ${fmtN(fh % 12)}″ person)`, fh * 0.93]);
+    pts.push([`Eye (${fmtN(Math.floor(fh / 12))}′ ${fmtN(fh % 12)}″ person)`, fh * 0.93, null]);
   }
   return pts;
 }
 
-/** Height labels down the right side, spread apart where they'd collide. */
-function ordSVG(pts: [string, number][], hx: number, H: number, fs: number, Y: (a: number) => number): string {
+/**
+ * Heights down the left side (owner, Dec 5: "moved to the left"), spread apart
+ * where they'd collide; with `lines`, a dashed line from each over to its thing.
+ */
+function ordSVG(raw: Ht[], hx: number, H: number, fs: number, Y: (a: number) => number, lines: boolean): string {
   let s = '';
+  // The same name at the same height once (two outlets at 42).
+  const seen = new Set<string>();
+  const pts = raw.filter((p) => {
+    const k = `${p[0]}|${r2(p[1])}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  if (!pts.length) return '';
   pts.sort((a, b) => a[1] - b[1]);
   const gap = fs * 1.05;
   let last = -1e9;
@@ -66,25 +141,32 @@ function ordSVG(pts: [string, number][], hx: number, H: number, fs: number, Y: (
   });
   const over = last - H;
   if (over > 0) for (let i = ly.length - 1, top = H + Math.max(0, fs * 0.3); i >= 0; i--) ly[i] = Math.min(ly[i]!, top - (ly.length - 1 - i) * gap);
+  if (lines) s += `<path class="lead" d="${pts.map((p) => (p[2] === null ? '' : `M${r2(hx + fs * 0.4)} ${Y(p[1])}H${r2(p[2])}`)).join('')}"/>`;
   s += `<path class="dim" d="M${hx} ${Y(0)}V${Y(H)}${pts.map((p) => `M${hx - fs * 0.4} ${Y(p[1])}H${hx + fs * 0.4}`).join('')}"/>`;
   pts.forEach((p, i) => {
     const ty = ly[i]!;
-    if (Math.abs(ty - p[1]) > 0.01) s += `<path class="dim" d="M${hx + fs * 0.4} ${Y(p[1])}L${hx + fs * 0.9} ${Y(ty)}"/>`;
-    s += `<text class="dt" font-size="${fs * 0.78}" x="${hx + fs * 1.05}" y="${Y(ty) + fs * 0.27}"><tspan class="dl">${p[0]}</tspan> ${fmtN(p[1])}</text>`;
+    if (Math.abs(ty - p[1]) > 0.01) s += `<path class="dim" d="M${hx - fs * 0.4} ${Y(p[1])}L${hx - fs * 0.9} ${Y(ty)}"/>`;
+    s += `<text class="dt" font-size="${fs * 0.78}" text-anchor="end" x="${hx - fs * 1.05}" y="${Y(ty) + fs * 0.27}"><tspan class="dl">${p[0]}</tspan> ${fmtN(p[1])}</text>`;
   });
   return s;
 }
 
-export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView): string {
+export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, o: ElevOpts = {}): string {
   const v = (k: string) => vOf(D, k);
   const opt = (k: string) => optOf(D, k);
   const P = view === 'pres';
+  const dims = o.dims ?? true;
+  // The presentation is for the client: no rough-in, MEP or not.
+  const mep: ElevMep = P ? 'all' : (o.mep ?? 'all');
+  const shows = (t: Trade) => mep === 'all' || mep === t;
+  const trade = mep !== 'all' && mep !== 'none' ? mep : null;
   const { Wd, H } = R;
   const fs = Math.max(Wd, H) / 26;
   const Y = (a: number) => r2(H - a);
-  const M = fs * 2.5;
-  const MR = fs * 10;
-  const MB = fs * 6.5;
+  // The heights column is on the left (Dec 5); with Dims off the drawing needs no room for dimensions.
+  const M = dims ? fs * 11 : fs * 2.5;
+  const MR = fs * 2.5;
+  const MB = dims ? fs * 9 : fs * 1.5; // room under the dimensions for the round +
   const vb = { x: -M, y: -fs * 2.4, w: Wd + M + MR, h: H + fs * 2.4 + MB };
   let s = '';
   // Presentation reads like paper in either theme.
@@ -122,7 +204,7 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView):
     else
       s += `<rect class="ob" x="${c - 1.5}" y="${Y(R.spoutAFF + 3)}" width="3" height="3"/><circle class="ob" cx="${c - 5}" cy="${Y(R.spoutAFF + 2)}" r="1.4"/><circle class="ob" cx="${c + 5}" cy="${Y(R.spoutAFF + 2)}" r="1.4"/>`;
     const dx = R.drainX !== null && R.n === 1 ? R.drainX : c;
-    s += `<circle class="mk" cx="${dx}" cy="${Y(v('drain'))}" r="1"/><circle class="mk" cx="${c - v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/><circle class="mk" cx="${c + v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/>`;
+    if (shows('plumbing')) s += `<circle class="mk" cx="${dx}" cy="${Y(v('drain'))}" r="1"/><circle class="mk" cx="${c - v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/><circle class="mk" cx="${c + v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/>`;
   }
   for (const m of R.mirs) {
     s += `<rect class="glass" x="${m.x}" y="${Y(m.t)}" width="${m.w}" height="${m.t - m.b}"/>`;
@@ -138,11 +220,11 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView):
       const cx = l.x + (l.w * (i + 0.5)) / n;
       s += `<circle class="ob2" cx="${cx}" cy="${Y(l.b + l.h / 2)}" r="${Math.min(2, l.h / 3)}"/>`;
     }
-    s += `<rect class="mk" x="${l.c - 2}" y="${Y(l.box + 2)}" width="4" height="4"/>`;
+    if (shows('electrical')) s += `<rect class="mk" x="${l.c - 2}" y="${Y(l.box + 2)}" width="4" height="4"/>`;
   }
   for (const c of R.sconces)
-    s += `<rect class="ob" x="${c.x}" y="${Y(c.b + c.h)}" width="${c.w}" height="${c.h}" rx="${c.w / 2}"/><rect class="mk" x="${c.c - 2}" y="${Y(c.box + 2)}" width="4" height="4"/>`;
-  if (R.rec && R.rec.x >= 2 && R.rec.x <= Wd - 2) s += `<rect class="ob" x="${R.rec.x - 1.4}" y="${Y(R.rec.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/>`;
+    s += `<rect class="ob" x="${c.x}" y="${Y(c.b + c.h)}" width="${c.w}" height="${c.h}" rx="${c.w / 2}"/>${shows('electrical') ? `<rect class="mk" x="${c.c - 2}" y="${Y(c.box + 2)}" width="4" height="4"/>` : ''}`;
+  if (shows('electrical') && R.rec && R.rec.x >= 2 && R.rec.x <= Wd - 2) s += `<rect class="ob mp" x="${R.rec.x - 1.4}" y="${Y(R.rec.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/>`;
   if (R.wc && R.tc !== null) {
     const c = R.tc;
     const st = v('wcseat');
@@ -152,7 +234,7 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView):
     s += `<rect class="ob" x="${c - 8}" y="${Y(st)}" width="16" height="1.5" rx=".6"/>`;
     if (tt > tb + 2)
       s += `<rect class="ob" x="${c - 9.5}" y="${Y(tt - 1)}" width="19" height="${tt - 1 - tb}" rx="1"/><rect class="ob" x="${c - 10}" y="${Y(tt)}" width="20" height="1.2" rx=".5"/><path class="ob2" d="M${c - 8} ${Y(tt - 3)}h3"/>`;
-    s += `<path class="hid" d="M${c - v('wcs')} ${Y(v('wch'))}V${Y(tb + 1)}"/><circle class="mk" cx="${c - v('wcs')}" cy="${Y(v('wch'))}" r="0.9"/>`;
+    if (shows('plumbing')) s += `<path class="hid mp" d="M${c - v('wcs')} ${Y(v('wch'))}V${Y(tb + 1)}"/><circle class="mk" cx="${c - v('wcs')}" cy="${Y(v('wch'))}" r="0.9"/>`;
     s += `<path class="cl" d="M${c} ${-fs * 0.6}V${H + fs * 0.6}"/><text class="ct" font-size="${fs * 0.8}" text-anchor="middle" x="${c}" y="${-fs * 0.9}">WC</text>`;
   }
   if (R.cab) {
@@ -183,12 +265,12 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView):
     else s += `<rect class="ob2" x="${c.x + 0.75}" y="${Y(c.t - 0.75)}" width="${c.w - 1.5}" height="${ih}"/><path class="ob2" d="M${c.x + c.w - 3} ${Y(bb + ih / 2 + 2)}v4"/>`;
   }
   R.outs.forEach((o) => {
-    if (o.x < 1.5 || o.x > Wd - 1.5) return;
-    s += `<rect class="ob" x="${o.x - 1.4}" y="${Y(o.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/><text font-size="${fs * 0.6}" text-anchor="middle" x="${o.x}" y="${Y(o.aff + 2.25) - fs * 0.25}" class="dl tech">${o.key === 'bid' ? 'Bidet' : 'Outlet'}</text>`;
+    if (!shows('electrical') || o.x < 1.5 || o.x > Wd - 1.5) return;
+    s += `<rect class="ob mp" x="${o.x - 1.4}" y="${Y(o.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/><text font-size="${fs * 0.6}" text-anchor="middle" x="${o.x}" y="${Y(o.aff + 2.25) - fs * 0.25}" class="dl tech">${o.key === 'bid' ? 'Bidet' : 'Outlet'}</text>`;
   });
   const lbx = opt('lbx');
   const lbh = opt('lbh');
-  if (D.lt !== 'none' && D.lbkeep === 'keep' && lbx !== null && lbh !== null)
+  if (shows('electrical') && D.lt !== 'none' && D.lbkeep === 'keep' && lbx !== null && lbh !== null)
     s += `<rect class="ro" x="${lbx - 2}" y="${Y(lbh + 2)}" width="4" height="4"/><text class="dl tech" font-size="${fs * 0.55}" text-anchor="middle" x="${lbx}" y="${Y(lbh + 2) - fs * 0.2}">existing</text>`;
   if (P && D.fig !== 'none') {
     const fh = Math.max(36, Math.min(84, v('figh')));
@@ -213,30 +295,45 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView):
   for (const c of R.cls)
     s += `<path class="cl" d="M${c} ${-fs * 0.6}V${H + fs * 0.6}"/><text class="ct" font-size="${fs * 0.8}" text-anchor="middle" x="${c}" y="${-fs * 0.9}">CL</text>`;
   if (R.n === 2 && R.mirs.length === 1) s += `<path class="cl" d="M${R.vc} ${-fs * 0.6}V${H}"/>`;
-  // horizontal dimension string
-  const hs = [
-    ...new Set(
-      (P
-        ? [0, R.x0, R.x1, Wd, ...(R.cab ? [R.cab.x, R.cab.x + R.cab.w] : [])]
-        : [0, R.x0, ...R.cls, R.x1, Wd, ...(R.tc !== null ? [R.tc] : []), ...(R.cab ? [R.cab.x, R.cab.x + R.cab.w] : []), ...R.outs.map((o) => o.x)]
-      )
-        .filter((x) => x >= -0.01 && x <= Wd + 0.01)
-        .map(r2),
-    ),
-  ].sort((a, b) => a - b);
-  const yd = H + fs * 2.2;
-  s += `<path class="dim" d="M${hs[0]} ${yd}H${hs[hs.length - 1]}${hs.map((x) => `M${x} ${H + fs * 0.4}V${yd + fs * 0.4}M${x - fs * 0.3} ${yd + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}`).join('')}"/>`;
-  let alt = false;
-  for (let i = 0; i < hs.length - 1; i++) {
-    const a = hs[i]!;
-    const b = hs[i + 1]!;
-    if (b - a < 0.05) continue;
-    const small = b - a < fs * 2.4;
-    alt = small ? !alt : false;
-    s += `<text class="dt" font-size="${fs * 0.8}" text-anchor="middle" x="${(a + b) / 2}" y="${yd - fs * 0.35 - (small && alt ? fs * 1.05 : 0)}">${fmtN(b - a)}</text>`;
+  if (dims) {
+    // Along the floor: with a trade on, only its points, to their centers (as the plan's MEP, Dec 4).
+    const tr = trade ? tradeHeights(D, R, trade, o.pts) : null;
+    const along = P
+      ? [0, R.x0, R.x1, Wd, ...(R.cab ? [R.cab.x, R.cab.x + R.cab.w] : [])]
+      : tr
+        ? [0, Wd, ...tr.xs]
+        : [
+            0,
+            R.x0,
+            ...R.cls,
+            R.x1,
+            Wd,
+            ...(R.tc !== null ? [R.tc] : []),
+            ...(R.cab ? [R.cab.x, R.cab.x + R.cab.w] : []),
+            ...(mep === 'all' ? [...R.outs.map((q) => q.x), ...(o.pts ?? []).map((q) => q.x)] : []),
+          ];
+    const hs = [...new Set(along.filter((x) => x >= -0.01 && x <= Wd + 0.01).map(r2))].sort((a, b) => a - b);
+    const yd = H + fs * 2.2;
+    s += `<path class="dim" d="M${hs[0]} ${yd}H${hs[hs.length - 1]}${hs.map((x) => `M${x} ${H + fs * 0.4}V${yd + fs * 0.4}M${x - fs * 0.3} ${yd + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}`).join('')}"/>`;
+    let alt = false;
+    for (let i = 0; i < hs.length - 1; i++) {
+      const a = hs[i]!;
+      const b = hs[i + 1]!;
+      if (b - a < 0.05) continue;
+      const small = b - a < fs * 2.4;
+      alt = small ? !alt : false;
+      s += `<text class="dt" font-size="${fs * 0.8}" text-anchor="middle" x="${(a + b) / 2}" y="${yd - fs * 0.35 - (small && alt ? fs * 1.05 : 0)}">${fmtN(b - a)}</text>`;
+    }
+    const yd2 = H + fs * 4.6;
+    s += `<path class="dim" d="M0 ${yd2}H${Wd}M0 ${yd + fs * 0.6}V${yd2 + fs * 0.4}M${Wd} ${yd + fs * 0.6}V${yd2 + fs * 0.4}M${-fs * 0.3} ${yd2 + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}M${Wd - fs * 0.3} ${yd2 + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}"/><text class="dt" font-size="${fs * 0.8}" text-anchor="middle" x="${Wd / 2}" y="${yd2 - fs * 0.35}">${fmtN(Wd)}</text>`;
+    // Up the left: the fixtures' heights with MEP off, one trade's rough-in with it on, both on the sheets.
+    const ht: Ht[] = P
+      ? presHeights(D, R)
+      : tr
+        ? tr.hs
+        : [...objectHeights(D, R), ...(mep === 'all' ? (['plumbing', 'electrical', 'mechanical'] as Trade[]).flatMap((t) => tradeHeights(D, R, t, o.pts).hs) : [])];
+    s += ordSVG(ht, -fs * 2, H, fs, Y, !!o.lines);
   }
-  const yd2 = H + fs * 4.6;
-  s += `<path class="dim" d="M0 ${yd2}H${Wd}M0 ${yd + fs * 0.6}V${yd2 + fs * 0.4}M${Wd} ${yd + fs * 0.6}V${yd2 + fs * 0.4}M${-fs * 0.3} ${yd2 + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}M${Wd - fs * 0.3} ${yd2 + fs * 0.3}l${fs * 0.6} ${-fs * 0.6}"/><text class="dt" font-size="${fs * 0.8}" text-anchor="middle" x="${Wd / 2}" y="${yd2 - fs * 0.35}">${fmtN(Wd)}</text>`;
-  s += ordSVG(P ? presHeights(D, R) : heights(D, R), Wd + fs * 2, H, fs, Y);
-  return `<svg class="elev-svg${P ? ' pres' : ''}" viewBox="${r2(vb.x)} ${r2(vb.y)} ${r2(vb.w)} ${r2(vb.h)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vanity wall ${P ? 'presentation' : 'elevation'}">${s}</svg>`;
+  const cls = `elev-svg${P ? ' pres' : ''}${trade ? ` mep-on mep-${trade}` : ''}`;
+  return `<svg class="${cls}" viewBox="${r2(vb.x)} ${r2(vb.y)} ${r2(vb.w)} ${r2(vb.h)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vanity wall ${P ? 'presentation' : 'elevation'}">${s}</svg>`;
 }

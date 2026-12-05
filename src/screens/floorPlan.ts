@@ -9,7 +9,7 @@
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
-import { colBtn, rail, undoTools, viewHead } from './buildRail';
+import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
@@ -326,48 +326,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // In Build the row is icons, like the column (Dec 4), so it fits beside the view badge in portrait.
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
   // MEP (owner, Dec 4: "instead of 'points' what if we change it to MEP for mechanical, electrical, plumbing"): one
-  // trade at a time, so the drawing is the mechanical, electrical or plumbing plan. Off by default; each tap goes
-  // to the next: off → mechanical → electrical → plumbing → off.
-  type PtsShow = 'none' | 'mechanical' | 'electrical' | 'plumbing';
-  const MEP_ORDER: PtsShow[] = ['none', 'mechanical', 'electrical', 'plumbing'];
-  const PTS_KEY = `planMep:${jobId}`;
-  let ptsShow: PtsShow = (() => {
-    try {
-      const v = localStorage.getItem(PTS_KEY) as PtsShow | null;
-      return v && MEP_ORDER.includes(v) ? v : 'none';
-    } catch {
-      return 'none';
-    }
-  })();
-  const MEP_NAME: Record<PtsShow, string> = { none: 'Off', mechanical: 'Mechanical', electrical: 'Electrical', plumbing: 'Plumbing' };
-  const MEP_SHORT: Record<PtsShow, string> = { none: 'MEP', mechanical: 'Mech', electrical: 'Elec', plumbing: 'Plumb' };
-  /** The letters M E P, the one showing lit in its trade's color. */
-  const mepMark = () =>
-    h(
-      'span',
-      { class: `mep mep-${ptsShow}`, 'aria-hidden': 'true' },
-      h('b', { class: ptsShow === 'mechanical' ? 'on' : '' }, 'M'),
-      h('b', { class: ptsShow === 'electrical' ? 'on' : '' }, 'E'),
-      h('b', { class: ptsShow === 'plumbing' ? 'on' : '' }, 'P'),
-    );
-  const setMep = (v: PtsShow) => {
-    ptsShow = v;
-    try {
-      localStorage.setItem(PTS_KEY, ptsShow);
-    } catch {
-      /* fine without */
-    }
-    paintPts();
+  // trade at a time, so the drawing is the mechanical, electrical or plumbing plan. Shared with the vanity wall.
+  const mep = mepTool(jobId, () => {
     paintCol();
     renderPlan();
-  };
-  const ptsBtn = h('button', { type: 'button', class: 'tool-btn pts-btn' });
-  const paintPts = () => {
-    ptsBtn.replaceChildren(mepMark(), ...(ptsShow === 'none' ? [] : [h('span', { class: 'tb-word' }, MEP_NAME[ptsShow])]));
-    ptsBtn.setAttribute('aria-pressed', String(ptsShow !== 'none'));
-    ptsBtn.setAttribute('aria-label', ptsShow === 'none' ? 'MEP off. Tap for the mechanical plan' : `Showing the ${ptsShow} plan. Tap for the next`);
-  };
-  ptsBtn.addEventListener('click', () => setMep(MEP_ORDER[(MEP_ORDER.indexOf(ptsShow) + 1) % MEP_ORDER.length]!));
+  });
+  const ptsBtn = mep.row;
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
   // Landscape Build: the same tools as a column at the far right, shared with the wall screens (src/screens/buildRail.ts).
@@ -383,7 +347,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     paintCol();
     renderPlan();
   });
-  const colPts = colBtn(ICONS.pointRing, 'MEP', () => ptsBtn.click());
+  const colPts = mep.col;
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
@@ -404,10 +368,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Nothing is added in Demo (it only marks what comes out, owner Dec 4) or Framing; only in Build. */
   const canAdd = () => build && view !== 'demo' && view !== 'framing';
   const paintCol = () => {
-    colPts.word.textContent = ptsShow === 'none' ? 'Off' : MEP_SHORT[ptsShow];
-    colPts.b.replaceChildren(mepMark(), colPts.word);
-    colPts.b.setAttribute('aria-pressed', String(ptsShow !== 'none'));
-    colPts.b.setAttribute('aria-label', ptsBtn.getAttribute('aria-label') ?? 'Points');
     colDims.b.setAttribute('aria-pressed', String(dims));
     colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
     colLabels.b.setAttribute('aria-pressed', String(labels));
@@ -743,15 +703,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const addPoint = (kind: PointKind) => () => {
       const pt = placePoint(kind, wallId, status);
       // Show the trade of what was just added, so it doesn't land hidden.
-      if (ptsShow !== POINTS[kind].trade) {
-        ptsShow = POINTS[kind].trade;
-        try {
-          localStorage.setItem(PTS_KEY, ptsShow);
-        } catch {
-          /* fine without */
-        }
-        paintPts();
-      }
+      if (mep.show !== POINTS[kind].trade) mep.set(POINTS[kind].trade);
       lastWallId = wallId;
       changed(true);
       openSheet(pt.id);
@@ -795,7 +747,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   function renderPlan() {
-    paintPts();
+    mep.paint();
     paintCol();
     const g = geom();
     const ws = walls();
@@ -808,7 +760,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const F = view === 'framing' && g.closed && !g.problems.length ? framing(g, ws, doc.items) : undefined;
     const hl = focusWallId ? ws.findIndex((w) => w.id === focusWallId) : -1;
     // MEP on: everything else goes light, no fill or clearance shading, so the points read first (owner, Dec 4).
-    svgWrap.classList.toggle('mep-on', ptsShow !== 'none');
+    svgWrap.classList.toggle('mep-on', mep.show !== 'none');
     svgWrap.innerHTML = ws.length
       ? planNotes(doc, drawPlan({
           room: g,
@@ -824,9 +776,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           labels,
           nextWall: !room.drawn,
           // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.
-          points: ptsShow,
+          points: mep.show,
           demoFloor: !!room.demoFloor,
-          moves: view === 'design' && ptsShow !== 'none' ? planChanges(doc).list.filter((c) => c.trade === ptsShow && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
+          moves: view === 'design' && mep.show !== 'none' ? planChanges(doc).list.filter((c) => c.trade === mep.show && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         }))
       : '';
@@ -1713,10 +1665,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               onclick: () => {
                 for (const it of without) doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
                 // They're plumbing: show the plumbing plan so they can be seen and slid into place.
-                if (ptsShow !== 'plumbing') {
-                  ptsShow = 'plumbing';
-                  paintPts();
-                }
+                if (mep.show !== 'plumbing') mep.set('plumbing');
                 toast(`Plumbing points placed for ${without.length} fixture${without.length === 1 ? '' : 's'}: measure and correct each one.`);
                 changed(true);
               },
@@ -1978,7 +1927,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const it = el && doc.items.find((x) => x.id === el.getAttribute('data-id'));
     // MEP on (owner, Dec 4): only that trade's points can be tapped or moved; fixtures, doors, windows and walls are
     // just there to see.
-    if (ptsShow !== 'none' && !(it && isPoint(it) && pointInfo(it).trade === ptsShow)) {
+    if (mep.show !== 'none' && !(it && isPoint(it) && pointInfo(it).trade === mep.show)) {
       wallTap = null;
       return;
     }

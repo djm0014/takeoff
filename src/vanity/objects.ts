@@ -4,6 +4,7 @@
  * floor plan (where the vanity and toilet sit, the existing drain and light
  * box) start locked; unlocking one changes it on the floor plan too.
  */
+import type { Trade } from '../plan/points';
 import type { VanityD } from './settings';
 import { optOf, vOf, type VanityResult } from './solve';
 
@@ -38,24 +39,55 @@ export const OBJECTS: Record<ObjKey, ObjDef> = {
   cab: { title: () => 'Storage cabinet', icon: 'medicine-cabinet', locked: [], fields: ['cabsnap', 'cabx', 'cabw', 'cabh', 'cabb'], more: ['cabface', 'cabd', 'cabn'] },
 };
 
+/** The rough-in pieces and their trade (shown and tapped with MEP, Dec 5); fixtures are null. */
+export function objTrade(k: ObjKey): Trade | null {
+  if (k === 'plumb') return 'plumbing';
+  if (k === 'outlet' || k === 'bidet' || k === 'wallout' || k === 'lightbox') return 'electrical';
+  return null;
+}
+
 /**
  * What's at a point on the drawing: x from the left end of the wall, aff above
  * the floor, both in inches. `pad` widens small targets (about a fingertip).
  * Small things first, so a drain inside the vanity is the drain.
  */
-export function hitTest(D: VanityD, R: VanityResult, x: number, aff: number, pad = 2.5): ObjKey | null {
+export function hitTest(D: VanityD, R: VanityResult, x: number, aff: number, pad = 2.5, trade?: Trade | 'none'): ObjKey | null {
   const near = (px: number, py: number, r = pad + 1.5) => Math.hypot(x - px, aff - py) <= r;
   const inBox = (x0: number, x1: number, b: number, t: number, p = pad) => x >= x0 - p && x <= x1 + p && aff >= b - p && aff <= t + p;
   const opt = (k: string) => optOf(D, k);
+  // With a trade on (MEP), only its points: a box or a supply opens the thing it belongs to.
+  if (trade === 'plumbing') {
+    const spread = vOf(D, 'spread');
+    for (const c of R.cls) {
+      const dx = R.drainX !== null && R.n === 1 ? R.drainX : c;
+      if (near(dx, vOf(D, 'drain')) || near(c - spread / 2, vOf(D, 'sup')) || near(c + spread / 2, vOf(D, 'sup'))) return 'plumb';
+    }
+    if (R.wc && R.tc !== null && near(R.tc - vOf(D, 'wcs'), vOf(D, 'wch'))) return 'toilet';
+    return null;
+  }
+  if (trade === 'electrical') {
+    if (R.rec && near(R.rec.x, R.rec.aff)) return 'outlet';
+    for (const o of R.outs) if (near(o.x, o.aff)) return o.key === 'bid' ? 'bidet' : 'wallout';
+    const bx = opt('lbx');
+    const bh = opt('lbh');
+    if (D.lt !== 'none' && D.lbkeep === 'keep' && bx !== null && bh !== null && near(bx, bh)) return 'lightbox';
+    for (const l of R.lights) if (near(l.c, l.box)) return 'light';
+    for (const s of R.sconces) if (near(s.c, s.box)) return 'sconce';
+    return null;
+  }
+  if (trade && trade !== 'none') return null;
 
-  if (R.rec && near(R.rec.x, R.rec.aff)) return 'outlet';
-  for (const o of R.outs) if (near(o.x, o.aff)) return o.key === 'bid' ? 'bidet' : 'wallout';
-  const lbx = opt('lbx');
-  const lbh = opt('lbh');
-  if (D.lt !== 'none' && D.lbkeep === 'keep' && lbx !== null && lbh !== null && near(lbx, lbh)) return 'lightbox';
-  const spread = vOf(D, 'spread');
-  for (const c of R.cls) {
-    if (near(c, vOf(D, 'drain')) || near(c - spread / 2, vOf(D, 'sup')) || near(c + spread / 2, vOf(D, 'sup'))) return 'plumb';
+  // 'none': MEP off, the rough-in isn't on the drawing, so a tap there is the fixture under it.
+  if (trade !== 'none') {
+    if (R.rec && near(R.rec.x, R.rec.aff)) return 'outlet';
+    for (const o of R.outs) if (near(o.x, o.aff)) return o.key === 'bid' ? 'bidet' : 'wallout';
+    const lbx = opt('lbx');
+    const lbh = opt('lbh');
+    if (D.lt !== 'none' && D.lbkeep === 'keep' && lbx !== null && lbh !== null && near(lbx, lbh)) return 'lightbox';
+    const spread = vOf(D, 'spread');
+    for (const c of R.cls) {
+      if (near(c, vOf(D, 'drain')) || near(c - spread / 2, vOf(D, 'sup')) || near(c + spread / 2, vOf(D, 'sup'))) return 'plumb';
+    }
   }
   for (const l of R.lights) if (inBox(l.x, l.x + l.w, l.b, l.b + l.h)) return 'light';
   for (const s of R.sconces) if (inBox(s.x, s.x + s.w, s.b, s.b + s.h)) return 'sconce';

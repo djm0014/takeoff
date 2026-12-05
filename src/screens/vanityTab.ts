@@ -6,18 +6,18 @@
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
-import { colBtn, rail, undoTools, viewHead } from './buildRail';
+import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
 import { itemIcon, namedIcon } from '../plan/icons';
-import { POINT_STATUS } from '../plan/points';
+import { POINT_STATUS, isPoint, pointInfo } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
 import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
-import { OBJECTS, hitTest, type ObjKey } from '../vanity/objects';
+import { OBJECTS, hitTest, objTrade, type ObjKey } from '../vanity/objects';
 import { bubblesSvg, notesOf } from '../drawings/notes';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
-import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, type Ref } from '../vanity/wallItems';
+import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, wallPts, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
 import type { WallCtx } from './wallScreen';
@@ -253,7 +253,70 @@ export function renderVanityTab(c: WallCtx): void {
   // the view as a header above Checks, the tool column at the far right, + at its bottom.
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colSize.b, colExit.b], { label: 'Add to this wall', run: () => openSheet('add') });
+  // MEP, the same button as the floor plan's and set the same (owner, Dec 5: "behave identical to the plan MEP mode").
+  const mep = mepTool(jobId, () => {
+    elevVb = null;
+    refresh();
+  }, 'elevation');
+  // Dims (owner, Dec 5): the string along the floor and the heights up the left, off until turned on;
+  // Lines: the dashed lines from the heights over to each thing, on with Dims unless turned off.
+  const flag = (key: string, dflt: boolean) => {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? dflt : v === 'on';
+    } catch {
+      return dflt;
+    }
+  };
+  const keep = (key: string, on: boolean) => {
+    try {
+      localStorage.setItem(key, on ? 'on' : 'off');
+    } catch {
+      /* fine without */
+    }
+  };
+  let dims = flag(`elevDims:${jobId}`, false);
+  let lines = flag(`elevLines:${jobId}`, true);
+  const toggleDims = () => {
+    dims = !dims;
+    keep(`elevDims:${jobId}`, dims);
+    elevVb = null;
+    paintToggles();
+    refresh();
+  };
+  const toggleLines = () => {
+    lines = !lines;
+    keep(`elevLines:${jobId}`, lines);
+    paintToggles();
+    refresh();
+  };
+  const dimsBtn = h('button', { type: 'button', class: 'tool-btn', onclick: toggleDims }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
+  const linesBtn = h('button', { type: 'button', class: 'tool-btn', onclick: toggleLines }, h('span', { class: 'tb-icon' }, icon(ICONS.leaders)), h('span', { class: 'tb-word' }, 'Lines'));
+  const colDims = colBtn(ICONS.tape, 'Dims', toggleDims);
+  const colLines = colBtn(ICONS.leaders, 'Lines', toggleLines);
+  /** Portrait Build: the badge shows just its icon when the tool row would run into it. */
+  function fitBadge() {
+    requestAnimationFrame(() => {
+      buildBadge.classList.remove('tight');
+      const first = [...tools.children].find((e) => (e as HTMLElement).offsetParent) as HTMLElement | undefined;
+      if (first && buildBadge.offsetParent && buildBadge.getBoundingClientRect().right > first.getBoundingClientRect().left - 4) buildBadge.classList.add('tight');
+    });
+  }
+  function paintToggles() {
+    for (const b of [dimsBtn, colDims.b]) {
+      b.setAttribute('aria-pressed', String(dims));
+      b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+    }
+    for (const b of [linesBtn, colLines.b]) {
+      b.setAttribute('aria-pressed', String(lines));
+      b.setAttribute('aria-label', lines ? 'Hide the dashed lines to the heights' : 'Show dashed lines to the heights');
+    }
+    // Lines only mean something with Dims on; MEP only on the elevation (the presentation has no rough-in).
+    linesBtn.hidden = colLines.b.hidden = !dims;
+    mep.row.hidden = mep.col.b.hidden = view === 'pres';
+    fitBadge();
+  }
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colLines.b, colSize.b, colExit.b], { label: 'Add to this wall', run: () => openSheet('add') });
   const vh = viewHead<ElevationView>(
     [
       { key: 'elev', name: 'Elevation', icon: namedIcon('vanity') },
@@ -262,6 +325,7 @@ export function renderVanityTab(c: WallCtx): void {
     (v) => {
       view = v;
       renderTabs();
+      paintToggles();
       refresh();
     },
     `Wall ${number} · Vanity`,
@@ -276,7 +340,8 @@ export function renderVanityTab(c: WallCtx): void {
     colSize.b.setAttribute('aria-label', next);
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
   }
-  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, buildBtn, sizeBtn);
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, linesBtn, buildBtn, sizeBtn);
+  paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
@@ -285,6 +350,7 @@ export function renderVanityTab(c: WallCtx): void {
 
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
+    fitBadge();
     // Build is building; the rest is viewing (Dec 3): + only in Build, and the drawing pans and zooms when viewing.
     addFab.hidden = !build;
     sideRail.add.hidden = !build;
@@ -313,13 +379,17 @@ export function renderVanityTab(c: WallCtx): void {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     const x = p.x;
     const a = lastR.H - p.y;
+    // MEP (Dec 5, as the floor plan's): off, the rough-in isn't shown or tapped; with a trade on, only its points are.
+    const on = view === 'pres' ? 'all' : mep.show;
+    const tappable = (t: ReturnType<typeof objTrade>) => (on === 'none' ? !t : on === 'all' || t === on);
     // Added things first: they're small and sit on top.
     const it = wallItems().find((w) => {
+      if (!tappable(isPoint(w) ? pointInfo(w).trade : null)) return false;
       const [x0, x1, b, t] = extent(w);
       return x >= x0 - 2 && x <= x1 + 2 && a >= b - 2 && a <= t + 2;
     });
     if (it) return openSheet(`item:${it.id}`);
-    const hit = hitTest(D, lastR, x, a);
+    const hit = hitTest(D, lastR, x, a, 2.5, on === 'all' ? undefined : on);
     if (hit) openSheet(hit);
   });
 
@@ -603,10 +673,14 @@ export function renderVanityTab(c: WallCtx): void {
           turnOn();
           changed(true);
         }
+        const t = objTrade(key);
+        if (t && mep.show !== t) mep.set(t);
         openSheet(key);
       }, on);
     const addItem = (it: Item) => () => {
       doc.items.push(it);
+      // Show its trade, so it doesn't land hidden (as the floor plan's).
+      if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
       saver.schedule();
       openSheet(`item:${it.id}`);
     };
@@ -675,7 +749,8 @@ export function renderVanityTab(c: WallCtx): void {
     vh.paint(view);
     // The badge on the drawing (portrait Build): the view's icon and name, as the floor plan's.
     buildBadge.innerHTML = namedIcon('vanity');
-    buildBadge.append(view === 'pres' ? 'Presentation' : 'Elevation');
+    buildBadge.append(h('span', { class: 'bv-word' }, view === 'pres' ? 'Presentation' : 'Elevation'));
+    fitBadge();
     tabs.replaceChildren(
       ...(
         [
@@ -706,7 +781,8 @@ export function renderVanityTab(c: WallCtx): void {
     lastR = R;
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
-    svgWrap.innerHTML = drawElevation(D, R, view).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active)}${notesHere}</svg>`);
+    const show = view === 'pres' ? 'all' : mep.show;
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${notesHere}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
