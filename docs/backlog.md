@@ -1153,6 +1153,15 @@ nice."
   running until it's closed and reopened (Nov 27, 2026).
 - [ ] Custom domain for the site.
 
+### Subscription tiers (idea, Dec 5, 2026)
+
+Owner: "perhaps we have a basic plan that covers floor plans and elevations.
+another tier adds the tile builder for walls, niches and floors. another tier
+adds takeoff. top tier has all features." Planned, not now: needs accounts
+(Milestone 8). See `decisions.md`, Dec 5.
+
+- [ ] Tiers: basic (plan + elevations), + tile, + takeoff, all.
+
 ### App Store version: things to plan for (Dec 4, 2026)
 
 Owner: "if I do decide to pursue building an app store ready app with your

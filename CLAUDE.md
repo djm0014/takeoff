@@ -5,6 +5,7 @@ tools (Claude artifacts) with one app on a shared job record. The owner is a
 remodeling carpenter who tests every change on an iPhone in the field.
 
 Read first: `docs/design-rules.md` (look and behavior rules; **read before any screen change**),
+`docs/decisions.md` (what the owner decided and why, newest first; add entries the same day),
 `docs/combined-app-plan.md` (goals, scope, milestones),
 `docs/backlog.md` (what's left, field-test notes), `README.md` (status).
 

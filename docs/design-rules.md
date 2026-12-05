@@ -5,7 +5,7 @@ any screen.** When the owner gives a new rule, add it here the same day, dated,
 in their words where possible. If a change breaks a rule, either fix the change
 or ask the owner and update the rule. Don't let them quietly drift apart.
 
-Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Proposed)* are my suggestions, not yet yours: keep, change or strike them.
+Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* were Claude's proposals that the owner approved.
 
 ---
 
@@ -30,8 +30,8 @@ Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Propose
 ## 2. The tool row
 
 - Same buttons, same order, every view: **MEP · Dims · Build · Size**
-  (+ Undo while building). *(Proposed)* A view that doesn't use a tool shows it greyed
-  out rather than dropping it, so nothing shifts. *(Proposal Approved)*
+  (+ Undo while building). A view that doesn't use a tool shows it greyed
+  out rather than dropping it, so nothing shifts. *(Approved Dec 5)*
 - A view may add **one** link at the end of the row for a tool of its own
   (Design's **Tile**). It sits after Build, before Size.
 - Landscape: the same tools in a column at the side, + at the bottom of it.
@@ -67,8 +67,8 @@ Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Propose
 - What each view adds:
   - **Existing**: what's there now.
   - **Demo**: what's there now, with what comes out in red dashed and hatched,
-    and points to be capped in red. *(Proposed)* Same MEP rule as the others: with MEP
-    off, plumbing points are hidden. Turn MEP on to cap points. *(Proposal Approved)*
+    and points to be capped in red. Same MEP rule as the others: with MEP
+    off, plumbing points are hidden. Turn MEP on to cap points. *(Approved Dec 5)*
   - **Framing**: studs, plates, headers, blocking. New framing in orange.
     Boxes that stay or go in are shown, capped ones aren't.
   - **Design**: the finished room. New things in orange.
@@ -78,9 +78,13 @@ Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Propose
 - **Walls look the same in all four views of a drawing.** Plan: walls are
   grey bands. Elevation: the wall face and its side walls are drawn the same
   way in every view.
-- **The same thing is drawn the same way in every view** (a light box is the
-  same light box on Existing, Demo and Design, a toilet is the same toilet).
-  Only its color and line change with its status.
+- **The same thing is drawn the same way in every view** (a toilet is the
+  same toilet on Existing, Demo and Design). Only its color and line change
+  with its status.
+- **Light fixtures** (owner, Dec 5): "Just showing the box in these views is
+  understandable. seeing the whole fixture can be distracting unless it is
+  part of the design or existing view." Existing and Design draw the fixture;
+  Demo and Framing draw just the box.
 - Colors and lines by status:
   - existing / stays: ink (black) lines
   - new: orange (`--accent`) lines, light orange fill (`--newfill`)
@@ -98,8 +102,8 @@ Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Propose
   check, "N defaults to accept", changes), "+N more", and a chevron. Tap it
   to bring its card up.
 - Then the cards. Same card style everywhere.
-- *(Proposed)* No headings or hints above the drawing ("Demo", "Build to mark…"). Help
-  text goes under the drawing, short. *(Proposal Approved)*
+- No headings or hints above the drawing ("Demo", "Build to mark…"). Help
+  text goes under the drawing, short. *(Approved Dec 5)*
 
 ## 7. Numbers and defaults
 
@@ -129,7 +133,14 @@ Status: **draft, Dec 5, 2026**, for the owner to correct. Rules marked *(Propose
 - Focus a field only inside the tap's own handler.
 - Never redraw the drawing under a finger on touch-down; act on the tap.
 - Swallow stray clicks after a tap.
-- *(Proposed)* Tap targets at least 44px. *(Proposal Approved)*
+- Tap targets at least 44px. *(Approved Dec 5)*
+
+## 10. Structure
+
+- *(Proposed)* Each part (floor plan, elevations, tile, takeoff, survey,
+  parts and punch) keeps its code in its own folder, sharing only the job
+  record, so it could be switched on or off later, for example for
+  subscription tiers (decisions, Dec 5).
 
 ---
 
@@ -151,6 +162,6 @@ The wall elevations break these today; next PR fixes them:
 - Demo shows plumbing points with MEP off (rule 4).
 - Design draws grey side walls and a tinted face; the others a plain
   outline (rule 5).
-- The light box is a round box on Existing / Demo / Framing, the fixture on
-  Design (rule 5). *(Just showing the box in these views is understandable. seeing the whole fixture can be distracting unless it   is part of the design or existing view)*
+- Existing draws a light box as a round box; it should draw the fixture, as
+  Design does. Demo and Framing keep just the box (rule 5, light fixtures).
 - Framing draws an existing light box in orange (rule 5).
