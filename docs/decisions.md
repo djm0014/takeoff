@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 5, 2026
 
+- **Jump views from Build.** The view name in Build is a menu on the floor
+  plan and the walls; you keep building in the view you pick. "being able to
+  jump from one to another may be helpful rather than going back to view
+  mode." The menu has to fit its buttons. (design rules 3)
+
 - **Design rules are written down and read before every screen change.**
   The owner approved the first set. "I think we need to start keeping app
   design rules written down." (`design-rules.md`)

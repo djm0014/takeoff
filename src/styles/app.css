@@ -1751,6 +1751,8 @@ main.plan-main.walking { padding-bottom: 24px; }
   .side-rail .rail-add[hidden] { display: grid; visibility: hidden; }
   /* The view as a header above Checks, in place of the badge on the drawing (Dec 4). */
   .build-mode .plan-card .build-view { display: none; }
+  /* The tool row is in the column here: the drawing gets the card's full height, nothing above it to clip a zoom (owner, Dec 5). */
+  .build-mode .vanity-card { padding-top: 6px; }
   .build-mode .side-head {
     display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; padding: 6px 14px;
     border-radius: 14px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent);
@@ -1762,10 +1764,12 @@ main.plan-main.walking { padding-bottom: 24px; }
   .build-mode .side-head svg { width: 26px; height: 26px; flex: none; }
   .build-mode .side-head > svg:last-child { width: 22px; height: 22px; }
   .build-mode .side-head[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
-  .build-mode .view-menu:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .view-menu button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-text); }
+  /* Sized to the header: two across when they fit, else one; a long name never runs off the edge (owner, Dec 5). */
+  .build-mode .view-menu:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); gap: 6px; width: 100%; box-sizing: border-box; }
+  .view-menu button { min-width: 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--font-text); }
   .view-menu button[aria-current='true'] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .view-menu button .vh-icon { display: grid; }
+  .view-menu .vm-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .view-menu button svg { width: 20px; height: 20px; }
   .col-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .col-btn svg { width: 24px; height: 24px; }

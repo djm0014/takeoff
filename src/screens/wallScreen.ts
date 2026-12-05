@@ -14,6 +14,7 @@ import { keyPlanSvg } from '../plan/keyPlan';
 import { roomWalls } from '../plan/room';
 import { href, type WallTab } from '../router';
 import { vanityItemOf } from '../vanity/bind';
+import { viewHead, type ViewHead } from './buildRail';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
@@ -34,6 +35,22 @@ export interface WallCtx {
   store: JobStore;
   /** Load the wall again and redraw the tab. */
   rerender: () => Promise<void>;
+  /** Landscape Build's view header: tap it to jump to another view of this wall and keep building (owner, Dec 5). */
+  viewHead: ViewHead<WallView>;
+  /** Open in Build: the last view was left from Build through the view header. */
+  startBuild: boolean;
+}
+
+/** Set when the view header jumps views in Build, read once by the next view. */
+const BUILD_KEY = 'wallBuild';
+function takeBuild(): boolean {
+  try {
+    const on = sessionStorage.getItem(BUILD_KEY) === '1';
+    sessionStorage.removeItem(BUILD_KEY);
+    return on;
+  } catch {
+    return false;
+  }
 }
 
 export type WallView = 'existing' | 'demo' | 'framing' | 'design';
@@ -144,7 +161,22 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   const main = h('main', { class: 'plan-main' }, tabs, body);
   root.replaceChildren(bar, main, nav);
 
-  const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which) };
+  // The floor plan's view header, for the walls (design rule 3): in Build, jump views without leaving Build.
+  const vh = viewHead<WallView>(
+    WALL_VIEWS.map(([v, name]) => ({ key: v, name, icon: VIEW_ICONS[v] })),
+    (v) => {
+      if (v === view) return;
+      try {
+        if (document.documentElement.classList.contains('build-mode')) sessionStorage.setItem(BUILD_KEY, '1');
+      } catch {
+        /* lands in viewing */
+      }
+      location.hash = href({ name: 'wall', jobId, wallId, tab: tabFor(wall, v) });
+    },
+    `Wall ${number}`,
+  );
+  vh.paint(view);
+  const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which), viewHead: vh, startBuild: takeBuild() };
   if (which === 'tile') renderTileTab(ctx);
   else if (which === 'existing' || which === 'demo' || which === 'framing') renderExistingTab(ctx, which);
   else renderVanityTab(ctx);

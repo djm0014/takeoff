@@ -47,6 +47,14 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   typing numbers.
 - Build hides the job bar, the view bar and the wall arrows. It ends when you
   tap Exit, never on its own.
+- **In Build, the view's name is a menu** (landscape: the header beside the
+  drawing). Pick another view to keep building there, without going back to
+  viewing first. A view with nothing to build (Framing) opens in viewing. The
+  menu fits its header: two across when they fit, else one. (owner, Dec 5:
+  "if you are in a build/edit mode you might want to hit a few things back to
+  back so being able to jump from one to another may be helpful.")
+- Landscape Build: the tools are in the column, so the drawing gets the whole
+  card; nothing sits over it.
 - The edit sheet looks the same everywhere: icon, name, Done; a
   "Viewing. Tap Build to change it." note when read only.
 
