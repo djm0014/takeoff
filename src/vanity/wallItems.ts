@@ -13,6 +13,7 @@
 import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS } from '../plan/points';
+import type { ElevMep, ElevOpts } from './draw';
 import type { VanityD } from './settings';
 import { vOf, type VanityResult } from './solve';
 
@@ -97,11 +98,13 @@ export function extent(it: Item): [number, number, number, number] {
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
 
 /** SVG for the wall items, in the elevation's coordinates (inches; y down from the ceiling at H). */
-export function drawWallItems(items: Item[], H: number, fs: number, activeId?: string | null): string {
+export function drawWallItems(items: Item[], H: number, fs: number, activeId?: string | null, mep: ElevMep = 'all'): string {
   const Y = (a: number) => r2(H - a);
   let s = '';
   for (const it of items) {
-    const cls = `wi${it.status === 'existing' ? ' wi-ex' : ''}${it.id === activeId ? ' wi-on' : ''}`;
+    // Outlets and switches are rough-in: shown with their trade, as the plan's MEP (Dec 5).
+    if (isPoint(it) && mep !== 'all' && mep !== pointInfo(it).trade) continue;
+    const cls = `wi${isPoint(it) ? ' mp' : ''}${it.status === 'existing' ? ' wi-ex' : ''}${it.id === activeId ? ' wi-on' : ''}`;
     const [x0, x1, b, t] = extent(it);
     const c = centerX(it);
     const y = aff(it);
@@ -133,6 +136,11 @@ export function drawWallItems(items: Item[], H: number, fs: number, activeId?: s
     }
   }
   return s;
+}
+
+/** The wall's points for the elevation's dimensions: name, center, AFF, trade. */
+export function wallPts(items: Item[]): NonNullable<ElevOpts['pts']> {
+  return items.filter(isPoint).map((it) => ({ label: pointInfo(it).name + (it.status === 'existing' ? ' (ex.)' : ''), x: centerX(it), aff: aff(it), trade: pointInfo(it).trade }));
 }
 
 /* ---------- center between two things (owner, Dec 1: "the mirror could be centered between light and vanity") ---------- */

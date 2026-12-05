@@ -760,6 +760,25 @@ First five minutes (built Dec 2):
   respond to taps while a trade is on. Dims: along each wall from the corner
   to each point's centerline, plus the out-from-wall number for floor and
   ceiling points (flange, drains, fan, register).
+- [x] Vanity wall elevation: Dims, heights on the left, dashed lines, MEP
+  (Dec 5). Owner: "I want to add the dims button here too. I like the vertical
+  string of key heights on the right, but it should be off until turned on ...
+  the dimensions on the X-axis will be our Dims. the key levels for object
+  heights will be moved to the left and only appear when Dims is on. let's
+  also split the objects up into MEP as well and have it behave identical to
+  the plan MEP mode. all the key elevation levels are good to have except the
+  toilet tank top. we can lose that one. we just need to organize them
+  better. I also think it would be helpful to have horizontal dashed lines
+  that lead to the object from the object height column. the horizontal
+  extension lines should be able to turned off also." Built: Dims (off to
+  start) shows the string along the floor and the heights up the left; Lines
+  (on with Dims, can be turned off) runs a dashed line from each height to its
+  thing. MEP is the plan's button and setting: off hides the rough-in (drain,
+  supplies, boxes, outlets, switches) and lists the fixtures' heights (ceiling,
+  counter, splash, faucet, mirror, cabinet); a trade lists only its points'
+  heights and dimensions their centerlines along the floor, draws the rest
+  light, and only its points open when tapped. Tank top is gone. The
+  presentation and the E- sheets still show everything.
 - [ ] Ceiling lights and fans: dashed arcs back to their switch (owner, Dec 4:
   "will eventually have dashed arc lines back to their corresponding switch but
   that will be later if we decide to link them with objects"). Needs a link

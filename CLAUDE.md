@@ -60,7 +60,8 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
-  shared with the floor plan start locked), `wallItems.ts` (things added on the
+  shared with the floor plan start locked), `draw.ts` options: Dims (off to start), Lines (dashed to the heights,
+  left side), MEP (the plan's `mepTool` in `buildRail.ts`, shared per job), `wallItems.ts` (things added on the
   elevation: outlets and switches as the plan's points, accessories as item
   type 'accessory' (not drawn on the plan); centering between two lines).
   Build mode, + add grid and a plan-style sheet on the vanity tab.

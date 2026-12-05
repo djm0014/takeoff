@@ -120,3 +120,78 @@ export function undoTools(hist: Undo, run: (redo: boolean) => void) {
     },
   };
 }
+
+/** What MEP shows: off, or one trade (owner, Dec 4). */
+export type MepShow = 'none' | 'mechanical' | 'electrical' | 'plumbing';
+export const MEP_ORDER: MepShow[] = ['none', 'mechanical', 'electrical', 'plumbing'];
+const MEP_NAME: Record<MepShow, string> = { none: 'Off', mechanical: 'Mechanical', electrical: 'Electrical', plumbing: 'Plumbing' };
+const MEP_SHORT: Record<MepShow, string> = { none: 'Off', mechanical: 'Mech', electrical: 'Elec', plumbing: 'Plumb' };
+
+export interface MepTool {
+  /** The button on the drawing's tool row. */
+  row: HTMLButtonElement;
+  /** The button in the landscape column. */
+  col: ColBtn;
+  readonly show: MepShow;
+  /** Change it (kept for the job, shared by the floor plan and the wall screens), then `onChange`. */
+  set(v: MepShow): void;
+  paint(): void;
+}
+
+/**
+ * The MEP button (owner, Dec 4): off → mechanical → electrical → plumbing → off,
+ * one trade at a time. The floor plan and the vanity wall share it and what it's
+ * set to (Dec 5: "have it behave identical to the plan MEP mode").
+ */
+export function mepTool(jobId: string, onChange: () => void, what = 'plan'): MepTool {
+  const KEY = `planMep:${jobId}`;
+  let show: MepShow = (() => {
+    try {
+      const v = localStorage.getItem(KEY) as MepShow | null;
+      return v && MEP_ORDER.includes(v) ? v : 'none';
+    } catch {
+      return 'none';
+    }
+  })();
+  /** The letters M E P, the one showing lit in its trade's color. */
+  const mark = () =>
+    h(
+      'span',
+      { class: `mep mep-${show}`, 'aria-hidden': 'true' },
+      h('b', { class: show === 'mechanical' ? 'on' : '' }, 'M'),
+      h('b', { class: show === 'electrical' ? 'on' : '' }, 'E'),
+      h('b', { class: show === 'plumbing' ? 'on' : '' }, 'P'),
+    );
+  const next = () => t.set(MEP_ORDER[(MEP_ORDER.indexOf(show) + 1) % MEP_ORDER.length]!);
+  const row = h('button', { type: 'button', class: 'tool-btn pts-btn', onclick: next }) as HTMLButtonElement;
+  const col = colBtn(ICONS.pointRing, 'MEP', next);
+  const t: MepTool = {
+    row,
+    col,
+    get show() {
+      return show;
+    },
+    set(v: MepShow) {
+      show = v;
+      try {
+        localStorage.setItem(KEY, show);
+      } catch {
+        /* fine without */
+      }
+      t.paint();
+      onChange();
+    },
+    paint() {
+      const label = show === 'none' ? `MEP off. Tap for the mechanical ${what}` : `Showing the ${show} ${what}. Tap for the next`;
+      row.replaceChildren(mark(), ...(show === 'none' ? [] : [h('span', { class: 'tb-word' }, MEP_NAME[show])]));
+      row.setAttribute('aria-pressed', String(show !== 'none'));
+      row.setAttribute('aria-label', label);
+      col.word.textContent = MEP_SHORT[show];
+      col.b.replaceChildren(mark(), col.word);
+      col.b.setAttribute('aria-pressed', String(show !== 'none'));
+      col.b.setAttribute('aria-label', label);
+    },
+  };
+  t.paint();
+  return t;
+}
