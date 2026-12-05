@@ -92,7 +92,7 @@ export function viewHead<V extends string>(views: ViewChoice<V>[], pick: (v: V) 
               },
             },
             ...(x.icon ? [iconSpan(x.icon)] : []),
-            x.name,
+            h('span', { class: 'vm-name' }, x.name),
           ),
         ),
       );

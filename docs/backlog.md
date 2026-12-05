@@ -315,6 +315,20 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   fixture, Demo and Framing the box; Tile moved after Build on Design.
   Demo in Build: tap a fixture or box to mark it, tap the wall itself for gut
   or comes out. `scripts/check-wall-views.cjs` checks the four line up.
+- [x] Build view menu on the walls, as the floor plan's (Dec 5, with
+  screenshots): "if you are in a build/edit mode you might want to hit a few
+  things back to back so being able to jump from one to another may be
+  helpful rather than going back to view mode. visually I think the dropdown
+  needs to be sized to fit the buttons." Menu sized to its header.
+- [x] Landscape elevation Build, bigger drawing (Dec 5): "there is a lot of
+  negative space ... even zooming in it gets cut off by something." The card
+  kept a strip on top for the portrait tool row; gone in landscape Build
+  (drawing about 18% bigger, zoom no longer clipped).
+- [ ] Landscape: more room still. A tall wall in a wide space leaves room on
+  the sides; ideas to try: a tighter frame in landscape (less room above and
+  below for labels), or Size zooming to the wall.
+- [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
+  Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
 - [ ] The Tile view (Design on a wall with no vanity) still uses the old tool's
   drawing and frame, so it doesn't line up with the other three.

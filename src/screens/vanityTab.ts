@@ -7,8 +7,8 @@ import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
-import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
-import { itemIcon, namedIcon } from '../plan/icons';
+import { colBtn, mepTool, rail, undoTools } from './buildRail';
+import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { POINT_STATUS, isPoint, pointInfo } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
@@ -37,7 +37,7 @@ export function renderVanityTab(c: WallCtx): void {
   const wallId = wall.id;
   let D: VanityD = readVanity(doc, wallId);
   let undoD: VanityD | null = null;
-  let view: ElevationView = 'elev';
+  let view = 'elev' as ElevationView;
   let qi = 0;
   // Build mode (owner, Dec 1): no job bar or tabs, a bigger drawing, tap things on it to change them.
   let build = false;
@@ -319,18 +319,8 @@ export function renderVanityTab(c: WallCtx): void {
     fitBadge();
   }
   const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colLines.b, colSize.b, colExit.b], { label: 'Add to this wall', run: () => openSheet('add') });
-  const vh = viewHead<ElevationView>(
-    [
-      { key: 'elev', name: 'Elevation', icon: namedIcon('vanity') },
-    ],
-    (v) => {
-      view = v;
-      renderTabs();
-      paintToggles();
-      refresh();
-    },
-    `Wall ${number} · Vanity`,
-  );
+  // The wall's four views in landscape Build's header, as the floor plan's (design rule 3).
+  const vh = c.viewHead;
   function paintSize() {
     pinned.dataset.size = size;
     layout.dataset.size = size;
@@ -768,10 +758,9 @@ export function renderVanityTab(c: WallCtx): void {
   });
 
   function renderTabs() {
-    vh.paint(view);
-    // The badge on the drawing (portrait Build): the view's icon and name, as the floor plan's.
-    buildBadge.innerHTML = namedIcon('vanity');
-    buildBadge.append(h('span', { class: 'bv-word' }, view === 'pres' ? 'Presentation' : 'Elevation'));
+    // The badge on the drawing (portrait Build): the view's icon and name, as the other wall views.
+    buildBadge.innerHTML = VIEW_ICONS.design;
+    buildBadge.append(h('span', { class: 'bv-word' }, 'Design'));
     fitBadge();
     // The Presentation view is gone (owner, Dec 5: "presentation can go away completely").
   }
@@ -967,5 +956,10 @@ export function renderVanityTab(c: WallCtx): void {
     layoutPinned();
   }
   render();
+  // Came from another view's Build through the view header: keep building.
+  if (c.startBuild) {
+    build = true;
+    paintBuild();
+  }
   hist.reset();
 }

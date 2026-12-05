@@ -165,7 +165,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const changesCard = h('section', { class: 'card stack checks-card build-hide' });
   const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(nDefaults ? listCard : changesCard) });
   const listCard = h('section', { class: 'card stack build-hide' });
-  const side = h('div', { class: 'plan-side stack' }, sideRail.el, statusLine, help, listCard, changesCard);
+  const side = h('div', { class: 'plan-side stack' }, sideRail.el, c.viewHead.head, c.viewHead.menu, statusLine, help, listCard, changesCard);
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
 
   function showCard(card: HTMLElement) {
@@ -727,6 +727,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   main.replaceChildren(layout, sheet);
   paintSize();
   paintDims();
+  // Came from another view's Build through the view header: keep building (Framing has no Build).
+  build = c.startBuild && !isFraming;
   paintBuild();
   hist.reset();
 }
