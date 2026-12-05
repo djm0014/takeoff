@@ -220,6 +220,25 @@ Idea (Nov 25, 2026):
   opening stored, check it on the wall's stud layout: fits the stud bay, or
   needs a stud cut with a header and cripples, and where the bottom lands AFF.
 
+### Wall elevations linked like the plan (Dec 5, 2026)
+
+Owner: "I think the elevations mode should be linked like the plans are. so at
+the bottom of the plan mode you can see icons to navigate to existing, demo,
+design and framing. is it possible to structure the vanity section in the same
+way? I don't know how this would handle multiple walls however." And:
+"presentation can go away completely. it is a vestige of an earlier idea."
+Screens drawn on a design canvas (Wall Elevations Screens, Dec 5).
+
+- [ ] Step 1: the plan's bottom bar on the wall screen (Existing, Demo,
+  Framing, Design); "Wall 2 of 4" with arrows; a key plan in the corner (tap a
+  wall to go to it); the view stays the same going between the plan and a
+  wall. Design shows the vanity or tile drawing (a small switch when a wall
+  has both); Existing is today's As found; Framing is the tile tab's framing;
+  Demo marks on the wall are new.
+- [ ] Remove the vanity Presentation view.
+- [ ] Step 2: one Design drawing per wall, vanity and tile together.
+- [ ] Later: all walls unfolded side by side (landscape), tap one to open it.
+
 ## Tile and niche (Milestone 4)
 
 - [ ] **Niche builder in section** (Dec 4, 2026): "in tile builder, a niche
