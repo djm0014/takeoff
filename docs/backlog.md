@@ -270,6 +270,34 @@ Screens drawn on a design canvas (Wall Elevations Screens, Dec 5).
 - [ ] Step 2: one Design drawing per wall, vanity and tile together.
 - [ ] Later: all walls unfolded side by side (landscape), tap one to open it.
 
+### Existing elevation, built like Design (Dec 5, 2026)
+
+Owner: "moving to the existing view. this one needs a lot of catching up. I
+want it to match the style of the design view. all the views existing, demo,
+framing and design should look and feel the same just like in plan mode. I
+should have the ability to build in the existing view as well so that placing
+existing outlets and wall items are easy. I imagine the workflow would be that
+the user places wall mounted items and adjusts heights of things like doors and
+windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
+(Existing row); "the assumed workflow is good for now."
+
+- [x] Existing elevation: the Design view's look and tools (MEP, Dims, Build,
+  size), Build to place outlets, switches, boxes, plumbing points and wall
+  items as existing, and to set door and window heights (door head; window sill and head).
+  Width and place along the wall stay on the floor plan (shown locked with a Floor plan link). Shipped Dec 5: tap anything for its numbers, + add grid in Build, "On this wall now" list, changes in one line.
+- [x] Build hides the wall arrows: "build mode is for building one thing at a
+  time."
+- [ ] Defaults marked and accepted: "filled in heights that are a guess should
+  be labeled 'default'... anything for that matter that is a default should
+  have a check mark next to it to indicate that it needs to be accepted. just
+  a visual reminder that the object was placed without an actual measurement.
+  once the user checks it, they have said, 'yes that will do or I have
+  measured it or I don't care but accept it for visual purposes'." Typing a
+  number accepts it too.
+- [ ] My defaults: the default heights and sizes come from a list the user
+  builds (their own standards) instead of numbers built into the app; later
+  synced with their account.
+
 ## Tile and niche (Milestone 4)
 
 - [ ] **Niche builder in section** (Dec 4, 2026): "in tile builder, a niche

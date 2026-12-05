@@ -627,6 +627,7 @@ table.schedule th { border-top: 0; font-size: 13px; text-transform: uppercase; l
     box-shadow: none;
     background: transparent;
   }
+  html:not(.build-mode) .pinned { height: calc(100dvh - var(--topbar-h, 44px) - var(--nav-h) - env(safe-area-inset-bottom) - 16px); }
   .pinned[data-size='hidden'] { height: auto; position: static; }
   .pinned .plan-card { flex: 1; min-height: 0; display: flex; }
   .pinned .plan-svg { flex: 1; min-height: 0; height: auto; }
@@ -1069,6 +1070,31 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-h { fill: var(--ink-2); }
 .ex-svg .ex-cll { fill: var(--accent); font-weight: 600; }
 .ex-svg .ex-ln { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
+/* Existing in the plan-style card (Dec 5): strokes in inches, as the static drawing. */
+.plan-svg .ex-svg * { vector-effect: none; }
+.plan-svg .ex-svg { max-height: none; }
+.ex-svg .ex-sel { fill: var(--accent-soft); fill-opacity: 0.35; stroke: var(--accent); stroke-width: 0.9; }
+.ex-svg .ex-dim { stroke: var(--ink-2); stroke-width: 0.35; }
+.ex-svg .ex-lead { stroke: var(--ink-3); stroke-width: 0.3; stroke-dasharray: 1.5 1.2; }
+.ex-svg .ex-dimt { fill: var(--ink); font-weight: 600; }
+.ex-svg .wi { fill: var(--surface); stroke: var(--ink); stroke-width: 0.6; }
+.ex-svg .wi-t { fill: var(--ink-2); }
+.ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
+.ex-svg .ex-item { cursor: pointer; }
+.ex-rows { display: flex; flex-direction: column; }
+.ex-row {
+  display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center;
+  min-height: 48px; padding: 6px 2px; border: 0; border-top: 1px solid var(--line); background: none;
+  color: var(--ink); font: inherit; text-align: left;
+}
+.ex-row:first-child { border-top: 0; }
+.ex-row-ic svg { width: 26px; height: 26px; display: block; }
+.ex-row-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row-num { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lock-box { border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
+.lock-box .row { gap: 8px; align-items: center; }
+.lock-box svg { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
+.lock-box b { font-size: 14px; font-weight: 600; }
 
 /* ---------- Job home: Job Planning Progress (UI pass, Nov 30) ---------- */
 .job-home { padding-bottom: 96px; }
@@ -1758,6 +1784,7 @@ main.plan-main.walking { padding-bottom: 24px; }
   font: 500 15px var(--font-text); text-align: left; cursor: pointer;
 }
 .check-line .dot { flex: none; }
+.check-line .dot.ans { background: var(--accent); }
 .check-line .cl-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .check-line .cl-more { flex: none; color: var(--ink-2); font-size: 13px; }
 .check-line svg { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
