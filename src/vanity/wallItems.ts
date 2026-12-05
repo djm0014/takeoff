@@ -97,6 +97,22 @@ export function extent(it: Item): [number, number, number, number] {
 
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** The open orange ✓ on a thing whose numbers are still defaults (owner, Dec 5), at its top right; x, y in SVG units. */
+export function defaultBadge(x: number, y: number, r: number): string {
+  return `<g class="def-badge"><circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}"/><path d="M${r2(x - r * 0.45)} ${r2(y + r * 0.05)}l${r2(r * 0.3)} ${r2(r * 0.32)}l${r2(r * 0.55)} ${r2(-r * 0.62)}"/></g>`;
+}
+
+/** Badges for the wall items that still have defaults, in the elevation's coordinates. */
+export function defaultBadges(items: Item[], H: number, fs: number): string {
+  return items
+    .filter((it) => it.defaults?.length)
+    .map((it) => {
+      const [, x1, , t] = extent(it);
+      return defaultBadge(x1, H - t, fs * 0.42);
+    })
+    .join('');
+}
+
 /** Outlets, switches and light boxes: drawn as the device when MEP is off (owner, Dec 5). */
 export const isDevice = (it: Item): boolean => isPoint(it) && (kindOf(it) === 'outlet' || kindOf(it) === 'switch' || kindOf(it) === 'light');
 

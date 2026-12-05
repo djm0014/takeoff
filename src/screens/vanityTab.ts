@@ -3,6 +3,7 @@
  * shared job record: setup questions, then the elevation (or presentation)
  * drawing, checks with quick fixes and undo, and the rough-in schedule.
  */
+import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
@@ -17,9 +18,10 @@ import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, objTrade, type ObjKey } from '../vanity/objects';
 import { bubblesSvg, notesOf } from '../drawings/notes';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
-import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, drawWallItems, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, wallPts, type Ref } from '../vanity/wallItems';
+import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, defaultBadges, drawWallItems, isDevice, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, wallPts, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
+import { boxHead, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
 
 const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
@@ -563,19 +565,24 @@ export function renderVanityTab(c: WallCtx): void {
   /* ---------- things added on the wall ---------- */
 
   /** A short inch box for an added item. */
-  function itemBox(label: string, get: () => number, set: (v: number) => void): HTMLElement {
+  let boxItem: Item | null = null;
+  function itemBox(label: string, get: () => number, set: (v: number) => void, key: DefaultKey | null = null): HTMLElement {
+    const it = boxItem;
+    // A number still at its default shows "default ✓"; typing it accepts it (owner, Dec 5).
+    const chip = it && key ? defaultChip(it, key, () => itemChanged(true)) : null;
     const input = h('input', { type: 'text', autocomplete: 'off', value: fmtN(get()), 'aria-label': label, ...keypadAttrs({ nudge: true }) });
     input.addEventListener('input', () => {
       const v = input.value.trim() === '' ? 0 : parseInches(input.value);
       input.setAttribute('aria-invalid', String(v === null || v < 0));
       if (v === null || v < 0) return;
       set(v);
+      if (it && key && accept(it, key)) chip?.remove();
       for (const other of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) if (other !== input) other.dispatchEvent(new Event('sync'));
       itemChanged();
     });
     input.dataset.sync = '1';
     input.addEventListener('sync', () => (input.value = fmtN(get())));
-    return h('label', { class: 'field num-box' }, h('span', {}, label), input);
+    return h('div', { class: 'field num-box' }, boxHead(label, chip), input);
   }
   function itemChanged(redraw = false) {
     saver.schedule();
@@ -586,10 +593,11 @@ export function renderVanityTab(c: WallCtx): void {
   function itemSheet(it: Item) {
     const L = vOf(D, 'wall');
     const acc = isAccessory(it);
+    boxItem = it;
     const boxes = [
-      itemBox('℄ from left', () => centerX(it), (v) => setCenterX(it, v)),
-      itemBox('℄ from right', () => L - centerX(it), (v) => setCenterX(it, L - v)),
-      itemBox(acc ? 'Height (℄)' : 'Height', () => aff(it), (v) => (it.elevation = Math.round(v * 16) / 16)),
+      itemBox('℄ from left', () => centerX(it), (v) => setCenterX(it, v), 'place'),
+      itemBox('℄ from right', () => L - centerX(it), (v) => setCenterX(it, L - v), 'place'),
+      itemBox(acc ? 'Height (℄)' : 'Height', () => aff(it), (v) => (it.elevation = Math.round(v * 16) / 16), 'height'),
     ];
     if (acc) boxes.push(itemBox('Length', () => it.width, (v) => {
       const c = centerX(it);
@@ -599,6 +607,7 @@ export function renderVanityTab(c: WallCtx): void {
     const snap = (where: 'left' | 'center' | 'right') => () => {
       const half = acc ? it.width / 2 : 0;
       setCenterX(it, where === 'left' ? half : where === 'right' ? L - half : L / 2);
+      accept(it, 'place');
       itemChanged(true);
     };
     const snaps = h(
@@ -632,10 +641,12 @@ export function renderVanityTab(c: WallCtx): void {
         snaps,
         centerRow('up', up, aff(it), (at) => {
           it.elevation = at;
+          accept(it, 'height');
           itemChanged(true);
         }),
         centerRow('side', side, centerX(it), (at) => {
           setCenterX(it, at);
+          accept(it, 'place');
           itemChanged(true);
         }),
         h(
@@ -680,7 +691,7 @@ export function renderVanityTab(c: WallCtx): void {
         openSheet(key);
       }, on);
     const addItem = (it: Item) => () => {
-      doc.items.push(it);
+      doc.items.push(markDefaults(it));
       // Show its trade, so it doesn't land hidden (as the floor plan's).
       if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
       saver.schedule();
@@ -771,7 +782,7 @@ export function renderVanityTab(c: WallCtx): void {
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${notesHere}</svg>`);
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : pointInfo(i).trade === show)), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');

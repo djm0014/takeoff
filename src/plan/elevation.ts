@@ -7,7 +7,7 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
+import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 
@@ -87,6 +87,8 @@ export interface ExistingOpts {
   dims?: boolean;
   /** Outlets, switches and light boxes drawn as the devices (MEP off does this too; Demo always). */
   plates?: boolean;
+  /** An open orange ✓ on things with numbers still at their defaults (owner, Dec 5; screen only). */
+  defaults?: boolean;
 }
 
 export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: ExistingOpts = {}): Elevation {
@@ -124,7 +126,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const gone = demo && it.status === 'remove';
     s =
       s.slice(0, at) +
-      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${on}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
+      `<g class="ex-item${gone ? ' gone' : ''}" data-id="${it.id}">${gone ? R(a, lo, b - a, hi - lo, 'ex-hatch') : ''}${body}${on}${opts.defaults && it.defaults?.length ? defaultBadge(b, Y(hi), fs * 0.42) : ''}${R(a, lo, b - a, hi - lo, 'ex-hit')}</g>`;
   };
   if (demo) s += `<defs><pattern id="exHatch" width="${r2(fs * 0.7)}" height="${r2(fs * 0.7)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="ex-hatchln" d="M0 0V${r2(fs * 0.7)}"/></pattern></defs>`;
   if (demo && wall.demo) {

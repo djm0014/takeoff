@@ -9,6 +9,7 @@
  * Everything is saved on the same items the floor plan uses, so each number is
  * entered once.
  */
+import { accept, acceptAll, defaultCount, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
@@ -23,6 +24,7 @@ import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind }
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
+import { boxHead, CHECK, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
 
 const LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
@@ -137,8 +139,10 @@ export function renderExistingTab(c: WallCtx): void {
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
 
   // Under the drawing, one line (as Design's checks): the changes the design makes here. Tap it for the list.
+  /** Numbers still at their defaults on this wall (owner, Dec 5): the status line leads with them. */
+  let nDefaults = 0;
   const changesCard = h('section', { class: 'card stack checks-card build-hide' });
-  const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(changesCard) });
+  const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(nDefaults ? listCard : changesCard) });
   const listCard = h('section', { class: 'card stack build-hide' });
   const side = h('div', { class: 'plan-side stack' }, sideRail.el, statusLine, listCard, changesCard);
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
@@ -249,21 +253,31 @@ export function renderExistingTab(c: WallCtx): void {
     itemSheet(it);
   }
 
-  /** An inch box writing straight to the item. */
-  function numBox(label: string, get: () => number, set: (v: number) => void): HTMLElement {
+  /** The item the sheet is open on: its defaults show in the boxes. */
+  let sheetItem: Item | null = null;
+  /** An inch box writing straight to the item. A box still at its default shows "default ✓"; typing accepts it. */
+  function numBox(label: string, key: DefaultKey | null, get: () => number, set: (v: number) => void): HTMLElement {
+    const it = sheetItem;
+    const chip = it && key ? defaultChip(it, key, () => {
+      saver.schedule();
+      refresh();
+      renderSheet();
+    }) : null;
     const input = h('input', { type: 'text', autocomplete: 'off', value: fmtN(get()), 'aria-label': label, ...keypadAttrs({ nudge: true }) });
     input.addEventListener('input', () => {
       const v = input.value.trim() === '' ? 0 : parseInches(input.value);
       input.setAttribute('aria-invalid', String(v === null || v < 0));
       if (v === null || v < 0) return;
       set(Math.round(v * 16) / 16);
+      // Typing a number accepts it (owner, Dec 5).
+      if (it && key && accept(it, key)) chip?.remove();
       for (const other of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) if (other !== input) other.dispatchEvent(new Event('sync'));
       saver.schedule();
       refresh();
     });
     input.dataset.sync = '1';
     input.addEventListener('sync', () => (input.value = fmtN(get())));
-    return h('label', { class: 'field num-box' }, h('span', {}, label), input);
+    return h('div', { class: 'field num-box' }, boxHead(label, chip), input);
   }
   /** Width and place along the wall live on the floor plan (owner, Dec 5): shown, not changed here. */
   function fromPlan(text: string): HTMLElement {
@@ -271,18 +285,25 @@ export function renderExistingTab(c: WallCtx): void {
       'div',
       { class: 'lock-box' },
       h('div', { class: 'row' }, icon(LOCK), h('b', {}, text), h('span', { class: 'spacer' }), h('a', { class: 'btn small-btn', href: href({ name: 'plan', jobId, view: 'existing' }) }, 'Floor plan')),
+      // Placed mid-wall from here: its place is a default until checked (or set on the floor plan).
+      sheetItem ? defaultChip(sheetItem, 'place', () => {
+        saver.schedule();
+        refresh();
+        renderSheet();
+      }) : null,
     );
   }
   function itemSheet(it: Item) {
+    sheetItem = it;
     const boxes: HTMLElement[] = [];
     let plan: HTMLElement | null = null;
     let kinds: HTMLElement | null = null;
     let snap = false;
     if (isPoint(it)) {
       const info = pointInfo(it);
-      boxes.push(numBox('℄ from left', () => it.position, (v) => (it.position = v)));
-      if (info.place === 'wall') boxes.push(numBox('Height AFF', () => it.elevation ?? 0, (v) => (it.elevation = v)));
-      else boxes.push(numBox('Out from the wall', () => it.depth, (v) => (it.depth = v)));
+      boxes.push(numBox('℄ from left', 'place', () => it.position, (v) => (it.position = v)));
+      if (info.place === 'wall') boxes.push(numBox('Height AFF', 'height', () => it.elevation ?? 0, (v) => (it.elevation = v)));
+      else boxes.push(numBox('Out from the wall', 'out', () => it.depth, (v) => (it.depth = v)));
       snap = info.place === 'wall';
       // An outlet, switch or light box can turn into one of the others.
       if (info.trade === 'electrical') {
@@ -310,9 +331,9 @@ export function renderExistingTab(c: WallCtx): void {
       }
     } else if (isAccessory(it)) {
       boxes.push(
-        numBox('℄ from left', () => centerX(it), (v) => setCenterX(it, v)),
-        numBox('Height (℄) AFF', () => aff(it), (v) => (it.elevation = v)),
-        numBox('Length', () => it.width, (v) => {
+        numBox('℄ from left', 'place', () => centerX(it), (v) => setCenterX(it, v)),
+        numBox('Height (℄) AFF', 'height', () => aff(it), (v) => (it.elevation = v)),
+        numBox('Length', null, () => it.width, (v) => {
           const cx = centerX(it);
           it.width = v;
           setCenterX(it, cx);
@@ -322,27 +343,27 @@ export function renderExistingTab(c: WallCtx): void {
     } else {
       switch (it.type) {
         case 'door':
-          boxes.push(numBox('Head AFF', () => doorHead(it), (v) => (it.height = v)));
+          boxes.push(numBox('Head AFF', 'head', () => doorHead(it), (v) => (it.height = v)));
           plan = fromPlan(`${f(doorSize(it))} door, jamb ${f(it.position)} from the left corner`);
           break;
         case 'window':
           boxes.push(
-            numBox('Sill AFF', () => windowSill(it), (v) => {
+            numBox('Sill AFF', 'sill', () => windowSill(it), (v) => {
               const head = windowHead(it);
               it.elevation = v;
               it.height = Math.max(1, head - v);
             }),
-            numBox('Head AFF', () => windowHead(it), (v) => (it.height = Math.max(1, v - windowSill(it)))),
-            numBox('Opening height', () => windowHead(it) - windowSill(it), (v) => (it.height = v)),
+            numBox('Head AFF', 'head', () => windowHead(it), (v) => (it.height = Math.max(1, v - windowSill(it)))),
+            numBox('Opening height', 'head', () => windowHead(it) - windowSill(it), (v) => (it.height = v)),
           );
           plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
           break;
         case 'vanity':
-          boxes.push(numBox('Top AFF', () => it.height ?? EXISTING.vanityTop, (v) => (it.height = v)));
+          boxes.push(numBox('Top AFF', null, () => it.height ?? EXISTING.vanityTop, (v) => (it.height = v)));
           plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
           break;
         case 'tub':
-          boxes.push(numBox('Rim AFF', () => it.height ?? EXISTING.tubRim, (v) => (it.height = v)));
+          boxes.push(numBox('Rim AFF', null, () => it.height ?? EXISTING.tubRim, (v) => (it.height = v)));
           plan = fromPlan(`${f(it.width)} long, ${f(it.position)} from the left corner`);
           break;
         case 'toilet':
@@ -351,14 +372,14 @@ export function renderExistingTab(c: WallCtx): void {
         case 'mirror':
         case 'medicine-cabinet':
           boxes.push(
-            numBox('℄ from left', () => it.position + it.width / 2, (v) => (it.position = v - it.width / 2)),
-            numBox('Width', () => it.width, (v) => {
+            numBox('℄ from left', 'place', () => it.position + it.width / 2, (v) => (it.position = v - it.width / 2)),
+            numBox('Width', 'size', () => it.width, (v) => {
               const cx = it.position + it.width / 2;
               it.width = v;
               it.position = cx - v / 2;
             }),
-            numBox('Height', () => it.height ?? 30, (v) => (it.height = v)),
-            numBox('Bottom AFF', () => it.elevation ?? 40, (v) => (it.elevation = v)),
+            numBox('Height', 'size', () => it.height ?? 30, (v) => (it.height = v)),
+            numBox('Bottom AFF', 'bottom', () => it.elevation ?? 40, (v) => (it.elevation = v)),
           );
           break;
         default:
@@ -374,6 +395,7 @@ export function renderExistingTab(c: WallCtx): void {
             onclick: () => {
               if (isAccessory(it)) setCenterX(it, L / 2);
               else it.position = Math.round((L / 2) * 16) / 16;
+              accept(it, 'place');
               saver.schedule();
               refresh();
               renderSheet();
@@ -422,7 +444,8 @@ export function renderExistingTab(c: WallCtx): void {
       return b;
     };
     const add = (make: () => Item) => () => {
-      const it = make();
+      // Placed mid-wall at its usual height: those numbers are defaults until accepted (owner, Dec 5).
+      const it = markDefaults(make());
       doc.items.push(it);
       // Show its trade, so it doesn't land hidden.
       if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
@@ -472,7 +495,7 @@ export function renderExistingTab(c: WallCtx): void {
 
   function refresh() {
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
-    const d = drawExisting(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims });
+    const d = drawExisting(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, defaults: true });
     svgWrap.innerHTML = `<svg class="ex-svg${mep.show !== 'none' ? ` mep-on mep-${mep.show}` : ''}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number} as found">${d.svg}</svg>`;
     pz?.destroy();
     pz = null;
@@ -482,8 +505,27 @@ export function renderExistingTab(c: WallCtx): void {
     const on = existingOn(doc, wall)
       .filter((i) => !(isPoint(i) && pointInfo(i).place === 'ceiling'))
       .sort((a, b) => a.position - b.position);
+    nDefaults = on.reduce((n, it) => n + defaultCount(it), 0);
+    const acceptWall = () => {
+      for (const it of on) acceptAll(it);
+      toast('Defaults accepted on this wall');
+      saver.schedule();
+      refresh();
+      if (sheetKey) renderSheet();
+    };
     listCard.replaceChildren(
       h('div', { class: 'row' }, h('h2', {}, 'On this wall now'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, on.length === 1 ? '1 thing' : `${on.length} things`)),
+      ...(nDefaults
+        ? [
+            h(
+              'div',
+              { class: 'def-bar' },
+              h('span', { class: 'def-ring', 'aria-hidden': 'true' }, icon(CHECK)),
+              h('span', {}, `${nDefaults} default${nDefaults === 1 ? '' : 's'} to accept: put in as a guess, not measured. Tap ✓ in each sheet, or`),
+              h('button', { type: 'button', class: 'btn small-btn', onclick: acceptWall }, 'Accept all on this wall'),
+            ),
+          ]
+        : []),
       on.length
         ? h(
             'div',
@@ -503,7 +545,12 @@ export function renderExistingTab(c: WallCtx): void {
                   },
                 },
                 h('span', { class: 'ex-row-ic', 'aria-hidden': 'true' }),
-                h('span', { class: 'ex-row-name' }, nameOf(it) + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : '')),
+                h(
+                  'span',
+                  { class: 'ex-row-name' },
+                  nameOf(it) + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : ''),
+                  defaultCount(it) ? h('span', { class: 'def-ring small', title: 'Has defaults to accept', 'aria-label': 'has defaults to accept' }, icon(CHECK)) : null,
+                ),
                 h('span', { class: 'ex-row-num' }, along),
                 h('span', { class: 'ex-row-num' }, up),
               );
@@ -522,6 +569,15 @@ export function renderExistingTab(c: WallCtx): void {
         : h('p', { class: 'small muted', style: 'margin:0' }, 'No new fixtures on this wall in the design yet.'),
     );
     const first = list[0];
+    if (nDefaults) {
+      statusLine.replaceChildren(
+        h('span', { class: 'def-ring', 'aria-hidden': 'true' }, icon(CHECK)),
+        h('span', { class: 'cl-text' }, `${nDefaults} default${nDefaults === 1 ? '' : 's'} to accept`),
+        ...(list.length ? [h('span', { class: 'cl-more' }, `${list.length} change${list.length === 1 ? '' : 's'}`)] : []),
+        icon(ICONS.chevron),
+      );
+      return;
+    }
     statusLine.replaceChildren(
       h('i', { class: `dot ${first ? (first.action === 'reuse' ? 'ok' : first.action === 'check' ? 'bad' : first.action === 'new' ? 'ans' : 'warn') : 'ok'}` }),
       h('span', { class: 'cl-text' }, first ? first.text : 'No changes from the design on this wall yet'),
