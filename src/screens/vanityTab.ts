@@ -320,7 +320,6 @@ export function renderVanityTab(c: WallCtx): void {
   const vh = viewHead<ElevationView>(
     [
       { key: 'elev', name: 'Elevation', icon: namedIcon('vanity') },
-      { key: 'pres', name: 'Presentation', icon: namedIcon('vanity') },
     ],
     (v) => {
       view = v;
@@ -344,7 +343,7 @@ export function renderVanityTab(c: WallCtx): void {
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
   const tapHint = h('p', { class: 'small muted tap-hint build-hide' }, 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.');
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
 
@@ -751,29 +750,7 @@ export function renderVanityTab(c: WallCtx): void {
     buildBadge.innerHTML = namedIcon('vanity');
     buildBadge.append(h('span', { class: 'bv-word' }, view === 'pres' ? 'Presentation' : 'Elevation'));
     fitBadge();
-    tabs.replaceChildren(
-      ...(
-        [
-          ['elev', 'Elevation'],
-          ['pres', 'Presentation'],
-        ] as [ElevationView, string][]
-      ).map(([v, l]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            'aria-selected': String(v === view),
-            onclick: () => {
-              view = v;
-              renderTabs();
-              refresh();
-            },
-          },
-          l,
-        ),
-      ),
-    );
+    // The Presentation view is gone (owner, Dec 5: "presentation can go away completely").
   }
 
   function refresh() {

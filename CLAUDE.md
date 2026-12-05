@@ -26,7 +26,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
   offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/drawings[/P-1]`, `#/job/:id/plan[/existing|demo|framing|design]`,
-  `#/job/:id/wall/:wallId`.
+  `#/job/:id/wall/:wallId[/existing|demo|framing|vanity|tile]`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
 - Browser checks: Playwright + Chromium are preinstalled (`require('playwright')`
@@ -109,7 +109,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.
 - `src/screens/` — `jobs`, `jobSteps` (Job Planning Progress: Survey, Floor plan and Elevations with parts inside, Takeoff, Drawings), `takeoffScreen` (`#/job/:id/takeoff`), `jobHome`, `surveyScreen` (`#/job/:id/survey`), `jobSummary` (open checks on the job page), `floorPlan`, `wallScreen` (tabs; route
-  `#/job/:id/wall/:wallId/(existing|vanity|tile)`), `existingTab` (As found),
+  `#/job/:id/wall/:wallId/(existing|demo|framing|vanity|tile)`; the plan's bottom bar Existing / Demo / Framing / Design, "Wall N of M" arrows, key plan `plan/keyPlan.ts`; Design = Vanity or Tile), `existingTab` (As found), `wallViews` (Demo marks, Framing from `plan/wallFraming.ts`),
   `vanityTab`, `tileTab`, `shell`, `buildRail` (one Build for all three: view header, landscape tool column, + at its bottom, Undo tools).
 - `src/data/keyDimensions.ts` — mirror of `docs/key-dimensions.xlsx`.
 - `public/legacy/` — the old tools, unchanged, served for comparison.
@@ -148,7 +148,7 @@ Read first: `docs/combined-app-plan.md` (goals, scope, milestones),
 - iPhone Safari: focus a field only inside the tap's own event handler;
   never redraw the SVG under a finger on pointerdown; stray clicks after a tap
   are swallowed.
-- Vanity wall: no section view (by request). Presentation is black on white.
+- Vanity wall: no section view, no Presentation view (by request). Presentation is black on white.
 - Tile tab: wall width is stud to stud (floor plan length + 1/2″ each corner),
   read-only; the tub comes from the floor plan (end walls see the tub's end);
   build-up is written as the wall's finish thickness. Drawing tests compare

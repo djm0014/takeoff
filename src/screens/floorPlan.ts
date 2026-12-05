@@ -10,6 +10,7 @@ import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
 import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
+import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
@@ -627,7 +628,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       const id = sheetFor.slice(5);
       const i = ws.findIndex((w) => w.id === id);
       if (i >= 0) {
-        body = wallRow(ws[i]!, i === ws.length - 1, geom().closed, true);
+        const w = ws[i]!;
+        // The wall's elevation, in the view you're in (Dec 5).
+        const open = h('a', { class: 'btn small-btn open-elev', href: href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view }) }, `Open the elevation (${VIEW_NAMES[view]})`);
+        body = h('div', { class: 'stack' }, open, wallRow(w, i === ws.length - 1, geom().closed, true));
         title = `Wall ${ws[i]!.number}`;
       }
     } else {
@@ -1013,15 +1017,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       menuButton(`Wall ${w.number} actions`, [
         {
-          label: `Open wall ${w.number}: vanity`,
+          // In the view you're in (owner, Dec 5: elevations "linked like the plans are").
+          label: `Open wall ${w.number} (${VIEW_NAMES[view]})`,
           run: () => {
-            location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: 'vanity' });
-          },
-        },
-        {
-          label: `Open wall ${w.number}: tile and niche`,
-          run: () => {
-            location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: 'tile' });
+            location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view });
           },
         },
         {
