@@ -19,6 +19,7 @@ import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
 import { EXISTING, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
+import { drawWallFraming } from '../plan/wallFraming';
 import { doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { href } from '../router';
@@ -62,8 +63,24 @@ function placeOf(it: Item): [string, string] {
   }
 }
 
-export function renderExistingTab(c: WallCtx): void {
+/** The three wall views built on this frame; Design is the vanity's (design rules 1 and 2). */
+export type WallView = 'existing' | 'demo' | 'framing';
+const VIEW_WORD: Record<WallView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing' };
+const WALL_DEMO: [string, string][] = [
+  ['', 'Stays'],
+  ['gut', 'Gut to the studs'],
+  ['remove', 'Wall comes out'],
+];
+
+/**
+ * Existing, Demo and Framing share one frame (design rules 1, 2 and 6, Dec 5): the same card, tool row, drawing
+ * spot and size, status line and cards. Demo marks what comes out (Build); Framing is for looking (Build and Dims
+ * greyed out, not dropped).
+ */
+export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void {
   const { doc, wall, number, jobId, bar, saver } = c;
+  const isDemo = view === 'demo';
+  const isFraming = view === 'framing';
   const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
   const L = wall.length;
@@ -130,13 +147,17 @@ export function renderExistingTab(c: WallCtx): void {
     }
   }
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
-  buildBadge.innerHTML = VIEW_ICONS.existing;
-  buildBadge.append(h('span', { class: 'bv-word' }, 'Existing'));
+  buildBadge.innerHTML = VIEW_ICONS[view];
+  buildBadge.append(h('span', { class: 'bv-word' }, VIEW_WORD[view]));
   const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colSize.b, colExit.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
   const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, buildBadge, tools, addFab));
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
+  // Framing is for looking: its tools are greyed out, not dropped, so nothing shifts (design rule 2).
+  if (isFraming) for (const b of [mep.row, mep.col.b, dimsBtn, colDims.b, buildBtn]) (b as HTMLButtonElement).disabled = true;
+  /** Short help under the drawing (design rule 6: no hints above it). */
+  const help = h('p', { class: 'small muted build-hide view-help', style: 'margin:0' });
 
   // Under the drawing, one line (as Design's checks): the changes the design makes here. Tap it for the list.
   /** Numbers still at their defaults on this wall (owner, Dec 5): the status line leads with them. */
@@ -144,7 +165,7 @@ export function renderExistingTab(c: WallCtx): void {
   const changesCard = h('section', { class: 'card stack checks-card build-hide' });
   const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(nDefaults ? listCard : changesCard) });
   const listCard = h('section', { class: 'card stack build-hide' });
-  const side = h('div', { class: 'plan-side stack' }, sideRail.el, statusLine, listCard, changesCard);
+  const side = h('div', { class: 'plan-side stack' }, sideRail.el, statusLine, help, listCard, changesCard);
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
 
   function showCard(card: HTMLElement) {
@@ -171,11 +192,12 @@ export function renderExistingTab(c: WallCtx): void {
   }
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
-    addFab.hidden = !build;
-    sideRail.add.hidden = !build;
+    // Demo and Framing have no + (Dec 4: Demo "is only to mark items for removal").
+    addFab.hidden = !build || view !== 'existing';
+    sideRail.add.hidden = !build || view !== 'existing';
     ut.paint(build);
     buildBtn.textContent = build ? 'Exit' : 'Build';
-    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build: place what is on this wall and set heights');
+    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
     vb = null;
     refresh();
     if (sheetKey) renderSheet();
@@ -193,8 +215,28 @@ export function renderExistingTab(c: WallCtx): void {
   svgWrap.addEventListener('click', (e) => {
     const g = (e.target as Element).closest('[data-id]');
     const it = g && itemById(g.getAttribute('data-id') ?? '');
+    if (isFraming) return;
+    if (isDemo && build && !it && (e.target as Element).closest('.face, .side')) {
+      // Tap the wall itself: stays, gut to the studs, comes out.
+      const i = WALL_DEMO.findIndex(([k]) => k === (wall.demo ?? ''));
+      const [k, label] = WALL_DEMO[(i + 1) % WALL_DEMO.length]!;
+      wall.demo = (k || null) as typeof wall.demo;
+      toast(`Wall ${number}: ${label.toLowerCase()}`);
+      saver.schedule();
+      refresh();
+      return;
+    }
     if (!it) return;
     if (mep.show !== 'none' && !(isPoint(it) && pointInfo(it).trade === mep.show)) return;
+    if (isDemo && build) {
+      // Demo marks (Build): comes out, or capped for a point; tap again to keep it.
+      if (it.status === 'new') return;
+      it.status = it.status === 'remove' ? 'existing' : 'remove';
+      toast(it.status === 'remove' ? (isPoint(it) ? `${nameOf(it)}: cap it` : `${nameOf(it)}: comes out`) : `${nameOf(it)}: stays`);
+      saver.schedule();
+      refresh();
+      return;
+    }
     openSheet(it.id);
   });
 
@@ -404,7 +446,9 @@ export function renderExistingTab(c: WallCtx): void {
         )
       : null;
     const fixture = FIXTURES.includes(it.type);
-    const del = fixture
+    const del = isDemo
+      ? h('p', { class: 'small', style: 'margin:0' }, it.status === 'remove' ? (isPoint(it) ? 'Capped in the demo.' : 'Comes out in the demo.') : 'Stays. In Build, tap it on the drawing to mark it coming out.')
+      : fixture
       ? h('p', { class: 'small muted', style: 'margin:0' }, 'Fixtures come out in the Demo view.')
       : h(
           'div',
@@ -431,7 +475,7 @@ export function renderExistingTab(c: WallCtx): void {
         boxes.length ? h('div', { class: 'form-grid num-grid' }, boxes) : null,
         snaps,
         plan,
-        h('details', { class: 'more' }, h('summary', {}, 'More'), del),
+        isDemo ? del : h('details', { class: 'more' }, h('summary', {}, 'More'), del),
       ),
     );
   }
@@ -495,13 +539,19 @@ export function renderExistingTab(c: WallCtx): void {
 
   function refresh() {
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
-    const d = drawExisting(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, defaults: true });
-    svgWrap.innerHTML = `<svg class="ex-svg${mep.show !== 'none' ? ` mep-on mep-${mep.show}` : ''}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number} as found">${d.svg}</svg>`;
+    // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
+    const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
+    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true });
+    const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
+    svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}</svg>`;
     pz?.destroy();
     pz = null;
     const svgEl = svgWrap.querySelector('svg');
     if (svgEl) pz = panZoom(svgEl, { start: vb, onChange: (v) => (vb = v) });
 
+    if (fr) return paintFraming(fr.todo);
+    if (isDemo) return paintDemo();
+    help.textContent = 'Tap anything for its numbers. Build, then + to add what’s on the wall.';
     const on = existingOn(doc, wall)
       .filter((i) => !(isPoint(i) && pointInfo(i).place === 'ceiling'))
       .sort((a, b) => a.position - b.position);
@@ -582,6 +632,50 @@ export function renderExistingTab(c: WallCtx): void {
       h('i', { class: `dot ${first ? (first.action === 'reuse' ? 'ok' : first.action === 'check' ? 'bad' : first.action === 'new' ? 'ans' : 'warn') : 'ok'}` }),
       h('span', { class: 'cl-text' }, first ? first.text : 'No changes from the design on this wall yet'),
       ...(list.length > 1 ? [h('span', { class: 'cl-more' }, `+${list.length - 1} more`)] : []),
+      icon(ICONS.chevron),
+    );
+  }
+
+  /** Demo, under the drawing: what comes out on this wall. */
+  function paintDemo() {
+    listCard.hidden = true;
+    nDefaults = 0;
+    const out = doc.items.filter((i) => i.wallId === wall.id && i.status === 'remove');
+    const rows: string[] = [];
+    if (wall.demo === 'gut') rows.push('Gut the wall to the studs');
+    if (wall.demo === 'remove') rows.push('The wall itself comes out');
+    for (const it of out) rows.push(isPoint(it) ? `Cap the ${nameOf(it).toLowerCase()}` : `${nameOf(it)} comes out`);
+    help.textContent = 'Build, then tap a fixture or box to mark it coming out; tap the wall itself for gut or comes out. Turn MEP on to cap points.';
+    const wallWord = WALL_DEMO.find(([k]) => k === (wall.demo ?? ''))?.[1] ?? 'Stays';
+    changesCard.replaceChildren(
+      h('div', { class: 'row' }, h('h2', {}, 'Comes out on this wall'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, `Wall ${number}: ${wallWord.toLowerCase()}`)),
+      rows.length
+        ? h('ul', { class: 'checks' }, rows.map((r) => h('li', {}, h('i', { class: 'dot bad' }), h('span', {}, r))))
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'Nothing marked on this wall yet.'),
+    );
+    statusLine.replaceChildren(
+      h('i', { class: `dot ${rows.length ? 'bad' : 'ok'}` }),
+      h('span', { class: 'cl-text' }, rows.length ? rows[0]! : 'Nothing comes out on this wall yet'),
+      ...(rows.length > 1 ? [h('span', { class: 'cl-more' }, `+${rows.length - 1} more`)] : []),
+      icon(ICONS.chevron),
+    );
+  }
+  /** Framing, under the drawing: the framing to do. */
+  function paintFraming(todo: string[]) {
+    listCard.hidden = true;
+    nDefaults = 0;
+    help.textContent = `16″ on center${wall.firstStud !== null ? ` from the first stud at ${f(wall.firstStud)}` : ' from the left corner'}. New framing in orange.`;
+    changesCard.replaceChildren(
+      h('h2', {}, 'Framing to do'),
+      todo.length
+        ? h('ul', { class: 'checks' }, todo.map((t) => h('li', {}, h('i', { class: 'dot ans' }), h('span', {}, t))))
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'No new openings or blocking on this wall.'),
+      ...(wall.tileLayout ? [h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }) }, 'Niche and furring framing: Tile, then Framing')] : []),
+    );
+    statusLine.replaceChildren(
+      h('i', { class: `dot ${todo.length ? 'ans' : 'ok'}` }),
+      h('span', { class: 'cl-text' }, todo[0] ?? 'No new framing on this wall'),
+      ...(todo.length > 1 ? [h('span', { class: 'cl-more' }, `+${todo.length - 1} more`)] : []),
       icon(ICONS.chevron),
     );
   }

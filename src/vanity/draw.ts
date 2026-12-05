@@ -188,7 +188,8 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   const M = dims ? (o.compact ? fs * 5 : fs * 11) : fs * 2.5;
   const MR = fs * 2.5;
   const MB = dims ? fs * 6.2 : fs * 1.5;
-  const vb = { x: -M, y: -fs * 2.4, w: Wd + M + MR, h: H + fs * 2.4 + MB };
+  // On screen (compact) the wall sits in the frame every wall view shares (design rule 1, Dec 5): same margins, Dims on or off.
+  const vb = o.compact ? { x: -fs * 5, y: -fs * 3.6, w: Wd + fs * 7.5, h: H + fs * 9.8 } : { x: -M, y: -fs * 2.4, w: Wd + M + MR, h: H + fs * 2.4 + MB };
   let s = '';
   // Presentation reads like paper in either theme.
   if (P) s += `<rect class="sheet" x="${r2(vb.x)}" y="${r2(vb.y)}" width="${r2(vb.w)}" height="${r2(vb.h)}"/>`;

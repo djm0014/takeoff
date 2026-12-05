@@ -137,31 +137,29 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 
 ## 10. Structure
 
-- *(Proposed)* Each part (floor plan, elevations, tile, takeoff, survey,
+- Each part (floor plan, elevations, tile, takeoff, survey,
   parts and punch) keeps its code in its own folder, sharing only the job
   record, so it could be switched on or off later, for example for
-  subscription tiers (decisions, Dec 5).
+  subscription tiers (decisions, Dec 5). *(Approved Dec 5)*
 
 ---
 
 ## How these are checked
 
 - Before a screen change: read this file; say in the PR which rules it touches.
-- A browser check cycles the four views of the plan and of a wall and fails if
-  the room or wall outline moves or changes size, or the tool row differs
-  (planned, next PR).
+- A browser check cycles the four views of a wall and fails if the wall
+  outline moves or changes size (`scripts/check-wall-views.cjs`, prints each
+  view's tool row and saves screenshots). The floor plan's views: planned.
 - PRs that change a screen attach side-by-side screenshots of the four views.
 
 ## Known gaps (Dec 5, 2026)
 
-The wall elevations break these today; next PR fixes them:
+Fixed Dec 5 (elevation consistency PR): Demo and Framing on the shared frame
+and tool row, same wall spot and size in all four views, the wall drawn the
+same way, Demo's MEP rule, light fixtures. Still open:
 
-- Demo and Framing use an older layout: heading and a lone Build button, no
-  MEP / Dims / Size (rules 1, 2, 6).
-- The wall's size and spot change from view to view (rule 1).
-- Demo shows plumbing points with MEP off (rule 4).
-- Design draws grey side walls and a tinted face; the others a plain
-  outline (rule 5).
-- Existing draws a light box as a round box; it should draw the fixture, as
-  Design does. Demo and Framing keep just the box (rule 5, light fixtures).
-- Framing draws an existing light box in orange (rule 5).
+- The Tile view (Design on a wall with no vanity) uses the old tool's drawing
+  and frame, so the wall doesn't line up with the other three (rules 1, 5).
+- Framing has no MEP points yet; its MEP, Dims and Build are greyed out (rule 2).
+- The browser check covers the wall views only; the floor plan's four views
+  aren't checked yet.

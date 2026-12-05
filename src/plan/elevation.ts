@@ -27,6 +27,25 @@ export const doorHead = (it: Item): number => it.height ?? EXISTING.doorHead;
 export const windowSill = (it: Item): number => it.elevation ?? EXISTING.windowSill;
 export const windowHead = (it: Item): number => (it.height ? windowSill(it) + it.height : EXISTING.windowHead);
 
+/**
+ * The one frame every on-screen wall view uses (design rule 1, Dec 5): the wall lands in the same spot at the same
+ * size in Existing, Demo, Framing and Design. The scale comes from the wall alone, and the room for the heights
+ * column (left), centerline labels (top) and the floor dimension strings (bottom) is always set aside, Dims on or off.
+ */
+export function elevFrame(W: number, H: number): { fs: number; vb: string } {
+  const fs = Math.max(W, H) / 26;
+  const left = fs * 5;
+  const right = fs * 2.5;
+  const top = fs * 3.6;
+  const bottom = fs * 6.2;
+  return { fs, vb: `${r2(-left)} ${r2(-top)} ${r2(W + left + right)} ${r2(H + top + bottom)}` };
+}
+
+/** The wall face and the side walls' ends, drawn the same in every on-screen view (design rule 5, as Design). */
+export function wallFace(W: number, H: number, fs: number): string {
+  return `<rect class="face" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/><rect class="side" x="${r2(-fs * 0.8)}" y="0" width="${r2(fs * 0.8)}" height="${r2(H)}"/><rect class="side" x="${r2(W)}" y="0" width="${r2(fs * 0.8)}" height="${r2(H)}"/><path class="edge" d="M${r2(-fs * 0.8)} ${r2(H)}H${r2(W + fs * 0.8)}M${r2(-fs * 0.8)} 0H${r2(W + fs * 0.8)}"/>`;
+}
+
 export interface Elevation {
   vb: string;
   svg: string;
@@ -43,7 +62,8 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
   const w = it.width;
   if (isPoint(it)) {
     const y = pointInfo(it).place === 'floor' ? 0 : (it.elevation ?? 0);
-    return [x0 - fs, x0 + fs, y - fs, y + fs];
+    const half = kindOf(it) === 'light' ? Math.max(fs, 12) : fs; // the light fixture is drawn 24″ wide
+    return [x0 - half, x0 + half, y - fs, y + fs];
   }
   if (isAccessory(it)) {
     const [a, b, lo, hi] = extent(it);
@@ -94,11 +114,13 @@ export interface ExistingOpts {
 export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: ExistingOpts = {}): Elevation {
   const W = Math.max(wall.length, 12);
   const H = Math.max(ceiling, 60);
-  // On screen (tap) the words read bigger; the sheets keep the old size.
-  const fs = Math.max(W, H) * (opts.tap ? 0.042 : 0.03);
+  // On screen (tap): the shared frame's scale and look (design rules 1 and 5); the sheets keep the old drawing.
+  const screen = !!opts.tap || !!opts.demo;
+  const frame = screen ? elevFrame(W, H) : null;
+  const fs = frame ? frame.fs : Math.max(W, H) * 0.03;
   const Y = (y: number) => H - y;
   const items = existingOn(doc, wall);
-  let s = `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
+  let s = frame ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
   const T = (x: number, y: number, t: string, cls = 'ex-lbl', anchor = 'middle', size = fs * 0.75) =>
@@ -224,7 +246,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     // Owner, Dec 5: "by default the elevation ... should show outlets and switches in their rendered form ... it is
     // important to see at a glance where existing outlets and switches are." MEP on electrical shows them as points.
     if ((mep === 'none' || opts.plates) && mep !== 'electrical' && isDevice(p)) {
-      s += devicePlate(p, H, `ex-dev${p.status === 'remove' ? ' ex-out' : ''}`);
+      if (k === 'light' && !demo) {
+        // Existing draws the light fixture itself, as Design does; Demo and Framing just the box (owner, Dec 5).
+        const y0 = p.elevation ?? 0;
+        s += `<rect class="ex-dev${out(p)}" x="${r2(p.position - 12)}" y="${r2(Y(y0 + 2.5))}" width="24" height="5" rx="1"/>`;
+        for (const dx of [-8, 0, 8]) s += `<circle class="ex-ln${out(p)}" cx="${r2(p.position + dx)}" cy="${r2(Y(y0))}" r="1.6"/>`;
+      } else s += devicePlate(p, H, `ex-dev${p.status === 'remove' ? ' ex-out' : ''}`);
       heights.push({ at: p.elevation ?? 0, x: p.position, label: info.name });
       wrap(p, at);
       continue;
@@ -253,7 +280,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
     const row = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
     seen.push(c.x);
-    s += T(c.x, H + fs * (0.6 + row * 1.6), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
+    s += T(c.x, H + fs * (0.6 + row * (frame ? 0.9 : 1.6)), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
   }
   let left = fs * 1.2;
   let below = fs * 2.4;
@@ -301,6 +328,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
   const pad = fs * 1.2;
   const top = fs * (0.6 + 3 * 1.6) + pad;
+  if (frame) return { vb: frame.vb, svg: s };
   return { vb: `${r2(-left)} ${r2(-top)} ${r2(W + left + pad)} ${r2(H + top + below)}`, svg: s };
 }
 

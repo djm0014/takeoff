@@ -21,7 +21,7 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   niches, floors), then takeoff, then everything. Held until accounts exist
   (Milestone 8). Use the tiers now only as a test: a feature no tier would
   sell is probably extra. Keep each part's code separate so tiers stay cheap
-  to add. (backlog, App)
+  to add. (backlog, App) Approved as design rule 10.
 - **Keep it lean.** Make what exists behave the same before adding more
   features. A new feature has to replace something done today on paper, in
   your head or in another tool. Everything else goes on the "someday" list.
