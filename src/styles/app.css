@@ -1079,6 +1079,10 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-dimt { fill: var(--ink); font-weight: 600; }
 .ex-svg .wi { fill: var(--surface); stroke: var(--ink); stroke-width: 0.6; }
 .ex-svg .wi-t { fill: var(--ink-2); }
+/* Outlets, switches and light boxes drawn as the devices (MEP off, Demo, Framing; Dec 5). */
+.ex-svg .ex-dev { fill: var(--surface); stroke: var(--ink); stroke-width: 0.45; }
+.ex-svg .ex-dev.ex-out { stroke: var(--bad); }
+.ex-svg .fr-dev { stroke-width: 0.4 !important; }
 .ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
 .ex-svg .ex-item { cursor: pointer; }
 .ex-rows { display: flex; flex-direction: column; }

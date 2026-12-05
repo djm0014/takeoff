@@ -287,6 +287,15 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   Width and place along the wall stay on the floor plan (shown locked with a Floor plan link). Shipped Dec 5: tap anything for its numbers, + add grid in Build, "On this wall now" list, changes in one line.
 - [x] Build hides the wall arrows: "build mode is for building one thing at a
   time."
+- [x] Outlets and switches drawn as the devices (Dec 5, after #73): "by
+  default the elevation in existing, demo framing and design should show
+  outlets and switches in their rendered form. not as points. it is important
+  to see at a glance where existing outlets and switches are. same for in demo
+  so one can know if that box is staying or moving or being eliminated. when
+  cycling through MEP you should see points for measurement." MEP off draws
+  cover plates (and a light box as a round canopy) on Existing, Design and
+  Framing; Demo always draws them (red when capped); MEP Electrical shows the
+  points.
 - [ ] Defaults marked and accepted: "filled in heights that are a guess should
   be labeled 'default'... anything for that matter that is a default should
   have a check mark next to it to indicate that it needs to be accepted. just

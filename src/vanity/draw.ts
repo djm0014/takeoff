@@ -245,6 +245,10 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   }
   for (const c of R.sconces)
     s += `<rect class="ob" x="${c.x}" y="${Y(c.b + c.h)}" width="${c.w}" height="${c.h}" rx="${c.w / 2}"/>${shows('electrical') ? `<rect class="mk" x="${c.c - 2}" y="${Y(c.box + 2)}" width="4" height="4"/>` : ''}`;
+  // MEP off (owner, Dec 5): the outlets drawn as outlets, to see at a glance where they are; a trade on shows its points.
+  const plate = (x: number, a: number) =>
+    `<rect class="ob" x="${x - 1.4}" y="${Y(a + 2.25)}" width="2.8" height="4.5" rx=".4"/><path class="ob" d="M${x - 0.5} ${Y(a + 1.3)}v0.9M${x + 0.5} ${Y(a + 1.3)}v0.9M${x - 0.5} ${Y(a - 0.4)}v0.9M${x + 0.5} ${Y(a - 0.4)}v0.9"/>`;
+  if (mep === 'none' && R.rec && R.rec.x >= 2 && R.rec.x <= Wd - 2) s += plate(R.rec.x, R.rec.aff);
   if (shows('electrical') && R.rec && R.rec.x >= 2 && R.rec.x <= Wd - 2) s += `<rect class="ob mp" x="${R.rec.x - 1.4}" y="${Y(R.rec.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/>`;
   if (R.wc && R.tc !== null) {
     const c = R.tc;
@@ -286,6 +290,7 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
     else s += `<rect class="ob2" x="${c.x + 0.75}" y="${Y(c.t - 0.75)}" width="${c.w - 1.5}" height="${ih}"/><path class="ob2" d="M${c.x + c.w - 3} ${Y(bb + ih / 2 + 2)}v4"/>`;
   }
   R.outs.forEach((o) => {
+    if (mep === 'none' && o.x >= 1.5 && o.x <= Wd - 1.5) s += plate(o.x, o.aff);
     if (!shows('electrical') || o.x < 1.5 || o.x > Wd - 1.5) return;
     s += `<rect class="ob mp" x="${o.x - 1.4}" y="${Y(o.aff + 2.25)}" width="2.8" height="4.5" rx=".4"/><text font-size="${fs * 0.6}" text-anchor="middle" x="${o.x}" y="${Y(o.aff + 2.25) - fs * 0.25}" class="dl tech">${o.key === 'bid' ? 'Bidet' : 'Outlet'}</text>`;
   });

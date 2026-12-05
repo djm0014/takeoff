@@ -21,7 +21,7 @@ import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { href } from '../router';
-import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, newAccessory, setCenterX } from '../vanity/wallItems';
+import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
 import type { WallCtx } from './wallScreen';
 
@@ -425,7 +425,7 @@ export function renderExistingTab(c: WallCtx): void {
       const it = make();
       doc.items.push(it);
       // Show its trade, so it doesn't land hidden.
-      if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+      if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
       if (!isPoint(it) && mep.show !== 'none') mep.set('none');
       saver.schedule();
       openSheet(it.id);
@@ -496,7 +496,8 @@ export function renderExistingTab(c: WallCtx): void {
                   type: 'button',
                   class: 'ex-row',
                   onclick: () => {
-                    if (isPoint(it) && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+                    // Outlets, switches and light boxes show with MEP off; other points need their trade on.
+                    if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
                     if (!isPoint(it) && mep.show !== 'none') mep.set('none');
                     openSheet(it.id);
                   },
