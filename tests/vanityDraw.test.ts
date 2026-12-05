@@ -48,4 +48,14 @@ describe('vanity elevation dims and MEP', () => {
     const l = labels(drawElevation(D, R, 'elev'));
     expect(l).toEqual(expect.arrayContaining(['Counter', 'Drain', 'Vanity outlet']));
   });
+  it('compact (phone): numbers up the left, names on the dashed lines, none without Lines', () => {
+    const on = drawElevation(D, R, 'elev', { dims: true, mep: 'none', lines: true, compact: true });
+    expect(labels(on)).toEqual([]);
+    expect(on).toMatch(/class="dl hn"[^>]*>Counter</);
+    const off = drawElevation(D, R, 'elev', { dims: true, mep: 'none', lines: false, compact: true });
+    expect(off).not.toContain('class="dl hn"');
+    // narrower than the sheet's column
+    const w = (svg: string) => Number(/viewBox="\S+ \S+ (\S+)/.exec(svg)![1]);
+    expect(w(on)).toBeLessThan(w(drawElevation(D, R, 'elev', { dims: true, mep: 'none' })));
+  });
 });

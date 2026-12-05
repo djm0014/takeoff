@@ -355,7 +355,7 @@ export function renderVanityTab(c: WallCtx): void {
     addFab.hidden = !build;
     sideRail.add.hidden = !build;
     paintUndo();
-    tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
+    tapHint.textContent = build ? 'Tap anything on the drawing to change it, or + to add a mirror, light box, outlet, switch or accessory. Pinch to zoom in.' : 'Viewing: pinch to zoom, drag to move, tap to see numbers. Build to change things.';
     elevVb = null;
     if (lastR) refresh();
     if (sheetObj) renderSheet();
@@ -782,11 +782,12 @@ export function renderVanityTab(c: WallCtx): void {
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${notesHere}</svg>`);
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${notesHere}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
-    if (svgEl && !build) elevPz = panZoom(svgEl, { start: elevVb, onChange: (v) => (elevVb = v) });
+    // Pinch and drag in Build too (Dec 5): nothing on the elevation drags, so a finger is free to zoom in on the rough-in.
+    if (svgEl) elevPz = panZoom(svgEl, { start: elevVb, onChange: (v) => (elevVb = v) });
     const ck = checks(D, R);
     checksList.replaceChildren(
       ...ck.map(([level, text, fixes]) =>

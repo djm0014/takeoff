@@ -25,6 +25,11 @@ export interface ElevOpts {
   lines?: boolean;
   /** Default 'all'. With a trade, everything else is drawn light and only its points are dimensioned. */
   mep?: ElevMep;
+  /**
+   * The phone's narrow column (owner, Dec 5: "the dimensions shrink the drawing too much"): only the
+   * numbers up the left, each name small on its dashed line. Sheets keep the names in the column.
+   */
+  compact?: boolean;
   /** Points added on the wall (outlets, switches): dimensioned with their trade. */
   pts?: { label: string; x: number; aff: number; trade: Trade }[];
 }
@@ -120,7 +125,7 @@ function presHeights(D: VanityD, R: VanityResult): Ht[] {
  * Heights down the left side (owner, Dec 5: "moved to the left"), spread apart
  * where they'd collide; with `lines`, a dashed line from each over to its thing.
  */
-function ordSVG(raw: Ht[], hx: number, H: number, fs: number, Y: (a: number) => number, lines: boolean): string {
+function ordSVG(raw: Ht[], hx: number, H: number, fs: number, Y: (a: number) => number, lines: boolean, compact = false): string {
   let s = '';
   // The same name at the same height once (two outlets at 42).
   const seen = new Set<string>();
@@ -146,8 +151,24 @@ function ordSVG(raw: Ht[], hx: number, H: number, fs: number, Y: (a: number) => 
   pts.forEach((p, i) => {
     const ty = ly[i]!;
     if (Math.abs(ty - p[1]) > 0.01) s += `<path class="dim" d="M${hx - fs * 0.4} ${Y(p[1])}L${hx - fs * 0.9} ${Y(ty)}"/>`;
-    s += `<text class="dt" font-size="${fs * 0.78}" text-anchor="end" x="${hx - fs * 1.05}" y="${Y(ty) + fs * 0.27}"><tspan class="dl">${p[0]}</tspan> ${fmtN(p[1])}</text>`;
+    s += compact
+      ? `<text class="dt" font-size="${fs * 0.78}" text-anchor="end" x="${r2(hx - fs * 1.05)}" y="${r2(Y(ty) + fs * 0.27)}">${fmtN(p[1])}</text>`
+      : `<text class="dt" font-size="${fs * 0.78}" text-anchor="end" x="${hx - fs * 1.05}" y="${Y(ty) + fs * 0.27}"><tspan class="dl">${p[0]}</tspan> ${fmtN(p[1])}</text>`;
   });
+  if (compact && lines) {
+    // Each name just above its dashed line, by the column; one that would sit on the name below slides over past it.
+    const nfs = fs * 0.58;
+    const wOf = (t: string) => t.length * nfs * 0.52;
+    let prev: { y: number; x0: number; x1: number } | null = null;
+    for (const p of pts) {
+      const top = p[1] + nfs * 0.25 + nfs > H; // no room above the ceiling: under the line
+      const y = top ? p[1] - nfs * 1.1 : p[1] + nfs * 0.25;
+      let x = fs * 0.4; // just inside the wall, past the side wall's band
+      if (prev && Math.abs(y - prev.y) < nfs * 1.05) x = Math.max(x, prev.x1 + nfs * 0.8);
+      s += `<text class="dl hn" font-size="${r2(nfs)}" x="${r2(x)}" y="${r2(Y(y))}">${p[0]}</text>`;
+      prev = { y, x0: x, x1: x + wOf(p[0]) };
+    }
+  }
   return s;
 }
 
@@ -164,9 +185,9 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   const fs = Math.max(Wd, H) / 26;
   const Y = (a: number) => r2(H - a);
   // The heights column is on the left (Dec 5); with Dims off the drawing needs no room for dimensions.
-  const M = dims ? fs * 11 : fs * 2.5;
+  const M = dims ? (o.compact ? fs * 5 : fs * 11) : fs * 2.5;
   const MR = fs * 2.5;
-  const MB = dims ? fs * 9 : fs * 1.5; // room under the dimensions for the round +
+  const MB = dims ? fs * 6.2 : fs * 1.5;
   const vb = { x: -M, y: -fs * 2.4, w: Wd + M + MR, h: H + fs * 2.4 + MB };
   let s = '';
   // Presentation reads like paper in either theme.
@@ -332,7 +353,7 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
       : tr
         ? tr.hs
         : [...objectHeights(D, R), ...(mep === 'all' ? (['plumbing', 'electrical', 'mechanical'] as Trade[]).flatMap((t) => tradeHeights(D, R, t, o.pts).hs) : [])];
-    s += ordSVG(ht, -fs * 2, H, fs, Y, !!o.lines);
+    s += ordSVG(ht, o.compact ? -fs * 1.6 : -fs * 2, H, fs, Y, !!o.lines, !!o.compact);
   }
   const cls = `elev-svg${P ? ' pres' : ''}${trade ? ` mep-on mep-${trade}` : ''}`;
   return `<svg class="${cls}" viewBox="${r2(vb.x)} ${r2(vb.y)} ${r2(vb.w)} ${r2(vb.h)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vanity wall ${P ? 'presentation' : 'elevation'}">${s}</svg>`;
