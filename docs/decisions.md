@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 6, 2026
 
+- **One direction per drag on the elevations.** The first move picks up and
+  down or side to side; drift the other way is ignored; lift to change. "if I
+  can't keep my finger straight up and down when adjusting the vertical
+  position the object may drift on the x-axis an unnoticeable amount." Chosen
+  over a lock button and over a lock that breaks free. (design rules 3)
+
 - **Dragging on the elevations** (asked, not built yet). Wall-hung things
   (outlets, switches, light boxes, mirrors, cabinets, accessories) start
   unlocked and drag in Build. Fixtures tied to the floor plan (vanity, toilet,

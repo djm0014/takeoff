@@ -8,6 +8,10 @@
  *
  * Inches along the wall from its left corner (as faced from inside) and AFF. Snaps to 1/2″, and to the middle of
  * the wall within 1″.
+ *
+ * One direction per drag (owner, Dec 6: "if I can't keep my finger straight up and down when adjusting the vertical
+ * position the object may drift on the x-axis"): the first move picks up-and-down or side-to-side (`lockAxis`), and
+ * the rest of that drag ignores the other. Lift and drag again to move the other way.
  */
 import type { Item } from '../data/model';
 import { accept } from '../data/defaults';
@@ -16,8 +20,14 @@ import { accessoryKind, ACCESSORIES, aff, centerX, isAccessory, setCenterX } fro
 import { itemName, toiletCenter } from './items';
 import { isPoint, pointInfo } from './points';
 
-/** How it drags: both ways, side to side only, or not at all. */
-export type DragWay = 'xy' | 'x' | null;
+/** How it drags: both ways (until the first move picks one), side to side only, up and down only, or not at all. */
+export type DragWay = 'xy' | 'x' | 'y' | null;
+
+/** The first move of a drag picks its one direction: whichever way the finger went more (screen pixels). */
+export function lockAxis(way: DragWay, dx: number, dy: number): DragWay {
+  if (way !== 'xy') return way;
+  return Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+}
 
 const WALL_HUNG = ['mirror', 'medicine-cabinet'];
 const STEP = 0.5;
@@ -59,27 +69,35 @@ export function dragTo(it: Item, from: Grip, dx: number, dy: number, L: number, 
     if (Math.abs(x - mid) <= 1) x = Math.round(mid * 16) / 16;
     it.position = Math.min(Math.max(x, 0), Math.max(0, L - it.width));
   } else {
-    let x = snap(from.x + dx);
-    if (Math.abs(x - L / 2) <= 1) x = Math.round((L / 2) * 16) / 16;
-    x = Math.min(Math.max(x, 0), L);
-    if (isPoint(it)) it.position = x;
-    else if (isAccessory(it)) setCenterX(it, x);
-    else it.position = x - it.width / 2;
-    if (way === 'xy') {
+    if (way !== 'y') {
+      let x = snap(from.x + dx);
+      if (Math.abs(x - L / 2) <= 1) x = Math.round((L / 2) * 16) / 16;
+      x = Math.min(Math.max(x, 0), L);
+      if (isPoint(it)) it.position = x;
+      else if (isAccessory(it)) setCenterX(it, x);
+      else it.position = x - it.width / 2;
+    }
+    if (way !== 'x') {
       const top = isPoint(it) ? H : H - (WALL_HUNG.includes(it.type) ? (it.height ?? 30) : 0);
       it.elevation = Math.min(Math.max(snap(from.y + dy), 0), Math.max(0, top));
     }
   }
   if (`${it.position}|${it.elevation}` === before) return false;
-  accept(it, 'place');
-  if (way === 'xy') accept(it, isPoint(it) || isAccessory(it) ? 'height' : 'bottom');
+  if (way !== 'y') accept(it, 'place');
+  if (way !== 'x') accept(it, isPoint(it) || isAccessory(it) ? 'height' : 'bottom');
   return true;
 }
 
 const f = (v: number) => formatInches(Math.round(v * 16) / 16);
 
-/** The numbers shown while dragging. */
-export function dragReadout(it: Item): string {
+/** The numbers shown while dragging: with a direction picked, just the one that's changing. */
+export function dragReadout(it: Item, way: DragWay = 'xy'): string {
+  if ((way === 'x' || way === 'y') && (isPoint(it) || isAccessory(it) || WALL_HUNG.includes(it.type))) {
+    const g = grip(it);
+    const name = isPoint(it) ? pointInfo(it).name : isAccessory(it) ? ACCESSORIES[accessoryKind(it)].name : itemName(it);
+    if (way === 'x') return `${name}: ℄ ${f(g.x)} from the left corner`;
+    return `${name}: ${WALL_HUNG.includes(it.type) ? 'bottom ' : ''}${f(g.y)} AFF`;
+  }
   if (isPoint(it)) {
     const info = pointInfo(it);
     return info.place === 'wall' ? `${info.name}: ℄ ${f(it.position)} · ${f(it.elevation ?? 0)} AFF` : `${info.name}: ℄ ${f(it.position)}`;
@@ -88,4 +106,13 @@ export function dragReadout(it: Item): string {
   if (WALL_HUNG.includes(it.type)) return `${itemName(it)}: ℄ ${f(it.position + it.width / 2)} · bottom ${f(it.elevation ?? 40)} AFF`;
   if (it.type === 'toilet') return `Toilet: ℄ ${f(toiletCenter(it))} from the left corner`;
   return `${itemName(it)}: ${f(it.position)} from the left corner`;
+}
+
+/** A dashed guide through it along the direction it's moving (SVG, wall H high; y = H − AFF). */
+export function dragGuide(it: Item, way: DragWay, L: number, H: number): string {
+  if (way !== 'x' && way !== 'y') return '';
+  const g = grip(it);
+  if (way === 'y') return `<line class="drag-guide" x1="${g.x}" y1="0" x2="${g.x}" y2="${H}"/>`;
+  const y = H - g.y;
+  return `<line class="drag-guide" x1="0" y1="${y}" x2="${L}" y2="${y}"/>`;
 }

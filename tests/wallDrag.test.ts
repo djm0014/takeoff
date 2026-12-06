@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { markDefaults } from '../src/data/defaults';
 import { newPlanItem } from '../src/plan/items';
 import { newPoint } from '../src/plan/points';
-import { dragReadout, dragTo, dragWay, grip } from '../src/plan/wallDrag';
+import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis } from '../src/plan/wallDrag';
 import { newAccessory } from '../src/vanity/wallItems';
 
 // Owner, Dec 6: wall-hung things drag both ways; floor-plan things drag side to side once unlocked.
@@ -60,5 +60,23 @@ describe('dragging on a wall elevation', () => {
     dragTo(m, grip(m), 2, 1, L, H, 'xy');
     expect(m.position + m.width / 2).toBe(cx + 2);
     expect(m.elevation).toBe(41);
+  });
+
+  it('one direction per drag: the first move picks it, drift the other way is ignored', () => {
+    expect(lockAxis('xy', 2, 12)).toBe('y');
+    expect(lockAxis('xy', -9, 3)).toBe('x');
+    expect(lockAxis('x', 0, 20)).toBe('x');
+    const o = newPoint('outlet', 'w', 'existing', 20, 42);
+    const g = grip(o);
+    dragTo(o, g, 1.8, 6, L, H, 'y');
+    expect(o.position).toBe(20);
+    expect(o.elevation).toBe(48);
+    expect(dragReadout(o, 'y')).toBe('Outlet: 48″ AFF');
+    dragTo(o, grip(o), 3, -7, L, H, 'x');
+    expect(o.position).toBe(23);
+    expect(o.elevation).toBe(48);
+    expect(dragReadout(o, 'x')).toBe('Outlet: ℄ 23″ from the left corner');
+    expect(dragGuide(o, 'x', L, H)).toContain('y1="48"');
+    expect(dragGuide(o, 'y', L, H)).toContain('x1="23"');
   });
 });

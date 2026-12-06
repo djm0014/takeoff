@@ -342,6 +342,9 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   Plan: Existing first, then Design. Existing built Dec 6: drag in Build,
   Unlock / Lock in the sheet for floor-plan things, door size and window
   width typed after Unlock.
+- [x] One direction per drag (Dec 6): "I'm wondering if the dragging is
+  better suited locked to an axis vs just free form ... on a phone so 1 finger
+  operation would be better." First move picks the direction, dashed guide.
 - [ ] Drag on Design (vanity wall), with Unlink for linked items.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.

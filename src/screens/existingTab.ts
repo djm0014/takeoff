@@ -20,7 +20,7 @@ import { planChanges } from '../plan/changes';
 import { EXISTING, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
-import { dragReadout, dragTo, dragWay, grip, type DragWay, type Grip } from '../plan/wallDrag';
+import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { href } from '../router';
@@ -270,11 +270,17 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < SLOP) return;
     const p = toWall(e);
     if (!p) return;
-    drag.moved = true;
+    if (!drag.moved) {
+      // The first move picks one direction for the whole drag (owner, Dec 6): no drift the other way.
+      drag.moved = true;
+      drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
+      dragRead.textContent = dragReadout(drag.it, drag.way);
+      dragRead.hidden = false;
+    }
     // SVG y runs down; AFF runs up.
-    if (!dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way)) return;
-    dragRead.textContent = dragReadout(drag.it);
-    dragRead.hidden = false;
+    const changed = dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way);
+    dragRead.textContent = dragReadout(drag.it, drag.way);
+    if (!changed && svgWrap.querySelector('.drag-guide')) return;
     refresh();
     for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
   });
@@ -285,6 +291,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     dragRead.hidden = true;
     if (d.moved) {
       saver.schedule();
+      refresh(); // the guide line goes
       tapId = null;
       swallowUntil = Date.now() + 400;
       return;
@@ -685,7 +692,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
     const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
-    svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}</svg>`;
+    const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
+    svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
     pz?.destroy();
     pz = null;
     const svgEl = svgWrap.querySelector('svg');

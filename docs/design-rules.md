@@ -52,6 +52,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - **Dragging on the elevations** (owner, Dec 6; built on Existing, Design
   next): things hung on the wall drag up, down and sideways, in ½″ steps,
   snapping to the middle of the wall; the numbers show while you drag.
+  **One direction per drag** (owner, Dec 6): the first move picks up-and-down
+  or side-to-side, a dashed line shows it, and the other number can't drift.
+  Lift and drag again to move the other way.
   MEP decides what you can grab, as with taps: off, everything drawn
   (outlets and switches as their plates); a trade on, only its points.
   An outlet's plate and its Electrical point are the same thing. Fixtures tied to the floor plan drag
