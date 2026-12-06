@@ -49,8 +49,12 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   double tap to zoom; tap anything to see its numbers, read only.
 - **Build** is needed to change anything: drags, +, snaps, Demo marks,
   typing numbers.
-- **Dragging on the elevations** (owner, Dec 6; being built): things hung on
-  the wall drag up, down and sideways. Fixtures tied to the floor plan drag
+- **Dragging on the elevations** (owner, Dec 6; built on Existing, Design
+  next): things hung on the wall drag up, down and sideways, in ½″ steps,
+  snapping to the middle of the wall; the numbers show while you drag.
+  MEP decides what you can grab, as with taps: off, everything drawn
+  (outlets and switches as their plates); a trade on, only its points.
+  An outlet's plate and its Electrical point are the same thing. Fixtures tied to the floor plan drag
   side to side only, once unlocked. Doors and windows: heights and width are
   typed, once unlocked. Dragging a linked item (Design) unlinks it.
 - Build hides the job bar, the view bar and the wall arrows. It ends when you

@@ -22,6 +22,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   the sink, light above the mirror) come unlinked when dragged, with an
   Unlink button to acknowledge it; auto-center and relinking stay available.
   (design rules 3 and 7, backlog)
+- **An outlet's plate is its box.** Dragging the plate on the elevation moves
+  the same point the Electrical plan shows; no need to go into MEP to move it.
+  MEP doesn't switch on by itself when you touch something. Plumbing points
+  are hidden with MEP off, so they're moved with MEP on Plumbing. "while the
+  outlets and switches are determined by eye usually, they do require an
+  electrical box. which will need to show in the Electrical plan anyways as a
+  point." (design rules 3)
 
 - **Size zooms to the wall in landscape** on the wall views; tap again to go
   back. Chosen over a tighter frame, so the wall still stays put from view to

@@ -20,7 +20,8 @@ import { planChanges } from '../plan/changes';
 import { EXISTING, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
-import { doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
+import { dragReadout, dragTo, dragWay, grip, type DragWay, type Grip } from '../plan/wallDrag';
+import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
@@ -165,7 +166,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colSize.b, colExit.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
-  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, buildBadge, tools, addFab));
+  /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
+  const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
+  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, dragRead, buildBadge, tools, addFab));
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
   // Framing is for looking: its tools are greyed out, not dropped, so nothing shifts (design rule 2).
   if (isFraming) for (const b of [mep.row, mep.col.b, dimsBtn, colDims.b, buildBtn]) (b as HTMLButtonElement).disabled = true;
@@ -228,10 +231,76 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
 
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 
+  /** Things the floor plan owns that were unlocked here (owner, Dec 6): they drag side to side and show their place and width. */
+  const unlocked = new Set<string>();
+  /** What MEP lets you touch: with a trade on, only its points; off, everything drawn (as taps). */
+  const touchable = (it: Item) => mep.show === 'none' || (isPoint(it) && pointInfo(it).trade === mep.show);
+
+  // Drag in Build (owner, Dec 6): touch and slide. Caught before the drawing's own pinch and pan, on the wrapper, so
+  // the drawing can redraw under the moving finger without losing it. Nothing redraws on touch-down.
+  const SLOP = 8;
+  let drag: { it: Item; way: DragWay; from: Grip; p0: DOMPoint; x: number; y: number; id: number; moved: boolean } | null = null;
+  /** A tap on an item while dragging was possible: the click that follows may land on the wrapper. */
+  let tapId: string | null = null;
+  /** The click a drag's lift can fire is not a tap. */
+  let swallowUntil = 0;
+  const toWall = (e: PointerEvent) => {
+    const m = svgWrap.querySelector('svg')?.getScreenCTM();
+    return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
+  };
+  svgWrap.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!build || isDemo || isFraming || drag) return;
+      const g = (e.target as Element).closest('[data-id]');
+      const it = g && itemById(g.getAttribute('data-id') ?? '');
+      if (!it || !touchable(it)) return;
+      const way = dragWay(it, unlocked.has(it.id));
+      const p0 = way && toWall(e);
+      if (!way || !p0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      svgWrap.setPointerCapture(e.pointerId);
+      drag = { it, way, from: grip(it), p0, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    },
+    { capture: true },
+  );
+  svgWrap.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < SLOP) return;
+    const p = toWall(e);
+    if (!p) return;
+    drag.moved = true;
+    // SVG y runs down; AFF runs up.
+    if (!dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way)) return;
+    dragRead.textContent = dragReadout(drag.it);
+    dragRead.hidden = false;
+    refresh();
+    for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
+  });
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    dragRead.hidden = true;
+    if (d.moved) {
+      saver.schedule();
+      tapId = null;
+      swallowUntil = Date.now() + 400;
+      return;
+    }
+    if (e.type === 'pointerup') tapId = d.it.id;
+  };
+  svgWrap.addEventListener('pointerup', endDrag);
+  svgWrap.addEventListener('pointercancel', endDrag);
+
   // A tap (click), never pointerdown: nothing redraws under a finger. With a trade on, only its points answer (as Design).
   svgWrap.addEventListener('click', (e) => {
     const g = (e.target as Element).closest('[data-id]');
-    const it = g && itemById(g.getAttribute('data-id') ?? '');
+    const tapped = tapId;
+    tapId = null;
+    if (Date.now() < swallowUntil) return;
+    const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
     if (isDemo && build && !it && (e.target as Element).closest('.face, .side')) {
       // Tap the wall itself: stays, gut to the studs, comes out.
@@ -338,18 +407,68 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     input.addEventListener('sync', () => (input.value = fmtN(get())));
     return h('div', { class: 'field num-box' }, boxHead(label, chip), input);
   }
-  /** Width and place along the wall live on the floor plan (owner, Dec 5): shown, not changed here. */
+  /** Width and place along the wall live on the floor plan (owner, Dec 5): shown locked. Unlock (Dec 6) to change them here too. */
   function fromPlan(text: string): HTMLElement {
+    const it = sheetItem;
+    const unlock = it && build && !isDemo
+      ? h('button', {
+          class: 'btn small-btn',
+          type: 'button',
+          onclick: () => {
+            unlocked.add(it.id);
+            toast('Unlocked: changes here move it on the floor plan too');
+            renderSheet();
+          },
+        }, 'Unlock')
+      : null;
     return h(
       'div',
       { class: 'lock-box' },
-      h('div', { class: 'row' }, icon(LOCK), h('b', {}, text), h('span', { class: 'spacer' }), h('a', { class: 'btn small-btn', href: href({ name: 'plan', jobId, view: 'existing' }) }, 'Floor plan')),
+      h('div', { class: 'row' }, icon(LOCK), h('b', {}, text), h('span', { class: 'spacer' }), unlock, h('a', { class: 'btn small-btn', href: href({ name: 'plan', jobId, view: 'existing' }) }, 'Floor plan')),
       // Placed mid-wall from here: its place is a default until checked (or set on the floor plan).
       sheetItem ? defaultChip(sheetItem, 'place', () => {
         saver.schedule();
         refresh();
         renderSheet();
       }) : null,
+    );
+  }
+  /** Unlocked here (Dec 6): its place and width as boxes, and a note that the floor plan changes too. */
+  function unlockedBoxes(it: Item, boxes: HTMLElement[]): HTMLElement {
+    const keep = (v: number) => Math.min(Math.max(0, v), Math.max(0, L - it.width));
+    if (it.type === 'toilet') boxes.push(numBox('℄ from left', 'place', () => toiletCenter(it), (v) => (it.position = keep(v - it.width / 2))));
+    else if (it.type === 'door') {
+      boxes.push(
+        numBox('Jamb from left', 'place', () => it.position, (v) => (it.position = keep(v))),
+        numBox('Door size', null, () => doorSize(it), (v) => {
+          it.props.size = v;
+          it.width = v + DOOR_JAMBS;
+        }),
+      );
+    } else {
+      boxes.push(
+        numBox('From left', 'place', () => it.position, (v) => (it.position = keep(v))),
+        numBox(it.type === 'tub' ? 'Length' : 'Width', null, () => it.width, (v) => (it.width = v)),
+      );
+    }
+    return h(
+      'div',
+      { class: 'lock-box unlocked' },
+      h(
+        'div',
+        { class: 'row' },
+        h('b', {}, 'Unlocked: changes here move it on the floor plan too.'),
+        h('span', { class: 'spacer' }),
+        h('button', {
+          class: 'btn small-btn',
+          type: 'button',
+          onclick: () => {
+            unlocked.delete(it.id);
+            renderSheet();
+          },
+        }, 'Lock'),
+      ),
+      h('span', { class: 'small muted' }, 'Drag it side to side on the drawing, or type the numbers.'),
     );
   }
   function itemSheet(it: Item) {
@@ -444,6 +563,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         default:
           plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
       }
+      // Unlocked (Dec 6): the place and width boxes instead of the lock.
+      if (plan && unlocked.has(it.id) && !isDemo) plan = unlockedBoxes(it, boxes);
     }
     const snaps = snap
       ? h(
@@ -489,6 +610,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         'div',
         { class: 'stack' },
         kinds,
+        // Owner, Dec 6: the plate is the box. Same item as the Electrical plan's point, so moving one moves the other.
+        isPoint(it) && pointInfo(it).trade === 'electrical'
+          ? h('p', { class: 'small muted', style: 'margin:0' }, 'The plate is the box: the same point as on the Electrical plan. Drag it, or type its center.')
+          : null,
         boxes.length ? h('div', { class: 'form-grid num-grid' }, boxes) : null,
         snaps,
         plan,

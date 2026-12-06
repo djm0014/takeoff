@@ -339,7 +339,10 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   linked to start, there should be an 'unlink' button to acknowledge that your
   linked system is now unlinked. it should retain the ability to auto center
   and link with other vanity objects like it is currently as well."
-  Plan: Existing first, then Design.
+  Plan: Existing first, then Design. Existing built Dec 6: drag in Build,
+  Unlock / Lock in the sheet for floor-plan things, door size and window
+  width typed after Unlock.
+- [ ] Drag on Design (vanity wall), with Unlink for linked items.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
