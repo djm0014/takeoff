@@ -8,6 +8,7 @@ import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
+import { fitOn, setFit, startView } from './wallFit';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { POINT_STATUS, isPoint, pointInfo } from '../plan/points';
 import { formatInches, parseInches } from '../lib/inches';
@@ -243,9 +244,20 @@ export function renderVanityTab(c: WallCtx): void {
   function paintUndo() {
     ut.paint(build);
   }
-  // The drawing bigger or back (in landscape: two thirds of the width or half), as the floor plan's Size.
+  // The drawing bigger or back in portrait; in landscape Size zooms to the wall (owner, Dec 6; wallFit.ts).
   let size: 'half' | 'large' = 'half';
-  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => setSize(size === 'half' ? 'large' : 'half') });
+  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => (landscape.matches ? toggleFit() : setSize(size === 'half' ? 'large' : 'half')) });
+  function toggleFit() {
+    setFit(!fitOn());
+    elevVb = null;
+    paintSize();
+    refresh();
+  }
+  const onTurn = () => {
+    elevVb = null;
+    paintSize();
+    refresh();
+  };
   function setSize(v: 'half' | 'large') {
     size = v;
     paintSize();
@@ -324,11 +336,15 @@ export function renderVanityTab(c: WallCtx): void {
   function paintSize() {
     pinned.dataset.size = size;
     layout.dataset.size = size;
-    const next = size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
-    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : ICONS.collapse));
+    const fit = landscape.matches && fitOn();
+    const big = landscape.matches ? fit : size === 'large';
+    const next = landscape.matches ? (fit ? 'Show the whole drawing' : 'Zoom to the wall') : size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
+    sizeBtn.replaceChildren(icon(big ? ICONS.collapse : ICONS.expand));
     sizeBtn.setAttribute('aria-label', next);
-    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    sizeBtn.setAttribute('aria-pressed', String(fit));
+    colSize.b.replaceChildren(icon(big ? ICONS.collapse : ICONS.expand), colSize.word);
     colSize.b.setAttribute('aria-label', next);
+    colSize.b.setAttribute('aria-pressed', String(fit));
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
   }
   // Into the tile builder from the drawing (owner, Dec 5: the Vanity / Tile switch confused more than it helped).
@@ -776,7 +792,7 @@ export function renderVanityTab(c: WallCtx): void {
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
     // Pinch and drag in Build too (Dec 5): nothing on the elevation drags, so a finger is free to zoom in on the rough-in.
-    if (svgEl) elevPz = panZoom(svgEl, { start: elevVb, onChange: (v) => (elevVb = v) });
+    if (svgEl) elevPz = panZoom(svgEl, { start: startView(svgEl as SVGSVGElement, elevVb), onChange: (v) => (elevVb = v) });
     const ck = checks(D, R);
     const open = ck.filter(([level]) => level !== 'good' && level !== 'ans');
     const first = open[0];
@@ -927,6 +943,7 @@ export function renderVanityTab(c: WallCtx): void {
   });
   window.addEventListener('resize', layoutPinned);
   landscape.addEventListener('change', layoutPinned);
+  landscape.addEventListener('change', onTurn);
   window.addEventListener(
     'hashchange',
     () => {
@@ -934,6 +951,7 @@ export function renderVanityTab(c: WallCtx): void {
       document.documentElement.classList.remove('build-mode', 'sheet-open', 'sheet-adding');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
+      landscape.removeEventListener('change', onTurn);
       const s = document.documentElement.style;
       s.removeProperty('--keypad-left');
       s.scrollPaddingTop = '';

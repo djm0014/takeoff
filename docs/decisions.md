@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 6, 2026
+
+- **Size zooms to the wall in landscape** on the wall views; tap again to go
+  back. Chosen over a tighter frame, so the wall still stays put from view to
+  view. "yes go ahead with the build" (design rules 1)
+
 ## Dec 5, 2026
 
 - **Jump views from Build.** The view name in Build is a menu on the floor

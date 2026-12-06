@@ -25,6 +25,7 @@ import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind }
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
+import { fitOn, setFit, startView } from './wallFit';
 import { boxHead, CHECK, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
 
@@ -104,7 +105,19 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
 
   // Size: the drawing bigger or back, as Design's.
   let size: 'half' | 'large' = 'half';
-  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => setSize(size === 'half' ? 'large' : 'half') });
+  // Landscape: Size zooms to the wall instead (owner, Dec 6; wallFit.ts).
+  const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button', onclick: () => (landscape.matches ? toggleFit() : setSize(size === 'half' ? 'large' : 'half')) });
+  function toggleFit() {
+    setFit(!fitOn());
+    vb = null;
+    paintSize();
+    refresh();
+  }
+  const onTurn = () => {
+    vb = null;
+    paintSize();
+    refresh();
+  };
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
@@ -183,11 +196,15 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   function paintSize() {
     pinned.dataset.size = size;
     layout.dataset.size = size;
-    const next = size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
-    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : ICONS.collapse));
+    const fit = landscape.matches && fitOn();
+    const big = landscape.matches ? fit : size === 'large';
+    const next = landscape.matches ? (fit ? 'Show the whole drawing' : 'Zoom to the wall') : size === 'half' ? 'Make the drawing bigger' : 'Make the drawing smaller';
+    sizeBtn.replaceChildren(icon(big ? ICONS.collapse : ICONS.expand));
     sizeBtn.setAttribute('aria-label', next);
-    colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
+    sizeBtn.setAttribute('aria-pressed', String(fit));
+    colSize.b.replaceChildren(icon(big ? ICONS.collapse : ICONS.expand), colSize.word);
     colSize.b.setAttribute('aria-label', next);
+    colSize.b.setAttribute('aria-pressed', String(fit));
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
   }
   function paintBuild() {
@@ -547,7 +564,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     pz?.destroy();
     pz = null;
     const svgEl = svgWrap.querySelector('svg');
-    if (svgEl) pz = panZoom(svgEl, { start: vb, onChange: (v) => (vb = v) });
+    if (svgEl) pz = panZoom(svgEl, { start: startView(svgEl, vb), onChange: (v) => (vb = v) });
 
     if (fr) return paintFraming(fr.todo);
     if (isDemo) return paintDemo();
@@ -708,6 +725,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   });
   window.addEventListener('resize', layoutPinned);
   landscape.addEventListener('change', layoutPinned);
+  landscape.addEventListener('change', onTurn);
   window.addEventListener(
     'hashchange',
     () => {
@@ -716,6 +734,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       document.documentElement.classList.remove('build-mode', 'sheet-open', 'sheet-adding');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
+      landscape.removeEventListener('change', onTurn);
       const s = document.documentElement.style;
       s.removeProperty('--keypad-left');
       s.scrollPaddingTop = '';
