@@ -327,6 +327,19 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
 - [x] Landscape: more room still (Dec 6). Size zooms to the wall face in
   landscape (about a third bigger in Build); tap again to go back; kept when
   jumping views. Chosen over a tighter frame.
+- [ ] Drag on the elevations (Dec 6): "I noticed that in build mode for
+  elevation, I can't move objects that are strictly on the wall and not tied
+  to the floor plan ... I think all wall mounted objects should have the same
+  drag to move like in the floor plan." Owner's answers: "floor fixtures must
+  be unlocked to move. dragging side to side is allowed after acknowledgment
+  of unlocking from the floor plan ... wall objects do not start off locked.
+  they can move by dragging." "heights of doors and windows should be set by
+  typing a number. width can also be set. but these objects should also be
+  unlocked first." "the linked items come unlinked when dragging. if they are
+  linked to start, there should be an 'unlink' button to acknowledge that your
+  linked system is now unlinked. it should retain the ability to auto center
+  and link with other vanity objects like it is currently as well."
+  Plan: Existing first, then Design.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).

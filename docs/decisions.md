@@ -11,6 +11,18 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 6, 2026
 
+- **Dragging on the elevations** (asked, not built yet). Wall-hung things
+  (outlets, switches, light boxes, mirrors, cabinets, accessories) start
+  unlocked and drag in Build. Fixtures tied to the floor plan (vanity, toilet,
+  tub, door, window) start locked; after you Unlock (acknowledging it moves
+  them on the floor plan too) they drag side to side. "I don't want to
+  restrict anyone to moving items only in plan if they need to make
+  adjustments in elevation." Door and window heights and widths are typed,
+  not dragged, also after Unlock. Design's linked items (mirror centered on
+  the sink, light above the mirror) come unlinked when dragged, with an
+  Unlink button to acknowledge it; auto-center and relinking stay available.
+  (design rules 3 and 7, backlog)
+
 - **Size zooms to the wall in landscape** on the wall views; tap again to go
   back. Chosen over a tighter frame, so the wall still stays put from view to
   view. "yes go ahead with the build" (design rules 1)

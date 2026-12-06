@@ -49,6 +49,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   double tap to zoom; tap anything to see its numbers, read only.
 - **Build** is needed to change anything: drags, +, snaps, Demo marks,
   typing numbers.
+- **Dragging on the elevations** (owner, Dec 6; being built): things hung on
+  the wall drag up, down and sideways. Fixtures tied to the floor plan drag
+  side to side only, once unlocked. Doors and windows: heights and width are
+  typed, once unlocked. Dragging a linked item (Design) unlinks it.
 - Build hides the job bar, the view bar and the wall arrows. It ends when you
   tap Exit, never on its own.
 - **In Build, the view's name is a menu** (landscape: the header beside the
@@ -130,6 +134,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - A number that is a guess shows **default** with an open orange ✓. The ✓ or
   typing the number accepts it. Things with defaults left get the ✓ on the
   drawing; the status line counts them.
+- **Unlock to change it here** (owner, Dec 6): a number owned by another screen
+  shows locked; Unlock lets you change it here too, and it changes there as
+  well (it's the same number). Linked numbers (centered on the sink, a gap
+  above the mirror) show linked; Unlink frees them, and they can be linked again.
 - **A measurement lives in one place.** If a number belongs to another screen
   (width and place along a wall → floor plan), show it locked with a link
   there; don't copy it.
