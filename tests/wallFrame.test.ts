@@ -4,6 +4,7 @@ import { drawExisting, elevFrame } from '../src/plan/elevation';
 import { newPoint } from '../src/plan/points';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { drawWallFraming } from '../src/plan/wallFraming';
+import { fitView } from '../src/screens/wallFit';
 import { drawElevation } from '../src/vanity/draw';
 import { DEF, type VanityD } from '../src/vanity/settings';
 import { solve } from '../src/vanity/solve';
@@ -67,5 +68,18 @@ describe('one frame for the four wall views', () => {
     doc.items.push(drain);
     expect(drawExisting(doc, wall, 96, { demo: true, tap: true, mep: 'none', plates: true }).svg).not.toContain(`data-id="${drain.id}"`);
     expect(drawExisting(doc, wall, 96, { demo: true, tap: true, mep: 'plumbing', plates: true }).svg).toContain(`data-id="${drain.id}"`);
+  });
+
+  it('Size in landscape zooms to the wall face and its side walls, inside the shared frame', () => {
+    const [x, y, w, hgt] = fitView(57.5, 96);
+    const fs = 96 / 26;
+    expect(x).toBeLessThanOrEqual(-fs * 0.8);
+    expect(x + w).toBeGreaterThanOrEqual(57.5 + fs * 0.8);
+    expect(y).toBeLessThan(0);
+    expect(y + hgt).toBeGreaterThan(96);
+    // Tighter than the frame: the wall comes out bigger.
+    const [, , fw, fh] = elevFrame(57.5, 96).vb.split(' ').map(Number);
+    expect(hgt).toBeLessThan(fh!);
+    expect(w).toBeLessThan(fw!);
   });
 });

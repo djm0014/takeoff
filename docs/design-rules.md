@@ -25,6 +25,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   the room or wall itself, never from what's on it (labels, dims, points).
   Room for labels and dims is set aside the same way in every view.
 - Switching views keeps the zoom and pan where they were.
+- **Size**: in portrait, a taller drawing. On the walls in landscape, it zooms
+  to the wall face (ceiling to floor, side walls in view) and lights up; tap
+  again for the whole drawing. Labels above and dims below go off the edge
+  while it's on. It stays on as you jump views. (owner, Dec 6)
 - The drawing is pinned at the top. The page scrolls under it.
 
 ## 2. The tool row

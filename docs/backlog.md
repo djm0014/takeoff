@@ -324,9 +324,9 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   negative space ... even zooming in it gets cut off by something." The card
   kept a strip on top for the portrait tool row; gone in landscape Build
   (drawing about 18% bigger, zoom no longer clipped).
-- [ ] Landscape: more room still. A tall wall in a wide space leaves room on
-  the sides; ideas to try: a tighter frame in landscape (less room above and
-  below for labels), or Size zooming to the wall.
+- [x] Landscape: more room still (Dec 6). Size zooms to the wall face in
+  landscape (about a third bigger in Build); tap again to go back; kept when
+  jumping views. Chosen over a tighter frame.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
