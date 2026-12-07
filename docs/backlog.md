@@ -34,7 +34,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Placing something puts you in Build: the job home's buttons open the floor
   plan in Build, pick the wall, the sheet opens ready to change; Done stays in
   Build (owner approved Dec 7). Built Dec 7.
-- MEP, Dims and Build buttons off wall 2's number and the top dimension string.
+- [x] MEP, Dims and Build buttons off wall 2's number and the top dimension
+  string. Owner, Dec 7: "if I rotate, the buttons go on top of the plan."
+  Built Dec 7: a strip above the drawing on the floor plan (portrait); Rotate
+  in the portrait Build row. Wall screens' tool rows unchanged.
 - Elevations from the job home: list the walls; drop "Add a vanity, tub or
   shower in Design"; "No changes from the design" only once there's a design.
 - Drawings: empty sheets left out to start; the scale's stray gap; finish the

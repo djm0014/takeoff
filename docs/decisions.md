@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **The floor plan's buttons sit above the drawing, not on it** (owner: "if I
+  rotate, the buttons go on top of the plan"). The view badge (in Build) and
+  MEP, Dims, Build/Exit, Size, Undo and Rotate are a strip at the top of the
+  plan card; the drawing starts under it. In portrait Build on a narrow phone
+  the badge shows the view's icon only. Landscape Build keeps the column.
+
 - **Rotate the plan 90°** (owner: "say a user wants to rotate the plan. they
   built it one way from a sketch but realize rotating 90° is easier to
   understand"). One quarter turn clockwise per tap, saved on the room, so

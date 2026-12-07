@@ -130,6 +130,9 @@ One PR each, field-tested between.
    once something is placed. **Built Dec 7.**
 4. **Buttons off the drawing**: MEP, Dims and Build not over wall 2 (already
    on the backlog: "Dims and Build buttons over the top dimension string").
+   Owner, Dec 7, after rotating: "if I rotate, the buttons go on top of the
+   plan". **Built Dec 7**: the view badge and tools sit in a strip above the
+   drawing, not on it; Rotate joins the portrait Build row.
 5. **The wall screen's wording**: "No changes from the design on this wall
    yet" only once there's a design.
 6. **Drawings**: sheets with nothing on them left out of the set to start;
