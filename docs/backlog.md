@@ -54,7 +54,7 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   and Existing tabs.
 - Takeoff: square feet per box; Ardex coverage per kit; code checklist (flood
   test); one "set your prices" note; takeoff → ordering list; 7c and 7d.
-- Survey (to confirm it's an add-on).
+- Survey (owner, Dec 7: keep it, "but not necessarily in the basic app").
 - Framing: "could be better at some point" (owner, Dec 7).
 - Checks: override a check by hand.
 - "Just this wall"; pages for other people (crew, tile setter, "what fits").

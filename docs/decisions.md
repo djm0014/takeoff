@@ -18,12 +18,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   Design), MEP points, drawings and the PDF, plus the punch list and parts to
   order ("a good sell and potential revenue directed to home depot or lowe's
   and is simple enough to keep in a basic version"). Tile and niche, vanity
-  checks and fixes, takeoff, survey (to confirm) and framing ("isn't fully
+  checks and fixes, takeoff, survey (owner: "I'd like to keep, but not necessarily in the basic app")
+  and framing ("isn't fully
   worked out and I think could be better at some point") are add-ons: kept and
   working, fixes only for now. Customer: pros first ("homeowners may be
   interested"). Goal: a demo table at Home Depot or Lowe's. Written up with
   the core path audit and the fix order in `focus.md`; the backlog's top
-  section points there.
+  section points there. Takeoff too: "I'd also like to keep the takeoff. but
+  not for the basic app." The job home gets a redesign around the floor plan
+  ("I'm not tied to anything"); a mock-up is being reviewed.
 
 - **A wall tiled part way shows whole in Design** (owner: "if a wall has tile
   say 3' from the corner out to encompass the tub, the rest of the wall doesn't

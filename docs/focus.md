@@ -42,8 +42,10 @@ path is smooth, except fixes for things that break.
 
 - **Tile and niche** (Tile Layout and Planning). Needs more field testing.
 - **Vanity checks and quick fixes** (the vanity drawing itself stays core).
-- **Takeoff.**
-- **Survey.** (To confirm with the owner: it's step 1 on the job home today.)
+- **Takeoff.** Owner, Dec 7: "I'd also like to keep the takeoff. but not for
+  the basic app."
+- **Survey.** Owner, Dec 7: "the survey was an idea from the beginning that
+  I'd like to keep, but not necessarily in the basic app."
 - **Framing.** Owner: "isn't fully worked out and I think could be better at
   some point."
 - Pages for other people, voice entry.
@@ -101,7 +103,8 @@ One PR each, field-tested between.
    give the toilet its 15″ each side, then the next open spot.
 2. **New job goes straight to the room**: the name typed in the app's own
    field (or later), the floor plan first on the job home, Survey moved to the
-   add-ons.
+   add-ons. The job home is redesigned around the plan (owner: "the home screen
+   will change quite a bit and I'm not tied to anything"); mock-up shown Dec 7.
 3. **Adding things without hunting**: a fixture just added opens ready to
    change, and + is there without Build. (This bends the Dec 3 rule "Build is
    building", so the owner decides.)
