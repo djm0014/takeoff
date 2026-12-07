@@ -327,6 +327,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     toast('Plan turned 90°. Undo turns it back.');
   }
   const colRotate = colBtn(ICONS.rotate, 'Rotate', rotatePlan);
+  const rotateRow = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Rotate the plan 90°', onclick: rotatePlan }, icon(ICONS.rotate)) as HTMLButtonElement;
   colRotate.b.setAttribute('aria-label', 'Rotate the plan 90°');
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
   // The + at the bottom of the column (owner, Dec 4).
@@ -356,11 +357,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     railAdd.hidden = !canAdd();
     addBtn.hidden = !canAdd();
     colRotate.b.hidden = !geom().closed;
+    rotateRow.hidden = !build || !geom().closed;
     paintUndo();
   };
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
   addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   tools.insertBefore(ut.rowUndo, ptsBtn);
+  tools.insertBefore(rotateRow, ptsBtn);
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   /** Pick the thing, then tap the wall (owner, Dec 7): what's being placed, and the line that asks for the wall. */
@@ -373,7 +376,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn small-btn', type: 'button', onclick: () => stopPlacing() }, 'Cancel'),
   );
-  const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
+  // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
+  // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -566,7 +571,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // Nothing is added in Demo (it marks what comes out) or Framing.
     paintCol();
     buildView.innerHTML = VIEW_ICONS[view];
-    buildView.append(VIEW_NAMES[view]);
+    buildView.append(h('span', { class: 'bv-word' }, VIEW_NAMES[view]));
     buildView.setAttribute('aria-label', `Building in the ${VIEW_NAMES[view]} view`);
     vh.paint(view);
   }

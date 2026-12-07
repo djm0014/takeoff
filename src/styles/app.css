@@ -1896,3 +1896,13 @@ main.plan-main.walking { padding-bottom: 24px; }
 .len-field input { font-size: 20px; font-weight: 600; }
 .len-read { min-height: 1.3em; }
 .len-read.warn { color: var(--warn); font-weight: 600; }
+
+/* The floor plan's tools in a strip above the drawing, not on it (focus.md step 4, owner Dec 7). */
+.plan-head { display: none; }
+.plan-card.has-head .plan-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-height: 40px; }
+.plan-head .plan-tools { position: static; margin-left: auto; }
+.build-mode .plan-head .build-view { position: static; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+@media (max-width: 400px) { .build-mode .plan-head .build-view .bv-word { display: none; } }
+@media (orientation: landscape) and (min-width: 600px) {
+  .build-mode .plan-card.has-head .plan-head { display: none; }
+}
