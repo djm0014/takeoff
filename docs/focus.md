@@ -109,7 +109,7 @@ One PR each, field-tested between.
    counts, and **Add-ons** at the bottom: Survey, Tile layout, Takeoff,
    Framing, greyed but still tappable ("I still want to be able to tap and
    access them for the time being"). The job home only shows; tapping the
-   plan or a wall opens its builder.
+   plan or a wall opens its builder. **Built Dec 7.**
 2. **Pick the thing, then the wall** (owner, Dec 7: "I'm worried auto
    placement that checks rules and places or doesn't place based on that can
    get complicated. perhaps the user picks an object and then has to select

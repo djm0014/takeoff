@@ -1,6 +1,6 @@
 /** Jobs: the job list. New, open, rename, duplicate, export, import, delete. */
 import { fromJobFile, jobFileName, toJobFile, withFreshJobId } from '../data/jobfile';
-import { createJob, JobFormatError } from '../data/model';
+import { JobFormatError } from '../data/model';
 import { jobs, type JobSummary } from '../data/storage';
 import { downloadText, h, icon, ICONS, menuButton, pickTextFile, toast } from '../lib/dom';
 import { listLine } from '../parts/parts';
@@ -8,6 +8,7 @@ import { loadRunning } from '../parts/running';
 import { go, href } from '../router';
 import { NOTEPAD } from './partsScreen';
 import { topbar } from './shell';
+import { openNewJob } from './newJob';
 
 // The old tools stay at ./legacy/ (docs/legacy-tools.md); no links here since the switch-over (UX review, Dec 2).
 
@@ -40,12 +41,7 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
   const listEl = h('ul', { class: 'job-list' });
   const main = h('main', {});
 
-  async function newJob() {
-    const name = prompt('Job name', 'New job');
-    if (name === null) return;
-    const saved = await store.save(createJob({ name: name.trim() || 'New job' }));
-    go({ name: 'job', jobId: saved.job.id });
-  }
+  const newJob = () => openNewJob();
 
   async function importJob() {
     const text = await pickTextFile();
