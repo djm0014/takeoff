@@ -353,6 +353,14 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   drain and supplies, and the vanity and toilet themselves (move those on the
   floor plan, or unlock them in the sheet and type). Two mirrors or two bars
   (one per sink) stay on the rule.
+- [ ] Design on every wall (Dec 7): "all walls should show up in design with
+  their existing objects if not marked for demo. the example being a wall
+  with an entry door with only a switch. I don't want to remove any of those
+  objects but it would be nice to tap the design button in elevation and add
+  say a medicine cabinet without going through the vanity or tile builder."
+  So: a wall with no vanity and no tile opens Design showing what stays from
+  Existing (door, switch, …), with Build and + to add things (medicine
+  cabinet, accessories, outlets) right there.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
