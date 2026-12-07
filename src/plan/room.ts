@@ -39,6 +39,26 @@ export function geometry(doc: JobDoc, roomId: Id): RoomGeom {
   return buildRoom(roomWalls(doc, roomId).map((w) => ({ length: w.length, turn: w.turn, thickness: wallThickness(w) })), room?.startHeading ?? 0);
 }
 
+/**
+ * Turn the whole plan 90° clockwise (owner, Dec 7: "rotating 90° is easier to
+ * understand"). Only which way wall 1 runs changes: walls, their order and
+ * everything measured along a wall stay as they are, so every view, the
+ * elevations and the sheets follow. Notes pinned to the plan (room inches,
+ * from the starting corner) turn with it.
+ */
+export function rotateRoom(doc: JobDoc, roomId: Id): void {
+  const room = doc.rooms.find((r) => r.id === roomId);
+  if (!room) return;
+  const h = ((room.startHeading ?? 0) + 90) % 360;
+  if (h) room.startHeading = h;
+  else delete room.startHeading;
+  for (const n of doc.drawNotes ?? []) {
+    if (n.anchor.on !== 'plan') continue;
+    const { x, y } = n.anchor;
+    n.anchor = { on: 'plan', x: y === 0 ? 0 : -y, y: x };
+  }
+}
+
 export function newWall(roomId: Id, number: number, length = 0, turn = 90): Wall {
   return {
     id: newId(),

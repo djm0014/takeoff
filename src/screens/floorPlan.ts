@@ -42,7 +42,7 @@ import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { takeHandoff } from './handoff';
-import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
+import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, rotateRoom, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
 import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
@@ -317,9 +317,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const colPts = mep.col;
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
+  /** Rotate 90° (owner, Dec 7): turns the plan for every view, the job home and the sheets. */
+  function rotatePlan() {
+    if (!geom().closed) return;
+    closeSheet();
+    rotateRoom(doc, room.id);
+    planVb = null;
+    changed(true);
+    toast('Plan turned 90°. Undo turns it back.');
+  }
+  const colRotate = colBtn(ICONS.rotate, 'Rotate', rotatePlan);
+  colRotate.b.setAttribute('aria-label', 'Rotate the plan 90°');
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
   // The + at the bottom of the column (owner, Dec 4).
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
   const railAdd = sideRail.add;
   const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
@@ -344,6 +355,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
     railAdd.hidden = !canAdd();
     addBtn.hidden = !canAdd();
+    colRotate.b.hidden = !geom().closed;
     paintUndo();
   };
   const addBtn = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add a door, window, fixture or plumbing point', onclick: () => openAdd() });
@@ -1038,6 +1050,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           },
           'Add wall',
         ),
+        closed ? h('button', { class: 'btn', type: 'button', 'aria-label': 'Rotate the plan 90°', onclick: () => rotatePlan() }, icon(ICONS.rotate), ' Rotate 90°') : null,
         // "Fill in last two walls" is gone (owner, Dec 3: it guessed; the gap card closes it by one wall, or redraw).
         null,
         menuButton('More room actions', [

@@ -74,6 +74,8 @@ export const ICONS = {
   leaders: 'M4 3v18M2 7h4M2 17h4M8 7h2M13 7h2M18 7h2M8 17h2M13 17h2M18 17h2',
   label: 'M3 12.5V4h8.5l9 9-8.5 8.5zM7.5 8a.5.5 0 1 0 0 .01',
   down: 'M6 9l6 6 6-6',
+  // Rotate the plan 90° (owner, Dec 7): a quarter turn clockwise.
+  rotate: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5',
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 
