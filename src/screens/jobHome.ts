@@ -127,7 +127,10 @@ function wallCard(doc: JobDoc, w: Wall, n: number, ceiling: number, design: bool
   else {
     try {
       const d = drawExisting(doc, w, ceiling, { design, mep: 'none', plates: true });
-      pic = svgEl(`<svg class="ex-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n}">${d.svg}</svg>`);
+      // crop to the wall face: the labels under it made the wall small
+      const W = Math.max(w.length, 12), H = Math.max(ceiling, 60);
+      const vb = `-3 -3 ${W + 6} ${H + 6}`;
+      pic = svgEl(`<svg class="ex-svg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n}">${d.svg}</svg>`);
       pic.classList.add('ex-wrap');
     } catch {
       pic = h('div', { class: 'jh-wall-empty' }, `Wall ${n}`);
