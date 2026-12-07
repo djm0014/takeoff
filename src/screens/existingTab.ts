@@ -187,7 +187,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   /** Numbers still at their defaults on this wall (owner, Dec 5): the status line leads with them. */
   let nDefaults = 0;
   const changesCard = h('section', { class: 'card stack checks-card build-hide' });
-  const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(nDefaults ? listCard : changesCard) });
+  const statusLine = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showCard(lineTo ?? (nDefaults ? listCard : changesCard)) });
+  /** Where the line under the drawing leads, when not the usual card. */
+  let lineTo: HTMLElement | null = null;
   const listCard = h('section', { class: 'card stack build-hide' });
   const side = h('div', { class: 'plan-side stack' }, sideRail.el, c.viewHead.head, c.viewHead.menu, statusLine, help, listCard, changesCard);
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
@@ -810,6 +812,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         : h('p', { class: 'small muted', style: 'margin:0' }, 'No new fixtures on this wall in the design yet.'),
     );
     const first = list[0];
+    lineTo = null;
     if (nDefaults) {
       statusLine.replaceChildren(
         h('span', { class: 'def-ring', 'aria-hidden': 'true' }, icon(CHECK)),
@@ -819,9 +822,20 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       );
       return;
     }
+    // "No changes from the design" only once there's a design (focus.md step 5); before that, what's on the wall.
+    const designed = doc.items.some((i) => i.status === 'new');
+    if (!first && !designed) {
+      statusLine.replaceChildren(
+        h('i', { class: 'dot' }),
+        h('span', { class: 'cl-text' }, on.length ? `${on.length === 1 ? '1 thing' : `${on.length} things`} on this wall` : 'Nothing on this wall yet'),
+        icon(ICONS.chevron),
+      );
+      lineTo = listCard;
+      return;
+    }
     statusLine.replaceChildren(
       h('i', { class: `dot ${first ? (first.action === 'reuse' ? 'ok' : first.action === 'check' ? 'bad' : first.action === 'new' ? 'ans' : 'warn') : 'ok'}` }),
-      h('span', { class: 'cl-text' }, first ? first.text : 'No changes from the design on this wall yet'),
+      h('span', { class: 'cl-text' }, first ? first.text : 'No changes on this wall in the design'),
       ...(list.length > 1 ? [h('span', { class: 'cl-more' }, `+${list.length - 1} more`)] : []),
       icon(ICONS.chevron),
     );
@@ -829,6 +843,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
 
   /** Demo, under the drawing: what comes out on this wall. */
   function paintDemo() {
+    lineTo = null;
     listCard.hidden = true;
     nDefaults = 0;
     const out = doc.items.filter((i) => i.wallId === wall.id && i.status === 'remove');
@@ -853,6 +868,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   }
   /** Framing, under the drawing: the framing to do. */
   function paintFraming(todo: string[]) {
+    lineTo = null;
     listCard.hidden = true;
     nDefaults = 0;
     help.textContent = `16″ on center${wall.firstStud !== null ? ` from the first stud at ${f(wall.firstStud)}` : ' from the left corner'}. New framing in orange.`;

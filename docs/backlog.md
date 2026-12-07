@@ -37,9 +37,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] MEP, Dims and Build buttons off wall 2's number and the top dimension
   string. Owner, Dec 7: "if I rotate, the buttons go on top of the plan."
   Built Dec 7: a strip above the drawing on the floor plan (portrait); Rotate
-  in the portrait Build row. Wall screens' tool rows unchanged.
+  in the portrait Build row. Wall screens' tool rows unchanged. Landscape
+  (viewing) had the strip beside the drawing, owner's screenshot Dec 7: fixed
+  the same day, stacked above it.
 - Elevations from the job home: list the walls; drop "Add a vanity, tub or
-  shower in Design"; "No changes from the design" only once there's a design.
+  shower in Design"; "No changes from the design" only once there's a design
+  (built Dec 7: before a design the line says what's on the wall).
 - Drawings: empty sheets left out to start; the scale's stray gap; finish the
   drawings (see Drawings, "To finish the drawings"); line weights once seen on
   paper; the real title block; arrows and clouds on notes.
