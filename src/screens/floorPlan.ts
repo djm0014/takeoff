@@ -40,6 +40,8 @@ import { placeFree } from '../plan/place';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
+import { feetInches } from './feetInches';
+import { takeHandoff } from './handoff';
 import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -140,42 +142,6 @@ function inchInput(label: string, value: number, onValue: (v: number) => void, a
 }
 
 /** Feet and inches boxes for a wall length. */
-function feetInches(label: string, value: number, onValue: (v: number) => void): HTMLElement {
-  const ft = value > 0 ? Math.floor(value / 12 + 1e-9) : 0;
-  const inch = value > 0 ? value - ft * 12 : 0;
-  const ftIn = h('input', {
-    type: 'text',
-    autocomplete: 'off',
-    value: value > 0 ? String(ft) : '',
-    'aria-label': `${label} feet`,
-    ...keypadAttrs({ unit: 'ft' }),
-  });
-  const inIn = h('input', {
-    type: 'text',
-    autocomplete: 'off',
-    value: value > 0 && inch > 0 ? formatInches(inch, { mark: false }) : '',
-    'aria-label': `${label} inches`,
-    ...keypadAttrs(),
-  });
-  const update = () => {
-    const f = ftIn.value.trim() === '' ? 0 : Number(ftIn.value);
-    const i = inIn.value.trim() === '' ? 0 : parseInches(inIn.value);
-    const badF = !Number.isFinite(f) || f < 0;
-    const badI = i === null || i < 0;
-    ftIn.setAttribute('aria-invalid', String(badF));
-    inIn.setAttribute('aria-invalid', String(badI));
-    if (!badF && !badI) onValue(f * 12 + (i ?? 0));
-  };
-  ftIn.addEventListener('input', update);
-  inIn.addEventListener('input', update);
-  return h(
-    'div',
-    { class: 'field' },
-    h('span', {}, label),
-    h('div', { class: 'ftin' }, ftIn, h('span', { class: 'unit' }, 'ft'), inIn, h('span', { class: 'unit' }, 'in')),
-  );
-}
-
 /* ---------- the screen ---------- */
 
 /** The plan's notes (made on the Drawings), as bubbles at their spots. */
@@ -1680,6 +1646,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
   }
 
+  /** One thing added from "What's in the room now?" (here or the job home): its first open spot, its sheet open. */
+  function addFirst(t: PlanItemType, ws: Wall[], status: 'existing' | 'new') {
+    const it = newPlanItem(t, lastWallId && ws.some((w) => w.id === lastWallId) ? lastWallId : ws[0]!.id, status);
+    doc.items.push(it);
+    if (t !== 'window') placeFree(doc, room.id, it);
+    lastWallId = it.wallId;
+    changed(true);
+    openSheet(it.id);
+  }
+
   /** Nothing placed yet: big buttons for what's in the room, the door first (owner, Dec 2: "a prompt for 'any windows?' or 'any doors'"). */
   function whatsInTheRoom(ws: Wall[]): HTMLElement {
     if (!geom().closed) return h('p', { class: 'note' }, 'Close the room first, then add what’s in it.');
@@ -1690,14 +1666,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         {
           class: 'add-tile',
           type: 'button',
-          onclick: () => {
-            const it = newPlanItem(t, lastWallId && ws.some((w) => w.id === lastWallId) ? lastWallId : ws[0]!.id, status);
-            doc.items.push(it);
-            if (t !== 'window') placeFree(doc, room.id, it);
-            lastWallId = it.wallId;
-            changed(true);
-            openSheet(it.id);
-          },
+          onclick: () => addFirst(t, ws, status),
         },
         ITEM_NAMES[t],
       );
@@ -2032,4 +2001,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
 
   renderAll();
   hist.reset();
+  // Sent from New job or the job home (owner, Dec 7): draw the room by hand, or place a thing in Build.
+  const ho = takeHandoff(jobId);
+  if (ho?.sketch) sketch();
+  else if (ho?.add && geom().closed && walls().length) {
+    setBuild(true);
+    addFirst(ho.add, walls(), view === 'existing' ? 'existing' : 'new');
+  }
 }

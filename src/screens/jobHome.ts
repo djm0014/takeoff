@@ -1,66 +1,219 @@
 /**
- * Job home (UI pass, Nov 30, 2026): Job Planning Progress, the job's steps in
- * the order a job happens, with Continue to the next one; open checks; job
- * details behind the Details button. Details save automatically.
+ * Job home (owner, Dec 7, 2026: rebuilt around the floor plan; mock-up
+ * reviewed with the owner's comments). It shows where the job stands and one
+ * tap puts you in the right builder; nothing is edited here ("the home screen
+ * isn't the best for editing"). Top to bottom: the floor plan drawing with
+ * Existing / Demo / Design; on an empty room, "What's in the room now?" (tap
+ * one: the floor plan opens in Build with it placed); Elevations, every wall,
+ * even empty ones; Drawings; the punch list and parts; Add-ons (Survey, Tile
+ * layout, Takeoff, Framing) greyed but tappable; job details.
  */
 import { jobFileName, toJobFile } from '../data/jobfile';
-import { PRESET_LABELS, type Job, type JobDoc, type Preset } from '../data/model';
+import { PRESET_LABELS, type Job, type JobDoc, type Preset, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
-import { downloadText, h, icon, ICONS, menuButton, toast } from '../lib/dom';
+import { jobSheets, sheetKey } from '../drawings/sheets';
+import { downloadText, h, menuButton, toast } from '../lib/dom';
+import { drawPlan } from '../plan/draw';
+import { designOn, drawExisting, existingOn } from '../plan/elevation';
+import { isPlanItem, ITEM_NAMES, type PlanItemType } from '../plan/items';
+import { namedIcon } from '../plan/icons';
+import { geometry, roomWalls } from '../plan/room';
+import { groupParts } from '../parts/parts';
+import { groupPunch } from '../parts/punch';
+import { wallGroups } from '../tile/group';
+import { formatInches } from '../lib/inches';
 import { go, href } from '../router';
 import { topbar } from './shell';
 import { openChecks, roomLine } from './jobSummary';
-import { jobSteps, nextPart, nextStep, type Step } from './jobSteps';
-import { namedIcon } from '../plan/icons';
-import { groupParts, listLine } from '../parts/parts';
-import { groupPunch, punchLine } from '../parts/punch';
+import { setHandoff } from './handoff';
 
-/** The job at a glance: the room in one line, then every screen's open checks. Filled in just after the page shows (tile walls take a moment to check). */
-function summaryCard(doc: JobDoc): HTMLElement {
-  const body = h('div', { class: 'stack' }, h('p', { class: 'small muted', style: 'margin:0' }, 'Checking…'));
-  const count = h('span', { class: 'small muted' }, '');
-  const card = h('section', { class: 'card stack summary' }, h('div', { class: 'row' }, h('h2', {}, 'Summary'), h('span', { class: 'spacer' }), count), body);
+/** A design has been started: anything new in the job. */
+const designStarted = (doc: JobDoc) => doc.items.some((i) => i.status === 'new');
+
+const svgEl = (html: string): HTMLElement => {
+  const d = h('div', { class: 'jh-draw' });
+  d.innerHTML = html;
+  return d;
+};
+
+/** The floor plan card: the drawing (tap → the floor plan), its checks, the three views. */
+function planCard(doc: JobDoc): HTMLElement {
+  const jobId = doc.job.id;
+  const room = doc.rooms[0];
+  const walls = room ? roomWalls(doc, room.id) : [];
+  const design = designStarted(doc);
+  const status = h('a', { class: 'jh-checks small', href: href({ name: 'plan', jobId, view: design ? 'design' : 'existing' }) });
+  const head = h('div', { class: 'row' }, h('h2', {}, 'Floor plan'), h('span', { class: 'spacer' }), status);
+  let g;
+  try {
+    g = room && walls.length ? geometry(doc, room.id) : null;
+  } catch {
+    g = null;
+  }
+  if (!room || !g || !g.closed) {
+    return h(
+      'section',
+      { class: 'card stack jh-plan' },
+      head,
+      h('p', { class: 'muted', style: 'margin:0' }, walls.length ? `${walls.length} wall${walls.length === 1 ? '' : 's'} so far; the room isn’t closed yet.` : 'No room yet.'),
+      h('a', { class: 'btn primary', href: href({ name: 'plan', jobId, view: 'existing' }) }, walls.length ? 'Keep drawing the room' : 'Draw the room'),
+    );
+  }
+  const svg = drawPlan({ room: g, walls, items: doc.items, view: design ? 'design' : 'existing', zones: [], showDims: false, points: 'none', nextWall: false, labels: true });
+  const pic = h('a', { class: 'jh-plan-pic plan-svg', href: href({ name: 'plan', jobId, view: design ? 'design' : 'existing' }), 'aria-label': 'Open the floor plan' }, svgEl(svg));
+  const chip = (v: 'existing' | 'demo' | 'design', label: string, on: boolean) => h('a', { class: `jh-chip${on ? ' on' : ''}`, href: href({ name: 'plan', jobId, view: v }) }, label);
+  // Checks: filled in just after the page shows (tile walls take a moment).
   setTimeout(() => {
     const groups = openChecks(doc);
-    const bad = groups.reduce((n, g) => n + g.items.filter((i) => i[0] === 'bad').length, 0);
-    const warn = groups.reduce((n, g) => n + g.items.filter((i) => i[0] === 'warn').length, 0);
-    count.textContent = bad || warn ? [bad ? `${bad} to fix` : '', warn ? `${warn} to look at` : ''].filter(Boolean).join(' · ') : 'Nothing open';
-    const line = roomLine(doc);
-    body.replaceChildren(
-      ...(line ? [h('p', { style: 'margin:0;font-weight:600' }, line)] : []),
-      ...groups.map((g) =>
-        h(
-          'div',
-          { class: 'sum-group' },
-          h('a', { class: 'sum-head', href: g.link }, h('span', {}, g.title), g.note ? h('span', { class: 'small muted' }, g.note) : h('span', { class: 'small muted' }, `${g.items.length} open`)),
-          g.items.length ? h('ul', { class: 'checks' }, g.items.map(([lvl, t]) => h('li', {}, h('i', { class: `dot ${lvl}` }), h('span', {}, t)))) : null,
-        ),
-      ),
-    );
+    const bad = groups.reduce((n, x) => n + x.items.filter((i) => i[0] === 'bad').length, 0);
+    const warn = groups.reduce((n, x) => n + x.items.filter((i) => i[0] === 'warn').length, 0);
+    const first = groups.find((x) => x.items.length);
+    if (first) status.setAttribute('href', first.link);
+    status.replaceChildren(h('i', { class: `dot ${bad ? 'bad' : warn ? 'warn' : 'ok'}` }), bad ? `${bad} to fix` : warn ? `${warn} to look at` : 'Checks pass');
   }, 0);
-  return card;
-}
-
-/** Parts to order for this job: one line, orange when something has to be ordered today. */
-function partsCard(doc: JobDoc): HTMLElement {
-  const today = groupParts(doc.parts ?? []).today.length;
+  const line = roomLine(doc);
   return h(
-    'a',
-    { class: `card parts-card${today ? ' hot' : ''}`, href: href({ name: 'parts', jobId: doc.job.id }) },
-    h('span', { class: 'step-icon', 'aria-hidden': 'true' }, icon(ICONS.cart)),
-    h('span', { class: 'step-body' }, h('b', {}, 'Parts to order'), h('span', {}, listLine(doc.parts ?? []))),
-    icon(ICONS.chevron),
+    'section',
+    { class: 'card stack jh-plan' },
+    head,
+    pic,
+    h('div', { class: 'row jh-views' }, chip('existing', 'Existing', !design), chip('demo', 'Demo', false), chip('design', 'Design', design)),
+    line ? h('p', { class: 'small muted', style: 'margin:0' }, line) : null,
   );
 }
 
-/** The punch list: one line, blue when something is open. */
-function punchCard(doc: JobDoc): HTMLElement {
-  const open = groupPunch(doc.punch ?? []).open.length;
+/** An empty room: pick any thing to get started (owner, Dec 7). The floor plan opens in Build with it placed. */
+function whatsIn(doc: JobDoc): HTMLElement | null {
+  const room = doc.rooms[0];
+  if (!room) return null;
+  const walls = roomWalls(doc, room.id);
+  try {
+    if (!walls.length || !geometry(doc, room.id).closed) return null;
+  } catch {
+    return null;
+  }
+  const ids = new Set(walls.map((w) => w.id));
+  if (doc.items.some((i) => ids.has(i.wallId) && isPlanItem(i))) return null;
+  const btn = (t: PlanItemType) => {
+    const b = h(
+      'button',
+      {
+        class: 'add-tile',
+        type: 'button',
+        onclick: () => {
+          setHandoff({ jobId: doc.job.id, add: t });
+          go({ name: 'plan', jobId: doc.job.id, view: 'existing' });
+        },
+      },
+      ITEM_NAMES[t],
+    );
+    b.prepend(Object.assign(h('span', { 'aria-hidden': 'true' }), { innerHTML: namedIcon(t) }));
+    return b;
+  };
+  return h(
+    'section',
+    { class: 'card stack jh-whats' },
+    h('h2', {}, 'What’s in the room now?'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Pick one to get started. The floor plan opens in Build with it placed, ready to slide or type its numbers.'),
+    h('div', { class: 'add-grid' }, (['door', 'window', 'tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map(btn)),
+  );
+}
+
+/** One wall's small elevation: Design once a design is started, else Existing; "Empty" when nothing's on it. */
+function wallCard(doc: JobDoc, w: Wall, n: number, ceiling: number, design: boolean): HTMLElement {
+  const on = design ? designOn(doc, w) : existingOn(doc, w);
+  let pic: HTMLElement;
+  if (!on.length) pic = h('div', { class: 'jh-wall-empty' }, 'Empty');
+  else {
+    try {
+      const d = drawExisting(doc, w, ceiling, { design, mep: 'none', plates: true });
+      pic = svgEl(`<svg class="ex-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n}">${d.svg}</svg>`);
+      pic.classList.add('ex-wrap');
+    } catch {
+      pic = h('div', { class: 'jh-wall-empty' }, `Wall ${n}`);
+    }
+  }
   return h(
     'a',
-    { class: `card parts-card punch-card${open ? ' hot' : ''}`, href: href({ name: 'punch', jobId: doc.job.id }) },
-    h('span', { class: 'step-body' }, h('b', {}, 'Punch list'), h('span', {}, punchLine(doc.punch ?? []))),
-    icon(ICONS.chevron),
+    { class: 'jh-wall', href: href({ name: 'wall', jobId: doc.job.id, wallId: w.id, ...(design ? {} : { tab: 'existing' as const }) }) },
+    pic,
+    h('b', {}, `Wall ${n}`),
+    h('span', {}, formatInches(w.length)),
+  );
+}
+
+/** Elevations (owner, Dec 7: "let the title be 'Elevations'"): every wall, even empty ones. */
+function elevationsCard(doc: JobDoc): HTMLElement | null {
+  const room = doc.rooms[0];
+  if (!room) return null;
+  const walls = roomWalls(doc, room.id);
+  if (!walls.length) return null;
+  const design = designStarted(doc);
+  return h(
+    'section',
+    { class: 'card stack jh-elev' },
+    h('div', { class: 'row' }, h('h2', {}, 'Elevations'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, `${walls.length} wall${walls.length === 1 ? '' : 's'} · ${design ? 'Design' : 'Existing'}`)),
+    h('div', { class: 'jh-walls' }, walls.map((w, k) => wallCard(doc, w, k + 1, room.ceilingHeight, design))),
+  );
+}
+
+/** Drawings: one button with the sheet count (sheets left out don't count). */
+function drawingsBtn(doc: JobDoc): HTMLElement {
+  const label = h('span', {}, 'Drawings');
+  const a = h('a', { class: 'btn primary jh-drawings', href: href({ name: 'drawings', jobId: doc.job.id }) }, label, h('span', {}, 'PDF ›'));
+  setTimeout(() => {
+    try {
+      const off = new Set(doc.sheetsOff ?? []);
+      const n = jobSheets(doc).filter((s) => !off.has(sheetKey(s))).length;
+      if (n) label.textContent = `Drawings · ${n} sheet${n === 1 ? '' : 's'}`;
+    } catch {
+      /* the plain label stays */
+    }
+  }, 0);
+  return a;
+}
+
+/** The punch list and parts to order, with what's open. */
+function listCards(doc: JobDoc): HTMLElement {
+  const jobId = doc.job.id;
+  const pg = groupParts(doc.parts ?? []);
+  const open = groupPunch(doc.punch ?? []).open.length;
+  const card = (link: string, n: number, title: string, sub: string, hot: boolean) =>
+    h('a', { class: `card jh-list${hot ? ' hot' : ''}`, href: link }, h('span', { class: 'jh-n' }, n ? String(n) : '+'), h('b', {}, title), h('span', { class: 'small muted' }, sub));
+  return h(
+    'div',
+    { class: 'jh-lists' },
+    card(href({ name: 'punch', jobId }), open, 'Punch list', open ? 'open' : 'Nothing on it', open > 0),
+    card(href({ name: 'parts', jobId }), pg.today.length || pg.later.length, 'Parts to order', pg.today.length ? `today${pg.later.length ? ` · ${pg.later.length} can wait` : ''}` : pg.later.length ? 'can wait' : 'Nothing to order', pg.today.length > 0),
+  );
+}
+
+/** Add-ons (owner, Dec 7): kept and working, greyed at the bottom, still tappable. */
+function addOns(doc: JobDoc): HTMLElement {
+  const jobId = doc.job.id;
+  const room = doc.rooms[0];
+  const walls = room ? roomWalls(doc, room.id) : [];
+  let tileWall: string | undefined;
+  try {
+    tileWall = wallGroups(doc)[0]?.back.id ?? walls.find((w) => w.tileLayout)?.id;
+  } catch {
+    tileWall = walls.find((w) => w.tileLayout)?.id;
+  }
+  const link = (label: string, to: string) => h('a', { class: 'jh-addon', href: to }, label);
+  return h(
+    'section',
+    { class: 'jh-addons' },
+    h('span', { class: 'small muted' }, 'Add-ons'),
+    h(
+      'div',
+      { class: 'row' },
+      link('Survey', href({ name: 'survey', jobId })),
+      tileWall
+        ? link('Tile layout', href({ name: 'wall', jobId, wallId: tileWall, tab: 'tile' }))
+        : h('button', { class: 'jh-addon', type: 'button', onclick: () => toast('Add a tub or shower first; its walls get the tile layout.') }, 'Tile layout'),
+      link('Takeoff', href({ name: 'takeoff', jobId })),
+      link('Framing', href({ name: 'plan', jobId, view: 'framing' })),
+    ),
   );
 }
 
@@ -188,11 +341,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     h('label', { class: 'field' }, h('span', {}, 'Notes'), notes),
   );
 
-  /* Job Planning Progress: the steps in job order. Tile and takeoff fill in just after the page shows. */
-  const progressCount = h('span', { class: 'small muted' }, '');
-  const progressBar = h('div', { class: 'progress-fill' });
-  const stepsEl = h('div', { class: 'steps' });
-  const continueBtn = h('a', { class: 'btn primary continue', href: '#' }, 'Continue');
+
   const detailsBtn = h(
     'button',
     {
@@ -202,66 +351,25 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
       onclick: () => {
         details.hidden = !details.hidden;
         detailsBtn.setAttribute('aria-expanded', String(!details.hidden));
-        detailsBtn.textContent = details.hidden ? 'Details' : 'Hide details';
+        detailsBtn.textContent = details.hidden ? 'Job details' : 'Hide job details';
         if (!details.hidden) details.scrollIntoView({ block: 'start', behavior: 'smooth' });
       },
     },
-    'Details',
+    'Job details',
   );
-  const paintSteps = (steps: Step[]) => {
-    const real = steps.filter((x) => !x.soon);
-    const done = real.filter((x) => x.done).length;
-    progressCount.textContent = `${done} of ${real.length} done`;
-    progressBar.style.width = `${Math.round((done / real.length) * 100)}%`;
-    const next = nextStep(steps);
-    stepsEl.replaceChildren(
-      ...steps.map((st, i) => {
-        const mark = h('span', { class: 'step-mark', 'aria-hidden': 'true' }, st.done ? '' : String(i + 1));
-        if (st.done) mark.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-        const icon = h('span', { class: 'step-icon', 'aria-hidden': 'true' });
-        icon.innerHTML = namedIcon(st.icon);
-        const body = h('span', { class: 'step-body' }, h('b', {}, st.title), h('span', {}, st.status));
-        const cls = `step${st.done ? ' done' : ''}${st === next ? ' next' : ''}${st.soon ? ' soon' : ''}`;
-        if (st.parts) {
-          // A step with parts (Dec 3): the head opens the first part not done; each part is its own slim row.
-          const head = st.link ? h('a', { class: 'step-head', href: st.link }, mark, body, icon) : h('div', { class: 'step-head' }, mark, body, icon);
-          const rows = st.parts.map((p) => {
-            const tick = h('span', { class: 'sp-mark', 'aria-hidden': 'true' });
-            if (p.done) tick.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-            const pb = h('span', { class: 'sp-body' }, h('b', {}, p.title), h('span', {}, p.status));
-            const pc = `step-part${p.done ? ' done' : ''}${st === next && p === nextPart(st) ? ' next' : ''}`;
-            return p.link ? h('a', { class: pc, href: p.link }, tick, pb, h('span', { class: 'sp-go', 'aria-hidden': 'true' }, '›')) : h('div', { class: `${pc} off` }, tick, pb);
-          });
-          return h('div', { class: `${cls} group` }, head, h('div', { class: 'step-parts' }, ...rows));
-        }
-        return st.link ? h('a', { class: cls, href: st.link }, mark, body, icon) : h('div', { class: cls }, mark, body, icon);
-      }),
-    );
-    const np = nextPart(next);
-    continueBtn.textContent = np ? `Continue: ${np.title}` : 'All steps done';
-    continueBtn.setAttribute('href', np?.link ?? '#');
-    continueBtn.classList.toggle('disabled', !next);
-  };
-  paintSteps(jobSteps(current, false));
-  setTimeout(() => paintSteps(jobSteps(current)), 0);
 
-  const line = roomLine(current);
   const main = h(
     'main',
     { class: 'stack job-home' },
-    line || current.job.client ? h('p', { class: 'small muted', style: 'margin:0' }, [line, current.job.client].filter(Boolean).join(' · ')) : null,
-    h('div', { class: 'list-cards' }, partsCard(current), punchCard(current)),
-    h(
-      'section',
-      { class: 'card stack' },
-      h('div', { class: 'row' }, h('h2', {}, 'Job Planning Progress'), h('span', { class: 'spacer' }), progressCount),
-      h('div', { class: 'progress' }, progressBar),
-      stepsEl,
-    ),
-    summaryCard(current),
+    planCard(current),
+    whatsIn(current),
+    elevationsCard(current),
+    drawingsBtn(current),
+    listCards(current),
+    addOns(current),
+    detailsBtn,
     details,
   );
-  const actions = h('div', { class: 'bottom-actions' }, continueBtn, detailsBtn);
 
-  root.replaceChildren(bar, main, actions);
+  root.replaceChildren(bar, main);
 }

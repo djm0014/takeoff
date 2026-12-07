@@ -164,9 +164,16 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 
 ## 8. Words
 
-- Plain trade language, no jargon. "Existing" (not "as found"), "Existing
-  Conditions" only on the job home; "Tile Layout and Planning", "Vanity Wall
-  Layout", "Drawings"; the wall screen's tab is "Tile".
+- Plain trade language, no jargon. "Existing" (not "as found"); "Tile Layout
+  and Planning", "Vanity Wall Layout", "Drawings"; the wall screen's tab is
+  "Tile". New job: "Length", "Width", "Build it", "More than four walls: draw
+  by hand"; the job home's wall row is "Elevations" (owner, Dec 7).
+
+- **The job home shows; the builders edit** (owner, Dec 7). It leads with the
+  floor plan drawing, then Elevations (every wall, "Empty" when nothing's on
+  it), Drawings, the punch list and parts, and the Add-ons (greyed, still
+  tappable). Picking a thing there opens the floor plan in Build with it
+  placed and its sheet open.
 
 ## 9. Phone behavior (iPhone Safari)
 

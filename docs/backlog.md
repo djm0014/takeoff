@@ -13,10 +13,11 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 
 **1. Core path (fix now, in the order in `focus.md`)**
 
-- New job asks about the room first (Length, Width, "Build it", "More than
+- [x] New job asks about the room first (Length, Width, "Build it", "More than
   four walls: draw by hand"); the job home redesigned around the plan, with
   Elevations (every wall, "Empty" placeholder) and Add-ons greyed but
-  tappable (owner's comments on the mock-up, Dec 7).
+  tappable (owner's comments on the mock-up, Dec 7). Built Dec 7; for now a
+  picked thing still goes in its first open spot (pick the wall is next).
 - Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
   the user picks an object and then has to select the wall that will hold
   it."). Replaces auto spots by the rules.

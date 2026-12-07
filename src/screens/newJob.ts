@@ -1,0 +1,78 @@
+/**
+ * New job (owner, Dec 7, from the job home mock-up): asks about the room
+ * first ("some may be perfect rectangles"). Length and width build a plain
+ * rectangle ("Build it"); "More than four walls: draw by hand" opens Draw the
+ * room. The name is optional and typed here, not in the browser's pop-up.
+ */
+import { createJob } from '../data/model';
+import { jobs } from '../data/storage';
+import { h, toast } from '../lib/dom';
+import { keypadHeight, onKeypadChange } from '../lib/keypad';
+import { ensureRoom, makeRectangle } from '../plan/room';
+import { go } from '../router';
+import { feetInches } from './feetInches';
+import { setHandoff } from './handoff';
+
+export function openNewJob(): void {
+  let len = 0;
+  let wid = 0;
+  let busy = false;
+  const name = h('input', { type: 'text', autocomplete: 'off', placeholder: 'New job', 'aria-label': 'Job name' });
+
+  async function start(draw: boolean) {
+    if (busy) return;
+    if (!draw && !(len > 0 && wid > 0)) {
+      toast('Enter the length and the width.', 'error');
+      return;
+    }
+    busy = true;
+    try {
+      const doc = createJob({ name: name.value.trim() || 'New job' });
+      const room = ensureRoom(doc);
+      if (!draw) makeRectangle(doc, room.id, len, wid);
+      const saved = await jobs().save(doc);
+      close();
+      if (draw) {
+        setHandoff({ jobId: saved.job.id, sketch: true });
+        go({ name: 'plan', jobId: saved.job.id, view: 'existing' });
+      } else go({ name: 'job', jobId: saved.job.id });
+    } catch {
+      busy = false;
+      toast('Could not save the job. Private browsing can block saving on this phone.', 'error');
+    }
+  }
+
+  const panel = h(
+    'div',
+    { class: 'nj-sheet', role: 'dialog', 'aria-label': 'New job' },
+    h('div', { class: 'nj-grab', 'aria-hidden': 'true' }),
+    h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, 'New job'), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
+    h('label', { class: 'field' }, h('span', {}, 'Name (you can add it later)'), name),
+    h('div', { class: 'nj-size' }, feetInches('Length', 0, (v) => (len = v)), feetInches('Width', 0, (v) => (wid = v))),
+    h('button', { class: 'btn primary nj-build', type: 'button', onclick: () => void start(false) }, 'Build it'),
+    h('button', { class: 'btn', type: 'button', onclick: () => void start(true) }, 'More than four walls: draw by hand'),
+  );
+  const layer = h('div', { class: 'nj-layer' }, panel);
+  layer.addEventListener('click', (e) => {
+    if (e.target === layer) close();
+  });
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+  };
+  // Keep the sheet above the app's number pad.
+  const paint = () => panel.style.setProperty('--kb', `${keypadHeight()}px`);
+  const offKeypad = onKeypadChange(paint);
+  function close() {
+    offKeypad();
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', close);
+    if (document.activeElement instanceof HTMLElement && layer.contains(document.activeElement)) document.activeElement.blur();
+    layer.remove();
+    document.documentElement.classList.remove('nj-open');
+  }
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('hashchange', close, { once: true });
+  document.documentElement.classList.add('nj-open');
+  document.body.append(layer);
+  paint();
+}
