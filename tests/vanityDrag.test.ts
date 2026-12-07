@@ -31,7 +31,7 @@ describe('dragging on the vanity wall (Design)', () => {
     expect(R.mirs[0]!.c).toBe(before.c);
     expect(R.mirs[0]!.b).toBe(before.b);
     expect(vDragWay(D, R, 'mirror')).toBe('xy');
-    expect(vDragTo(D, R, 'mirror', vGrip(R, 'mirror'), -6.2, 0, 'x')).toBe(true);
+    expect(vDragTo(D, R, 'mirror', vGrip(D, R, 'mirror'), -6.2, 0, 'x')).toBe(true);
     R = solve(D);
     expect(R.mirs[0]!.c).toBe(before.c - 6);
     expect(R.mirs[0]!.b).toBe(before.b);
@@ -59,12 +59,12 @@ describe('dragging on the vanity wall (Design)', () => {
     unlink(D, R, 'light');
     expect(D.lset).toBe('aff');
     R = solve(D);
-    vDragTo(D, R, 'light', vGrip(R, 'light'), 0, 4, 'y');
+    vDragTo(D, R, 'light', vGrip(D, R, 'light'), 0, 4, 'y');
     const R2 = solve(D);
     expect(R2.lights[0]!.box).toBe(R.lights[0]!.box + 4);
     // Moving the mirror now leaves the light where it is.
     unlink(D, R2, 'mirror');
-    vDragTo(D, solve(D), 'mirror', vGrip(solve(D), 'mirror'), 8, 0, 'x');
+    vDragTo(D, solve(D), 'mirror', vGrip(D, solve(D), 'mirror'), 8, 0, 'x');
     expect(solve(D).lights[0]!.c).toBe(R2.lights[0]!.c);
   });
 
@@ -74,7 +74,7 @@ describe('dragging on the vanity wall (Design)', () => {
     expect(linkedTo(D, R, 'outlet')).not.toBeNull();
     unlink(D, R, 'outlet');
     R = solve(D);
-    vDragTo(D, R, 'outlet', vGrip(R, 'outlet'), 0, 6, 'y');
+    vDragTo(D, R, 'outlet', vGrip(D, R, 'outlet'), 0, 6, 'y');
     expect(solve(D).rec!.aff).toBe(R.rec!.aff + 6);
     expect(solve(D).rec!.x).toBe(R.rec!.x);
   });
@@ -82,7 +82,7 @@ describe('dragging on the vanity wall (Design)', () => {
   it('the wall outlet is free from the start, kept on the wall', () => {
     const D = base();
     const R = solve(D);
-    vDragTo(D, R, 'wallout', vGrip(R, 'wallout'), 999, -999, 'xy');
+    vDragTo(D, R, 'wallout', vGrip(D, R, 'wallout'), 999, -999, 'xy');
     expect(solve(D).outs.find((o) => o.key === 'wo')).toMatchObject({ x: 60, aff: 0 });
     expect(canRelink(D, R, 'wallout')).toBe(false);
   });
@@ -94,7 +94,59 @@ describe('kept on the wall', () => {
     let R = solve(D);
     unlink(D, R, 'mirror');
     R = solve(D);
-    vDragTo(D, R, 'mirror', vGrip(R, 'mirror'), -100, 0, 'x');
+    vDragTo(D, R, 'mirror', vGrip(D, R, 'mirror'), -100, 0, 'x');
     expect(solve(D).mirs[0]!.x).toBe(0);
+  });
+});
+
+describe('floor-plan things and rough-in on Design (Dec 7)', () => {
+  it('the vanity slides side to side only once unlocked; the mirror follows', () => {
+    const D = base();
+    let R = solve(D);
+    expect(vDragWay(D, R, 'vanity')).toBeNull();
+    expect(vDragWay(D, R, 'vanity', true)).toBe('x');
+    vDragTo(D, R, 'vanity', vGrip(D, R, 'vanity'), -4.2, 0, 'x');
+    const R2 = solve(D);
+    expect(R2.x0).toBe(R.x0 - 4);
+    expect(R2.mirs[0]!.c).toBe(R2.vc);
+    vDragTo(D, R2, 'vanity', vGrip(D, R2, 'vanity'), -999, 0, 'x');
+    expect(solve(D).x0).toBe(0);
+    expect(vReadout(D, solve(D), 'vanity', 'x')).toContain('left end 0″');
+  });
+
+  it('the toilet slides by its centerline once unlocked', () => {
+    const D: VanityD = { ...base(), wc: 'left', wcx: '48' };
+    const R = solve(D);
+    expect(vDragWay(D, R, 'toilet')).toBeNull();
+    vDragTo(D, R, 'toilet', vGrip(D, R, 'toilet'), 2, 0, 'x');
+    expect(solve(D).tc).toBe(50);
+  });
+
+  it('supplies go up and down only; a new drain too; the kept drain both ways', () => {
+    const D = base();
+    let R = solve(D);
+    expect(vDragWay(D, R, 'supply')).toBe('y');
+    vDragTo(D, R, 'supply', vGrip(D, R, 'supply'), 0, 2, 'y');
+    expect(D.sup).toBe('24');
+    D.plumb = 'move';
+    expect(vDragWay(D, solve(D), 'drain')).toBe('y');
+    D.plumb = 'keep';
+    D.exdx = '20';
+    R = solve(D);
+    expect(vDragWay(D, R, 'drain')).toBe('xy');
+    D._plan = 'exdx';
+    expect(vDragWay(D, R, 'drain')).toBe('y');
+    expect(vDragWay(D, R, 'drain', true)).toBe('xy');
+    vDragTo(D, R, 'drain', vGrip(D, R, 'drain'), 3, 0, 'x');
+    expect(D.exdx).toBe('23');
+  });
+
+  it('the existing light box: locked when measured on the floor plan', () => {
+    const D: VanityD = { ...base(), lbkeep: 'keep', lbx: '30', lbh: '80', _plan: 'lbx,lbh' };
+    const R = solve(D);
+    expect(vDragWay(D, R, 'lightbox')).toBeNull();
+    expect(vDragWay(D, R, 'lightbox', true)).toBe('xy');
+    vDragTo(D, R, 'lightbox', vGrip(D, R, 'lightbox'), 0, -2, 'y');
+    expect(D.lbh).toBe('78');
   });
 });

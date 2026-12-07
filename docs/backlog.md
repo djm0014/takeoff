@@ -349,10 +349,23 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   Mirror, light bar, vanity outlet, bidet outlet and storage cabinet start
   linked: tap one, Unlink, then drag. Link again puts it back on the rule.
   The wall outlet and things added with + drag from the start.
-- [ ] Design drag, not yet: sconces (a pair), the existing light box, faucet,
-  drain and supplies, and the vanity and toilet themselves (move those on the
-  floor plan, or unlock them in the sheet and type). Two mirrors or two bars
-  (one per sink) stay on the rule.
+- [x] Design drag, part 2 (Dec 7): the vanity and toilet slide side to side
+  after Unlock in their sheet (moves them on the floor plan too). With MEP on:
+  the existing light box (Electrical), the sink drain and the supplies
+  (Plumbing; supplies up and down as a pair, the drain side to side only when
+  it's the existing drain kept in place). Unlock now stays on after the sheet
+  closes, until Lock. A drag the way a thing doesn't go leaves it alone.
+- [ ] Design drag, not yet: sconces (a pair, unlink first). The faucet stays
+  typed (its spot comes from the sink). Two mirrors or two bars (one per
+  sink) stay on the rule.
+- [ ] Design on every wall (Dec 7): "all walls should show up in design with
+  their existing objects if not marked for demo. the example being a wall
+  with an entry door with only a switch. I don't want to remove any of those
+  objects but it would be nice to tap the design button in elevation and add
+  say a medicine cabinet without going through the vanity or tile builder."
+  So: a wall with no vanity and no tile opens Design showing what stays from
+  Existing (door, switch, …), with Build and + to add things (medicine
+  cabinet, accessories, outlets) right there.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).

@@ -23,10 +23,14 @@ import { isPoint, pointInfo } from './points';
 /** How it drags: both ways (until the first move picks one), side to side only, up and down only, or not at all. */
 export type DragWay = 'xy' | 'x' | 'y' | null;
 
-/** The first move of a drag picks its one direction: whichever way the finger went more (screen pixels). */
+/**
+ * The first move of a drag picks its one direction: whichever way the finger went more (screen pixels). A thing that
+ * only goes one way, dragged mostly the other way, doesn't move at all (null), rather than creep by the finger's wobble.
+ */
 export function lockAxis(way: DragWay, dx: number, dy: number): DragWay {
-  if (way !== 'xy') return way;
-  return Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+  if (!way) return null;
+  const picked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+  return way === 'xy' || way === picked ? picked : null;
 }
 
 const WALL_HUNG = ['mirror', 'medicine-cabinet'];

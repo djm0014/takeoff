@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Design drag, part 2** (owner: "proceed with 1&2"): the vanity and toilet
+  drag side to side on Design once unlocked, like Existing; with MEP on, the
+  existing light box, sink drain and supplies drag (one trade at a time, as
+  MEP shows). Unlock stays on until Lock, so you can close the sheet and
+  drag. A thing dragged the way it doesn't go stays put (no creep from a
+  wobbly finger), on every wall view. Design rules 3 and 7.
+
 - **Design (vanity wall) drags like the other wall views** (owner, Dec 6:
   "the linked items come unlinked when dragging. if they are linked to start,
   there should be an 'unlink' button to acknowledge that your linked system is
