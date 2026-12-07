@@ -150,3 +150,57 @@ describe('floor-plan things and rough-in on Design (Dec 7)', () => {
     expect(D.lbh).toBe('78');
   });
 });
+
+describe('sconces (Dec 7)', () => {
+  const sc = (): VanityD => ({ ...base(), lt: 'sconce' });
+  it('start linked to the mirror; Unlink keeps their height', () => {
+    const D = sc();
+    let R = solve(D);
+    expect(linkedTo(D, R, 'sconce')).toBe('the mirror');
+    expect(vDragWay(D, R, 'sconceL')).toBeNull();
+    const box = R.sconces[0]!.box;
+    unlink(D, R, 'sconce');
+    R = solve(D);
+    expect(R.sconces[0]!.box).toBe(box);
+    expect(vDragWay(D, R, 'sconceL')).toBe('xy');
+  });
+
+  it('either one moves both: up and down, and out from the mirror the same both sides', () => {
+    const D = sc();
+    let R = solve(D);
+    unlink(D, R, 'sconce');
+    R = solve(D);
+    vDragTo(D, R, 'sconceL', vGrip(D, R, 'sconceL'), 0, 3, 'y');
+    let R2 = solve(D);
+    expect(R2.sconces.map((s) => s.box)).toEqual([R.sconces[0]!.box + 3, R.sconces[1]!.box + 3]);
+    // The left one dragged left 2″: both 2″ farther from the mirror.
+    vDragTo(D, R2, 'sconceL', vGrip(D, R2, 'sconceL'), -2, 0, 'x');
+    const R3 = solve(D);
+    expect(R3.sconces[0]!.c).toBe(R2.sconces[0]!.c - 2);
+    expect(R3.sconces[1]!.c).toBe(R2.sconces[1]!.c + 2);
+    expect(vReadout(D, R3, 'sconceL', 'x')).toBe('Sconces: 6″ off the mirror, each side');
+    // Pulled in past the mirror's edge: stops at no gap. Way out: stops at the wall.
+    vDragTo(D, R3, 'sconce', vGrip(D, R3, 'sconce'), -99, 0, 'x');
+    expect(D.sgap).toBe('0');
+    R2 = solve(D);
+    vDragTo(D, R2, 'sconce', vGrip(D, R2, 'sconce'), 99, 0, 'x');
+    const R4 = solve(D);
+    expect(R4.sconces[0]!.x).toBeGreaterThanOrEqual(-0.5);
+    expect(R4.sconces[1]!.x + R4.sconces[1]!.w).toBeLessThanOrEqual(60.5);
+    relink(D, 'sconce');
+    expect(D.saff).toBe('');
+  });
+});
+
+describe('sconces dragged in many small moves', () => {
+  it('end where one move would put them, kept on the wall', () => {
+    const D: VanityD = { ...base(), lt: 'sconce' };
+    unlink(D, solve(D), 'sconce');
+    const R = solve(D);
+    const g = vGrip(D, R, 'sconceL');
+    for (let dx = -1; dx >= -40; dx--) vDragTo(D, R, 'sconceL', g, dx, 0, 'x');
+    const R2 = solve(D);
+    expect(R2.sconces[0]!.x).toBeGreaterThanOrEqual(0);
+    expect(R2.sconces[0]!.x).toBeLessThan(0.5);
+  });
+});

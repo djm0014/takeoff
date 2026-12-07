@@ -152,6 +152,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   stays put.
   Floor-plan things on Design (vanity, toilet, a light box or drain measured
   on the plan) unlock as on Existing; unlocked stays on until Lock.
+  Sconces are a pair: dragging either one moves both (height, and the gap
+  off the mirror on both sides).
 - **A measurement lives in one place.** If a number belongs to another screen
   (width and place along a wall → floor plan), show it locked with a link
   there; don't copy it.

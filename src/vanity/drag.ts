@@ -13,6 +13,10 @@
  * box (Electrical; unlocked first when measured on the floor plan), the sink drain (Plumbing; side to side only when
  * it's the existing drain kept in place, else up and down) and the supplies (up and down, as a pair).
  *
+ * Sconces (Dec 7) are a pair on one mirror, mirror images: either one moves both. Up and down sets the box height
+ * (linked to start: a little above the mirror's center; Unlink first); side to side sets the gap from the mirror's
+ * edge, so they stay on the mirror's centerline.
+ *
  * Same feel as the other wall views (`plan/wallDrag.ts`): 1/2″ steps, one direction per drag, snaps to the middle
  * of the wall, the vanity's centerline and the mirror's within 1″.
  */
@@ -21,8 +25,10 @@ import type { DragWay, Grip } from '../plan/wallDrag';
 import type { VanityD } from './settings';
 import { optOf, vOf, type VanityResult } from './solve';
 
-export type VKey = 'mirror' | 'light' | 'outlet' | 'bidet' | 'wallout' | 'cab' | 'vanity' | 'toilet' | 'lightbox' | 'drain' | 'supply';
-const KEYS: string[] = ['mirror', 'light', 'outlet', 'bidet', 'wallout', 'cab', 'vanity', 'toilet', 'lightbox', 'drain', 'supply'];
+/** 'sconce' is the right one of the pair, 'sconceL' the left; either moves both. */
+export type VKey = 'mirror' | 'light' | 'outlet' | 'bidet' | 'wallout' | 'cab' | 'vanity' | 'toilet' | 'lightbox' | 'drain' | 'supply' | 'sconce' | 'sconceL';
+const KEYS: string[] = ['mirror', 'light', 'outlet', 'bidet', 'wallout', 'cab', 'vanity', 'toilet', 'lightbox', 'drain', 'supply', 'sconce', 'sconceL'];
+const isSconce = (k: VKey) => k === 'sconce' || k === 'sconceL';
 /** Things that live on the floor plan and are locked until unlocked in their sheet. */
 const PLAN_OWNED: VKey[] = ['vanity', 'toilet', 'lightbox', 'drain'];
 export const isVKey = (k: string | null): k is VKey => !!k && KEYS.includes(k);
@@ -43,6 +49,7 @@ function present(D: VanityD, R: VanityResult, k: VKey): boolean {
   if (k === 'toilet') return !!R.wc && R.tc !== null;
   if (k === 'lightbox') return D.lt !== 'none' && D.lbkeep === 'keep' && optOf(D, 'lbx') !== null && optOf(D, 'lbh') !== null;
   if (k === 'drain' || k === 'supply') return R.cls.length > 0;
+  if (isSconce(k)) return D.lt === 'sconce' && R.sconces.length === 2;
   return !!R.cab;
 }
 
@@ -58,6 +65,7 @@ export function linkedTo(D: VanityD, R: VanityResult, k: VKey): string | null {
   if (k === 'outlet') return blank('recx') ? 'the side of the mirror and lights' : null;
   if (k === 'bidet') return blank('bidx') && R.wc && R.tc !== null ? 'the toilet' : null;
   if (k === 'cab') return blank('cabx') && R.wc && R.tc !== null ? 'the toilet' : null;
+  if (isSconce(k)) return blank('saff') ? 'the mirror' : null;
   return null;
 }
 
@@ -84,6 +92,10 @@ export function vGrip(D: VanityD, R: VanityResult, k: VKey): Grip {
   if (k === 'lightbox') return { x: vOf(D, 'lbx'), y: vOf(D, 'lbh') };
   if (k === 'drain') return { x: drainOwnX(D, R) ? R.drainX! : R.cls[0]!, y: vOf(D, 'drain') };
   if (k === 'supply') return { x: R.cls[0]!, y: vOf(D, 'sup') };
+  if (isSconce(k)) {
+    const sc = R.sconces[k === 'sconceL' ? 0 : 1]!;
+    return { x: sc.c, y: sc.box };
+  }
   if (k === 'mirror') return { x: R.mirs[0]!.c, y: R.mirs[0]!.b };
   if (k === 'light') return { x: R.lights[0]!.c, y: R.lights[0]!.box };
   if (k === 'outlet') return { x: R.rec!.x, y: R.rec!.aff };
@@ -107,6 +119,7 @@ export function unlink(D: VanityD, R: VanityResult, k: VKey): void {
   } else if (k === 'outlet') D.recx = fmtN(g.x);
   else if (k === 'bidet') D.bidx = fmtN(g.x);
   else if (k === 'cab') D.cabx = fmtN(g.x);
+  else if (isSconce(k)) D.saff = fmtN(g.y);
 }
 
 /** Link again: back on the rule (centered on the sink, over the mirror, beside them, past the toilet). */
@@ -119,6 +132,7 @@ export function relink(D: VanityD, k: VKey): void {
   if (k === 'outlet') D.recx = '';
   if (k === 'bidet') D.bidx = '';
   if (k === 'cab') D.cabx = '';
+  if (isSconce(k)) D.saff = '';
 }
 
 /** Can Link again do anything? (Free from the start: no.) */
@@ -136,7 +150,19 @@ export function vDragTo(D: VanityD, R: VanityResult, k: VKey, from: Grip, dx: nu
   if (!way) return false;
   const before = JSON.stringify(D);
   const W = R.Wd;
-  if (way !== 'y') {
+  if (way !== 'y' && isSconce(k)) {
+    // The gap from the mirror's edge, the same both sides; kept on the wall.
+    const [l, r] = [R.sconces[0]!, R.sconces[1]!];
+    const mc = (l.c + r.c) / 2;
+    const off0 = Math.abs(from.x - mc);
+    const off = off0 + (k === 'sconceL' ? -dx : dx);
+    const room = Math.min(mc, W - mc) - r.w / 2;
+    // The gap when the drag started (from the layout then: the settings change as the finger moves).
+    const half = R.mirs.length === 1 ? R.mirs[0]!.w / 2 : 8;
+    const gap0 = off0 - r.w / 2 - half;
+    const gap = snap(Math.min(Math.max(gap0 + off - off0, 0), Math.max(0, gap0 + room - off0)));
+    D.sgap = fmtN(gap);
+  } else if (way !== 'y') {
     let x = snap(from.x + dx);
     if (k === 'vanity') {
       // Its left end, kept on the wall; snaps centered on the wall.
@@ -170,6 +196,8 @@ export function vDragTo(D: VanityD, R: VanityResult, k: VKey, from: Grip, dx: nu
     } else if (k === 'light') {
       D.lset = 'aff';
       D.laff = fmtN(y);
+    } else if (isSconce(k)) {
+      D.saff = fmtN(y);
     } else {
       const key = ({ outlet: 'rech', bidet: 'bidh', wallout: 'woh', cab: 'cabb', lightbox: 'lbh', drain: 'drain', supply: 'sup' } as Record<string, string>)[k];
       if (key) D[key] = fmtN(y);
@@ -180,7 +208,7 @@ export function vDragTo(D: VanityD, R: VanityResult, k: VKey, from: Grip, dx: nu
 
 const NAMES: Record<VKey, string> = {
   mirror: 'Mirror', light: 'Light box', outlet: 'Vanity outlet', bidet: 'Bidet outlet', wallout: 'Wall outlet', cab: 'Storage cabinet',
-  vanity: 'Vanity', toilet: 'Toilet', lightbox: 'Existing light box', drain: 'Sink drain', supply: 'Supplies',
+  vanity: 'Vanity', toilet: 'Toilet', lightbox: 'Existing light box', drain: 'Sink drain', supply: 'Supplies', sconce: 'Sconces', sconceL: 'Sconces',
 };
 
 /** The numbers shown while dragging (from the layout after the move): with a direction picked, just that one. */
@@ -191,6 +219,11 @@ export function vReadout(D: VanityD, R: VanityResult, k: VKey, way: DragWay): st
   if (k === 'vanity') return `${name}: left end ${f(g.x)} from the left corner · ℄ ${f(g.x + R.vw / 2)}`;
   if (k === 'toilet') return `${name}: ℄ ${f(g.x)} from the left corner`;
   if (k === 'supply') return `${name}: ${f(g.y)} AFF`;
+  if (isSconce(k)) {
+    const xs = `${f(vOf(D, 'sgap'))} off the mirror, each side`;
+    const ys = `boxes ${f(g.y)} AFF`;
+    return way === 'x' ? `${name}: ${xs}` : way === 'y' ? `${name}: ${ys}` : `${name}: ${xs} · ${ys}`;
+  }
   const xs = k === 'cab' ? `left edge ${f(g.x)} from the left corner` : `℄ ${f(g.x)} from the left corner`;
   const ys = `${k === 'mirror' || k === 'cab' ? 'bottom ' : ''}${f(g.y)} AFF`;
   if (way === 'x') return `${name}: ${xs}`;

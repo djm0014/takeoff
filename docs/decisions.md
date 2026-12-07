@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Sconces drag as a pair** (owner: "ok lets do the sconces"): linked to the
+  mirror's height to start, Unlink first; either one moves both, up and down
+  for the box height, side to side for the gap off the mirror (the same both
+  sides, so they stay mirror images). Design rule 7.
+
 - **Design drag, part 2** (owner: "proceed with 1&2"): the vanity and toilet
   drag side to side on Design once unlocked, like Existing; with MEP on, the
   existing light box, sink drain and supplies drag (one trade at a time, as
