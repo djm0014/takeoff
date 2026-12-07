@@ -1885,3 +1885,13 @@ main.plan-main.walking { padding-bottom: 24px; }
 .nj-size { display: grid; gap: 10px; }
 .nj-build { min-height: 50px; }
 .nj-open .keypad { z-index: 80; }
+/* Pick the thing, then tap the wall (owner, Dec 7) */
+.plan-svg.placing .wall { fill: var(--accent); opacity: 0.85; cursor: pointer; }
+.plan-svg.placing .tagc { fill: var(--accent); stroke: var(--accent); }
+.plan-svg.placing .tagt { fill: var(--accent-ink); }
+.place-bar { margin-top: 6px; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-size: 16px; }
+.place-bar[hidden] { display: none; }
+.pinned:has(.place-bar:not([hidden])) .add-fab { display: none; }
+.len-field input { font-size: 20px; font-weight: 600; }
+.len-read { min-height: 1.3em; }
+.len-read.warn { color: var(--warn); font-weight: 600; }

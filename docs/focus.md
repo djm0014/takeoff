@@ -115,7 +115,9 @@ One PR each, field-tested between.
    get complicated. perhaps the user picks an object and then has to select
    the wall that will hold it."): tap Tub, the walls light up with their
    numbers, tap the wall; it lands on that wall and opens to slide or type
-   numbers. Replaces "first spots that pass the checks."
+   numbers. Replaces "first spots that pass the checks." **Built Dec 7**,
+   with 3 and with Length and Width in one field each (owner: "can we do that
+   on the home page along with the rest of step 2").
 3. **Placing something puts you in Build** (owner approved Dec 7: "so the
    user can see that they are able to add any object and they just need to
    pick one to get started"). The job home never edits; on an empty job it
@@ -125,7 +127,7 @@ One PR each, field-tested between.
    the + there for the next one; Exit when finished. Anything added inside the
    floor plan opens ready to change too. "Build is building" stands: you're in
    Build because you chose to add something. The buttons leave the job home
-   once something is placed.
+   once something is placed. **Built Dec 7.**
 4. **Buttons off the drawing**: MEP, Dims and Build not over wall 2 (already
    on the backlog: "Dims and Build buttons over the top dimension string").
 5. **The wall screen's wording**: "No changes from the design on this wall
