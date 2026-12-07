@@ -16,14 +16,20 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] New job asks about the room first (Length, Width, "Build it", "More than
   four walls: draw by hand"); the job home redesigned around the plan, with
   Elevations (every wall, "Empty" placeholder) and Add-ons greyed but
-  tappable (owner's comments on the mock-up, Dec 7). Built Dec 7; for now a
-  picked thing still goes in its first open spot (pick the wall is next).
-- Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
+  tappable (owner's comments on the mock-up, Dec 7). Built Dec 7.
+- [x] Length and width typed in one field each (feet, inches and fractions
+  on the app's number pad), owner Dec 7: "we already have the infrastructure
+  to allow length and width entry using the app's calculator where you can
+  input feet, inches and fractions in one field." New job and the floor
+  plan's start. Built Dec 7. (Each wall's own length in the floor plan still
+  has separate ft and in boxes.)
+- [x] Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
   the user picks an object and then has to select the wall that will hold
-  it."). Replaces auto spots by the rules.
-- Placing something puts you in Build: the job home's buttons open the floor
+  it."). Replaces auto spots by the rules. Built Dec 7: it goes where the
+  wall was tapped, tight to a corner within 12″ (a toilet 15″ off it).
+- [x] Placing something puts you in Build: the job home's buttons open the floor
   plan in Build, pick the wall, the sheet opens ready to change; Done stays in
-  Build (owner approved Dec 7).
+  Build (owner approved Dec 7). Built Dec 7.
 - MEP, Dims and Build buttons off wall 2's number and the top dimension string.
 - Elevations from the job home: list the walls; drop "Add a vanity, tub or
   shower in Design"; "No changes from the design" only once there's a design.

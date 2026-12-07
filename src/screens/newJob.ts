@@ -10,7 +10,7 @@ import { h, toast } from '../lib/dom';
 import { keypadHeight, onKeypadChange } from '../lib/keypad';
 import { ensureRoom, makeRectangle } from '../plan/room';
 import { go } from '../router';
-import { feetInches } from './feetInches';
+import { lengthField, TOO_SHORT } from './feetInches';
 import { setHandoff } from './handoff';
 
 export function openNewJob(): void {
@@ -23,6 +23,10 @@ export function openNewJob(): void {
     if (busy) return;
     if (!draw && !(len > 0 && wid > 0)) {
       toast('Enter the length and the width.', 'error');
+      return;
+    }
+    if (!draw && (len < TOO_SHORT || wid < TOO_SHORT)) {
+      toast('That’s under 2′. Tap ft after the feet: 8 ft 5 1/2.', 'error');
       return;
     }
     busy = true;
@@ -48,7 +52,7 @@ export function openNewJob(): void {
     h('div', { class: 'nj-grab', 'aria-hidden': 'true' }),
     h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, 'New job'), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
     h('label', { class: 'field' }, h('span', {}, 'Name (you can add it later)'), name),
-    h('div', { class: 'nj-size' }, feetInches('Length', 0, (v) => (len = v)), feetInches('Width', 0, (v) => (wid = v))),
+    h('div', { class: 'nj-size' }, lengthField('Length', 0, (v) => (len = v)), lengthField('Width', 0, (v) => (wid = v))),
     h('button', { class: 'btn primary nj-build', type: 'button', onclick: () => void start(false) }, 'Build it'),
     h('button', { class: 'btn', type: 'button', onclick: () => void start(true) }, 'More than four walls: draw by hand'),
   );

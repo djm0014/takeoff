@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Length and width in one field each** (owner: "we already have the
+  infrastructure to allow length and width entry using the app's calculator
+  where you can input feet, inches and fractions in one field"). New job and
+  the floor plan's start: type 8, ft, 5, 1/2; the length reads back under the
+  field. Under 2′ it asks for the ft key (8 alone would be 8″). A picked thing
+  goes where its wall was tapped, tight to a corner when it lands within 12″
+  of one.
+
 - **Placing something puts you in Build.** The job home never edits ("the home
   screen isn't the best for editing. just given the size of the workspace").
   On an empty job its buttons are a prompt; tapping one opens the floor plan

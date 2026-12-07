@@ -38,3 +38,34 @@ export function feetInches(label: string, value: number, onValue: (v: number) =>
     h('div', { class: 'ftin' }, ftIn, h('span', { class: 'unit' }, 'ft'), inIn, h('span', { class: 'unit' }, 'in')),
   );
 }
+
+/** Under 2′: almost surely feet typed without the ft key. */
+export const TOO_SHORT = 24;
+
+/**
+ * A length in one field on the app's number pad (owner, Dec 7: "input feet,
+ * inches and fractions in one field"): 8 ft 5 1/2 → 8′ 5 1/2. A line under it
+ * reads the length back (8′-5 1/2″), or says to tap ft when it's under 2′.
+ */
+export function lengthField(label: string, value: number, onValue: (v: number) => void): HTMLElement {
+  const input = h('input', {
+    type: 'text',
+    autocomplete: 'off',
+    value: value > 0 ? formatInches(value, { feet: true, mark: false }).replace('′-', "' ") : '',
+    placeholder: "8' 5 1/2",
+    'aria-label': label,
+    ...keypadAttrs(),
+  });
+  const read = h('span', { class: 'len-read small muted' }, '');
+  const update = () => {
+    const v = input.value.trim() === '' ? 0 : parseInches(input.value);
+    const bad = v === null || v < 0;
+    input.setAttribute('aria-invalid', String(bad));
+    read.classList.toggle('warn', !bad && v! > 0 && v! < TOO_SHORT);
+    read.textContent = bad ? 'Not a length' : !v ? '' : v < TOO_SHORT ? `${formatInches(v)}: tap ft after the feet` : formatInches(v, { feet: true });
+    onValue(bad ? 0 : v!);
+  };
+  input.addEventListener('input', update);
+  update();
+  return h('label', { class: 'field len-field' }, h('span', {}, label), input, read);
+}

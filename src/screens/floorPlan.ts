@@ -36,11 +36,11 @@ import {
   newPlanItem,
   type PlanItemType,
 } from '../plan/items';
-import { placeFree } from '../plan/place';
+import { nearestWall, placeAt } from '../plan/place';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
-import { feetInches } from './feetInches';
+import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { takeHandoff } from './handoff';
 import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, squareGap } from '../plan/room';
 import { href } from '../router';
@@ -351,6 +351,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   tools.insertBefore(ut.rowUndo, ptsBtn);
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
+  /** Pick the thing, then tap the wall (owner, Dec 7): what's being placed, and the line that asks for the wall. */
+  let placing: { type: PlanItemType; status: 'existing' | 'new' } | null = null;
+  const placeWord = h('b', {});
+  const placeBar = h(
+    'div',
+    { class: 'place-bar', hidden: true, role: 'status' },
+    placeWord,
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn small-btn', type: 'button', onclick: () => stopPlacing() }, 'Cancel'),
+  );
   const planCard = h('section', { class: 'card plan-card' }, svgWrap, buildView, tools, addBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
@@ -368,7 +378,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     },
     'Show the drawing',
   );
-  const pinned = h('div', { class: 'pinned' }, showBar, planCard);
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar);
   /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
   const sheet = h('section', { class: 'edit-sheet', hidden: true, 'aria-label': 'Edit' });
   /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */
@@ -459,6 +469,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Build is building; the rest is viewing. Building starts from the whole drawing. */
   function setBuild(on: boolean) {
     build = on;
+    if (!on && placing) {
+      placing = null;
+      placeBar.hidden = true;
+      svgWrap.classList.remove('placing');
+    }
     planVb = null;
     layoutPinned();
     renderPlan();
@@ -661,15 +676,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       b.prepend(ic);
       return b;
     };
-    const addItem = (t: PlanItemType) => () => {
-      const it = newPlanItem(t, wallId, status);
-      doc.items.push(it);
-      // The first open spot, not on top of what's there (UX review, Dec 2).
-      if (t !== 'window') placeFree(doc, room.id, it, wallId);
-      lastWallId = wallId;
-      changed(true);
-      openSheet(it.id);
-    };
+    // Pick the thing, then tap the wall it's on (owner, Dec 7).
+    const addItem = (t: PlanItemType) => () => startPlacing(t, status);
     const addPoint = (kind: PointKind) => () => {
       const pt = placePoint(kind, wallId, status);
       // Show the trade of what was just added, so it doesn't land hidden.
@@ -684,10 +692,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       'div',
       { class: 'stack' },
       which,
+      ...group(
+        'Fixtures',
+        (['tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map((t) => tile(ITEM_NAMES[t], namedIcon(t), addItem(t))),
+      ),
+      ...group(
+        'On the wall',
+        (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
+      ),
       h(
         'div',
         { class: 'field' },
-        h('span', {}, 'On wall'),
+        h('span', {}, 'MEP points go on wall'),
         chips(
           'Add to wall',
           ws.map((w) => [w.id, String(w.number)] as [string, string]),
@@ -701,18 +717,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         ),
       ),
       ...group(
-        'Fixtures',
-        (['tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map((t) => tile(ITEM_NAMES[t], namedIcon(t), addItem(t))),
-      ),
-      ...group(
-        'On the wall',
-        (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
-      ),
-      ...group(
         'Mechanical, electrical, plumbing',
         (['fan', 'register', 'light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'It goes on that wall at its middle: slide it into place on the drawing, or set its numbers.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window or fixture, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
     );
   }
 
@@ -872,32 +880,30 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return h(
       'div',
       { class: 'stack' },
-      h('p', { class: 'muted', style: 'margin:0' }, 'Two numbers for a square room, or walk around it wall by wall. The drawing shows up as soon as there’s a room.'),
+      h('p', { class: 'muted', style: 'margin:0' }, 'Length and width for a plain rectangle, or draw it by hand.'),
       h(
         'div',
         { class: 'subcard stack' },
-        h('h3', {}, 'Square room: the two sides'),
-        h('div', { class: 'form-grid' }, feetInches('Wall 1 (and 3)', 0, (v) => (a = v)), feetInches('Wall 2 (and 4)', 0, (v) => (b = v))),
+        h('div', { class: 'form-grid' }, lengthField('Length', 0, (v) => (a = v)), lengthField('Width', 0, (v) => (b = v))),
         h(
           'button',
           {
             class: 'btn primary',
             type: 'button',
             onclick: () => {
-              if (!(a > 0 && b > 0)) return toast('Enter both lengths.', 'error');
+              if (!(a > 0 && b > 0)) return toast('Enter the length and the width.', 'error');
+              if (a < TOO_SHORT || b < TOO_SHORT) return toast('That’s under 2′. Tap ft after the feet: 8 ft 5 1/2.', 'error');
               makeRectangle(doc, room.id, a, b);
               changed(true);
             },
           },
-          'Make rectangle',
+          'Build it',
         ),
       ),
       h(
         'div',
         { class: 'subcard stack' },
-        h('h3', {}, 'Any other shape'),
-        h('p', { class: 'small muted' }, 'Draw it with your finger, wall by wall, the way you see it from the door. Each line snaps straight; type its length.'),
-        h('button', { class: 'btn primary', type: 'button', onclick: () => sketch() }, 'Draw the room'),
+        h('button', { class: 'btn', type: 'button', onclick: () => sketch() }, 'More than four walls: draw by hand'),
       ),
     );
   }
@@ -1647,11 +1653,36 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   /** One thing added from "What's in the room now?" (here or the job home): its first open spot, its sheet open. */
-  function addFirst(t: PlanItemType, ws: Wall[], status: 'existing' | 'new') {
-    const it = newPlanItem(t, lastWallId && ws.some((w) => w.id === lastWallId) ? lastWallId : ws[0]!.id, status);
+  function addFirst(t: PlanItemType, _ws: Wall[], status: 'existing' | 'new') {
+    startPlacing(t, status);
+  }
+
+  /** Picked a thing: Build on, the walls light up, "Tub: tap the wall it's on". */
+  function startPlacing(t: PlanItemType, status: 'existing' | 'new') {
+    closeSheet();
+    placing = { type: t, status };
+    placeWord.textContent = `${ITEM_NAMES[t]}: tap the wall it’s on`;
+    placeBar.hidden = false;
+    svgWrap.classList.add('placing');
+    if (!build) setBuild(true);
+    else renderPlan();
+  }
+  function stopPlacing() {
+    placing = null;
+    placeBar.hidden = true;
+    svgWrap.classList.remove('placing');
+    renderPlan();
+  }
+  /** The wall was tapped: it goes there, where it was tapped, and opens ready to change. */
+  function finishPlacing(wallIndex: number, u: number) {
+    const p = placing;
+    const w = walls()[wallIndex];
+    stopPlacing();
+    if (!p || !w) return;
+    const it = newPlanItem(p.type, w.id, p.status);
     doc.items.push(it);
-    if (t !== 'window') placeFree(doc, room.id, it);
-    lastWallId = it.wallId;
+    placeAt(doc, room.id, it, w.id, u);
+    lastWallId = w.id;
     changed(true);
     openSheet(it.id);
   }
@@ -1890,7 +1921,22 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** A wall tapped in the drawing (no dragging walls). */
   let wallTap: { id: string; x: number; y: number } | null = null;
 
+  /** A tap while placing: the wall under the finger, or the nearest one. */
+  let placeTap: { wall: number; u: number; x: number; y: number } | null = null;
   svgWrap.addEventListener('pointerdown', (e) => {
+    if (placing) {
+      const svg = svgWrap.querySelector('svg');
+      const m = svg?.getScreenCTM();
+      placeTap = null;
+      if (!svg || !m) return;
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      const wEl = (e.target as Element).closest('[data-wall-index]');
+      const wi = wEl ? Number(wEl.getAttribute('data-wall-index')) : nearestWall(geom(), { x: pt.x, y: pt.y });
+      const gw = geom().walls[wi];
+      if (!gw) return;
+      placeTap = { wall: wi, u: toLocal(gw, { x: pt.x, y: pt.y }).x, x: e.clientX, y: e.clientY };
+      return;
+    }
     const el = (e.target as Element).closest('[data-id]');
     const it = el && doc.items.find((x) => x.id === el.getAttribute('data-id'));
     // MEP on (owner, Dec 4): only that trade's points can be tapped or moved; fixtures, doors, windows and walls are
@@ -1969,6 +2015,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
+    if (placeTap) {
+      const t = placeTap;
+      placeTap = null;
+      // A drag (pan) isn't a pick.
+      if (Math.hypot(e.clientX - t.x, e.clientY - t.y) >= TAP_SLOP) return;
+      swallowUntil = Date.now() + 400;
+      setTimeout(() => finishPlacing(t.wall, t.u), 0);
+      return;
+    }
     if (!wallTap) return;
     const t = wallTap;
     wallTap = null;
@@ -2005,7 +2060,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const ho = takeHandoff(jobId);
   if (ho?.sketch) sketch();
   else if (ho?.add && geom().closed && walls().length) {
-    setBuild(true);
-    addFirst(ho.add, walls(), view === 'existing' ? 'existing' : 'new');
+    startPlacing(ho.add, view === 'existing' ? 'existing' : 'new');
   }
 }

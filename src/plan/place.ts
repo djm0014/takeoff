@@ -15,10 +15,11 @@ import { runChecks } from './checks';
 import { isWallHung } from './items';
 import { isPoint } from './points';
 import { geometry, roomWalls } from './room';
+import { toLocal, type Pt, type RoomGeom } from './geometry';
 
 const TOILET_SIDE = 15;
 
-export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id): boolean {
+export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id, onlyThatWall = false): boolean {
   if (isWallHung(it) || isPoint(it)) return false;
   let g;
   try {
@@ -29,7 +30,7 @@ export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id): 
   if (!g.closed) return false;
   const walls = roomWalls(doc, roomId);
   const first = Math.max(0, walls.findIndex((w) => w.id === (startWallId ?? it.wallId)));
-  const order = [...walls.slice(first), ...walls.slice(0, first)];
+  const order = onlyThatWall ? [walls[first]!] : [...walls.slice(first), ...walls.slice(0, first)];
   const others = doc.items.filter((x) => x !== it && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory');
   const keep = { wallId: it.wallId, position: it.position };
   const bad = /overlap|runs into|runs past/;
@@ -53,4 +54,53 @@ export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id): 
   it.wallId = keep.wallId;
   it.position = keep.position;
   return false;
+}
+
+/** The wall nearest a point on the plan (a tap while placing): its index in walk order. */
+export function nearestWall(g: RoomGeom, p: Pt): number {
+  let best = 0;
+  let bestD = Infinity;
+  for (const w of g.walls) {
+    const l = toLocal(w, p);
+    const along = Math.min(Math.max(l.x, 0), w.length);
+    const d = Math.hypot(l.x - along, l.y);
+    if (d < bestD) {
+      bestD = d;
+      best = w.index;
+    }
+  }
+  return best;
+}
+
+/** Ends this close to a corner go tight to it (a tub tapped near the corner goes in the corner). */
+const CORNER_SNAP = 12;
+
+/**
+ * Pick the thing, then tap the wall (owner, Dec 7: "perhaps the user picks an
+ * object and then has to select the wall that will hold it"). It goes on that
+ * wall centered where the wall was tapped (`u`, from the wall's left corner),
+ * tight to a corner when it lands within 12″ of one (a toilet's centerline 15″
+ * off it), and kept on the wall. If that spot overlaps something on the wall,
+ * the first open spot on the same wall; if there is none, it stays where it
+ * was tapped and the checks say so.
+ */
+export function placeAt(doc: JobDoc, roomId: Id, it: Item, wallId: Id, u: number): void {
+  const wall = roomWalls(doc, roomId).find((w) => w.id === wallId);
+  it.wallId = wallId;
+  if (!wall) return;
+  const L = wall.length;
+  const side = it.type === 'toilet' ? TOILET_SIDE - it.width / 2 : 0;
+  let p = u - it.width / 2;
+  if (p - side < CORNER_SNAP) p = side;
+  if (L - (p + it.width) - side < CORNER_SNAP) p = L - it.width - side;
+  p = Math.min(Math.max(p, 0), Math.max(0, L - it.width));
+  it.position = Math.round(p * 16) / 16;
+  if (isWallHung(it) || isPoint(it) || it.type === 'window') return;
+  const hit = doc.items.some(
+    (x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && it.position < x.position + x.width && it.position + it.width > x.position,
+  );
+  if (hit) {
+    const keep = it.position;
+    if (!placeFree(doc, roomId, it, wallId, true)) it.position = keep;
+  }
 }
