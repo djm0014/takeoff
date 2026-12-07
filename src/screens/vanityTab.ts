@@ -395,9 +395,11 @@ export function renderVanityTab(c: WallCtx): void {
   function dragKey(key: ObjKey, e: PointerEvent, R: VanityResult): VKey | null {
     // The toilet's supply (Plumbing on) isn't the toilet: it moves with it.
     if (key === 'toilet' && mep.show !== 'none') return null;
-    if (key !== 'plumb') return isVKey(key) ? key : null;
     const p = toWall(e);
     if (!p) return null;
+    // Sconces: the one grabbed, left or right of the mirror; either moves both.
+    if (key === 'sconce') return R.sconces.length === 2 && p.x < (R.sconces[0]!.c + R.sconces[1]!.c) / 2 ? 'sconceL' : 'sconce';
+    if (key !== 'plumb') return isVKey(key) ? key : null;
     const a = R.H - p.y;
     return Math.abs(a - vOf(D, 'drain')) <= Math.abs(a - vOf(D, 'sup')) ? 'drain' : 'supply';
   }

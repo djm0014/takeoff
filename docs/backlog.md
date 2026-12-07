@@ -355,9 +355,12 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   (Plumbing; supplies up and down as a pair, the drain side to side only when
   it's the existing drain kept in place). Unlock now stays on after the sheet
   closes, until Lock. A drag the way a thing doesn't go leaves it alone.
-- [ ] Design drag, not yet: sconces (a pair, unlink first). The faucet stays
-  typed (its spot comes from the sink). Two mirrors or two bars (one per
-  sink) stay on the rule.
+- [x] Sconces drag on Design (Dec 7): Unlink first; either one moves both.
+  Up and down sets the box height; side to side sets the gap from the mirror,
+  the same both sides.
+- [ ] Design drag, not planned: the faucet stays typed (its spot comes from
+  the sink). Two mirrors, two bars or two pairs of sconces (one per sink)
+  stay on the rule.
 - [ ] Design on every wall (Dec 7): "all walls should show up in design with
   their existing objects if not marked for demo. the example being a wall
   with an entry door with only a switch. I don't want to remove any of those
