@@ -1904,5 +1904,7 @@ main.plan-main.walking { padding-bottom: 24px; }
 .build-mode .plan-head .build-view { position: static; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
 @media (max-width: 400px) { .build-mode .plan-head .build-view .bv-word { display: none; } }
 @media (orientation: landscape) and (min-width: 600px) {
+  /* The card is a flex row here (the drawing fills its height): stack the strip above the drawing (owner, Dec 7 screenshot). */
+  .pinned .plan-card.has-head { flex-direction: column; }
   .build-mode .plan-card.has-head .plan-head { display: none; }
 }

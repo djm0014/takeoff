@@ -134,7 +134,9 @@ One PR each, field-tested between.
    plan". **Built Dec 7**: the view badge and tools sit in a strip above the
    drawing, not on it; Rotate joins the portrait Build row.
 5. **The wall screen's wording**: "No changes from the design on this wall
-   yet" only once there's a design.
+   yet" only once there's a design. **Built Dec 7**: before a design the
+   line says what's on the wall ("1 thing on this wall", "Nothing on this
+   wall yet"); after, "No changes on this wall in the design".
 6. **Drawings**: sheets with nothing on them left out of the set to start;
    the scale's stray gap.
 7. **Drawing the room, revisited** (owner, Dec 2: "I tried it on the fly today
