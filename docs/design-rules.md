@@ -52,6 +52,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - **Dragging on the elevations** (owner, Dec 6; built on Existing, Design
   next): things hung on the wall drag up, down and sideways, in ½″ steps,
   snapping to the middle of the wall; the numbers show while you drag.
+  **One direction per drag** (owner, Dec 6): the first move picks up-and-down
+  or side-to-side, a dashed line shows it, and the other number can't drift.
+  Lift and drag again to move the other way.
   MEP decides what you can grab, as with taps: off, everything drawn
   (outlets and switches as their plates); a trade on, only its points.
   An outlet's plate and its Electrical point are the same thing. Fixtures tied to the floor plan drag
@@ -142,6 +145,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   shows locked; Unlock lets you change it here too, and it changes there as
   well (it's the same number). Linked numbers (centered on the sink, a gap
   above the mirror) show linked; Unlink frees them, and they can be linked again.
+  On Design (Dec 7): linked things don't drag; tap one, Unlink (it stays where
+  it is, now as numbers), then drag or type. Link again puts it back on the
+  rule. Unlinked, it no longer follows: move the mirror and an unlinked light
+  stays put.
 - **A measurement lives in one place.** If a number belongs to another screen
   (width and place along a wall → floor plan), show it locked with a link
   there; don't copy it.

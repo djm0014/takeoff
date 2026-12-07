@@ -66,6 +66,7 @@ Read first: `docs/design-rules.md` (look and behavior rules; **read before any s
   left side), MEP (the plan's `mepTool` in `buildRail.ts`, shared per job), `wallItems.ts` (`devicePlate`: outlets, switches, light boxes drawn as the device when MEP is off, on all four wall views, points when Electrical is on (owner, Dec 5); things added on the
   elevation: outlets and switches as the plan's points, accessories as item
   type 'accessory' (not drawn on the plan); centering between two lines).
+  `drag.ts` (Design drag: linked things need Unlink first, Link again; overrides `mx`, `lx`, `recx`, blank = the rule).
   Build mode, + add grid and a plan-style sheet on the vanity tab.
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
   (answers, old S and IN merged), `solve.ts` (layout, options, cuts, sheets,
