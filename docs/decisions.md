@@ -11,6 +11,20 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Refocus on the basic app** (owner: "I want to pause major new features here
+  and start to refine the app more", and "I think having the most basic, easy
+  to operate floor plan and elevation drawing app is what people need the
+  most."). The basic app is the floor plan and elevations (Existing, Demo,
+  Design), MEP points, drawings and the PDF, plus the punch list and parts to
+  order ("a good sell and potential revenue directed to home depot or lowe's
+  and is simple enough to keep in a basic version"). Tile and niche, vanity
+  checks and fixes, takeoff, survey (to confirm) and framing ("isn't fully
+  worked out and I think could be better at some point") are add-ons: kept and
+  working, fixes only for now. Customer: pros first ("homeowners may be
+  interested"). Goal: a demo table at Home Depot or Lowe's. Written up with
+  the core path audit and the fix order in `focus.md`; the backlog's top
+  section points there.
+
 - **A wall tiled part way shows whole in Design** (owner: "if a wall has tile
   say 3' from the corner out to encompass the tub, the rest of the wall doesn't
   show"). Design on a tub or shower end wall whose tile stops short of the far
