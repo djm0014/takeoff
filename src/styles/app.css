@@ -1856,16 +1856,17 @@ main.plan-main.walking { padding-bottom: 24px; }
 /* ---------- Job home, built around the floor plan (owner, Dec 7) ---------- */
 .job-home .jh-plan h2, .job-home .jh-elev h2, .job-home .jh-whats h2 { margin: 0; }
 .jh-checks { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); text-decoration: none; }
-.jh-plan-pic { display: block; border-radius: 8px; background: var(--surface-2); padding: 8px; }
-.jh-plan-pic .jh-draw svg { display: block; width: 100%; height: 190px; }
+.jh-plan-pic.plan-svg { display: block; height: auto; padding: 4px 0; }
+.jh-plan-pic .jh-draw svg { display: block; width: 100%; height: auto; max-height: 300px; }
 .jh-views { gap: 8px; flex-wrap: wrap; }
 .jh-chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-weight: 600; }
 .jh-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .jh-whats .add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .jh-walls { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
 .jh-wall { flex: 0 0 132px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); text-decoration: none; }
-.jh-wall .jh-draw, .jh-wall-empty { height: 74px; border-radius: 6px; background: var(--surface); margin-bottom: 4px; }
-.jh-wall .jh-draw svg { width: 100%; height: 100%; display: block; }
+.jh-wall .jh-draw, .jh-wall-empty { height: 84px; border-radius: 6px; margin-bottom: 4px; }
+.jh-wall-empty { background: var(--surface); }
+.jh-wall .jh-draw svg { width: 100%; height: 100%; max-height: none; display: block; }
 .jh-wall-empty { display: grid; place-items: center; border: 1px dashed var(--line-2); color: var(--ink-3); font-size: 14px; }
 .jh-wall b { font-weight: 600; }
 .jh-wall span { color: var(--ink-2); font-size: 14px; }
