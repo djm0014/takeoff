@@ -109,6 +109,13 @@ export interface ExistingOpts {
   plates?: boolean;
   /** An open orange ✓ on things with numbers still at their defaults (owner, Dec 5; screen only). */
   defaults?: boolean;
+  /** Design on a plain wall (owner, Dec 7): what stays from Existing and what's new; what comes out is gone. */
+  design?: boolean;
+}
+
+/** On the wall in the design: what stays, and what's new. */
+export function designOn(doc: JobDoc, wall: Wall): Item[] {
+  return doc.items.filter((i) => i.wallId === wall.id && i.status !== 'remove');
 }
 
 export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: ExistingOpts = {}): Elevation {
@@ -119,7 +126,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const frame = screen ? elevFrame(W, H) : null;
   const fs = frame ? frame.fs : Math.max(W, H) * 0.03;
   const Y = (y: number) => H - y;
-  const items = existingOn(doc, wall);
+  const items = opts.design ? designOn(doc, wall) : existingOn(doc, wall);
   let s = frame ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;

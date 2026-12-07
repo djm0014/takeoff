@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createJob, type JobDoc } from '../src/data/model';
-import { EXISTING, doorHead, drawExisting, windowHead, windowSill } from '../src/plan/elevation';
+import { EXISTING, designOn, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../src/plan/elevation';
 import { newPlanItem } from '../src/plan/items';
 import { keyPlanSvg } from '../src/plan/keyPlan';
 import { newPoint } from '../src/plan/points';
@@ -20,7 +20,7 @@ function job(): { doc: JobDoc; wallId: string } {
 
 describe('wall views', () => {
   it('routes the new views and keeps vanity and tile', () => {
-    for (const tab of ['existing', 'demo', 'framing', 'vanity', 'tile'] as const) {
+    for (const tab of ['existing', 'demo', 'framing', 'design', 'vanity', 'tile'] as const) {
       const r = href({ name: 'wall', jobId: 'j', wallId: 'w', tab });
       expect(parseRoute(r)).toEqual({ name: 'wall', jobId: 'j', wallId: 'w', tab });
     }
@@ -132,5 +132,21 @@ describe('outlets and switches drawn as devices', () => {
     expect(demo.svg).toContain(`data-id="${drain.id}"`);
     const fr = drawWallFraming(doc, wall, 96).svg;
     expect(fr.match(/class="fr-dev"/g)?.length).toBe(2); // the outlet's plate and face; the capped switch isn't drawn
+  });
+
+  it('Design on a plain wall: what stays and what is new; what comes out is gone (owner, Dec 7)', () => {
+    const { doc, wallId } = job();
+    const wall = doc.walls.find((w) => w.id === wallId)!;
+    const sw = newPoint('switch', wallId, 'existing', 10, 48);
+    const old = newPoint('outlet', wallId, 'existing', 30, 16);
+    old.status = 'remove';
+    const cab = newPlanItem('medicine-cabinet', wallId, 'new');
+    doc.items.push(sw, old, cab);
+    expect(existingOn(doc, wall).map((i) => i.id)).toEqual([sw.id, old.id]);
+    expect(designOn(doc, wall).map((i) => i.id)).toEqual([sw.id, cab.id]);
+    const svg = drawExisting(doc, wall, 96, { tap: true, design: true }).svg;
+    expect(svg).toContain(`data-id="${sw.id}"`);
+    expect(svg).toContain(`data-id="${cab.id}"`);
+    expect(svg).not.toContain(`data-id="${old.id}"`);
   });
 });

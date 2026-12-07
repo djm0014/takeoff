@@ -361,7 +361,12 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
 - [ ] Design drag, not planned: the faucet stays typed (its spot comes from
   the sink). Two mirrors, two bars or two pairs of sconces (one per sink)
   stay on the rule.
-- [ ] Design on every wall (Dec 7): "all walls should show up in design with
+- [ ] Undo / Redo in the edit sheet (Dec 7): "an undo/redo button in the edit
+  screen when an object is selected. at the moment you have to press done which
+  closes the edit window then go to the tool bar to tap undo. it might be nice
+  to have the option to undo/redo if just playing around with positioning while
+  the edit screen is open"
+- [x] Design on every wall (Dec 7): "all walls should show up in design with
   their existing objects if not marked for demo. the example being a wall
   with an entry door with only a switch. I don't want to remove any of those
   objects but it would be nice to tap the design button in elevation and add
@@ -369,6 +374,11 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   So: a wall with no vanity and no tile opens Design showing what stays from
   Existing (door, switch, …), with Build and + to add things (medicine
   cabinet, accessories, outlets) right there.
+  Built Dec 7: Design opens this way on a wall with no vanity, tub, shower or
+  tile layout. What stays from Existing shows (read only there; change it in
+  Existing); + adds new things; "Put a vanity here" and "Tile this wall".
+- [ ] Design on a plain wall on the drawings: the new things (medicine cabinet,
+  accessories) aren't on a sheet yet; only Existing elevations are.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).

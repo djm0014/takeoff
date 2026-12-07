@@ -61,9 +61,10 @@ const WALL_VIEWS: [WallView, string][] = [
   ['design', 'Design'],
 ];
 
-/** What Design opens on a wall: the vanity drawing when it has a vanity, else the tile (owner, Dec 5: no Vanity /
- * Tile switch; the vanity's tool row has a Tile button). */
-export function designPart(doc: JobDoc, wall: Wall): 'vanity' | 'tile' {
+/** What Design opens on a wall: the vanity drawing when it has a vanity, the tile on a tub or shower wall or one with
+ * a tile layout (owner, Dec 5: no Vanity / Tile switch; the vanity's tool row has a Tile button), else the wall as it
+ * stays with what's added (owner, Dec 7: "all walls should show up in design with their existing objects"). */
+export function designPart(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   return defaultTab(doc, wall);
 }
 
@@ -80,10 +81,10 @@ export function wallName(doc: JobDoc, wall: Wall, number: number): string {
 }
 
 /** The tab a wall opens on when the link doesn't say. */
-export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' {
+export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   if (vanityItemOf(doc, wall.id)) return 'vanity';
   const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'remove');
-  return wall.tileLayout || wet ? 'tile' : 'vanity';
+  return wall.tileLayout || wet ? 'tile' : 'design';
 }
 
 export async function renderWallScreen(root: HTMLElement, jobId: string, wallId: string, tab?: WallTab): Promise<void> {
@@ -111,7 +112,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   // Linked like the floor plan (owner, Dec 5): Existing, Demo, Framing, Design along the bottom; Design is the vanity
   // drawing (Tile from its tool row) or, on a wall with no vanity, the tile. The arrows and the key plan go from wall to wall in the same view.
   const walls = roomWalls(doc, wall.roomId);
-  const design = which === 'vanity' || which === 'tile';
+  const design = which === 'vanity' || which === 'tile' || which === 'design';
   const view: WallView = design ? 'design' : (which as WallView);
   const tabFor = (w: Wall, v: WallView): WallTab => (v === 'design' ? designPart(doc, w) : v);
   const prev = walls[(number - 2 + walls.length) % walls.length]!;
@@ -138,7 +139,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     else if (!(e.target as Element).closest('.key-card')) keyPop.hidden = true;
   });
   const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall, number)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
-  const bar = topbar(title, { back: href({ name: 'plan', jobId, view: which === 'vanity' || which === 'tile' ? 'design' : which }), home: href({ name: 'job', jobId }), actions: [savedNote] });
+  const bar = topbar(title, { back: href({ name: 'plan', jobId, view: design ? 'design' : (which as 'existing' | 'demo' | 'framing') }), home: href({ name: 'job', jobId }), actions: [savedNote] });
   const tabs = h(
     'div',
     { class: 'wall-tabs' },
@@ -178,6 +179,6 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   vh.paint(view);
   const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which), viewHead: vh, startBuild: takeBuild() };
   if (which === 'tile') renderTileTab(ctx);
-  else if (which === 'existing' || which === 'demo' || which === 'framing') renderExistingTab(ctx, which);
+  else if (which === 'existing' || which === 'demo' || which === 'framing' || which === 'design') renderExistingTab(ctx, which);
   else renderVanityTab(ctx);
 }

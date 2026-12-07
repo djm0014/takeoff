@@ -17,7 +17,8 @@ import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
-import { EXISTING, doorHead, drawExisting, existingOn, windowHead, windowSill } from '../plan/elevation';
+import { EXISTING, doorHead, drawExisting, designOn, existingOn, windowHead, windowSill } from '../plan/elevation';
+import { addVanity } from '../vanity/bind';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
@@ -66,8 +67,8 @@ function placeOf(it: Item): [string, string] {
 }
 
 /** The three wall views built on this frame; Design is the vanity's (design rules 1 and 2). */
-export type WallView = 'existing' | 'demo' | 'framing';
-const VIEW_WORD: Record<WallView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing' };
+export type WallView = 'existing' | 'demo' | 'framing' | 'design';
+const VIEW_WORD: Record<WallView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing', design: 'Design' };
 const WALL_DEMO: [string, string][] = [
   ['', 'Stays'],
   ['gut', 'Gut to the studs'],
@@ -83,6 +84,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const { doc, wall, number, jobId, bar, saver } = c;
   const isDemo = view === 'demo';
   const isFraming = view === 'framing';
+  /** Design on a wall with no vanity or tile layout (owner, Dec 7): what stays shows, read only; + adds new things. */
+  const isDesign = view === 'design';
+  /** An existing thing seen in Design: it stays as it is; it's changed in Existing. */
+  const keeps = (it: Item) => isDesign && it.status !== 'new';
   const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
   const L = wall.length;
@@ -213,8 +218,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
     // Demo and Framing have no + (Dec 4: Demo "is only to mark items for removal").
-    addFab.hidden = !build || view !== 'existing';
-    sideRail.add.hidden = !build || view !== 'existing';
+    addFab.hidden = !build || (view !== 'existing' && !isDesign);
+    sideRail.add.hidden = !build || (view !== 'existing' && !isDesign);
     ut.paint(build);
     buildBtn.textContent = build ? 'Exit' : 'Build';
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
@@ -254,7 +259,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       if (!build || isDemo || isFraming || drag) return;
       const g = (e.target as Element).closest('[data-id]');
       const it = g && itemById(g.getAttribute('data-id') ?? '');
-      if (!it || !touchable(it)) return;
+      if (!it || !touchable(it) || keeps(it)) return;
       const way = dragWay(it, unlocked.has(it.id));
       const p0 = way && toWall(e);
       if (!way || !p0) return;
@@ -357,7 +362,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     sheet.classList.toggle('adding', adding);
     document.documentElement.classList.add('sheet-open');
     document.documentElement.classList.toggle('sheet-adding', adding);
-    const viewing = !build && !adding;
+    const shown = sheetKey && !adding ? itemById(sheetKey) : null;
+    // In Design, what was there stays as is: its numbers show, read only, with the way to Existing to change them.
+    const kept = !!shown && keeps(shown);
+    const viewing = (!build || kept) && !adding;
     sheet.classList.toggle('viewing', viewing);
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
@@ -374,8 +382,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
             h(
               'div',
               { class: 'view-note' },
-              h('span', {}, 'Viewing. Tap Build to change it.'),
-              h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'),
+              h('span', {}, kept ? 'Existing: it stays as it is. Change it in Existing.' : 'Viewing. Tap Build to change it.'),
+              kept
+                ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'existing' }) }, 'Existing')
+                : h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'),
             ),
           ]
         : []),
@@ -384,7 +394,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   }
   function renderSheet() {
     if (!sheetKey) return;
-    if (sheetKey === 'add') return sheetShell('Add what’s there', '', addGrid());
+    if (sheetKey === 'add') return sheetShell(isDesign ? 'Add to this wall' : 'Add what’s there', '', addGrid());
     const it = itemById(sheetKey);
     if (!it) return closeSheet();
     itemSheet(it);
@@ -620,7 +630,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         { class: 'stack' },
         kinds,
         // Owner, Dec 6: the plate is the box. Same item as the Electrical plan's point, so moving one moves the other.
-        isPoint(it) && pointInfo(it).trade === 'electrical'
+        isPoint(it) && pointInfo(it).trade === 'electrical' && !keeps(it)
           ? h('p', { class: 'small muted', style: 'margin:0' }, 'The plate is the box: the same point as on the Electrical plan. Drag it, or type its center.')
           : null,
         boxes.length ? h('div', { class: 'form-grid num-grid' }, boxes) : null,
@@ -633,6 +643,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
 
   /** The add grid: what's on the wall now, all going in as existing. */
   function addGrid(): HTMLElement {
+    // Existing: what's there now. Design: new things.
+    const st = isDesign ? 'new' : 'existing';
     const tile = (label: string, svg: string, run: () => void) => {
       const b = h('button', { class: 'add-tile', type: 'button', onclick: run }, label);
       b.prepend(Object.assign(h('span', { 'aria-hidden': 'true' }), { innerHTML: svg }));
@@ -649,17 +661,17 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       openSheet(it.id);
     };
     const opening = (type: 'door' | 'window') => () => {
-      const it = newPlanItem(type, wall.id, 'existing');
+      const it = newPlanItem(type, wall.id, st);
       it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
       return it;
     };
     const wallHung = (type: 'mirror' | 'medicine-cabinet') => () => {
-      const it = newPlanItem(type, wall.id, 'existing');
+      const it = newPlanItem(type, wall.id, st);
       it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
       return it;
     };
     const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'new');
-    const pt = (k: PointKind, at: number, hgt: number) => () => newPoint(k, wall.id, 'existing', at, hgt);
+    const pt = (k: PointKind, at: number, hgt: number) => () => newPoint(k, wall.id, st, at, hgt);
     const ptIcon = (k: PointKind) => itemIcon(newPoint(k, wall.id, 'existing', 0, 0));
     const group = (t: string, tiles: HTMLElement[]) => [h('h3', { class: 'add-group' }, t), h('div', { class: 'add-grid' }, tiles)];
     return h(
@@ -682,9 +694,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       ...group('On the wall', [
         tile('Mirror', namedIcon('mirror'), add(wallHung('mirror'))),
         tile('Med. cab.', namedIcon('medicine-cabinet'), add(wallHung('medicine-cabinet'))),
-        ...ACCESSORY_KINDS.map((k) => tile(ACCESSORIES[k].name, namedIcon(k), add(() => newAccessory(k, wall.id, L, 'existing')))),
+        ...ACCESSORY_KINDS.map((k) => tile(ACCESSORIES[k].name, namedIcon(k), add(() => newAccessory(k, wall.id, L, st)))),
       ]),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'New things go in the middle of the wall at their usual height; set the numbers. The vanity, toilet and tub go in on the floor plan and show here on their wall.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, `${isDesign ? 'They go in new, ' : 'New things go '}in the middle of the wall at their usual height; set the numbers. The vanity, toilet and tub go in on the floor plan and show here on their wall.`),
     );
   }
 
@@ -692,7 +704,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true });
+    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true, design: isDesign });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
     const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
@@ -703,8 +715,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
 
     if (fr) return paintFraming(fr.todo);
     if (isDemo) return paintDemo();
-    help.textContent = 'Tap anything for its numbers. Build, then + to add what’s on the wall.';
-    const on = existingOn(doc, wall)
+    help.textContent = isDesign
+      ? 'What stays from Existing, and what’s new. Build, then + to add a medicine cabinet, accessories, outlets.'
+      : 'Tap anything for its numbers. Build, then + to add what’s on the wall.';
+    const on = (isDesign ? designOn(doc, wall) : existingOn(doc, wall))
       .filter((i) => !(isPoint(i) && pointInfo(i).place === 'ceiling'))
       .sort((a, b) => a.position - b.position);
     nDefaults = on.reduce((n, it) => n + defaultCount(it), 0);
@@ -716,7 +730,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       if (sheetKey) renderSheet();
     };
     listCard.replaceChildren(
-      h('div', { class: 'row' }, h('h2', {}, 'On this wall now'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, on.length === 1 ? '1 thing' : `${on.length} things`)),
+      h('div', { class: 'row' }, h('h2', {}, isDesign ? 'On this wall in the design' : 'On this wall now'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, on.length === 1 ? '1 thing' : `${on.length} things`)),
       ...(nDefaults
         ? [
             h(
@@ -750,7 +764,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
                 h(
                   'span',
                   { class: 'ex-row-name' },
-                  nameOf(it) + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : ''),
+                  nameOf(it) + (it.status === 'remove' ? (isPoint(it) ? ' (cap)' : ' (comes out)') : isDesign ? (it.status === 'new' ? ' (new)' : ' (stays)') : ''),
                   defaultCount(it) ? h('span', { class: 'def-ring small', title: 'Has defaults to accept', 'aria-label': 'has defaults to accept' }, icon(CHECK)) : null,
                 ),
                 h('span', { class: 'ex-row-num' }, along),
@@ -760,7 +774,24 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
               return row;
             }),
           )
-        : h('p', { class: 'small muted', style: 'margin:0' }, 'Nothing on this wall yet. Tap Build, then + to add the outlets, switches and things on it. Fixtures go in on the floor plan.'),
+        : h('p', { class: 'small muted', style: 'margin:0' }, isDesign ? 'Nothing on this wall yet. Tap Build, then + to add to it.' : 'Nothing on this wall yet. Tap Build, then + to add the outlets, switches and things on it. Fixtures go in on the floor plan.'),
+      // A plain wall can still become a vanity or tile wall.
+      ...(isDesign
+        ? [h(
+            'div',
+            { class: 'row wrap' },
+            h('button', {
+              class: 'btn small-btn',
+              type: 'button',
+              onclick: () => {
+                addVanity(doc, wall);
+                saver.schedule();
+                location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
+              },
+            }, 'Put a vanity here'),
+            h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }) }, 'Tile this wall'),
+          )]
+        : []),
     );
 
     const list = planChanges(doc).list.filter((x) => x.wallId === wall.id);
