@@ -14,6 +14,7 @@ import { keyPlanSvg } from '../plan/keyPlan';
 import { roomWalls } from '../plan/room';
 import { href, type WallTab } from '../router';
 import { vanityItemOf } from '../vanity/bind';
+import { partialTile } from '../tile/group';
 import { viewHead, type ViewHead } from './buildRail';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
@@ -83,6 +84,8 @@ export function wallName(doc: JobDoc, wall: Wall, number: number): string {
 /** The tab a wall opens on when the link doesn't say. */
 export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   if (vanityItemOf(doc, wall.id)) return 'vanity';
+  // Tiled only part way (a tub's end wall, Dec 7): the whole wall, with the tile run on it.
+  if (partialTile(doc, wall)) return 'design';
   const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'remove');
   return wall.tileLayout || wet ? 'tile' : 'design';
 }

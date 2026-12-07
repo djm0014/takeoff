@@ -19,6 +19,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   and each wall's elevation.
 - **Every wall has a Design** (owner, Dec 7): the vanity, the tile, or on a
   plain wall, what stays from Existing (read only) plus what's added there.
+  A wall tiled only part way (a tub's end wall) shows whole, with the tile run
+  shaded; tap it for the tile layout (Dec 7).
 - All four views of a drawing use **one shared frame**: the same card, the same
   tool row, the same drawing size. A view changes *what is drawn*, never *where
   the room or wall sits or how big it is*.

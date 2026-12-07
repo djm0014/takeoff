@@ -19,6 +19,7 @@ import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
 import { EXISTING, doorHead, drawExisting, designOn, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { addVanity } from '../vanity/bind';
+import { partialTile } from '../tile/group';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
@@ -88,6 +89,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const isDesign = view === 'design';
   /** An existing thing seen in Design: it stays as it is; it's changed in Existing. */
   const keeps = (it: Item) => isDesign && it.status !== 'new';
+  /** Design on a wall tiled part way (a tub's end wall, Dec 7): the tile run, drawn on the whole wall. */
+  const tileRun = isDesign ? partialTile(doc, wall) : null;
   const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
   const L = wall.length;
@@ -316,6 +319,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     if (Date.now() < swallowUntil) return;
     const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
+    // The tile run on a part-tiled wall: its layout.
+    if (!it && tileRun && (e.target as Element).closest('[data-tile]')) {
+      location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' });
+      return;
+    }
     if (isDemo && build && !it && (e.target as Element).closest('.face, .side')) {
       // Tap the wall itself: stays, gut to the studs, comes out.
       const i = WALL_DEMO.findIndex(([k]) => k === (wall.demo ?? ''));
@@ -704,7 +712,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true, design: isDesign });
+    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
     const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
@@ -789,7 +797,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
                 location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
               },
             }, 'Put a vanity here'),
-            h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }) }, 'Tile this wall'),
+            h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }) }, tileRun || wall.tileLayout ? 'Tile layout' : 'Tile this wall'),
           )]
         : []),
     );

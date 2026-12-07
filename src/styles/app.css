@@ -747,6 +747,11 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .ex-svg .ex-hatch { fill: url(#exHatch); stroke: var(--bad); stroke-width: 0.6; }
 .ex-svg .ex-gut { stroke: none; opacity: 0.6; }
 .ex-svg .ex-gutl { fill: var(--bad); font-family: var(--font-text); font-weight: 700; }
+/* Design: the tile run on a wall tiled part way (Dec 7); tap it for the layout. */
+.ex-svg .ex-tilez { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); stroke-width: 0.6; stroke-dasharray: 2 1.5; }
+.plan-svg .ex-svg .ex-tilez { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ex-svg .ex-tilel { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
+.ex-svg .ex-tilezone { cursor: pointer; }
 .ex-svg .ex-hit { fill: transparent; stroke: none; }
 .ex-svg .ex-cl, .ex-svg text { pointer-events: none; }
 .ex-svg.marking .ex-item { cursor: pointer; }
