@@ -377,6 +377,11 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
   Built Dec 7: Design opens this way on a wall with no vanity, tub, shower or
   tile layout. What stays from Existing shows (read only there; change it in
   Existing); + adds new things; "Put a vanity here" and "Tile this wall".
+- [x] A wall tiled part way (Dec 7): "if a wall has tile say 3' from the
+  corner out to encompass the tub, the rest of the wall doesn't show. ... wall
+  6 has a door and extends a few more feet in the floor plan." Design on a
+  tub or shower end wall whose tile stops short now shows the whole wall
+  (door and all) with the tile run shaded; tap it for the tile layout.
 - [ ] Design on a plain wall on the drawings: the new things (medicine cabinet,
   accessories) aren't on a sheet yet; only Existing elevations are.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,

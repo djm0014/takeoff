@@ -111,6 +111,8 @@ export interface ExistingOpts {
   defaults?: boolean;
   /** Design on a plain wall (owner, Dec 7): what stays from Existing and what's new; what comes out is gone. */
   design?: boolean;
+  /** Design: the tile run on a wall tiled part way, [from, to] along it (a tap target, `data-tile`). */
+  tile?: [number, number] | null;
 }
 
 /** On the wall in the design: what stays, and what's new. */
@@ -161,6 +163,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   if (demo && wall.demo) {
     s += R(0, 0, W, H, 'ex-hatch ex-gut');
     s += T(W / 2, H - fs * 2.2, wall.demo === 'gut' ? 'Gut to the studs' : 'Wall comes out', 'ex-gutl', 'middle', fs * 0.9);
+  }
+
+  if (opts.tile) {
+    const [t0, t1] = opts.tile;
+    s += `<g class="ex-tilezone" data-tile="1">${R(t0, 0, t1 - t0, H, 'ex-tilez')}${T((t0 + t1) / 2, H - fs * 1.6, 'Tile', 'ex-tilel', 'middle', fs * 0.85)}${T((t0 + t1) / 2, H - fs * 2.6, 'tap for the layout', 'ex-tilel', 'middle', fs * 0.55)}</g>`;
   }
 
   for (const it of items) {

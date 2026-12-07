@@ -86,6 +86,18 @@ export function endStop(wall: Wall, item: Item, corner: 'left' | 'right', stopPa
   return corner === 'left' ? [0, run] : [wall.length - run, wall.length];
 }
 
+/**
+ * A wall tiled only part of its length (an end wall whose tile stops past the tub or pan): where along the wall, or
+ * null when it's tiled end to end or isn't a tub or shower end wall. Owner, Dec 7: "if a wall has tile say 3' from the
+ * corner out to encompass the tub, the rest of the wall doesn't show" — Design shows the whole wall with this run.
+ */
+export function partialTile(doc: JobDoc, wall: Wall): [number, number] | null {
+  const grp = groupOf(doc, wall.id);
+  if (!grp || grp.role !== 'end' || !grp.corner) return null;
+  const st = (wall.tileLayout?.settings ?? {}) as { stopPast?: unknown };
+  return endStop(wall, grp.group.item, grp.corner, typeof st.stopPast === 'number' ? st.stopPast : 3);
+}
+
 /** Tile settings the end walls take from the back wall. */
 export const SHARED_KEYS = ['tilePreset', 'pattern', 'style', 'tileT', 'board', 'thinset', 'gap', 'minFrac', 'seed', 'groutFixed'] as const;
 

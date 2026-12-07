@@ -150,3 +150,26 @@ describe('outlets and switches drawn as devices', () => {
     expect(svg).not.toContain(`data-id="${old.id}"`);
   });
 });
+
+describe('a wall tiled part way (owner, Dec 7)', () => {
+  it('the tub end wall shows the whole wall with the tile run on it', async () => {
+    const { partialTile } = await import('../src/tile/group');
+    const doc = createJob({ preset: 'comfort' });
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 96, 60);
+    const walls = roomWalls(doc, room.id);
+    // A tub along a 60″ wall, corner to corner: the 96″ walls on each side are its end walls.
+    const back = walls.find((w) => w.length === 60)!;
+    const tub = newPlanItem('tub', back.id, 'new');
+    tub.position = 0;
+    tub.width = 60;
+    doc.items.push(tub);
+    const ends = walls.filter((w) => w.length === 96 && partialTile(doc, w));
+    expect(ends.length).toBe(2);
+    const run = partialTile(doc, ends[0]!)!;
+    expect(run[1] - run[0]).toBe(tub.depth + 3);
+    expect(partialTile(doc, back)).toBeNull();
+    const svg = drawExisting(doc, ends[0]!, 96, { tap: true, design: true, tile: run }).svg;
+    expect(svg).toContain('data-tile="1"');
+  });
+});

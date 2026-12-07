@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **A wall tiled part way shows whole in Design** (owner: "if a wall has tile
+  say 3' from the corner out to encompass the tub, the rest of the wall doesn't
+  show"). Design on a tub or shower end wall whose tile stops short of the far
+  end opens the whole wall (what stays plus what's added) with the tile run
+  shaded orange; tapping the run opens the tile layout. Walls tiled end to end
+  still open the tile drawing. Design rule 1.
+
 - **Design on every wall** (owner: "all walls should show up in design with
   their existing objects if not marked for demo ... it would be nice to tap the
   design button in elevation and add say a medicine cabinet without going
