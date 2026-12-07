@@ -11,6 +11,21 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Job home and New job, from the mock-up comments.** New job asks about the
+  room first ("it should ask first about the new room. some may be perfect
+  rectangles"), labelled Length and Width ("instead of labeling 'wall 1 (and
+  3)' let's just write this as length and width"), button "Build it", and
+  "More than four walls: draw by hand". The job home's wall row is titled
+  "Elevations"; every wall shows even when empty ("perhaps a placeholder to
+  let the user know that there isn't a glitch"). Add-ons stay at the bottom,
+  greyed ("I still want to be able to tap and access them for the time
+  being"). The job home shows; editing stays in the builders.
+- **Pick the thing, then the wall** instead of auto placement by the rules
+  (owner: "I'm worried auto placement that checks rules and places or doesn't
+  place based on that can get complicated. perhaps the user picks an object
+  and then has to select the wall that will hold it."). Written up in
+  `focus.md`.
+
 - **Refocus on the basic app** (owner: "I want to pause major new features here
   and start to refine the app more", and "I think having the most basic, easy
   to operate floor plan and elevation drawing app is what people need the

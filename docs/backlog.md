@@ -13,10 +13,13 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 
 **1. Core path (fix now, in the order in `focus.md`)**
 
-- First spots that pass the checks (tub out of the door swing, toilet 15″ each
-  side).
-- New job straight to the room: the name in the app's own field; the floor plan
-  first on the job home.
+- New job asks about the room first (Length, Width, "Build it", "More than
+  four walls: draw by hand"); the job home redesigned around the plan, with
+  Elevations (every wall, "Empty" placeholder) and Add-ons greyed but
+  tappable (owner's comments on the mock-up, Dec 7).
+- Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
+  the user picks an object and then has to select the wall that will hold
+  it."). Replaces auto spots by the rules.
 - Adding things without hunting: a new fixture opens ready to change; + without
   Build (owner to decide, it bends "Build is building").
 - MEP, Dims and Build buttons off wall 2's number and the top dimension string.

@@ -99,20 +99,30 @@ keyboard and touch quirks Chromium doesn't show.
 
 One PR each, field-tested between.
 
-1. **First spots that pass the checks**: keep fixtures out of the door swing,
-   give the toilet its 15″ each side, then the next open spot.
-2. **New job goes straight to the room**: the name typed in the app's own
-   field (or later), the floor plan first on the job home, Survey moved to the
-   add-ons. The job home is redesigned around the plan (owner: "the home screen
-   will change quite a bit and I'm not tied to anything"); mock-up shown Dec 7.
+1. **New job and the job home** (mock-up reviewed Dec 7, owner's comments
+   below): New job asks about the room first ("some may be perfect
+   rectangles"): Length, Width, **Build it**, or "More than four walls: draw
+   by hand"; the name optional, in the app's own field. The job home leads
+   with the plan drawing (Existing / Demo / Design), then **Elevations**, a
+   row of every wall, even empty ones ("it can read empty or something like
+   that for now"), then Drawings · PDF, the punch list and parts with their
+   counts, and **Add-ons** at the bottom: Survey, Tile layout, Takeoff,
+   Framing, greyed but still tappable ("I still want to be able to tap and
+   access them for the time being"). The job home only shows; tapping the
+   plan or a wall opens its builder.
+2. **Pick the thing, then the wall** (owner, Dec 7: "I'm worried auto
+   placement that checks rules and places or doesn't place based on that can
+   get complicated. perhaps the user picks an object and then has to select
+   the wall that will hold it."): tap Tub, the walls light up with their
+   numbers, tap the wall; it lands on that wall and opens to slide or type
+   numbers. Replaces "first spots that pass the checks."
 3. **Adding things without hunting**: a fixture just added opens ready to
    change, and + is there without Build. (This bends the Dec 3 rule "Build is
    building", so the owner decides.)
 4. **Buttons off the drawing**: MEP, Dims and Build not over wall 2 (already
    on the backlog: "Dims and Build buttons over the top dimension string").
-5. **Elevations from the job home**: the Elevations step lists the walls; the
-   out-of-date wording goes; the "no changes" line only once there's a
-   design.
+5. **The wall screen's wording**: "No changes from the design on this wall
+   yet" only once there's a design.
 6. **Drawings**: sheets with nothing on them left out of the set to start;
    the scale's stray gap.
 7. **Drawing the room, revisited** (owner, Dec 2: "I tried it on the fly today
