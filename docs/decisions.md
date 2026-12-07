@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Design on every wall** (owner: "all walls should show up in design with
+  their existing objects if not marked for demo ... it would be nice to tap the
+  design button in elevation and add say a medicine cabinet without going
+  through the vanity or tile builder"). A wall with no vanity, tub, shower or
+  tile layout opens Design as the wall as it stays: what's there and not
+  marked for demo shows, read only (changed in Existing, so it's measured in
+  one place); + in Build adds new things (status new, not shown in Existing).
+  Buttons there start a vanity or tile layout. Design rules 1 and 3.
+
 - **Sconces drag as a pair** (owner: "ok lets do the sconces"): linked to the
   mirror's height to start, Unlink first; either one moves both, up and down
   for the box height, side to side for the gap off the mirror (the same both
