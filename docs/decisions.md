@@ -11,6 +11,47 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Placing something puts you in Build.** The job home never edits ("the home
+  screen isn't the best for editing. just given the size of the workspace").
+  On an empty job its buttons are a prompt; tapping one opens the floor plan
+  full size in Build, you tap the wall, and the thing opens ready to change.
+  Done stays in Build; Exit when finished. The Dec 3 rule "Build is building"
+  stands. Owner: "I like this idea. so the user can see that they are able to
+  add any object and they just need to pick one to get started. I approve!"
+  See `focus.md`, fix 3.
+
+- **Job home and New job, from the mock-up comments.** New job asks about the
+  room first ("it should ask first about the new room. some may be perfect
+  rectangles"), labelled Length and Width ("instead of labeling 'wall 1 (and
+  3)' let's just write this as length and width"), button "Build it", and
+  "More than four walls: draw by hand". The job home's wall row is titled
+  "Elevations"; every wall shows even when empty ("perhaps a placeholder to
+  let the user know that there isn't a glitch"). Add-ons stay at the bottom,
+  greyed ("I still want to be able to tap and access them for the time
+  being"). The job home shows; editing stays in the builders.
+- **Pick the thing, then the wall** instead of auto placement by the rules
+  (owner: "I'm worried auto placement that checks rules and places or doesn't
+  place based on that can get complicated. perhaps the user picks an object
+  and then has to select the wall that will hold it."). Written up in
+  `focus.md`.
+
+- **Refocus on the basic app** (owner: "I want to pause major new features here
+  and start to refine the app more", and "I think having the most basic, easy
+  to operate floor plan and elevation drawing app is what people need the
+  most."). The basic app is the floor plan and elevations (Existing, Demo,
+  Design), MEP points, drawings and the PDF, plus the punch list and parts to
+  order ("a good sell and potential revenue directed to home depot or lowe's
+  and is simple enough to keep in a basic version"). Tile and niche, vanity
+  checks and fixes, takeoff, survey (owner: "I'd like to keep, but not necessarily in the basic app")
+  and framing ("isn't fully
+  worked out and I think could be better at some point") are add-ons: kept and
+  working, fixes only for now. Customer: pros first ("homeowners may be
+  interested"). Goal: a demo table at Home Depot or Lowe's. Written up with
+  the core path audit and the fix order in `focus.md`; the backlog's top
+  section points there. Takeoff too: "I'd also like to keep the takeoff. but
+  not for the basic app." The job home gets a redesign around the floor plan
+  ("I'm not tied to anything"); a mock-up is being reviewed.
+
 - **A wall tiled part way shows whole in Design** (owner: "if a wall has tile
   say 3' from the corner out to encompass the tub, the rest of the wall doesn't
   show"). Design on a tub or shower end wall whose tile stops short of the far

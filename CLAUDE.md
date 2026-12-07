@@ -4,7 +4,8 @@ A phone-first field app for bathroom remodel layout, replacing four separate
 tools (Claude artifacts) with one app on a shared job record. The owner is a
 remodeling carpenter who tests every change on an iPhone in the field.
 
-Read first: `docs/design-rules.md` (look and behavior rules; **read before any screen change**),
+Read first: `docs/focus.md` (what we're working on now: the basic app first, add-ons parked, Dec 7),
+`docs/design-rules.md` (look and behavior rules; **read before any screen change**),
 `docs/decisions.md` (what the owner decided and why, newest first; add entries the same day),
 `docs/combined-app-plan.md` (goals, scope, milestones),
 `docs/backlog.md` (what's left, field-test notes), `README.md` (status).

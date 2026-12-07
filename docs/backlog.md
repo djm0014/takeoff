@@ -3,69 +3,74 @@
 Running list of changes to make, from field testing and ideas along the way.
 Newest notes at the top of each section. Check items off when they ship.
 
-## What's open, in order (refreshed Dec 2, 2026)
+## What's open, in order (refocused Dec 7, 2026)
 
-The sections below keep the history (the owner's words and what shipped).
-This is the short list of what's still open, most useful first.
+The owner paused big new features to refine the basic app: floor plan and
+elevations, with demo, the punch list and parts to order. Tile, takeoff,
+survey and framing are add-ons. The plan, the core path audit and the fix order
+are in **`docs/focus.md`**; read it first. The sections below keep the history
+(the owner's words and what shipped).
 
-**1. Next up (already asked for)**
+**1. Core path (fix now, in the order in `focus.md`)**
 
-- Finish the drawings (see Drawings, "To finish the drawings").
+- New job asks about the room first (Length, Width, "Build it", "More than
+  four walls: draw by hand"); the job home redesigned around the plan, with
+  Elevations (every wall, "Empty" placeholder) and Add-ons greyed but
+  tappable (owner's comments on the mock-up, Dec 7).
+- Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
+  the user picks an object and then has to select the wall that will hold
+  it."). Replaces auto spots by the rules.
+- Placing something puts you in Build: the job home's buttons open the floor
+  plan in Build, pick the wall, the sheet opens ready to change; Done stays in
+  Build (owner approved Dec 7).
+- MEP, Dims and Build buttons off wall 2's number and the top dimension string.
+- Elevations from the job home: list the walls; drop "Add a vanity, tub or
+  shower in Design"; "No changes from the design" only once there's a design.
+- Drawings: empty sheets left out to start; the scale's stray gap; finish the
+  drawings (see Drawings, "To finish the drawings"); line weights once seen on
+  paper; the real title block; arrows and clouds on notes.
 - Revisit drawing the floor plan. Owner, Dec 2: "I also want to add a note to
   revisit the floor plan drawing again. I tried it on the fly today and
   struggled to get something quickly and had to edit a lot."
-
-- Backsplash in the tile setup: a third choice on the first screen, starting at
-  the counter, the vanity's width, 4″ typical (owner, Dec 1).
-- UX review, the rest, one at a time: the add grid says whether it adds
-  existing or new; the Tile tab in the plan and vanity builder style; the same
-  tool row on every drawing (two-finger pan on the plan); Notes in the
-  shortcuts menu; the screen explanations behind an ⓘ; one "set your prices"
-  note on the takeoff; contractor, homeowner and address asked in one place.
 - Walking the room: refine once the owner has used it ("I still need to think
   about how to refine it").
+- Floor plan field fixes: snaps for doors and windows (a margin off the wall);
+  door jamb minimum from a corner; center things; crowded dimensions at short
+  walls.
+- Undo / Redo in the edit sheet (Dec 7).
+- Elevations: drag the mirror or light up and down; plain-wall Design on the
+  drawings.
+- UX review items that touch the core: the add grid says whether it adds
+  existing or new; the same tool row on every drawing; Notes in the shortcuts
+  menu; the screen explanations behind an ⓘ; contractor, homeowner and address
+  asked in one place.
+- Demo table kit: a sample job, a one-tap reset, offline check, QR code.
 
-**2. Field fixes on what's built**
+**2. Add-ons (kept and working; fixes only until the core is smooth)**
 
-- Floor plan: snaps for doors and windows (a margin off the wall); door jamb
-  minimum from a corner; center things; Dims and Build buttons over the top
-  dimension string; crowded dimensions at short walls.
-- Vanity wall: drag the mirror or light up and down; recessed medicine cabinet
-  against the studs; item details and product link; blocking for towel bars,
-  rings, TP holders and robe hooks; accessories on the Tile and Existing tabs.
-- Tile and niche: "already framed" means between existing studs; furring and
-  tub-fit rules (the biggest open rule question); Schluter rough-opening sizes;
-  more sliver fixes; tub placement and the 60″ tub in a 60″ alcove; plumbing on
-  the tub/shower wall (valve, head, handheld, spout); sheets hard to read on a
-  phone.
-- Wall screen: Build mode and Dims on the Tile and Existing tabs.
-- Drawings: line weights once seen on paper; the real title block (company,
-  phone, license, logo); existing-condition elevations as sheets; arrows and
-  clouds on notes.
-- Checks: override a check by hand.
+- Tile and niche: backsplash in the tile setup (owner, Dec 1); "already
+  framed" means between existing studs; furring and tub-fit rules; Schluter
+  rough-opening sizes; sliver fixes; tub placement and the 60″ tub in a 60″
+  alcove; plumbing on the tub/shower wall; sheets hard to read on a phone; the
+  Tile tab in the plan and vanity builder style.
+- Vanity checks and fixes: recessed medicine cabinet against the studs; item
+  details and product link; blocking for accessories; accessories on the Tile
+  and Existing tabs.
 - Takeoff: square feet per box; Ardex coverage per kit; code checklist (flood
-  test).
+  test); one "set your prices" note; takeoff → ordering list; 7c and 7d.
+- Survey (owner, Dec 7: keep it, "but not necessarily in the basic app").
+- Framing: "could be better at some point" (owner, Dec 7).
+- Checks: override a check by hand.
+- "Just this wall"; pages for other people (crew, tile setter, "what fits").
 
-**3. Next big projects**
+**3. Later**
 
-- **"Just this wall"**: solve one wall without walking the room.
-- **Pages for other people**: the crew page (what comes out, what stays,
-  what's new), the tile setter page, "what fits" for the client (biggest
-  vanity, toilet, mirror, light, with a decide-by date).
-- Takeoff → ordering list (into the parts list); Milestone 7c (vanity,
-  fixtures, electrical) and 7d (hand overrides).
+- Accounts (Milestone 8): punch list and notes shared with the crew (photos,
+  which trade); client progress page; reminders by text or email; running list
+  off the phone; tools-for-tomorrow list shared; prices hidden from crew; who
+  changed what; subscription tiers.
 - Settle first: one bathroom per job, or several rooms in one job? (Open
   questions, at the bottom.)
-
-**4. Waiting on accounts (Milestone 8)**
-
-- Punch list and notes shared with the crew (photos, which trade); client
-  progress page; a reminder that reads what's left to order, by text or email;
-  running list off the phone; tools-for-tomorrow list shared; prices hidden
-  from crew; who changed what.
-
-**5. Ideas for later**
-
 - 3D view and AR; voice notes and hold-to-talk; Bluetooth laser measures; a
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
