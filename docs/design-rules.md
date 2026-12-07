@@ -54,7 +54,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   snapping to the middle of the wall; the numbers show while you drag.
   **One direction per drag** (owner, Dec 6): the first move picks up-and-down
   or side-to-side, a dashed line shows it, and the other number can't drift.
-  Lift and drag again to move the other way.
+  Lift and drag again to move the other way. A thing that only goes one way,
+  dragged mostly the other way, stays put (Dec 7).
   MEP decides what you can grab, as with taps: off, everything drawn
   (outlets and switches as their plates); a trade on, only its points.
   An outlet's plate and its Electrical point are the same thing. Fixtures tied to the floor plan drag
@@ -149,6 +150,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   it is, now as numbers), then drag or type. Link again puts it back on the
   rule. Unlinked, it no longer follows: move the mirror and an unlinked light
   stays put.
+  Floor-plan things on Design (vanity, toilet, a light box or drain measured
+  on the plan) unlock as on Existing; unlocked stays on until Lock.
 - **A measurement lives in one place.** If a number belongs to another screen
   (width and place along a wall → floor plan), show it locked with a link
   there; don't copy it.

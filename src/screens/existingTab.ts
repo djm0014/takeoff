@@ -275,8 +275,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       drag.moved = true;
       drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
       dragRead.textContent = dragReadout(drag.it, drag.way);
-      dragRead.hidden = false;
+      dragRead.hidden = !drag.way;
     }
+    // Dragged the way it doesn't go: it stays put for this drag.
+    if (!drag.way) return;
     // SVG y runs down; AFF runs up.
     const changed = dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way);
     dragRead.textContent = dragReadout(drag.it, drag.way);

@@ -48,7 +48,7 @@ export function renderVanityTab(c: WallCtx): void {
   let elevVb: ViewBox | null = null;
   let lastR: VanityResult | null = null;
   let sheetObj: SheetKey | null = null;
-  /** Fields shared with the floor plan, unlocked in the open sheet. */
+  /** Fields shared with the floor plan, unlocked in a sheet: they stay unlocked (to drag) until Lock. */
   const unlocked = new Set<string>();
   /** The two things last picked to center each item between. */
   const centerPicks = new Map<string, [string, string]>();
@@ -384,6 +384,24 @@ export function renderVanityTab(c: WallCtx): void {
   const wallItems = () => wallItemsOn(doc, wallId);
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 
+  /** The floor-plan fields of a thing on this wall: locked until unlocked in its sheet (the drain and light box only when measured there). */
+  function lockedKeys(key: ObjKey): string[] {
+    const plan = (D._plan ?? '').split(',');
+    return OBJECTS[key].locked.filter((k) => !['exdx', 'lbx', 'lbh'].includes(k) || plan.includes(k));
+  }
+  const isUnlocked = (key: ObjKey) => lockedKeys(key).every((k) => unlocked.has(k));
+
+  /** Which part a drag grabs: the sink's rough-in is the drain or the supplies, whichever is nearer the finger. */
+  function dragKey(key: ObjKey, e: PointerEvent, R: VanityResult): VKey | null {
+    // The toilet's supply (Plumbing on) isn't the toilet: it moves with it.
+    if (key === 'toilet' && mep.show !== 'none') return null;
+    if (key !== 'plumb') return isVKey(key) ? key : null;
+    const p = toWall(e);
+    if (!p) return null;
+    const a = R.H - p.y;
+    return Math.abs(a - vOf(D, 'drain')) <= Math.abs(a - vOf(D, 'sup')) ? 'drain' : 'supply';
+  }
+
   /** What's under a finger: an added thing first (small, on top), then the vanity wall's own. */
   function whatsAt(clientX: number, clientY: number): { item: Item } | { key: ObjKey } | null {
     const svg = svgWrap.querySelector('svg');
@@ -426,7 +444,11 @@ export function renderVanityTab(c: WallCtx): void {
       const R0 = lastR;
       let d: Pick<Drag, 'item' | 'key' | 'way' | 'from'> | null = null;
       if ('item' in at) d = { item: at.item, key: null, way: dragWay(at.item, false), from: grip(at.item) };
-      else if (isVKey(at.key)) d = { item: null, key: at.key, way: vDragWay(D, R0, at.key), from: vDragWay(D, R0, at.key) ? vGrip(R0, at.key) : { x: 0, y: 0 } };
+      else {
+        const k = dragKey(at.key, e, R0);
+        const way = k ? vDragWay(D, R0, k, isUnlocked(at.key)) : null;
+        if (k && way) d = { item: null, key: k, way, from: vGrip(D, R0, k) };
+      }
       const p0 = d?.way && toWall(e);
       if (!d || !d.way || !p0) return;
       e.stopPropagation();
@@ -445,8 +467,10 @@ export function renderVanityTab(c: WallCtx): void {
       drag.moved = true;
       drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
       undoD = null;
-      dragRead.hidden = false;
+      dragRead.hidden = !drag.way;
     }
+    // Dragged the way it doesn't go: it stays put for this drag.
+    if (!drag.way) return;
     // SVG y runs down; AFF runs up.
     const dx = p.x - drag.p0.x;
     const dy = drag.p0.y - p.y;
@@ -482,7 +506,6 @@ export function renderVanityTab(c: WallCtx): void {
     // The number pad would cover the sheet: put it away; tap a box to change a number.
     const ae = document.activeElement;
     if (ae instanceof HTMLInputElement && ae.hasAttribute('data-keypad')) ae.blur();
-    if (sheetObj !== key) unlocked.clear();
     sheetObj = key;
     renderSheet();
     sheet.hidden = false;
@@ -492,7 +515,6 @@ export function renderVanityTab(c: WallCtx): void {
   function closeSheet() {
     if (!sheetObj) return;
     sheetObj = null;
-    unlocked.clear();
     sheet.hidden = true;
     sheet.replaceChildren();
     document.documentElement.classList.remove('sheet-open', 'sheet-adding');
@@ -574,9 +596,8 @@ export function renderVanityTab(c: WallCtx): void {
     }
     const key = sheetObj as ObjKey;
     const def = OBJECTS[key];
-    const plan = (D._plan ?? '').split(',');
     // The vanity and toilet always sit on the floor plan; the drain and light box only when measured there.
-    const locked = def.locked.filter((k) => !['exdx', 'lbx', 'lbh'].includes(k) || plan.includes(k));
+    const locked = lockedKeys(key);
     const isLocked = locked.length > 0 && !locked.every((k) => unlocked.has(k));
     const lockedFields = locked.map((k) => (isLocked ? lockedRow(k) : fieldEl(FIELDS[k]!))).filter((x): x is HTMLElement => !!x);
     const lockBox = locked.length
@@ -595,8 +616,9 @@ export function renderVanityTab(c: WallCtx): void {
                 class: 'btn small-btn',
                 type: 'button',
                 onclick: () => {
+                  // Stays unlocked after the sheet closes, to drag it (Dec 7); Lock locks it again.
                   if (isLocked) locked.forEach((k) => unlocked.add(k));
-                  else unlocked.clear();
+                  else locked.forEach((k) => unlocked.delete(k));
                   renderSheet();
                 },
               },
@@ -604,6 +626,7 @@ export function renderVanityTab(c: WallCtx): void {
             ),
           ),
           lockedFields.length ? h('div', { class: 'form-grid' }, lockedFields) : null,
+          build && !isLocked ? h('p', { class: 'small muted' }, key === 'vanity' || key === 'toilet' ? 'Drag it side to side on the drawing, or type the numbers.' : 'Drag it on the drawing, or type the numbers.') : null,
         )
       : null;
     const els = (ids: string[]) => ids.map((k) => (FIELDS[k] ? fieldEl(FIELDS[k]!) : null)).filter((x): x is HTMLElement => !!x);

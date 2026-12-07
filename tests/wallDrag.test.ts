@@ -65,7 +65,8 @@ describe('dragging on a wall elevation', () => {
   it('one direction per drag: the first move picks it, drift the other way is ignored', () => {
     expect(lockAxis('xy', 2, 12)).toBe('y');
     expect(lockAxis('xy', -9, 3)).toBe('x');
-    expect(lockAxis('x', 0, 20)).toBe('x');
+    expect(lockAxis('x', 0, 20)).toBeNull();
+    expect(lockAxis('x', 9, 2)).toBe('x');
     const o = newPoint('outlet', 'w', 'existing', 20, 42);
     const g = grip(o);
     dragTo(o, g, 1.8, 6, L, H, 'y');
