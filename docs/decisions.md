@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Placing something puts you in Build.** The job home never edits ("the home
+  screen isn't the best for editing. just given the size of the workspace").
+  On an empty job its buttons are a prompt; tapping one opens the floor plan
+  full size in Build, you tap the wall, and the thing opens ready to change.
+  Done stays in Build; Exit when finished. The Dec 3 rule "Build is building"
+  stands. Owner: "I like this idea. so the user can see that they are able to
+  add any object and they just need to pick one to get started. I approve!"
+  See `focus.md`, fix 3.
+
 - **Job home and New job, from the mock-up comments.** New job asks about the
   room first ("it should ask first about the new room. some may be perfect
   rectangles"), labelled Length and Width ("instead of labeling 'wall 1 (and

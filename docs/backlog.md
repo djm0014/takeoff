@@ -20,8 +20,9 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
   the user picks an object and then has to select the wall that will hold
   it."). Replaces auto spots by the rules.
-- Adding things without hunting: a new fixture opens ready to change; + without
-  Build (owner to decide, it bends "Build is building").
+- Placing something puts you in Build: the job home's buttons open the floor
+  plan in Build, pick the wall, the sheet opens ready to change; Done stays in
+  Build (owner approved Dec 7).
 - MEP, Dims and Build buttons off wall 2's number and the top dimension string.
 - Elevations from the job home: list the walls; drop "Add a vanity, tub or
   shower in Design"; "No changes from the design" only once there's a design.
