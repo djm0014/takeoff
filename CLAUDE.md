@@ -59,7 +59,8 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   gets back to the start), `place.ts` (a new fixture's first open spot; `placeAt`/`nearestWall`: pick the thing, then tap the wall, owner Dec 7: it goes where the wall was tapped, tight to a corner within 12″; the floor plan's `startPlacing` lights the walls, "Tub: tap the wall it's on" under the drawing, Build on).
   `screens/roomSketch.ts`: Draw the room full screen (finger strokes snap
   straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
-  keeps wall 1's drawn direction (geometry starts from it).
+  keeps wall 1's drawn direction (geometry starts from it); `rotateRoom` in `plan/room.ts`
+  turns the plan 90° (heading + plan-pinned notes; owner, Dec 7).
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields

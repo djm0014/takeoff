@@ -23,6 +23,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   input feet, inches and fractions in one field." New job and the floor
   plan's start. Built Dec 7. (Each wall's own length in the floor plan still
   has separate ft and in boxes.)
+- [x] Rotate the plan 90° (owner, Dec 7: "they built it one way from a sketch
+  but realize rotating 90° is easier to understand"). Built Dec 7: Room card
+  and landscape Build column; turns every view, the job home and the sheets.
+  Portrait Build row: with step 4.
 - [x] Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
   the user picks an object and then has to select the wall that will hold
   it."). Replaces auto spots by the rules. Built Dec 7: it goes where the

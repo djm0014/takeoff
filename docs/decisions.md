@@ -11,6 +11,18 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 7, 2026
 
+- **Rotate the plan 90°** (owner: "say a user wants to rotate the plan. they
+  built it one way from a sketch but realize rotating 90° is easier to
+  understand"). One quarter turn clockwise per tap, saved on the room, so
+  every view (Existing, Demo, Framing, Design), the job home, the key plans
+  and the sheets turn together ("so if it is rotated 90 in build, that saves
+  it for everywhere else as well yes?"). Only which way wall 1 runs changes:
+  wall numbers, lengths, everything measured along a wall and the
+  elevations stay as they are; notes pinned to the plan turn with it. Undo
+  turns it back. No mirror flip (it would reverse the walk). Where: the Room
+  card's "Rotate 90°" beside Add wall, and the landscape Build column; the
+  portrait Build row gets it with step 4's button move.
+
 - **Length and width in one field each** (owner: "we already have the
   infrastructure to allow length and width entry using the app's calculator
   where you can input feet, inches and fractions in one field"). New job and
