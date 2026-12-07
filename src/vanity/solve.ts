@@ -178,7 +178,8 @@ export function solve(D: VanityD): VanityResult {
   if (D.mir !== 'none') {
     const mw = v('mw');
     const mh = v('mh');
-    const cs = n === 2 && D.mm === 'each' ? cls : [vc];
+    // mx: one mirror unlinked from the sink and placed by hand (owner, Dec 6); blank = centered on the sink.
+    const cs = n === 2 && D.mm === 'each' ? cls : [opt('mx') ?? vc];
     const low = Math.max(bs > 0 ? bsTop + 1 : counter + 1, fTop + v('fgap'));
     let b = low;
     let want: number | null = null;
@@ -207,9 +208,12 @@ export function solve(D: VanityD): VanityResult {
     const lw = v('lw');
     const lh = v('lh');
     const laff = D.lset === 'aff' ? opt('laff') : null;
+    // lx: one bar unlinked from the mirror (owner, Dec 6); blank = centered on it.
+    const lx = refs.length === 1 ? opt('lx') : null;
     for (const m of refs) {
       const b = laff !== null ? laff - lh / 2 : m.t + v('lgap');
-      R.lights.push({ c: m.c, x: m.c - lw / 2, w: lw, b, h: lh, box: b + lh / 2 });
+      const c = lx ?? m.c;
+      R.lights.push({ c, x: c - lw / 2, w: lw, b, h: lh, box: b + lh / 2 });
     }
   }
   if (D.lt === 'sconce') {
@@ -226,7 +230,8 @@ export function solve(D: VanityD): VanityResult {
   if (D.rec !== 'none') {
     const objs = [...mirs.map((m) => [m.x, m.x + m.w]), ...R.sconces.map((s) => [s.x, s.x + s.w]), ...R.lights.map((l) => [l.x, l.x + l.w])] as [number, number][];
     const aff = Math.max(v('rech'), bsTop + 2);
-    const x = D.rec === 'R' ? Math.max(x1 - 4, ...objs.map((o) => o[1] + 4)) : Math.min(x0 + 4, ...objs.map((o) => o[0] - 4));
+    // recx: unlinked and placed by hand (owner, Dec 6); blank = beside the mirror and lights.
+    const x = opt('recx') ?? (D.rec === 'R' ? Math.max(x1 - 4, ...objs.map((o) => o[1] + 4)) : Math.min(x0 + 4, ...objs.map((o) => o[0] - 4)));
     R.rec = { x, aff };
   }
   if (D.bid === 'yes') {

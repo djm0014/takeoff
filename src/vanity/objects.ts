@@ -25,15 +25,15 @@ export interface ObjDef {
 }
 
 export const OBJECTS: Record<ObjKey, ObjDef> = {
-  mirror: { title: (D) => (D.mir === 'mirror' ? 'Mirror' : 'Medicine cabinet'), icon: 'mirror', locked: [], fields: ['mw', 'mh', 'place', 'mb', 'mc', 'mt'], more: ['mir', 'mm', 'mro', 'mroh', 'mcd', 'mrd', 'fgap'], centerUp: true },
-  light: { title: () => 'Light box', icon: 'lightBar', locked: [], fields: ['lset', 'lgap', 'laff'], more: ['lt', 'lw', 'lh', 'ldp', 'lbkeep'], centerUp: true },
+  mirror: { title: (D) => (D.mir === 'mirror' ? 'Mirror' : 'Medicine cabinet'), icon: 'mirror', locked: [], fields: ['mx', 'mw', 'mh', 'place', 'mb', 'mc', 'mt'], more: ['mir', 'mm', 'mro', 'mroh', 'mcd', 'mrd', 'fgap'], centerUp: true },
+  light: { title: () => 'Light box', icon: 'lightBar', locked: [], fields: ['lx', 'lset', 'lgap', 'laff'], more: ['lt', 'lw', 'lh', 'ldp', 'lbkeep'], centerUp: true },
   sconce: { title: () => 'Sconces', icon: 'lightBar', locked: [], fields: ['saff', 'sgap'], more: ['lt', 'sw', 'sh', 'sdp', 'lbkeep'] },
   lightbox: { title: () => 'Existing light box', icon: 'lightBar', locked: ['lbx', 'lbh'], fields: ['lbkeep'], more: ['lset', 'laff'] },
   faucet: { title: () => 'Faucet', icon: 'faucet', locked: [], fields: ['fau', 'fh', 'spout', 'freach'], more: [] },
   plumb: { title: () => 'Sink drain and supplies', icon: 'faucet', locked: ['exdx'], fields: ['drain', 'sup', 'spread'], more: ['plumb'] },
   vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), icon: 'vanity', locked: ['vw', 'vd', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['vh', 'ctr', 'bs'], more: ['sink', 'sinks', 'space', 'prim'] },
   toilet: { title: () => 'Toilet', icon: 'toilet', locked: ['wcx', 'wcri'], fields: ['wcseat', 'wct', 'wch'], more: ['wcmove', 'wcs'] },
-  outlet: { title: () => 'Vanity outlet', icon: 'outlet', locked: [], fields: ['rec', 'rech'], more: [] },
+  outlet: { title: () => 'Vanity outlet', icon: 'outlet', locked: [], fields: ['rec', 'recx', 'rech'], more: [] },
   bidet: { title: () => 'Bidet outlet', icon: 'outlet', locked: [], fields: ['bidx', 'bidh'], more: ['bid'] },
   wallout: { title: () => 'Wall outlet', icon: 'outlet', locked: [], fields: ['wox', 'woh'], more: ['wo'] },
   cab: { title: () => 'Storage cabinet', icon: 'medicine-cabinet', locked: [], fields: ['cabsnap', 'cabx', 'cabw', 'cabh', 'cabb'], more: ['cabface', 'cabd', 'cabn'] },

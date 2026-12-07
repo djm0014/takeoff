@@ -1842,5 +1842,8 @@ main.plan-main.walking { padding-bottom: 24px; }
 /* The numbers while dragging on a wall (owner, Dec 6). */
 .drag-read { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 16px); box-sizing: border-box; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 600 14px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .drag-read[hidden] { display: none; }
+/* Under the tool row (portrait), so the view badge and tools stay readable. */
+.vanity-card > .drag-read { top: 60px; }
+@media (orientation: landscape) and (min-width: 600px) { .build-mode .vanity-card > .drag-read { top: 8px; } }
 .lock-box.unlocked { border-style: solid; border-color: var(--accent); }
-.ex-svg .drag-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; fill: none; pointer-events: none; }
+.ex-svg .drag-guide, .vanity-svg .drag-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; fill: none; pointer-events: none; }

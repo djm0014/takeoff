@@ -17,6 +17,8 @@ import { href } from '../router';
 import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, objTrade, type ObjKey } from '../vanity/objects';
+import { canRelink, isVKey, linkedTo, relink, unlink, vDragTo, vDragWay, vGrip, vGuide, vReadout, type VKey } from '../vanity/drag';
+import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { bubblesSvg, notesOf } from '../drawings/notes';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, defaultBadges, drawWallItems, isDevice, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, wallPts, type Ref } from '../vanity/wallItems';
@@ -226,6 +228,7 @@ export function renderVanityTab(c: WallCtx): void {
   /* ---------- results ---------- */
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Drawing' });
   const svgWrap = h('div', { class: 'plan-svg vanity-svg' });
+  const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' }, 'Vanity wall');
   // Undo and Redo in Build, the same as the floor plan's (Dec 4: one Build across screens).
@@ -353,7 +356,7 @@ export function renderVanityTab(c: WallCtx): void {
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, buildBadge, tools, addFab));
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, dragRead, buildBadge, tools, addFab));
   // Under the drawing, the checks in one line (owner, Dec 5: "the checks are also helpful at a glance on that screen,
   // though not easy to notice without some scrolling"). Tap it to go to the Checks card.
   const tapHint = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showChecks() });
@@ -381,26 +384,98 @@ export function renderVanityTab(c: WallCtx): void {
   const wallItems = () => wallItemsOn(doc, wallId);
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 
-  // Tap something on the drawing: its fields in a sheet. A tap (click), never pointerdown, so nothing redraws under a finger.
-  svgWrap.addEventListener('click', (e) => {
+  /** What's under a finger: an added thing first (small, on top), then the vanity wall's own. */
+  function whatsAt(clientX: number, clientY: number): { item: Item } | { key: ObjKey } | null {
     const svg = svgWrap.querySelector('svg');
     const m = svg?.getScreenCTM();
-    if (!svg || !m || !lastR) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    if (!svg || !m || !lastR) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
     const x = p.x;
     const a = lastR.H - p.y;
     // MEP (Dec 5, as the floor plan's): off, the rough-in isn't shown or tapped; with a trade on, only its points are.
     const on = view === 'pres' ? 'all' : mep.show;
     const tappable = (t: ReturnType<typeof objTrade>) => (on === 'none' ? !t : on === 'all' || t === on);
-    // Added things first: they're small and sit on top.
     const it = wallItems().find((w) => {
       if (!tappable(isPoint(w) ? pointInfo(w).trade : null)) return false;
       const [x0, x1, b, t] = extent(w);
       return x >= x0 - 2 && x <= x1 + 2 && a >= b - 2 && a <= t + 2;
     });
-    if (it) return openSheet(`item:${it.id}`);
+    if (it) return { item: it };
     const hit = hitTest(D, lastR, x, a, 2.5, on === 'all' ? undefined : on);
-    if (hit) openSheet(hit);
+    return hit ? { key: hit } : null;
+  }
+
+  // Drag in Build (owner, Dec 6), as the other wall views: touch and slide, one direction per drag. Caught before the
+  // drawing's own pinch and pan, on the wrapper, so the drawing can redraw under the finger. Linked things (the mirror
+  // on the sink, the light on the mirror, ...) need Unlink in their sheet first.
+  const SLOP = 8;
+  type Drag = { item: Item | null; key: VKey | null; way: DragWay; from: Grip; R0: VanityResult; p0: DOMPoint; x: number; y: number; id: number; moved: boolean };
+  let drag: Drag | null = null;
+  let swallowUntil = 0;
+  const toWall = (e: PointerEvent) => {
+    const m = svgWrap.querySelector('svg')?.getScreenCTM();
+    return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
+  };
+  const readout = (d: Drag) => (d.item ? dragReadout(d.item, d.way) : lastR && d.key ? vReadout(D, lastR, d.key, d.way) : '');
+  svgWrap.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!build || drag || !lastR) return;
+      const at = whatsAt(e.clientX, e.clientY);
+      if (!at) return;
+      const R0 = lastR;
+      let d: Pick<Drag, 'item' | 'key' | 'way' | 'from'> | null = null;
+      if ('item' in at) d = { item: at.item, key: null, way: dragWay(at.item, false), from: grip(at.item) };
+      else if (isVKey(at.key)) d = { item: null, key: at.key, way: vDragWay(D, R0, at.key), from: vDragWay(D, R0, at.key) ? vGrip(R0, at.key) : { x: 0, y: 0 } };
+      const p0 = d?.way && toWall(e);
+      if (!d || !d.way || !p0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      svgWrap.setPointerCapture(e.pointerId);
+      drag = { ...d, R0, p0, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    },
+    { capture: true },
+  );
+  svgWrap.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < SLOP) return;
+    const p = toWall(e);
+    if (!p) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
+      undoD = null;
+      dragRead.hidden = false;
+    }
+    // SVG y runs down; AFF runs up.
+    const dx = p.x - drag.p0.x;
+    const dy = drag.p0.y - p.y;
+    const moved = drag.item ? dragTo(drag.item, drag.from, dx, dy, drag.R0.Wd, drag.R0.H, drag.way) : drag.key ? vDragTo(D, drag.R0, drag.key, drag.from, dx, dy, drag.way) : false;
+    if (moved || !svgWrap.querySelector('.drag-guide')) refresh();
+    dragRead.textContent = readout(drag);
+    for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
+  });
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    dragRead.hidden = true;
+    if (!d.moved) return;
+    swallowUntil = Date.now() + 400;
+    if (d.item) saver.schedule();
+    else save();
+    refresh(); // the guide line goes
+    if (sheetObj) renderSheet();
+  };
+  svgWrap.addEventListener('pointerup', endDrag);
+  svgWrap.addEventListener('pointercancel', endDrag);
+
+  // Tap something on the drawing: its fields in a sheet. A tap (click), never pointerdown, so nothing redraws under a finger.
+  svgWrap.addEventListener('click', (e) => {
+    if (Date.now() < swallowUntil) return;
+    const at = whatsAt(e.clientX, e.clientY);
+    if (!at) return;
+    openSheet('item' in at ? `item:${at.item.id}` : at.key);
   });
 
   function openSheet(key: SheetKey) {
@@ -561,10 +636,50 @@ export function renderVanityTab(c: WallCtx): void {
         'div',
         { class: 'stack' },
         lockBox,
+        linkBox(key),
         fields.length ? h('div', { class: 'form-grid' }, fields) : null,
         center,
         more.length ? h('details', { class: 'more' }, h('summary', {}, 'More'), h('div', { class: 'form-grid' }, more)) : null,
       ),
+    );
+  }
+
+  /**
+   * Linked to another thing (owner, Dec 6): Unlink to drag it, which says so out loud; Link again puts it back on the
+   * rule (centered on the sink, over the mirror, beside them, past the toilet). Only in Build: viewing doesn't change things.
+   */
+  function linkBox(key: ObjKey): HTMLElement | null {
+    if (!build || !lastR || !isVKey(key)) return null;
+    const R = lastR;
+    const to = linkedTo(D, R, key);
+    const free = vDragWay(D, R, key) !== null;
+    if (!to && !free) return null;
+    const relinkable = canRelink(D, R, key);
+    if (!to && !relinkable) return h('p', { class: 'small muted' }, 'Drag it on the drawing, or type the numbers.');
+    const btn = h(
+      'button',
+      {
+        class: 'btn small-btn',
+        type: 'button',
+        onclick: () => {
+          undoD = structuredClone(D);
+          if (to) {
+            unlink(D, R, key);
+            toast('Unlinked: it stays where you put it now');
+          } else {
+            relink(D, key);
+            toast('Linked again');
+          }
+          changed(true);
+        },
+      },
+      to ? 'Unlink' : 'Link again',
+    );
+    return h(
+      'div',
+      { class: `lock-box${to ? '' : ' unlocked'}` },
+      h('div', { class: 'row' }, icon(to ? LOCK : UNLOCK), h('b', {}, to ? `Linked to ${to}` : 'Unlinked: placed by hand'), h('span', { class: 'spacer' }, ''), btn),
+      h('p', { class: 'small muted' }, to ? 'It follows when that moves. Unlink to drag it or type its place.' : 'Drag it on the drawing, or type the numbers. Link again to put it back.'),
     );
   }
 
@@ -781,13 +896,19 @@ export function renderVanityTab(c: WallCtx): void {
     // The Presentation view is gone (owner, Dec 5: "presentation can go away completely").
   }
 
+  /** The dashed guide along the way a drag is going. */
+  function dragSvg(): string {
+    if (!drag?.moved || !lastR) return '';
+    return drag.item ? dragGuide(drag.item, drag.way, lastR.Wd, lastR.H) : drag.key ? vGuide(D, lastR, drag.key, drag.way) : '';
+  }
+
   function refresh() {
     const R = solve(D);
     lastR = R;
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : pointInfo(i).trade === show)), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}</svg>`);
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : pointInfo(i).trade === show)), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');

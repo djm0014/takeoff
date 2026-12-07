@@ -9,6 +9,18 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 7, 2026
+
+- **Design (vanity wall) drags like the other wall views** (owner, Dec 6:
+  "the linked items come unlinked when dragging. if they are linked to start,
+  there should be an 'unlink' button to acknowledge that your linked system is
+  now unlinked. it should retain the ability to auto center and link with other
+  vanity objects"). Linked to start: mirror (on the sink), light bar (on the
+  mirror), vanity outlet (beside them), bidet outlet and storage cabinet (from
+  the toilet). Unlink in the sheet, then drag; Link again goes back to the
+  rule. Dragging snaps to the vanity's centerline, the mirror's and the wall's
+  middle within 1″, so centering stays one move away. Design rule 7.
+
 ## Dec 6, 2026
 
 - **One direction per drag on the elevations.** The first move picks up and

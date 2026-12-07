@@ -18,6 +18,7 @@ export const DEF: VanityD = {
   pw: '24', prim: '34', fig: 'sink', figh: '69', preset: 'comfort', mb: '40', lbkeep: 'move', lbx: '', lbh: '', bid: 'none', bidx: '', bidh: '20',
   wo: 'none', wox: '12', woh: '16', studd: '3.5', wfin: '1/2', vd: '21', pd: '18', freach: '5', mcd: '5', mrd: '3 1/2', ldp: '5', sdp: '7',
   cab: 'none', cabface: 'front', cabd: '18', cabx: '', cabw: '18', cabh: '34 1/2', cabb: '0', cabn: '4',
+  mx: '', lx: '', recx: '',
   wc: 'none', wcx: '18', wcseat: '17', wct: '30', wch: '8', wcs: '6', wcri: '12',
 };
 
@@ -177,6 +178,8 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       N('mc', 'Center height', '', (D) => D.mir !== 'none' && D.place === 'eye'),
       N('mt', 'Top height', 'e.g. match the door head', (D) => D.mir !== 'none' && D.place === 'top'),
       N('fgap', 'Gap above faucet', '', (D) => D.mir !== 'none'),
+      // Unlinked by hand (owner, Dec 6): shown only once unlinked; blank links it again.
+      N('mx', 'Mirror center from left wall', 'Blank centers it on the sink', (D) => D.mir !== 'none' && D.mx !== '' && D.mx !== undefined),
     ],
   },
   {
@@ -192,6 +195,7 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       C('lset', 'Set the light by', [['gap', 'Gap above mirror'], ['aff', 'Box height']], (D) => D.lt === 'bar'),
       N('lgap', 'Gap above mirror', '', (D) => D.lt === 'bar' && D.lset !== 'aff'),
       N('laff', 'Light box height', 'Box center, above the floor', (D) => D.lt === 'bar' && D.lset === 'aff'),
+      N('lx', 'Light box from left wall', 'Blank centers it on the mirror', (D) => D.lt === 'bar' && D.lx !== '' && D.lx !== undefined),
       N('sw', 'Sconce width', '', (D) => D.lt === 'sconce'),
       N('sh', 'Sconce height', '', (D) => D.lt === 'sconce'),
       N('sgap', 'Gap from mirror edge', '', (D) => D.lt === 'sconce'),
@@ -200,6 +204,7 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       N('sdp', 'Sconce projection', 'From the wall', (D) => D.lt === 'sconce'),
       C('rec', 'Vanity outlet', [['L', 'Left of mirror'], ['R', 'Right of mirror'], ['none', 'None']]),
       N('rech', 'Vanity outlet height', '', (D) => D.rec !== 'none'),
+      N('recx', 'Vanity outlet from left wall', 'Blank puts it beside the mirror and lights', (D) => D.rec !== 'none' && D.recx !== '' && D.recx !== undefined),
       C('bid', 'Bidet outlet', [['none', 'None'], ['yes', 'Add one']]),
       N('bidx', 'Bidet outlet from left wall', (D) => (D.wc !== 'none' ? 'Blank puts it 12″ right of the toilet centerline' : 'Distance to the outlet center'), (D) => D.bid === 'yes'),
       N('bidh', 'Bidet outlet height', '', (D) => D.bid === 'yes'),

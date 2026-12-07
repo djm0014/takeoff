@@ -345,7 +345,14 @@ windows is done in elevation." Mocked up on the Wall Elevations Screens canvas
 - [x] One direction per drag (Dec 6): "I'm wondering if the dragging is
   better suited locked to an axis vs just free form ... on a phone so 1 finger
   operation would be better." First move picks the direction, dashed guide.
-- [ ] Drag on Design (vanity wall), with Unlink for linked items.
+- [x] Drag on Design (vanity wall), with Unlink for linked items (Dec 7).
+  Mirror, light bar, vanity outlet, bidet outlet and storage cabinet start
+  linked: tap one, Unlink, then drag. Link again puts it back on the rule.
+  The wall outlet and things added with + drag from the start.
+- [ ] Design drag, not yet: sconces (a pair), the existing light box, faucet,
+  drain and supplies, and the vanity and toilet themselves (move those on the
+  floor plan, or unlock them in the sheet and type). Two mirrors or two bars
+  (one per sink) stay on the rule.
 - [ ] The Tile view (wall with no vanity) has its own menu (Tile, Presentation,
   Framing, Sheets), not the wall's four views.
 - [ ] Framing with MEP: points on the framing drawing (MEP greyed out there for now).
