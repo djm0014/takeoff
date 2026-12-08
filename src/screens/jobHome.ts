@@ -11,7 +11,7 @@
 import { jobFileName, toJobFile } from '../data/jobfile';
 import { PRESET_LABELS, type Job, type JobDoc, type Preset, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
-import { jobSheets, sheetKey } from '../drawings/sheets';
+import { inSet, jobSheets } from '../drawings/sheets';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { drawPlan } from '../plan/draw';
 import { designOn, drawExisting, existingOn } from '../plan/elevation';
@@ -24,7 +24,7 @@ import { wallGroups } from '../tile/group';
 import { formatInches } from '../lib/inches';
 import { go, href } from '../router';
 import { topbar } from './shell';
-import { openChecks, roomLine } from './jobSummary';
+import { openChecks } from './jobSummary';
 import { setHandoff } from './handoff';
 
 /** A design has been started: anything new in the job. */
@@ -71,7 +71,9 @@ function planCard(doc: JobDoc): HTMLElement {
     if (first) status.setAttribute('href', first.link);
     status.replaceChildren(h('i', { class: `dot ${bad ? 'bad' : warn ? 'warn' : 'ok'}` }), bad ? `${bad} to fix` : warn ? `${warn} to look at` : 'Checks pass');
   }, 0);
-  const line = roomLine(doc);
+  // Just the basics (owner, Dec 8: "let's just state the square footage. some rooms aren't going to be perfect
+  // rectangles"): floor area and the ceiling, the one number the plan doesn't show.
+  const line = `${(g.area / 144).toFixed(1)} sq ft · ${formatInches(room.ceilingHeight)} ceiling`;
   return h(
     'section',
     { class: 'card stack jh-plan' },
@@ -166,8 +168,7 @@ function drawingsBtn(doc: JobDoc): HTMLElement {
   const a = h('a', { class: 'btn primary jh-drawings', href: href({ name: 'drawings', jobId: doc.job.id }) }, label, h('span', {}, 'PDF ›'));
   setTimeout(() => {
     try {
-      const off = new Set(doc.sheetsOff ?? []);
-      const n = jobSheets(doc).filter((s) => !off.has(sheetKey(s))).length;
+      const n = jobSheets(doc).filter((s) => inSet(doc, s)).length;
       if (n) label.textContent = `Drawings · ${n} sheet${n === 1 ? '' : 's'}`;
     } catch {
       /* the plain label stays */

@@ -37,6 +37,8 @@ export interface Sheet {
   wrap: string;
   /** The wall it's of, for elevations. */
   wallId?: Id;
+  /** Nothing on it yet (a plumbing plan with no plumbing): starts left out of the set. */
+  empty?: boolean;
   kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'mechanical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'notes';
   /** Where its notes are, and how they map onto the drawing. */
   frame: Frame;
@@ -84,8 +86,10 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   const P = { spot: { on: 'plan' as const } };
   out.push({ code: 'P-1', title: 'Floor plan', sub: 'Walls, fixtures, dimensions', svg: plan('design', 'none'), wrap: 'plan-svg', kind: 'plan', frame: P });
   out.push({ code: 'P-2', title: 'Existing and demo', sub: 'What comes out, what stays', svg: plan('demo', 'all'), wrap: 'plan-svg', kind: 'demo', frame: P });
-  out.push({ code: 'P-3', title: 'Plumbing plan', sub: 'Drains, supplies, valves: new and moved', svg: plan('design', 'plumbing', 'plumbing'), wrap: 'plan-svg mep-on', kind: 'plumbing', frame: P });
-  out.push({ code: 'P-4', title: 'Electrical plan', sub: 'Boxes, outlets, switches: new and moved', svg: plan('design', 'electrical', 'electrical'), wrap: 'plan-svg mep-on', kind: 'electrical', frame: P });
+  // No plumbing or electrical points on the job: that plan has nothing on it and starts left out (focus.md step 6).
+  const hasTrade = (t: 'plumbing' | 'electrical') => doc.items.some((i) => isPoint(i) && pointInfo(i).trade === t);
+  out.push({ code: 'P-3', title: 'Plumbing plan', sub: 'Drains, supplies, valves: new and moved', svg: plan('design', 'plumbing', 'plumbing'), wrap: 'plan-svg mep-on', kind: 'plumbing', frame: P, empty: !hasTrade('plumbing') });
+  out.push({ code: 'P-4', title: 'Electrical plan', sub: 'Boxes, outlets, switches: new and moved', svg: plan('design', 'electrical', 'electrical'), wrap: 'plan-svg mep-on', kind: 'electrical', frame: P, empty: !hasTrade('electrical') });
   // Mechanical (Dec 4: MEP), only when the job has a fan or register: after the others, so their numbers don't change.
   const mech = doc.items.some((i) => isPoint(i) && pointInfo(i).trade === 'mechanical');
   if (g.closed && !g.problems.length) out.push({ code: 'P-5', title: 'Framing plan', sub: 'Studs, plates, blocking', svg: plan('framing', 'none'), wrap: 'plan-svg', kind: 'framing', frame: P });
@@ -187,3 +191,24 @@ export function notesSheet(sheets: Sheet[], openCount: number): Sheet | null {
 
 /** A sheet's lasting name, for leaving it out of the set (its code can change as walls are added). */
 export const sheetKey = (s: Sheet): string => `${s.kind}:${s.wallId ?? ''}`;
+
+/** In the printed set: not left out by hand, and an empty sheet only once put back in by hand. */
+export function inSet(doc: { sheetsOff?: string[]; sheetsOn?: string[] }, s: Sheet): boolean {
+  const k = sheetKey(s);
+  if (doc.sheetsOff?.includes(k)) return false;
+  return !s.empty || !!doc.sheetsOn?.includes(k);
+}
+
+/** Put a sheet in the set or leave it out. */
+export function setInSet(doc: { sheetsOff?: string[]; sheetsOn?: string[] }, s: Sheet, on: boolean): void {
+  const k = sheetKey(s);
+  const off = new Set(doc.sheetsOff ?? []);
+  const yes = new Set(doc.sheetsOn ?? []);
+  off.delete(k);
+  yes.delete(k);
+  if (on && s.empty) yes.add(k);
+  if (!on && !s.empty) off.add(k);
+  doc.sheetsOff = [...off];
+  if (yes.size) doc.sheetsOn = [...yes];
+  else delete doc.sheetsOn;
+}

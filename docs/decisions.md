@@ -9,6 +9,19 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 8, 2026
+
+- **The job home's line under the plan: square footage and the ceiling**
+  (owner: "let's just state the square footage. some rooms aren't going to be
+  perfect rectangles so putting the length and width don't do much. unless
+  you think we could add some other quick key info or get rid of it"). Kept
+  the ceiling height, the one key number the plan drawing doesn't show;
+  dropped length × width and the fixture list (the drawing shows them).
+- **Empty sheets start left out of the set** (focus.md step 6): the plumbing
+  and electrical plans while the job has no points of that trade. They read
+  "Left out · empty"; a tap puts one back in. Once a point of that trade is
+  added, the plan joins the set by itself.
+
 ## Dec 7, 2026
 
 - **The floor plan's buttons sit above the drawing, not on it** (owner: "if I

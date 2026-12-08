@@ -184,6 +184,8 @@ export interface JobDoc {
   drawNotes?: DrawNote[];
   /** Sheets left out of the printed set, by sheetKey (src/drawings/sheets.ts). */
   sheetsOff?: string[];
+  /** Sheets with nothing on them, put back in the set by hand (they start left out, focus.md step 6, Dec 8). */
+  sheetsOn?: string[];
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */
