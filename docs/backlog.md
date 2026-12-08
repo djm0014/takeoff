@@ -27,6 +27,9 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   but realize rotating 90° is easier to understand"). Built Dec 7: Room card
   and landscape Build column; turns every view, the job home and the sheets.
   Portrait Build row: with step 4.
+- [x] Tub and shower fit between two walls (owner, Dec 8: "most of the time in
+  existing conditions those two will be fit between two walls"). Built Dec 8:
+  on placing, and a "Wall to wall" snap in the sheet.
 - [x] Adding a fixture: pick it, then tap the wall it's on (owner, Dec 7: "perhaps
   the user picks an object and then has to select the wall that will hold
   it."). Replaces auto spots by the rules. Built Dec 7: it goes where the

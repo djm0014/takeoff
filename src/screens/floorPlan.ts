@@ -36,7 +36,7 @@ import {
   newPlanItem,
   type PlanItemType,
 } from '../plan/items';
-import { nearestWall, placeAt } from '../plan/place';
+import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -1437,9 +1437,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     syncBoxes(it);
     changed();
   }
-  function snapNow(it: Item): 'left' | 'center' | 'right' | null {
+  function snapNow(it: Item): 'left' | 'center' | 'right' | 'fit' | null {
     const L = wallLen(it);
     const near = (a: number, b: number) => Math.abs(a - b) < 1 / 32;
+    if (FIT_RANGE[it.type] && near(it.position, 0) && near(it.width, L)) return 'fit';
     if (it.type === 'toilet') {
       const c = it.position + it.width / 2;
       return near(c, TOILET_SIDE) ? 'left' : near(c, L - TOILET_SIDE) ? 'right' : near(c, L / 2) ? 'center' : null;
@@ -1478,6 +1479,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             h('button', { type: 'button', 'data-snap': 'left', onclick: () => snapTo(it, 'left') }, it.type === 'toilet' ? `⇤ ${TOILET_SIDE}″ from left` : '⇤ Left wall'),
             h('button', { type: 'button', 'data-snap': 'center', onclick: () => snapTo(it, 'center') }, 'Center'),
             h('button', { type: 'button', 'data-snap': 'right', onclick: () => snapTo(it, 'right') }, it.type === 'toilet' ? `${TOILET_SIDE}″ from right ⇥` : 'Right wall ⇥'),
+            // Tub and shower: corner to corner, the length set to the wall's (owner, Dec 8).
+            FIT_RANGE[it.type]
+              ? h('button', { type: 'button', 'data-snap': 'fit', onclick: () => { fitWallToWall(doc, room.id, it); syncBoxes(it); changed(true); } }, '⇤ Wall to wall ⇥')
+              : null,
           );
     const choiceFields = CHOICE_FIELDS[it.type].map((f) =>
       h(

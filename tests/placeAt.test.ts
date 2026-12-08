@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { newPlanItem } from '../src/plan/items';
-import { nearestWall, placeAt } from '../src/plan/place';
+import { fitsWallToWall, nearestWall, placeAt } from '../src/plan/place';
 import { toLocal } from '../src/plan/geometry';
 import { ensureRoom, geometry, makeRectangle, roomWalls } from '../src/plan/room';
 
@@ -63,5 +63,42 @@ describe('pick the thing, then tap the wall (owner, Dec 7)', () => {
     const g = geometry(doc, room.id);
     const w = g.walls[0]!;
     expect(toLocal(w, w.left).x).toBeCloseTo(0);
+  });
+});
+
+describe('tub and shower wall to wall (owner, Dec 8)', () => {
+  const setup = () => {
+    const doc = createJob({ name: 't' });
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 96, 60);
+    const ws = roomWalls(doc, room.id);
+    const short = ws.find((w) => w.length === 60)!;
+    const long = ws.find((w) => w.length === 96)!;
+    return { doc, room, short, long };
+  };
+  it('a tub on a 60″ wall between two walls fills it', () => {
+    const { doc, room, short } = setup();
+    const it = newPlanItem('tub', short.id, 'existing');
+    it.width = 54;
+    doc.items.push(it);
+    placeAt(doc, room.id, it, short.id, 40);
+    expect([it.position, it.width]).toEqual([0, 60]);
+  });
+  it('a shower on a 96″ wall is too long a wall: placed as usual', () => {
+    const { doc, room, long } = setup();
+    const it = newPlanItem('shower', long.id, 'existing');
+    doc.items.push(it);
+    placeAt(doc, room.id, it, long.id, 10);
+    expect([it.position, it.width]).toEqual([0, 36]);
+  });
+  it('not with a door on that wall', () => {
+    const { doc, room, short } = setup();
+    const d = newPlanItem('door', short.id, 'existing');
+    doc.items.push(d);
+    const it = newPlanItem('tub', short.id, 'existing');
+    doc.items.push(it);
+    placeAt(doc, room.id, it, short.id, 40);
+    expect(it.width).toBe(60);
+    expect(fitsWallToWall(doc, room.id, it, short.id)).toBe(false);
   });
 });

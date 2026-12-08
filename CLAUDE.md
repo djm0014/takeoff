@@ -56,7 +56,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
   `elevation.ts` (a wall as found), `walk.ts` (walking the room on the drawing:
   plain lines, Left/Right arrows at the last wall's end, ✓ Close when one wall
-  gets back to the start), `place.ts` (a new fixture's first open spot; `placeAt`/`nearestWall`: pick the thing, then tap the wall, owner Dec 7: it goes where the wall was tapped, tight to a corner within 12″; the floor plan's `startPlacing` lights the walls, "Tub: tap the wall it's on" under the drawing, Build on).
+  gets back to the start), `place.ts` (a new fixture's first open spot; `placeAt`/`nearestWall`: pick the thing, then tap the wall, owner Dec 7: it goes where the wall was tapped, tight to a corner within 12″; `fitsWallToWall`: a tub or shower fills a wall with inside corners at both ends, 48–72″ (shower 30–72″), owner Dec 8; the floor plan's `startPlacing` lights the walls, "Tub: tap the wall it's on" under the drawing, Build on).
   `screens/roomSketch.ts`: Draw the room full screen (finger strokes snap
   straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
   keeps wall 1's drawn direction (geometry starts from it); `rotateRoom` in `plan/room.ts`
