@@ -43,8 +43,11 @@ function wrap(text: string, widthPx: number, sizePx: number): string[] {
   return out;
 }
 
+/** Plain foot and inch marks on paper: the drawing font has no ′ or ″, and the stand-in font left a gap
+ * ("½″ = 1′  -0″", focus.md step 6). The plan's dimensions already use them. */
+const marks = (t: string) => t.replace(/′/g, "'").replace(/″/g, '"');
 const text = (x: number, y: number, t: string, size: number, opts: { weight?: number; anchor?: string; fill?: string; italic?: boolean } = {}) =>
-  `<text x="${r(x)}" y="${r(y)}" font-family="${esc(FONT)}" font-size="${r(size)}" font-weight="${opts.weight ?? 400}"${opts.anchor ? ` text-anchor="${opts.anchor}"` : ''}${opts.italic ? ' font-style="italic"' : ''} fill="${opts.fill ?? '#111'}" style="fill:${opts.fill ?? '#111'}">${esc(t)}</text>`;
+  `<text x="${r(x)}" y="${r(y)}" font-family="${esc(FONT)}" font-size="${r(size)}" font-weight="${opts.weight ?? 400}"${opts.anchor ? ` text-anchor="${opts.anchor}"` : ''}${opts.italic ? ' font-style="italic"' : ''} fill="${opts.fill ?? '#111'}" style="fill:${opts.fill ?? '#111'}">${esc(marks(t))}</text>`;
 
 /** The page's SVG text. `cls` on the root carries the light paper colors. */
 export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', date = new Date(), notes: DrawNote[] = [], whereOf: (x: DrawNote) => string = () => ''): string {
@@ -107,12 +110,12 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
     }
     g += text(dx + 16, dy + dh - 24, 'Key plan, not to scale. Notes on a wall are on that wall’s elevation.', 10.5, { fill: '#333' });
   }
-  // Scale bar: 0, 1′, 2′, 4′.
+  // Scale bar: 0, 1', 2', 4'.
   const ft = f.perFoot * DPI;
   const by = dy + dh - 30;
   const bx = dx + 16;
   if (!isNotes) g += `<rect x="${bx}" y="${by}" width="${r(ft)}" height="5" style="fill:#111;stroke:none"/><rect x="${r(bx + ft)}" y="${by}" width="${r(ft)}" height="5" style="fill:#fff;stroke:#111;stroke-width:0.8px"/><rect x="${r(bx + 2 * ft)}" y="${by}" width="${r(2 * ft)}" height="5" style="fill:#111;stroke:none"/>`;
-  if (!isNotes) [['0', 0], ['1′', 1], ['2′', 2], ['4′', 4]].forEach(([t, k]) => (g += text(bx + ft * (k as number), by + 17, t as string, 9, { anchor: 'middle' })));
+  if (!isNotes) [['0', 0], ["1'", 1], ["2'", 2], ["4'", 4]].forEach(([t, k]) => (g += text(bx + ft * (k as number), by + 17, t as string, 9, { anchor: 'middle' })));
   if (!isNotes) g += text(bx + 4 * ft + 14, by + 6, `${f.label} on 8½×11 · print at Actual size (100%)`, 10.5, { fill: '#333' });
 
   // Title block: general notes, then the job.

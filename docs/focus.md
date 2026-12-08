@@ -138,7 +138,11 @@ One PR each, field-tested between.
    line says what's on the wall ("1 thing on this wall", "Nothing on this
    wall yet"); after, "No changes on this wall in the design".
 6. **Drawings**: sheets with nothing on them left out of the set to start;
-   the scale's stray gap.
+   the scale's stray gap. **Built Dec 8**: the plumbing and electrical plans
+   start left out while the job has no points of that trade ("Left out ·
+   empty", tap to put back in); paper text uses plain ' and " (the drawing
+   font has no ′ and the stand-in left the gap). Also the job home's line
+   under the plan cut to square footage and the ceiling (owner, Dec 8).
 7. **Drawing the room, revisited** (owner, Dec 2: "I tried it on the fly today
    and struggled to get something quickly and had to edit a lot.").
 8. **Field fixes on the core** from the backlog: door and window snaps, door

@@ -97,7 +97,8 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
 - `src/drawings/sheets.ts` — the job's sheets (P-1 plan without points, P-2
   existing and demo, P-3 plumbing, P-4 electrical, P-5 framing; E-n existing,
   vanity and tile elevations), made live from the record; `JobDoc.sheetsOff`
-  leaves sheets out of the set (by `sheetKey`); `fitSheet` picks
+  leaves sheets out of the set (by `sheetKey`); empty sheets (`Sheet.empty`: no plumbing / electrical points) start out,
+  `JobDoc.sheetsOn` puts them back (`inSet`/`setInSet`, Dec 8); `fitSheet` picks
   the scale and page turn for 8½×11. Screen `screens/drawingsScreen.ts`: list,
   one sheet (Screen / Paper). `page.ts` lays a sheet on an 8½×11 page as one
   SVG (landscape turned); `pdf.ts` makes the PDF on the phone (computed styles

@@ -43,7 +43,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - Elevations from the job home: list the walls; drop "Add a vanity, tub or
   shower in Design"; "No changes from the design" only once there's a design
   (built Dec 7: before a design the line says what's on the wall).
-- Drawings: empty sheets left out to start; the scale's stray gap; finish the
+- [x] Drawings: empty sheets left out to start; the scale's stray gap (built
+  Dec 8).
+- The app's font (Barlow) has no foot mark ′: on screen "8′-0″" shows a gap
+  after the ′ (seen Dec 8 on the job home). Paper already uses plain '. Fix
+  across the app: plain ' or a font that has ′.
+- Drawings: finish the
   drawings (see Drawings, "To finish the drawings"); line weights once seen on
   paper; the real title block; arrows and clouds on notes.
 - Revisit drawing the floor plan. Owner, Dec 2: "I also want to add a note to

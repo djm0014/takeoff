@@ -17,7 +17,7 @@ import { newPunch } from '../parts/punch';
 import { pageSvg, previewSvg, fitOf } from '../drawings/page';
 import { archiveResolved, bubblesSvg, fromDrawing, groupNotes, newNote, notesOf, onSpot, toDrawing, type DrawNote } from '../drawings/notes';
 import { pagesToPdf } from '../drawings/pdf';
-import { jobSheets, notesSheet, sheetKey, viewBoxOf, type Sheet } from '../drawings/sheets';
+import { inSet as isInSet, jobSheets, notesSheet, setInSet, viewBoxOf, type Sheet } from '../drawings/sheets';
 import { href } from '../router';
 import { topbar } from './shell';
 import { roomLine } from './jobSummary';
@@ -98,24 +98,21 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
   /* ---------- the list ---------- */
   if (!sheetCode) {
     // Sheets left out of the printed set (owner, Dec 2: the sketch's "turn any off you don't need").
-    const off = new Set(job.sheetsOff ?? []);
-    const inSet = () => sheets.filter((s) => !off.has(sheetKey(s)));
+    // Sheets with nothing on them start left out (focus.md step 6, Dec 8).
+    const inSet = () => sheets.filter((s) => isInSet(job, s));
     const saver = autosave(store, () => job, () => {});
     const cards = sheets.map((s) => {
       const toggle = h('button', { class: 'dw-in', type: 'button' });
       const paintToggle = () => {
-        const isIn = !off.has(sheetKey(s));
-        toggle.textContent = isIn ? 'In the set' : 'Left out';
+        const isIn = isInSet(job, s);
+        toggle.textContent = isIn ? 'In the set' : s.empty ? 'Left out · empty' : 'Left out';
         toggle.setAttribute('aria-pressed', String(isIn));
         toggle.closest('.dw-card')?.classList.toggle('out', !isIn);
       };
       toggle.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const k = sheetKey(s);
-        if (off.has(k)) off.delete(k);
-        else off.add(k);
-        job.sheetsOff = [...off];
+        setInSet(job, s, !isInSet(job, s));
         saver.schedule();
         void saver.flush();
         paintToggle();
@@ -161,8 +158,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
   const s: Sheet = s0;
   const saver = autosave(store, () => job, () => {});
   const setNow = () => {
-    const off = new Set(job.sheetsOff ?? []);
-    const set = sheets.filter((x) => !off.has(sheetKey(x)));
+    const set = sheets.filter((x) => isInSet(job, x));
     return set.includes(s) ? set : [...set, s];
   };
   const isNotesPage = s.kind === 'notes';
