@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 8, 2026
 
+- **Tub and shower fit wall to wall** (owner: "is it possible to add an auto fit
+  feature for tubs and showers? most of the time in existing conditions those
+  two will be fit between two walls"). Tap a wall for a tub or shower: if that
+  wall has an inside corner at both ends, is a tub's length (48″ to 72″) or a
+  shower's (30″ to 72″), and nothing else stands on it (a door, a vanity), the
+  tub or shower fills it corner to corner and its length becomes the wall's.
+  Otherwise it goes where tapped, as before. The sheet has "Wall to wall" with
+  the other snaps, for any time after (a wall length changed, a longer wall).
+
 - **The job home's line under the plan: square footage and the ceiling**
   (owner: "let's just state the square footage. some rooms aren't going to be
   perfect rectangles so putting the length and width don't do much. unless

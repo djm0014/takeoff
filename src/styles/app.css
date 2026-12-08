@@ -1364,6 +1364,7 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
   cursor: pointer;
 }
 .snap-row button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.snap-row button[data-snap='fit'] { grid-column: 1 / -1; }
 .num-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .num-box { gap: 2px; }
 .num-box > span { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

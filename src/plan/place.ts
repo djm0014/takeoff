@@ -84,10 +84,45 @@ const CORNER_SNAP = 12;
  * the first open spot on the same wall; if there is none, it stays where it
  * was tapped and the checks say so.
  */
+/**
+ * Tub and shower wall to wall (owner, Dec 8: "most of the time in existing conditions those two will be fit
+ * between two walls"): the wall has an inside corner at both ends and a tub or shower's length.
+ */
+export const FIT_RANGE: Record<string, [number, number]> = { tub: [48, 72], shower: [30, 72] };
+export function fitsWallToWall(doc: JobDoc, roomId: Id, it: Item, wallId: Id): boolean {
+  const r = FIT_RANGE[it.type];
+  const ws = roomWalls(doc, roomId);
+  const i = ws.findIndex((w) => w.id === wallId);
+  if (!r || i < 0) return false;
+  const L = ws[i]!.length;
+  if (L < r[0] || L > r[1]) return false;
+  let g;
+  try {
+    g = geometry(doc, roomId);
+  } catch {
+    return false;
+  }
+  const wg = g.walls[i];
+  if (!g.closed || !wg || wg.leftCorner !== 'inside' || wg.rightCorner !== 'inside') return false;
+  // Nothing else standing on the floor along that wall (a door, a vanity).
+  return !doc.items.some((x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && x.type !== 'window');
+}
+/** Fill the wall, corner to corner. */
+export function fitWallToWall(doc: JobDoc, roomId: Id, it: Item): void {
+  const L = roomWalls(doc, roomId).find((w) => w.id === it.wallId)?.length;
+  if (!L) return;
+  it.position = 0;
+  it.width = L;
+}
+
 export function placeAt(doc: JobDoc, roomId: Id, it: Item, wallId: Id, u: number): void {
   const wall = roomWalls(doc, roomId).find((w) => w.id === wallId);
   it.wallId = wallId;
   if (!wall) return;
+  if (fitsWallToWall(doc, roomId, it, wallId)) {
+    fitWallToWall(doc, roomId, it);
+    return;
+  }
   const L = wall.length;
   const side = it.type === 'toilet' ? TOILET_SIDE - it.width / 2 : 0;
   let p = u - it.width / 2;
