@@ -154,11 +154,8 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     'nav',
     { class: 'plan-nav', 'aria-label': 'Wall view' },
     WALL_VIEWS.map(([v, label]) => {
-      const a = h('a', { href: href({ name: 'wall', jobId, wallId, tab: tabFor(wall, v) }), 'aria-current': v === view ? 'page' : null }, label);
-      const ic = h('span', { 'aria-hidden': 'true' });
-      ic.innerHTML = VIEW_ICONS[v];
-      a.prepend(ic);
-      return a;
+      // Words only, like the floor plan's (owner, Dec 9).
+      return h('a', { href: href({ name: 'wall', jobId, wallId, tab: tabFor(wall, v) }), 'aria-current': v === view ? 'page' : null }, label);
     }),
   );
   const body = h('div', {});

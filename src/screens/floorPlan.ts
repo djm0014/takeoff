@@ -19,8 +19,9 @@ import { autosave } from '../lib/autosave';
 import { h, icon, ICONS, menuButton, toast } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
-import { runChecks } from '../plan/checks';
-import { drawPlan, type PlanView } from '../plan/draw';
+import { runChecks, type Check } from '../plan/checks';
+import { mepGroups, thingRows, wallRows, type ReadRow } from '../plan/readout';
+import { drawPlan, visibleIn, type PlanView } from '../plan/draw';
 import { blockingText, framing } from '../plan/framing';
 import { toLocal, type RoomGeom } from '../plan/geometry';
 import {
@@ -286,6 +287,21 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const closeStatus = h('p', { class: 'note', role: 'status' });
   const itemsBody = h('div', { class: 'stack' });
   const framingCard = h('section', { class: 'card stack' });
+  const checksCard = h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList);
+  const itemsHead = h('h2', {}, 'Doors, windows, fixtures');
+  const itemsCard = h('section', { class: 'card stack items-card' }, itemsHead, itemsBody);
+  /** Under the drawing outside Build (owner, Dec 9, the "Fresh look" mockup): tiles, then Walls / In the room / MEP. */
+  const readout = h('section', { class: 'readout', hidden: true, 'aria-label': 'About this room' });
+  const READ_TAB_KEY = 'bathroom-tools:readout-tab';
+  type ReadTab = 'walls' | 'things' | 'mep';
+  let readTab: ReadTab = 'walls';
+  try {
+    const t = localStorage.getItem(READ_TAB_KEY);
+    if (t === 'things' || t === 'mep') readTab = t;
+  } catch {
+    /* fine without */
+  }
+  let checksOpen = false;
   /** The room is open (a wall was changed): how far, and ways to close it (Dec 3). */
   const gapCard = h('section', { class: 'card stack gap-card', hidden: true });
 
@@ -429,10 +445,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     viewMenu,
     hint,
     gapCard,
-    h('section', { class: 'card stack checks-card' }, h('h2', {}, 'Checks'), checksList),
+    readout,
+    checksCard,
     framingCard,
     h('section', { class: 'card stack room-card' }, h('h2', {}, 'Room'), roomBody),
-    h('section', { class: 'card stack items-card' }, h('h2', {}, 'Doors, windows, fixtures'), itemsBody),
+    itemsCard,
   );
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
@@ -510,6 +527,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     planVb = null;
     layoutPinned();
+    renderRoom();
+    renderItems();
     renderPlan();
     if (sheetFor) renderSheet();
   }
@@ -579,9 +598,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           },
           label,
         );
-        const ic = h('span', { 'aria-hidden': 'true' });
-        ic.innerHTML = VIEW_ICONS[v];
-        b.prepend(ic);
+        // Words only (owner, Dec 9: "I actually like the text ... better than the icons").
         return b;
       }),
     );
@@ -837,6 +854,101 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         : [h('li', {}, h('i', { class: 'dot ok' }), h('span', {}, 'Add fixtures to check clearances.'))]),
     );
     renderCloseStatus(g, ws);
+    renderReadout(checks, g);
+  }
+
+  /** The readout shows outside Build once the room is closed; Build and an open room keep the old cards. */
+  function readoutOn(): boolean {
+    return !build && !walking() && walls().length > 0 && geom().closed;
+  }
+  function renderReadout(checks: Check[], g: RoomGeom) {
+    const on = readoutOn();
+    main.classList.toggle('readout-on', on);
+    readout.hidden = !on;
+    const problems = checks.filter((c) => c.level !== 'ok');
+    checksCard.hidden = on && !checksOpen && !problems.length;
+    if (!on) return;
+    const ws = walls();
+    const vis = doc.items.filter((it) => ws.some((w) => w.id === it.wallId) && visibleIn(view, it));
+    const guesses = vis.reduce((n, it) => n + (it.defaults?.length ? 1 : 0), 0);
+    const tile = (label: string, value: string, cls: string, onclick?: () => void) =>
+      h(onclick ? 'button' : 'div', { class: `rd-tile ${cls}`, ...(onclick ? { type: 'button', onclick } : {}) }, h('span', { class: 'rd-label' }, label), h('span', { class: 'rd-value' }, value));
+    const worst = problems.some((c) => c.level === 'bad') ? 'bad' : problems.length ? 'warn' : 'ok';
+    const toggleChecks = () => {
+      checksOpen = !checksOpen;
+      renderPlan();
+      if (checksOpen) checksCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    const tiles = h(
+      'div',
+      { class: 'rd-tiles' },
+      tile('Checks', !checks.length ? 'None yet' : problems.length ? `${problems.length} to look at` : `${checks.length} of ${checks.length} ✓`, `rd-${checks.length ? worst : 'none'}`, checks.length ? toggleChecks : undefined),
+      tile('Floor', `${(g.area / 144).toFixed(1)} sq ft`, ''),
+      guesses
+        ? tile('To confirm', `${guesses} default${guesses === 1 ? '' : 's'}`, 'rd-confirm', () => pickTab('things'))
+        : tile('Ceiling', formatInches(room.ceilingHeight), ''),
+    );
+    const studs = ws.every((w) => w.studSize === ws[0]!.studSize) ? (ws[0]!.studSize === '2x6' ? '2×6' : ws[0]!.studSize === '2x4' ? '2×4' : '') : 'mixed studs';
+    const openNotes = notesOf(doc).filter((n) => !n.resolved && !n.archived).length;
+    const line = [guesses ? `${formatInches(room.ceilingHeight)} ceiling` : '', `${wallRows(doc, room.id, view).length} walls`, studs, openNotes ? `${openNotes} open note${openNotes === 1 ? '' : 's'}` : '']
+      .filter(Boolean)
+      .join(' · ');
+    const tabsEl = h(
+      'div',
+      { class: 'rd-switch', role: 'tablist', 'aria-label': 'Show' },
+      (
+        [
+          ['walls', 'Walls'],
+          ['things', 'In the room'],
+          ['mep', 'MEP'],
+        ] as [ReadTab, string][]
+      ).map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(readTab === k), onclick: () => pickTab(k) }, label)),
+    );
+    readout.replaceChildren(tiles, h('p', { class: 'rd-line' }, line), tabsEl, readList());
+  }
+  function pickTab(k: ReadTab) {
+    readTab = k;
+    try {
+      localStorage.setItem(READ_TAB_KEY, k);
+    } catch {
+      /* fine without */
+    }
+    renderPlan();
+  }
+  /** A row: tap shows it on the plan with its sheet (read only outside Build). */
+  function readRow(r: ReadRow): HTMLElement {
+    const it = doc.items.find((i) => i.id === r.open);
+    const wallId = r.open.startsWith('wall:') ? r.open.slice(5) : it?.wallId ?? null;
+    const sel = r.open.startsWith('wall:') ? !focusItemId && focusWallId === wallId : focusItemId === r.open;
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: `rd-row${sel ? ' sel' : ''}`,
+        onclick: () => {
+          focusWallId = wallId;
+          focusItemId = r.open.startsWith('wall:') ? null : r.open;
+          openSheet(r.open);
+          renderPlan();
+        },
+      },
+      r.tag ? h('span', { class: 'rd-tag' }, r.tag) : null,
+      h('span', { class: 'rd-main' }, h('b', {}, r.title, r.defaults ? h('i', { class: 'rd-default' }, 'default') : null), r.sub ? h('span', { class: 'rd-sub' }, r.sub) : null),
+      r.end ? h('span', { class: 'rd-end' }, r.end) : null,
+    );
+  }
+  function readList(): HTMLElement {
+    if (readTab === 'walls') return h('div', { class: 'rd-list' }, wallRows(doc, room.id, view).map(readRow));
+    if (readTab === 'things') {
+      const rows = thingRows(doc, room.id, view);
+      return rows.length
+        ? h('div', { class: 'rd-list' }, rows.map(readRow), h('p', { class: 'rd-foot' }, 'Sizes: along the wall × out from it. Doors: the opening. Windows and mirrors: wide × tall. Toilets: rough-in.'))
+        : h('p', { class: 'rd-empty' }, 'Nothing in the room yet. Build, then + to add a door, window or fixture.');
+    }
+    const groups = mepGroups(doc, room.id, view);
+    return groups.length
+      ? h('div', { class: 'rd-list' }, groups.flatMap((gr) => [h('div', { class: 'rd-group' }, gr.title), ...gr.rows.map(readRow)]))
+      : h('p', { class: 'rd-empty' }, 'No plumbing, electrical or mechanical points yet. In Build, turn on MEP and + to add them.');
   }
 
   function table(head: string[], rows: string[][]): HTMLElement {
@@ -1115,6 +1227,38 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     if (walking()) {
       roomBody.replaceChildren(walker());
+      return;
+    }
+    // Readout on: the walls are read above; lengths and studs change in Build (tap a wall). What's left here
+    // is what has no other home: the ceiling, adding a wall, turning the plan, starting over.
+    if (readoutOn()) {
+      roomBody.replaceChildren(
+        h(
+          'div',
+          { class: 'row' },
+          h('button', { class: 'btn', type: 'button', onclick: () => focusNewWall(insertWall(doc, room.id)) }, 'Add wall'),
+          h('button', { class: 'btn', type: 'button', 'aria-label': 'Rotate the plan 90°', onclick: () => rotatePlan() }, icon(ICONS.rotate), ' Rotate 90°'),
+          menuButton('More room actions', [
+            {
+              label: 'Start over',
+              danger: true,
+              run: () => {
+                if (!confirm('Delete all the walls, and the doors, windows and fixtures on them?')) return;
+                for (const w of walls()) deleteWall(doc, w.id);
+                changed(true);
+              },
+            },
+          ]),
+        ),
+        h(
+          'div',
+          { class: 'form-grid' },
+          inchInput('Ceiling height', room.ceilingHeight, (v) => {
+            room.ceilingHeight = v;
+            saver.schedule();
+          }),
+        ),
+      );
       return;
     }
     roomBody.replaceChildren(
@@ -1822,11 +1966,26 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       itemsBody.replaceChildren(h('p', { class: 'note' }, 'Enter the room first.'));
       return;
     }
+    itemsCard.hidden = false;
+    itemsHead.textContent = 'Doors, windows, fixtures';
     if (view === 'demo') {
+      if (readoutOn()) itemsHead.textContent = 'Demolition';
       itemsBody.replaceChildren(...demoCards(ws));
       return;
     }
     const changesEl = view === 'design' ? changesCard() : null;
+    // Readout on: things are read above and changed in Build. Only the view's own card stays (Design: the
+    // changes), and the "what's in the room" buttons while the room has no door or fixture yet.
+    if (readoutOn()) {
+      const ids0 = new Set(ws.map((w) => w.id));
+      const have = doc.items.filter((it) => ids0.has(it.wallId) && isPlanItem(it) && visibleIn(view, it));
+      const start = !have.some((it) => it.type === 'door') || !have.some((it) => isFixture(it)) ? whatsInTheRoom(ws) : null;
+      itemsHead.textContent = view === 'design' ? 'Changes' : 'Add to the room';
+      const parts = [changesEl, view === 'design' ? null : start].filter((x): x is HTMLElement => !!x);
+      itemsCard.hidden = !parts.length;
+      itemsBody.replaceChildren(...parts);
+      return;
+    }
     const ids = new Set(ws.map((w) => w.id));
     const all = doc.items.filter((it) => ids.has(it.wallId) && isPlanItem(it)) as (Item & { type: PlanItemType })[];
     // Design: what comes out is hidden here too (it's in the Existing and Demo views).
