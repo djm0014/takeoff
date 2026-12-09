@@ -113,6 +113,8 @@ export interface Wall {
   vanity?: Record<string, string> | null;
   /** Demo (Nov 29, 2026): 'gut' = finish off to the studs; 'remove' = the wall itself comes out (closet, pony, divider wall). */
   demo?: 'gut' | 'remove' | null;
+  /** The owner's name for the wall ("Shower back wall"); blank = the app's name from what's on it (src/plan/wallNames.ts). */
+  name?: string | null;
 }
 
 export type ItemType =

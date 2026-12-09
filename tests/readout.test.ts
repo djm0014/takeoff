@@ -23,10 +23,11 @@ describe('floor plan readout (owner, Dec 9)', () => {
     addPartition(doc, w1.id, 57, 36);
     const rows = wallRows(doc, r.id, 'existing');
     expect(rows).toHaveLength(7);
-    const toilet = rows.find((x) => x.title === 'Toilet')!;
-    expect(toilet.sub).toBe('2 outlets, switch');
+    const toilet = rows.find((x) => x.title === 'Toilet wall')!;
+    expect(toilet.sub).toBe('Toilet · 2 outlets, switch');
     expect(toilet.end).toBe(`11' 0"`);
-    expect(rows.find((x) => x.tag === '2')!.title).toBe('Wall 2');
+    expect(rows.find((x) => x.tag === '2')!.title).toBe('Partition');
+    expect(rows.filter((x) => x.title === 'Partition')).toHaveLength(2);
   });
 
   it('sizes are written one way', () => {
@@ -69,7 +70,7 @@ describe('floor plan readout (owner, Dec 9)', () => {
     keepVanityOutlet(D, pt);
     writeVanity(doc, w1.id, D);
     expect(row().title).toBe('2-gang GFCI vanity outlet (new)');
-    expect(wallRows(doc, r.id, 'design')[0]!.sub).toBe('Vanity outlet');
+    expect(wallRows(doc, r.id, 'design')[0]!.sub).toBe('Vanity · Vanity outlet');
     writeVanity(doc, w1.id, { ...readVanity(doc, w1.id), rec: 'none' });
     expect(mepGroups(doc, r.id, 'design')).toEqual([]);
   });

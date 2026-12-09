@@ -20,6 +20,7 @@ import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
 import { renderVanityTab } from './vanityTab';
+import { wallName } from '../plan/wallNames';
 
 /** What a tab gets to work with. */
 export interface WallCtx {
@@ -67,18 +68,6 @@ const WALL_VIEWS: [WallView, string][] = [
  * stays with what's added (owner, Dec 7: "all walls should show up in design with their existing objects"). */
 export function designPart(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   return defaultTab(doc, wall);
-}
-
-/** A wall's name from what's on it: "Vanity wall", "Tub wall"… */
-export function wallName(doc: JobDoc, wall: Wall, number: number): string {
-  const on = doc.items.filter((i) => i.wallId === wall.id && i.status !== 'remove');
-  if (on.some((i) => i.type === 'tub')) return 'Tub wall';
-  if (on.some((i) => i.type === 'shower')) return 'Shower wall';
-  if (on.some((i) => i.type === 'vanity')) return 'Vanity wall';
-  if (on.some((i) => i.type === 'toilet')) return 'Toilet wall';
-  if (on.some((i) => i.type === 'door')) return 'Door wall';
-  if (on.some((i) => i.type === 'window')) return 'Window wall';
-  return `Wall ${number}`;
 }
 
 /** The tab a wall opens on when the link doesn't say. */
@@ -141,7 +130,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     if (w && w.id !== wallId) location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: tabFor(w, view) });
     else if (!(e.target as Element).closest('.key-card')) keyPop.hidden = true;
   });
-  const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall, number)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
+  const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
   const bar = topbar(title, { back: href({ name: 'plan', jobId, view: design ? 'design' : (which as 'existing' | 'demo' | 'framing') }), home: href({ name: 'job', jobId }), actions: [savedNote] });
   const tabs = h(
     'div',

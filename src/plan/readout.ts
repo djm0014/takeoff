@@ -11,6 +11,7 @@ import { ITEM_NAMES, isPlanItem, toiletCenter, type PlanItemType } from './items
 import { isPoint, pointInfo, pointName, type PointInfo } from './points';
 import { minorWall, roomWalls } from './room';
 import { pointWords } from './pointDetail';
+import { wallName } from './wallNames';
 import { readVanity, vanityItemOf, vanityOutletPoint } from '../vanity/bind';
 
 export interface ReadRow {
@@ -69,8 +70,12 @@ export function wallRows(doc: JobDoc, roomId: string, view: PlanView): ReadRow[]
       const pts = pointsOn(doc, w, view);
       return {
         tag: String(w.number),
-        title: things.length ? tally(things.map((t) => ITEM_NAMES[t.type])) : `Wall ${w.number}`,
-        sub: pts.length ? tally(pts.map((p) => (typeof p.props.name === 'string' ? p.props.name : pointName(p)))) : things.length ? '' : 'Nothing on it',
+        // Its name (owner, Dec 9), then what's on it.
+        title: wallName(doc, w),
+        sub:
+          [things.length ? tally(things.map((t) => ITEM_NAMES[t.type])) : '', pts.length ? tally(pts.map((p) => (typeof p.props.name === 'string' ? p.props.name : pointName(p)))) : '']
+            .filter(Boolean)
+            .join(' · ') || 'Nothing on it',
         end: w.length > 0 ? wallLength(w.length) : '—',
         open: `wall:${w.id}`,
       };

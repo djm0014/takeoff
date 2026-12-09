@@ -11,6 +11,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **Wall names** (owner, Dec 9: "naming the walls is already something we do
+  on the job. most people do say 'shower back wall' or 'window wall'… we
+  should go in that direction and keep the number tags too"). The app names a
+  wall from what stays or is new on it; the owner's typed name (`Wall.name`,
+  in the wall's sheet in Build) always wins, blank goes back to the app's.
+  Shown on the readout's Walls rows (name, then what's on it, then the
+  length), the wall screen's top bar, the job home's Elevations cards and the
+  elevation sheet titles ("Vanity wall · Vanity layout", with "Wall 4 ·" in
+  the line under it). The number tags stay on the plan.
+
 - **The vanity outlet is an outlet** (owner, Dec 9: "vanity outlet doesn't
   show in the MEP detailed readout. it should be identical to a normal outlet
   as an object. just called a vanity outlet"). It still lives with the vanity

@@ -23,6 +23,7 @@ import { groupPunch } from '../parts/punch';
 import { wallGroups } from '../tile/group';
 import { formatInches } from '../lib/inches';
 import { go, href } from '../router';
+import { wallName } from '../plan/wallNames';
 import { topbar } from './shell';
 import { openChecks } from './jobSummary';
 import { setHandoff } from './handoff';
@@ -142,8 +143,8 @@ function wallCard(doc: JobDoc, w: Wall, n: number, ceiling: number, design: bool
     'a',
     { class: 'jh-wall', href: href({ name: 'wall', jobId: doc.job.id, wallId: w.id, ...(design ? {} : { tab: 'existing' as const }) }) },
     pic,
-    h('b', {}, `Wall ${n}`),
-    h('span', {}, formatInches(w.length)),
+    h('b', {}, wallName(doc, w)),
+    h('span', {}, wallName(doc, w) === `Wall ${n}` ? formatInches(w.length) : `Wall ${n} · ${formatInches(w.length)}`),
   );
 }
 
