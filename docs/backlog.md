@@ -27,6 +27,25 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   but realize rotating 90° is easier to understand"). Built Dec 7: Room card
   and landscape Build column; turns every view, the job home and the sheets.
   Portrait Build row: with step 4.
+- [ ] Partition after the fact is still clunky (owner, Dec 9: "I need to use
+  it more to figure out what it is. I think just trying to find the add button
+  and making it go to the right place."). Idea: Partition in the + add grid,
+  pick it, tap the wall where it goes (like a fixture), numbers in the sheet.
+- [ ] Wall numbers crowd on a partition (owner, Dec 9: "the wall labels are
+  getting pretty tight together especially on the partition since they are
+  technically 3 different elevations"). Idea: no number on the 4 1/2″ end;
+  the sides' numbers sit out at the partition's tip.
+- [ ] The Room and Doors/windows/fixtures lists under the floor plan (owner,
+  Dec 9: "I'm wondering what the utility of these wall drop downs and object
+  drop downs are since most things are probably edited and built in build
+  mode"). Idea: short read-only lists (tap a row to show it on the plan),
+  actions moved into Build.
+- [ ] Push the plan out of the way (owner, Dec 9: "a tap and drag up would
+  shrink the plan window to a menu bar or something that could be tapped and
+  dragged down to open again to the original size. so I'm thinking keep the
+  sizing buttons, but sometimes I just want the plan out of the way to read
+  what is underneath"). Idea: a grab strip under the drawing (not the drawing
+  itself, which pans and pinches).
 - [x] Add a partition (owner, Dec 9: "I think had I put a wall in between the
   shower and tub which is what is actually there, I could have used the fit
   to space feature for both"; "this is a common build"). Built Dec 9: a
