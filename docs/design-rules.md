@@ -132,6 +132,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Then the cards. Same card style everywhere.
 - No headings or hints above the drawing ("Demo", "Build to mark…"). Help
   text goes under the drawing, short. *(Approved Dec 5)*
+- A grab strip under the floor plan (portrait, outside Build): drag up to put
+  the plan away, down to make it bigger. Drags start on the strip, never on
+  the drawing. *(Owner, Dec 9)*
 
 ## 7. Numbers and defaults
 

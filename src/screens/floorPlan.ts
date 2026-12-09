@@ -386,16 +386,66 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     {
       class: 'btn show-drawing',
       type: 'button',
+      // A drag down already brought it back (and may have made it bigger): the click after it does nothing.
       onclick: () => {
-        size = 'half';
-        savePlanSize(size);
-        layoutPinned();
-        renderPlan();
+        if (size === 'hidden') setSize('half');
       },
     },
+    h('span', { class: 'grip-line', 'aria-hidden': 'true' }),
     'Show the drawing',
   );
-  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar);
+  // Push the drawing out of the way (owner, Dec 9: "a tap and drag up would shrink the plan window to a menu bar
+  // ... that could be tapped and dragged down to open again"). A strip under the drawing, not the drawing itself,
+  // which pans and pinches. Up hides it, down makes it bigger; the size buttons stay.
+  const grip = h('div', { class: 'pin-grip', role: 'button', 'aria-label': 'Drag up to put the drawing away, down to make it bigger' }, h('span', { 'aria-hidden': 'true' }));
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard, grip, placeBar);
+  const setSize = (v: PlanSize) => {
+    if (v === size) return layoutPinned();
+    size = v;
+    savePlanSize(size);
+    layoutPinned();
+    renderPlan();
+  };
+  {
+    let y0: number | null = null;
+    let h0 = 0;
+    grip.addEventListener('pointerdown', (e) => {
+      if (build) return;
+      y0 = e.clientY;
+      h0 = svgWrap.offsetHeight;
+      grip.setPointerCapture(e.pointerId);
+      grip.classList.add('dragging');
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (y0 === null) return;
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      svgWrap.style.height = `${Math.round(Math.min(vh * 0.7, Math.max(0, h0 + e.clientY - y0)))}px`;
+    });
+    const end = (e: PointerEvent) => {
+      if (y0 === null) return;
+      const dy = e.clientY - y0;
+      y0 = null;
+      grip.classList.remove('dragging');
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      const hNow = h0 + dy;
+      if (Math.abs(dy) < 6) setSize('hidden'); // a tap puts it away too
+      else if (hNow < vh * 0.25) setSize('hidden');
+      else if (hNow > vh * 0.52) setSize('large');
+      else setSize('half');
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    // Put away: drag the bar down (or tap it) to bring the drawing back.
+    let s0: number | null = null;
+    showBar.addEventListener('pointerdown', (e) => {
+      s0 = e.clientY;
+      showBar.setPointerCapture(e.pointerId);
+    });
+    showBar.addEventListener('pointerup', (e) => {
+      if (s0 !== null && e.clientY - s0 > 20) setSize(e.clientY - s0 > 160 ? 'large' : 'half');
+      s0 = null;
+    });
+  }
   /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
   const sheet = h('section', { class: 'edit-sheet', hidden: true, 'aria-label': 'Edit' });
   /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */

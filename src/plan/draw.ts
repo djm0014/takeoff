@@ -359,8 +359,38 @@ export function drawPlan(input: DrawInput): string {
   // Dimensions and wall numbers. A wall whose labels would land on labels
   // already drawn (short walls at a jog) gets its strings moved farther out.
   boxes = [];
+  // A partition (owner, Dec 9: "the wall labels are getting pretty tight together especially on the partition"):
+  // its short end (outside corners both ends, nothing on it) gets no number or dimension; its two sides get
+  // their numbers just past the tip, one each side, and the depth is dimensioned once.
+  const ends = new Set(
+    room.walls
+      .filter((w) => w.length > 0 && w.length < 12 && w.leftCorner === 'outside' && w.rightCorner === 'outside' && !vis.some((it) => geomOf(it) === w))
+      .map((w) => w.index),
+  );
+  /** Partition sides: which end is the tip, and whether it's the second side (no overall dimension). */
+  const sides = new Map<number, { tipLeft: boolean; second: boolean }>();
+  for (const e of ends) {
+    const eg = room.walls[e]!;
+    const pair = [eg.leftNeighbor, eg.rightNeighbor];
+    // A side's dimension lands in the room on the other side of the partition: put it on the side with
+    // fewer things against its back wall (not through the tub).
+    const busy = pair.map((n) => {
+      const sw = room.walls[n];
+      if (!sw) return 0;
+      const back = room.walls[sw.leftNeighbor === e ? sw.rightNeighbor : sw.leftNeighbor];
+      return vis.filter((it) => back && geomOf(it) === back && !isPoint(it)).length;
+    });
+    const dimOn = busy[1]! < busy[0]! ? 0 : 1; // the side whose dimension lands on the quieter side
+    pair.forEach((n, k) => {
+      const sw = room.walls[n];
+      if (!sw || ends.has(n)) return;
+      sides.set(n, { tipLeft: sw.leftNeighbor === e, second: k !== dimOn });
+    });
+  }
   for (const w of room.walls) {
     if (w.length <= 0) continue;
+    if (ends.has(w.index)) continue;
+    const side = sides.get(w.index);
     const t = w.thickness;
     const ext = t + fs * 0.4;
     let us: number[];
@@ -399,14 +429,15 @@ export function drawPlan(input: DrawInput): string {
       if (dims) {
         if (showItems) g += chain(w, us, t + row + off, fs, ext, mine);
         const overallD = t + (showItems ? 2 : 1) * row + off;
-        g += chain(w, overall, overallD, fs, ext, mine);
+        if (!side?.second) g += chain(w, overall, overallD, fs, ext, mine);
         tagV = overallD + fs * 2;
       } else {
         // On the wall itself, so the room can fill the window.
         tagV = t / 2 + off;
       }
       const tr = fs * 0.75;
-      const tag = toPlan(w, w.length / 2, -tagV);
+      // A partition side: past the tip, on the room side of this face.
+      const tag = side ? toPlan(w, side.tipLeft ? -tr * 1.3 : w.length + tr * 1.3, tr * 1.15 + off) : toPlan(w, w.length / 2, -tagV);
       mine.push({ x0: tag.x - tr, y0: tag.y - tr, x1: tag.x + tr, y1: tag.y + tr });
       g +=
         `<circle class="tagc${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" cx="${r2(tag.x)}" cy="${r2(tag.y)}" r="${r2(tr)}"/>` +
