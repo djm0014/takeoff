@@ -11,6 +11,17 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **Under the floor plan: a readout, not editors** (owner, Dec 9, from the
+  mockups: "the fresh look is pretty slick"). Outside Build, once the room is
+  closed: three tiles (Checks, Floor, Ceiling or defaults to confirm), then
+  Walls / In the room / MEP. Rows are read only; a tap lights the thing on the
+  plan and opens its sheet; Build changes it. Walls: number tag, what's on
+  it, length at the end of the line. In the room: one rule for sizes (along
+  the wall × out from it; doors the opening; windows wide × tall; toilets the
+  rough-in). MEP: each point by trade with where it is, no tally. View
+  buttons are words only ("I actually like the text ... better than the
+  icons"). The fresh look's shapes on the app's colors and font for now; the
+  rest of the app later. `src/plan/readout.ts`.
 - **Minimize the plan instead of dragging it away** (owner, Dec 9, after
   trying the drag strip: "I'm missing it more often than I want to. perhaps
   disappearing completely isn't that much help anyway. in reality it would

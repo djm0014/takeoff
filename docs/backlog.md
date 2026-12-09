@@ -37,11 +37,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   the sides' numbers sit out at the partition's tip. Built Dec 9: no number or
   dimension on the end; the sides' numbers just past the tip, one each side;
   the depth dimensioned once, on the side without a fixture.
-- [ ] Under the plan: the Fresh look readout (owner, Dec 9, from the mockups:
+- [x] Under the plan: the Fresh look readout (owner, Dec 9, from the mockups:
   "the fresh look is pretty slick"). Text views (Existing, Demo, Framing,
   Design), no icons: "I actually like the text ... better than the icons".
   Walls / In the room / MEP switch; wall rows with number tag, name and the
-  length at the end of the line.
+  length at the end of the line. Built Dec 9 (step 1): tiles (Checks, Floor,
+  Ceiling or defaults to confirm), the switch, read-only rows that light the
+  thing on the plan and open its sheet; wall and fixture editors gone outside
+  Build (Room card keeps Add wall, Rotate, Start over, ceiling).
 - [ ] Wall names (owner, Dec 9: "most people do say 'shower back wall' or
   'window wall' to identify walls with unique characteristics"). Idea: named
   from what's on it until you type your own in the wall's sheet; used on the
@@ -52,7 +55,7 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   many outlets are double or triple gang vs single gang or GFCI or AFCI. light
   boxes are good to know if they are round or square. does the design call
   for a rocker switch or toggle switch?"). Needs those choices on the points.
-- [ ] The Room and Doors/windows/fixtures lists under the floor plan (owner,
+- [x] The Room and Doors/windows/fixtures lists under the floor plan (owner,
   Dec 9: "I'm wondering what the utility of these wall drop downs and object
   drop downs are since most things are probably edited and built in build
   mode"). Idea: short read-only lists (tap a row to show it on the plan),

@@ -132,6 +132,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Then the cards. Same card style everywhere.
 - No headings or hints above the drawing ("Demo", "Build to mark…"). Help
   text goes under the drawing, short. *(Approved Dec 5)*
+- Outside Build the floor plan's readout comes first (Dec 9): tiles, then
+  Walls / In the room / MEP, read-only rows (tap: show it, its sheet). No
+  editors under the drawing; Build edits. View buttons are words.
 - Minimize at the floor plan's bottom right (portrait, outside Build): a small
   pinned plan to glance at, wall numbers only; tap again for the size it was.
   Hide is on the size button. No drag to resize. *(Owner, Dec 9)*
