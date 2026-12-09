@@ -11,6 +11,7 @@ import { colBtn, mepTool, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { POINT_STATUS, isPoint, pointInfo } from '../plan/points';
+import { pointDetailBox } from './pointDetails';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
@@ -795,6 +796,7 @@ export function renderVanityTab(c: WallCtx): void {
           accept(it, 'place');
           itemChanged(true);
         }),
+        isPoint(it) ? pointDetailBox(it, () => saver.schedule()) : null,
         h(
           'details',
           { class: 'more' },

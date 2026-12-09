@@ -1955,3 +1955,8 @@ button.rd-tile { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rd-empty { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--surface); color: var(--ink-2); font-size: 15px; }
 /* The views as words (owner, Dec 9). */
 .plan-nav button, .plan-nav a { justify-content: center; font-size: 15px; }
+/* Simple / Detailed in a point's sheet (owner, Dec 9). */
+.pd-box { padding-top: 4px; }
+.pd-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pd-words { margin: 0; font-weight: 600; color: var(--accent); }
+.pd-num input { max-width: 120px; }

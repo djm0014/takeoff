@@ -11,6 +11,7 @@
  * `props.of` the fixture it came with. Status: existing, new, or remove
  * (shown as "Cap": nothing goes there any more).
  */
+import { DETAIL_FIELDS, lastMode } from './pointDetail';
 import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
 import { geometry, roomWalls } from './room';
 import { roughIn, toiletCenter } from './items';
@@ -84,7 +85,8 @@ export function newPoint(kind: PointKind, wallId: Id, status: ItemStatus, at: nu
     height: null,
     elevation: floor ? null : Math.round(hOrOut * 16) / 16,
     label: '',
-    props: of ? { kind, of } : { kind },
+    // Simple or detailed: a new point starts the way the last one of its status was set (owner, Dec 9).
+    props: { kind, ...(of ? { of } : {}), ...(DETAIL_FIELDS[kind] && lastMode(status === 'new' ? 'new' : 'existing') ? { detailed: true } : {}) },
   };
 }
 

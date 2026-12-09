@@ -25,6 +25,7 @@ import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
+import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
@@ -646,6 +647,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         boxes.length ? h('div', { class: 'form-grid num-grid' }, boxes) : null,
         snaps,
         plan,
+        isPoint(it) ? pointDetailBox(it, () => saver.schedule()) : null,
         isDemo ? del : h('details', { class: 'more' }, h('summary', {}, 'More'), del),
       ),
     );
