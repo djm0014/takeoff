@@ -631,7 +631,7 @@ table.schedule th { border-top: 0; font-size: 13px; text-transform: uppercase; l
   }
   html:not(.build-mode) .pinned { height: calc(100dvh - var(--topbar-h, 44px) - var(--nav-h) - env(safe-area-inset-bottom) - 16px); }
   .pinned[data-size='hidden'] { height: auto; position: static; }
-  .pin-grip { display: none; }
+  .min-btn { display: none; }
   .pinned .plan-card { flex: 1; min-height: 0; display: flex; }
   .pinned .plan-svg { flex: 1; min-height: 0; height: auto; }
   .plan-side { padding-bottom: 24px; }
@@ -1324,14 +1324,14 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
   font: 600 15px var(--font-text);
 }
 /* The drawing hidden: the bar that brings it back. */
-/* The strip under the drawing: drag up to put it away, down for bigger (owner, Dec 9). */
-.pin-grip { display: flex; justify-content: center; align-items: center; height: 22px; margin-top: 2px !important; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
-.pin-grip span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
-.pin-grip.dragging span { background: var(--ink-2); }
-.pinned[data-size='hidden'] .pin-grip, .build-mode .pin-grip { display: none; }
-.show-drawing { display: none; width: 100%; touch-action: none; }
-.pinned[data-size='hidden'] .show-drawing { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.show-drawing .grip-line { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+/* Minimize, bottom right of the plan (owner, Dec 9): small and still pinned, to glance at. Not in Build (the + is there) or landscape. */
+.min-btn { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.min-btn svg { width: 22px; height: 22px; }
+.build-mode .min-btn, .walking .min-btn { display: none; }
+/* Small: one way back (the corner button); Dims off while small. */
+html:not(.build-mode) .pinned[data-size='small'] .size-btn { display: none; }
+.show-drawing { display: none; width: 100%; }
+.pinned[data-size='hidden'] .show-drawing { display: flex; justify-content: center; }
 /* The add grid (owner, Nov 30): smaller, at the very bottom, over the view tabs. */
 .edit-sheet.adding { max-height: min(40vh, 340px); }
 .edit-sheet.adding .sheet-grab { margin: 2px auto 4px; }
