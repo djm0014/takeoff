@@ -45,10 +45,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   Ceiling or defaults to confirm), the switch, read-only rows that light the
   thing on the plan and open its sheet; wall and fixture editors gone outside
   Build (Room card keeps Add wall, Rotate, Start over, ceiling).
-- [ ] Wall names (owner, Dec 9: "most people do say 'shower back wall' or
-  'window wall' to identify walls with unique characteristics"). Idea: named
-  from what's on it until you type your own in the wall's sheet; used on the
-  elevations and sheets too.
+- [x] Wall names (owner, Dec 9: "most people do say 'shower back wall' or
+  'window wall' to identify walls with unique characteristics"). Built Dec 9:
+  named from what's on it (Tub wall, Tub end wall, Shower back wall, Shower
+  side wall, Vanity wall, Toilet wall, Vanity and toilet wall, Door wall,
+  Window wall, Partition, else Wall N) until you type your own in the wall's
+  sheet in Build; on the readout, wall screen, job home's Elevations and the
+  sheet titles, number tags kept. Not yet in the takeoff lines or demo list
+  (still "Wall N").
 - [ ] In the room: key sizes for ordering and parts, written one way (owner,
   Dec 9: "an object gets its length and width. the door gets its width.").
 - [x] MEP readout, more detail, no tally (owner, Dec 9: "it is good to know how

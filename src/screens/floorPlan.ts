@@ -46,6 +46,7 @@ import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { takeHandoff } from './handoff';
 import { addPartition, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, rotateRoom, squareGap } from '../plan/room';
 import { href } from '../router';
+import { autoWallName, wallName } from '../plan/wallNames';
 import { topbar } from './shell';
 import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
 import { viewBoxOf } from '../drawings/sheets';
@@ -664,8 +665,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         const w = ws[i]!;
         // The wall's elevation, in the view you're in (Dec 5).
         const open = h('a', { class: 'btn small-btn open-elev', href: href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view }) }, `Open the elevation (${VIEW_NAMES[view]})`);
-        body = h('div', { class: 'stack' }, open, wallRow(w, i === ws.length - 1, geom().closed, true), geom().closed ? partitionBox(w) : null);
-        title = `Wall ${ws[i]!.number}`;
+        body = h('div', { class: 'stack' }, open, wallNameField(w), wallRow(w, i === ws.length - 1, geom().closed, true), geom().closed ? partitionBox(w) : null);
+        title = wallTitle(w);
       }
     } else {
       const it = doc.items.find((x) => x.id === sheetFor);
@@ -1148,6 +1149,26 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     };
     closedView();
     return box;
+  }
+
+  /** "Wall 3 · Shower back wall", or just "Wall 3" when nothing names it. */
+  const wallTitle = (w: Wall) => (wallName(doc, w) === `Wall ${w.number}` ? `Wall ${w.number}` : `Wall ${w.number} · ${wallName(doc, w)}`);
+
+  /** The wall's name (owner, Dec 9): the app's from what's on it, or type your own; blank goes back to the app's. */
+  function wallNameField(w: Wall): HTMLElement {
+    const auto = autoWallName(doc, w);
+    const input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', value: w.name ?? '', placeholder: auto, 'aria-label': `Wall ${w.number} name` });
+    input.addEventListener('input', () => {
+      w.name = input.value.trim() || null;
+      const head = sheet.querySelector('.sheet-head h2');
+      if (head) head.textContent = wallTitle(w);
+      saver.schedule();
+    });
+    input.addEventListener('change', () => renderPlan());
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+    });
+    return h('label', { class: 'field wall-name' }, h('span', {}, 'Name'), input, h('small', { class: 'muted' }, `Blank: “${auto}”, from what’s on it.`));
   }
 
   function wallRow(w: Wall, isLast: boolean, closed: boolean, open = false): HTMLElement {

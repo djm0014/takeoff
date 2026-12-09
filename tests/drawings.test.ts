@@ -45,7 +45,7 @@ describe('a job’s sheets', () => {
     // Plan, existing and demo, plumbing, electrical, framing; then wall 2 as found (the toilet) and its vanity wall.
     expect(sheets.map((s) => s.code)).toEqual(['P-1', 'P-2', 'P-3', 'P-4', 'P-5', 'E-1', 'E-2']);
     expect(sheets.map((s) => s.kind)).toEqual(['plan', 'demo', 'plumbing', 'electrical', 'framing', 'existing', 'vanity']);
-    expect(sheets[6]!.title).toBe('Wall 2 · Vanity wall');
+    expect(sheets[6]!.title).toBe('Vanity and toilet wall · Vanity layout');
     expect(sheets[6]!.svg).toContain('class="wi'); // the towel bar is on it
     // The floor plan has no points and no names; the plumbing plan has only plumbing points.
     expect(sheets[0]!.svg).not.toContain('class="drag pt');

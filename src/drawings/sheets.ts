@@ -8,6 +8,7 @@
  * wall with a vanity (E-…, the vanity wall's elevation with what was added on
  * it) or a tile layout (the tile elevation).
  */
+import { wallName } from '../plan/wallNames';
 import type { Id, JobDoc } from '../data/model';
 import type { Frame } from './notes';
 import { cRv } from '../tile/solve';
@@ -100,12 +101,15 @@ export function jobSheets(doc: JobDoc): Sheet[] {
     const n = k + 1;
     // A partition's 4 1/2″ end gets no sheet unless something is on it (owner, Dec 9).
     if (minorWall(doc, w)) return;
+    // Named from what's on it, or the owner's name (Dec 9); the number stays under it.
+    const nm = wallName(doc, w);
+    const sub = (t: string) => (nm === `Wall ${n}` ? t : `Wall ${n} · ${t.charAt(0).toLowerCase()}${t.slice(1)}`);
     // The wall as found, when anything is on it (owner, Dec 2: the complete set).
     if (existingOn(doc, w).length) {
       try {
         const d = drawExisting(doc, w, room.ceilingHeight);
         const svg = `<svg class="ex-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} existing">${d.svg}</svg>`;
-        out.push({ code: `E-${++e}`, title: `Wall ${n} · Existing`, sub: 'As found, with its plumbing and electrical', svg, wrap: 'ex-wrap', wallId: w.id, kind: 'existing', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
+        out.push({ code: `E-${++e}`, title: `${nm} · Existing`, sub: sub('As found, with its plumbing and electrical'), svg, wrap: 'ex-wrap', wallId: w.id, kind: 'existing', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
       } catch {
         /* left off */
       }
@@ -116,7 +120,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         const R = solve(D);
         const wi = wallItemsOn(doc, w.id);
         const svg = drawElevation(D, R, 'elev', { pts: wallPts(wi) }).replace('</svg>', `${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
-        out.push({ code: `E-${++e}`, title: `Wall ${n} · Vanity wall`, sub: 'Elevation and rough-in heights', svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
+        out.push({ code: `E-${++e}`, title: `${nm} · Vanity layout`, sub: sub('Elevation and rough-in heights'), svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
       } catch {
         /* a vanity wall that can't be drawn yet is left off */
       }
@@ -129,7 +133,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         if (!L) return;
         const d = drawTile(L.S, L.r);
         const svg = `<svg class="tile-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} tile layout">${d.h}</svg>`;
-        out.push({ code: `E-${++e}`, title: `Wall ${n} · Tile`, sub: 'Tile layout and courses', svg, wrap: 'tile-wrap', wallId: w.id, kind: 'tile', frame: { spot: { on: 'wall', wallId: w.id }, H: Math.max(L.S.ceilL, cRv(L.S)), xOff: 0.5 } });
+        out.push({ code: `E-${++e}`, title: `${nm} · Tile layout`, sub: sub('Tile layout and courses'), svg, wrap: 'tile-wrap', wallId: w.id, kind: 'tile', frame: { spot: { on: 'wall', wallId: w.id }, H: Math.max(L.S.ceilL, cRv(L.S)), xOff: 0.5 } });
       } catch {
         /* left off until its tile setup is finished */
       }
