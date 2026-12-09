@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **Minimize the plan instead of dragging it away** (owner, Dec 9, after
+  trying the drag strip: "I'm missing it more often than I want to. perhaps
+  disappearing completely isn't that much help anyway. in reality it would
+  be nice to always have a plan to glance at handy when reviewing the other
+  info"). A minimize button at the plan's bottom right (outside Build,
+  portrait) shrinks it to a small plan that stays pinned, wall numbers only;
+  tap again for the size it was. Hiding stays on the size button. Replaces
+  the drag strip below.
 - **Drag the plan out of the way** (owner, Dec 9: "sometimes I just want the
   plan out of the way to read what is underneath instead of tapping a
   button"). A grab strip under the floor plan's drawing, not the drawing

@@ -69,12 +69,12 @@ const landscape = matchMedia('(orientation: landscape) and (min-width: 600px)');
 
 /* ---------- drawing size, remembered on this device ---------- */
 
-type PlanSize = 'half' | 'large' | 'hidden';
+type PlanSize = 'small' | 'half' | 'large' | 'hidden';
 const SIZE_KEY = 'bathroom-tools:plan-size';
 function loadPlanSize(): PlanSize {
   try {
     const v = localStorage.getItem(SIZE_KEY);
-    if (v === 'large' || v === 'hidden') return v;
+    if (v === 'large' || v === 'hidden' || v === 'small') return v;
   } catch {
     /* storage blocked */
   }
@@ -378,7 +378,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   );
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
-  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn);
+  const minBtn = h('button', { class: 'min-btn', type: 'button' });
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn, minBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -391,14 +392,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         if (size === 'hidden') setSize('half');
       },
     },
-    h('span', { class: 'grip-line', 'aria-hidden': 'true' }),
     'Show the drawing',
   );
-  // Push the drawing out of the way (owner, Dec 9: "a tap and drag up would shrink the plan window to a menu bar
-  // ... that could be tapped and dragged down to open again"). A strip under the drawing, not the drawing itself,
-  // which pans and pinches. Up hides it, down makes it bigger; the size buttons stay.
-  const grip = h('div', { class: 'pin-grip', role: 'button', 'aria-label': 'Drag up to put the drawing away, down to make it bigger' }, h('span', { 'aria-hidden': 'true' }));
-  const pinned = h('div', { class: 'pinned' }, showBar, planCard, grip, placeBar);
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar);
   const setSize = (v: PlanSize) => {
     if (v === size) return layoutPinned();
     size = v;
@@ -406,46 +402,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     layoutPinned();
     renderPlan();
   };
-  {
-    let y0: number | null = null;
-    let h0 = 0;
-    grip.addEventListener('pointerdown', (e) => {
-      if (build) return;
-      y0 = e.clientY;
-      h0 = svgWrap.offsetHeight;
-      grip.setPointerCapture(e.pointerId);
-      grip.classList.add('dragging');
-    });
-    grip.addEventListener('pointermove', (e) => {
-      if (y0 === null) return;
-      const vh = window.visualViewport?.height ?? window.innerHeight;
-      svgWrap.style.height = `${Math.round(Math.min(vh * 0.7, Math.max(0, h0 + e.clientY - y0)))}px`;
-    });
-    const end = (e: PointerEvent) => {
-      if (y0 === null) return;
-      const dy = e.clientY - y0;
-      y0 = null;
-      grip.classList.remove('dragging');
-      const vh = window.visualViewport?.height ?? window.innerHeight;
-      const hNow = h0 + dy;
-      if (Math.abs(dy) < 6) setSize('hidden'); // a tap puts it away too
-      else if (hNow < vh * 0.25) setSize('hidden');
-      else if (hNow > vh * 0.52) setSize('large');
-      else setSize('half');
-    };
-    grip.addEventListener('pointerup', end);
-    grip.addEventListener('pointercancel', end);
-    // Put away: drag the bar down (or tap it) to bring the drawing back.
-    let s0: number | null = null;
-    showBar.addEventListener('pointerdown', (e) => {
-      s0 = e.clientY;
-      showBar.setPointerCapture(e.pointerId);
-    });
-    showBar.addEventListener('pointerup', (e) => {
-      if (s0 !== null && e.clientY - s0 > 20) setSize(e.clientY - s0 > 160 ? 'large' : 'half');
-      s0 = null;
-    });
-  }
+  // Minimize (owner, Dec 9: "in reality it would be nice to always have a plan to glance at handy when reviewing
+  // the other info"): the plan shrinks to a small strip that stays pinned; tap again for the size it was.
+  // Replaces the drag strip, which fought the page's scrolling. Hide stays on the size button.
+  let restoreTo: PlanSize = size === 'large' ? 'large' : 'half';
+  minBtn.addEventListener('click', () => {
+    if (size === 'small') return setSize(restoreTo);
+    restoreTo = size === 'large' ? 'large' : 'half';
+    setSize('small');
+  });
   /** The pull-up sheet: the fields of what was tapped on the drawing, or the add grid. */
   const sheet = h('section', { class: 'edit-sheet', hidden: true, 'aria-label': 'Edit' });
   /** What the sheet shows: an item's id, 'wall:<id>', or 'add'. */
@@ -477,7 +442,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
 
   /** Keep fields that get focus from scrolling up under the pinned drawing. */
   function layoutPinned() {
-    if (build && size === 'hidden') size = 'half'; // build mode always shows the drawing
+    if (build && (size === 'hidden' || size === 'small')) size = 'half'; // build mode always shows the drawing, full size
     document.documentElement.classList.toggle('build-mode', build);
     dimsBtn.setAttribute('aria-pressed', String(dims));
     dimsBtn.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
@@ -486,8 +451,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
     pinned.dataset.size = size;
     layout.dataset.size = size;
-    sizeBtn.replaceChildren(icon(size === 'half' ? ICONS.expand : size === 'large' ? ICONS.collapse : ICONS.show));
-    const next = size === 'half' ? 'Make the drawing bigger' : size === 'large' ? 'Hide the drawing' : 'Show the drawing';
+    sizeBtn.replaceChildren(icon(size === 'half' || size === 'small' ? ICONS.expand : size === 'large' ? ICONS.collapse : ICONS.show));
+    const next = size === 'half' || size === 'small' ? 'Make the drawing bigger' : size === 'large' ? 'Hide the drawing' : 'Show the drawing';
+    minBtn.replaceChildren(icon(size === 'small' ? ICONS.restore : ICONS.minimize));
+    minBtn.setAttribute('aria-label', size === 'small' ? 'Make the drawing full size again' : 'Make the drawing small');
     sizeBtn.setAttribute('aria-label', next);
     // In landscape the drawing takes about half, or two thirds, of the width.
     sizeBtn.title = next;
@@ -512,7 +479,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     root.removeProperty('--keypad-left');
     const vv = window.visualViewport;
     const vh = vv ? vv.height : window.innerHeight;
-    let h0 = vh * (build ? (size === 'large' ? 0.7 : 0.52) : size === 'large' ? 0.62 : 0.42);
+    let h0 = vh * (build ? (size === 'large' ? 0.7 : 0.52) : size === 'large' ? 0.62 : size === 'small' ? 0.17 : 0.42);
     if (kp) {
       // The number pad is up: leave room between the drawing and the pad for the field being edited.
       const tabsH = build ? 0 : 52;
@@ -522,7 +489,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       // The phone's own keyboard is up (text fields, or no number pad on this device).
       h0 = vh * (size === 'large' ? 0.4 : 0.28);
     }
-    svgWrap.style.height = `${Math.round(Math.max(120, h0))}px`;
+    svgWrap.style.height = `${Math.round(Math.max(size === 'small' ? 100 : 120, h0))}px`;
     root.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
   }
   landscape.addEventListener('change', layoutPinned);
@@ -547,7 +514,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (sheetFor) renderSheet();
   }
   sizeBtn.addEventListener('click', () => {
-    size = size === 'half' ? 'large' : size === 'large' ? 'hidden' : 'half';
+    size = size === 'half' || size === 'small' ? 'large' : size === 'large' ? 'hidden' : 'half';
     savePlanSize(size);
     layoutPinned();
   });
@@ -817,7 +784,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           framing: F,
           // In Demo the wall colors are the marks; no selection color on top.
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
-          showDims: dims,
+          showDims: dims && size !== 'small', // too small to read: the numbers come back with the size
           labels,
           nextWall: !room.drawn,
           // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.

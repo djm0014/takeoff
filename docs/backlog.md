@@ -50,6 +50,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   itself, which pans and pinches). Built Dec 9: a grab strip under the plan
   (portrait, outside Build): drag up (or tap) puts it away to the "Show the
   drawing" bar, drag down makes it bigger; drag the bar down to bring it back.
+  Replaced Dec 9 (owner: "I'm finding the feature not as easy as I had in
+  mind. especially with the scrolling behind it... perhaps disappearing
+  completely isn't that much help anyway. in reality it would be nice to
+  always have a plan to glance at handy"): a minimize button at the plan's
+  bottom right shrinks it to a small pinned plan (no dimensions); tap it again
+  for the size it was. Hide stays on the size button. Drag strip removed.
 - [x] Add a partition (owner, Dec 9: "I think had I put a wall in between the
   shower and tub which is what is actually there, I could have used the fit
   to space feature for both"; "this is a common build"). Built Dec 9: a
