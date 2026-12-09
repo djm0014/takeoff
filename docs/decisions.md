@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **Drag the plan out of the way** (owner, Dec 9: "sometimes I just want the
+  plan out of the way to read what is underneath instead of tapping a
+  button"). A grab strip under the floor plan's drawing, not the drawing
+  itself (it pans and pinches): drag up to put the plan away, down to make it
+  bigger; the size buttons stay. Portrait, outside Build only.
+- **Partition labels** (owner, Dec 9: "the wall labels are getting pretty
+  tight together especially on the partition"): the end gets no number or
+  dimension on the plan; the two sides' numbers sit just past the tip; the
+  depth is dimensioned once.
 - **Add a partition: real walls, not an object** (owner, Dec 9). From the
   screen recording, the tub and shower shared one 11′ wall with a knee wall
   between them. A partition is added from a wall's sheet in Build ("+ Add a
