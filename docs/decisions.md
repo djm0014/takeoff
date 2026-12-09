@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **The vanity outlet is an outlet** (owner, Dec 9: "vanity outlet doesn't
+  show in the MEP detailed readout. it should be identical to a normal outlet
+  as an object. just called a vanity outlet"). It still lives with the vanity
+  wall's settings (placed by the vanity's rules), but reads as an outlet: the
+  same Simple / Detailed choices in its sheet ("2-gang GFCI vanity outlet"),
+  listed under MEP and in the wall's row under the plan; tapping its row opens
+  the wall's vanity tab.
+
 - **MEP points: Simple or Detailed** (owner, Dec 9: "simple just says 'light
   box' or 'outlet'. some may want to use simple nomenclature for existing
   conditions to save time and detailed for specifying in the design"). Per

@@ -75,7 +75,9 @@ const label = (f: DetailField, v: string | undefined): string | null => {
  * 1/2″ PEX", "Tub drain · 1 1/2″", "Exhaust fan · 80 CFM · 4″ duct".
  */
 export function pointWords(it: Item): string {
-  const name = pointName(it);
+  // A named point (the vanity outlet) keeps its name: "Vanity outlet", "2-gang GFCI vanity outlet".
+  const own = typeof it.props.name === 'string' ? it.props.name : null;
+  const name = own ?? pointName(it);
   if (!isDetailed(it)) return name;
   const d = detailOf(it);
   const kind = kindOf(it);
@@ -87,7 +89,7 @@ export function pointWords(it: Item): string {
     const g = d.gangs ? `${d.gangs}-gang` : null;
     const t0 = f('type');
     const t = t0 && !/^[A-Z]+$/.test(t0) ? t0.toLowerCase() : t0; // GFCI, AFCI stay capitals
-    const noun = kind === 'outlet' ? 'outlet' : 'switch';
+    const noun = own ? own.toLowerCase() : kind === 'outlet' ? 'outlet' : 'switch';
     const words = [g, t === 'standard' ? null : t, kind === 'switch' && t === 'fan timer' ? null : noun].filter(Boolean).join(' ');
     return words.charAt(0).toUpperCase() + words.slice(1);
   }

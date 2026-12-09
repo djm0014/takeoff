@@ -927,6 +927,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         type: 'button',
         class: `rd-row${sel ? ' sel' : ''}`,
         onclick: () => {
+          // The vanity outlet lives on its wall's vanity tab.
+          if (r.open.startsWith('vanity:')) {
+            location.hash = href({ name: 'wall', jobId, wallId: r.open.slice(7), tab: 'vanity' });
+            return;
+          }
           focusWallId = wallId;
           focusItemId = r.open.startsWith('wall:') ? null : r.open;
           openSheet(r.open);
