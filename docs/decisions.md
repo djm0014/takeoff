@@ -9,6 +9,23 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 9, 2026
+
+- **Add a partition: real walls, not an object** (owner, Dec 9). From the
+  screen recording, the tub and shower shared one 11′ wall with a knee wall
+  between them. A partition is added from a wall's sheet in Build ("+ Add a
+  partition": from the left corner, how far into the room, thickness 4 1/2″
+  to start). The wall splits into five real walls: back wall, partition side,
+  end, other side, back wall. Owner: "if the shower and tub were reversed, I
+  may want to see an elevation of the partition showing the shower head and
+  valve. so I don't know if an object is the right answer. but this is a
+  common build". So each side gets its own elevation and a tub or shower fits
+  wall to wall on either back wall. Things on the wall stay where they are,
+  on the back wall under their middle. The end (under 8″, nothing on it) stays
+  on the plan but is left out of the Elevations row and the drawing set.
+  Replaces the "fit to space" idea. `addPartition`, `minorWall` in
+  `src/plan/room.ts`.
+
 ## Dec 8, 2026
 
 - **Tub and shower fit wall to wall** (owner: "is it possible to add an auto fit

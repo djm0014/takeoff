@@ -16,7 +16,7 @@ import { drawPlan } from '../plan/draw';
 import { drawExisting, existingOn } from '../plan/elevation';
 import { framing } from '../plan/framing';
 import { isPoint, pointInfo } from '../plan/points';
-import { geometry, roomWalls } from '../plan/room';
+import { geometry, minorWall, roomWalls } from '../plan/room';
 import { STEPS as TILE_STEPS } from '../tile/fields';
 import { readTile } from '../tile/bind';
 import { drawTile } from '../tile/draw';
@@ -98,6 +98,8 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   let e = 0;
   walls.forEach((w, k) => {
     const n = k + 1;
+    // A partition's 4 1/2″ end gets no sheet unless something is on it (owner, Dec 9).
+    if (minorWall(doc, w)) return;
     // The wall as found, when anything is on it (owner, Dec 2: the complete set).
     if (existingOn(doc, w).length) {
       try {

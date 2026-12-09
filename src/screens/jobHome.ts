@@ -17,7 +17,7 @@ import { drawPlan } from '../plan/draw';
 import { designOn, drawExisting, existingOn } from '../plan/elevation';
 import { isPlanItem, ITEM_NAMES, type PlanItemType } from '../plan/items';
 import { namedIcon } from '../plan/icons';
-import { geometry, roomWalls } from '../plan/room';
+import { geometry, minorWall, roomWalls } from '../plan/room';
 import { groupParts } from '../parts/parts';
 import { groupPunch } from '../parts/punch';
 import { wallGroups } from '../tile/group';
@@ -154,11 +154,12 @@ function elevationsCard(doc: JobDoc): HTMLElement | null {
   const walls = roomWalls(doc, room.id);
   if (!walls.length) return null;
   const design = designStarted(doc);
+  const shown = walls.filter((w) => !minorWall(doc, w)).length;
   return h(
     'section',
     { class: 'card stack jh-elev' },
-    h('div', { class: 'row' }, h('h2', {}, 'Elevations'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, `${walls.length} wall${walls.length === 1 ? '' : 's'} · ${design ? 'Design' : 'Existing'}`)),
-    h('div', { class: 'jh-walls' }, walls.map((w, k) => wallCard(doc, w, k + 1, room.ceilingHeight, design))),
+    h('div', { class: 'row' }, h('h2', {}, 'Elevations'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, `${shown} wall${shown === 1 ? '' : 's'} · ${design ? 'Design' : 'Existing'}`)),
+    h('div', { class: 'jh-walls' }, walls.map((w, k) => (minorWall(doc, w) ? null : wallCard(doc, w, k + 1, room.ceilingHeight, design)))),
   );
 }
 

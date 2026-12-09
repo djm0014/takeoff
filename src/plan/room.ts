@@ -143,3 +143,95 @@ export function squareGap(room: RoomGeom): { across: number; upDown: number } | 
   }
   return { across: Math.abs(room.gap.x), upDown: Math.abs(room.gap.y) };
 }
+
+/**
+ * Add a partition wall (owner, Dec 9: the knee wall between a shower and a
+ * tub, "a common build"). The wall is split into five real walls: the back
+ * wall to the left of the partition, the partition's left side, its end, its
+ * right side and the back wall to its right. Each is a wall like any other: its
+ * own elevation, and a tub or shower fits wall to wall on either back wall.
+ *
+ * `fromLeft` is from the wall's left corner (faced from inside) to the
+ * partition's left face; `depth` is how far it comes into the room;
+ * `thickness` is finish to finish. Things on the wall move to the back wall
+ * they sit on (by their middle), keeping their place in the room. The left
+ * back wall keeps the wall's id (and its tile). Returns the five walls left to
+ * right, or a reason it can't.
+ */
+export function addPartition(
+  doc: JobDoc,
+  wallId: Id,
+  fromLeft: number,
+  depth: number,
+  thickness = 4.5,
+): { walls: Wall[] } | { error: string } {
+  const wall = doc.walls.find((w) => w.id === wallId);
+  if (!wall) return { error: 'No such wall.' };
+  const roomId = wall.roomId;
+  const ordered = roomWalls(doc, roomId);
+  const i = ordered.findIndex((w) => w.id === wallId);
+  const g = geometry(doc, roomId);
+  if (!g.closed) return { error: 'Close the room first.' };
+  const L = wall.length;
+  if (!(depth >= 1)) return { error: 'Enter how far it comes into the room.' };
+  if (!(thickness >= 1)) return { error: 'Enter its thickness.' };
+  if (!(fromLeft >= 1) || fromLeft + thickness > L - 1) return { error: `It has to fit on the ${L}″ wall with wall on both sides.` };
+  const s = g.clockwise ? 1 : -1;
+  // Left to right as faced from inside: [leftBack, side, end, side, rightBack].
+  const right = L - fromLeft - thickness;
+  const mk = (length: number) => {
+    const w = newWall(roomId, 0, length, 90);
+    w.studSize = wall.studSize;
+    w.finishThickness = wall.finishThickness;
+    return w;
+  };
+  const leftBack = wall;
+  const rightBack = mk(right);
+  const part = (length: number) => {
+    const w = mk(length);
+    // A 2×4 partition with 1/2″ finish both sides is 4 1/2″; anything else keeps 2×4 and splits the rest as finish.
+    w.studSize = thickness >= 6.5 ? '2x6' : '2x4';
+    w.finishThickness = Math.max(0, (thickness - STUD_DEPTH[w.studSize]) / 2);
+    return w;
+  };
+  const sideL = part(depth);
+  const end = part(thickness);
+  const sideR = part(depth);
+  // In walk order: clockwise walks left to right along a wall, the other way right to left.
+  const walk = g.clockwise ? [leftBack, sideL, end, sideR, rightBack] : [rightBack, sideR, end, sideL, leftBack];
+  const lastTurn = wall.turn;
+  walk[0]!.length = g.clockwise ? fromLeft : right;
+  walk[0]!.turn = s * 90;
+  walk[1]!.turn = -s * 90;
+  walk[2]!.turn = -s * 90;
+  walk[3]!.turn = s * 90;
+  walk[4]!.length = g.clockwise ? right : fromLeft;
+  walk[4]!.turn = lastTurn;
+  // Only the left back wall keeps the tile set for the whole wall.
+  for (const w of [rightBack, sideL, end, sideR]) {
+    w.tileHeight = null;
+    w.tileLayout = null;
+  }
+  const cut = fromLeft + thickness / 2;
+  for (const it of doc.items) {
+    if (it.wallId !== wallId) continue;
+    if (it.position + it.width / 2 <= cut) {
+      it.position = Math.max(0, Math.min(it.position, fromLeft - it.width));
+    } else {
+      it.wallId = rightBack.id;
+      it.position = Math.max(0, Math.min(it.position - fromLeft - thickness, right - it.width));
+    }
+  }
+  for (const n of doc.drawNotes ?? []) {
+    if (n.anchor.on !== 'wall' || n.anchor.wallId !== wallId || n.anchor.x <= cut) continue;
+    n.anchor = { ...n.anchor, wallId: rightBack.id, x: Math.max(0, n.anchor.x - fromLeft - thickness) };
+  }
+  ordered.splice(i, 1, ...walk);
+  renumber(doc, roomId, ordered);
+  return { walls: [leftBack, sideL, end, sideR, rightBack] };
+}
+
+/** A short wall with nothing on it (a partition's end): on the plan, but no elevation of its own. */
+export function minorWall(doc: JobDoc, w: Wall): boolean {
+  return w.length > 0 && w.length < 8 && !doc.items.some((it) => it.wallId === w.id) && !(doc.drawNotes ?? []).some((n) => n.anchor.on === 'wall' && n.anchor.wallId === w.id);
+}

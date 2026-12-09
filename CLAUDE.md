@@ -60,7 +60,9 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   `screens/roomSketch.ts`: Draw the room full screen (finger strokes snap
   straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
   keeps wall 1's drawn direction (geometry starts from it); `rotateRoom` in `plan/room.ts`
-  turns the plan 90° (heading + plan-pinned notes; owner, Dec 7).
+  turns the plan 90° (heading + plan-pinned notes; owner, Dec 7). `addPartition` splits a wall into
+  five real walls (back, side, end, side, back; owner Dec 9), from the wall's sheet in Build; `minorWall`
+  (under 8″, nothing on it: a partition's end) is left out of the Elevations row and the sheets.
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),
   `objects.ts` (tap targets on the elevation and each one's fields; fields
