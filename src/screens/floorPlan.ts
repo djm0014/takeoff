@@ -21,6 +21,7 @@ import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks, type Check } from '../plan/checks';
 import { mepGroups, thingRows, wallRows, type ReadRow } from '../plan/readout';
+import { pointDetailBox } from './pointDetails';
 import { drawPlan, visibleIn, type PlanView } from '../plan/draw';
 import { blockingText, framing } from '../plan/framing';
 import { toLocal, type RoomGeom } from '../plan/geometry';
@@ -1534,6 +1535,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           changed();
         }),
       ),
+      // Simple or detailed (owner, Dec 9).
+      pointDetailBox(pt, () => changed()),
       h(
         'div',
         { class: 'row' },

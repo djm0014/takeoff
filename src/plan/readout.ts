@@ -10,6 +10,7 @@ import { visibleIn, type PlanView } from './draw';
 import { ITEM_NAMES, isPlanItem, toiletCenter, type PlanItemType } from './items';
 import { isPoint, pointInfo, pointName, type PointInfo } from './points';
 import { minorWall, roomWalls } from './room';
+import { pointWords } from './pointDetail';
 
 export interface ReadRow {
   /** Wall number tag, walls only. */
@@ -139,7 +140,7 @@ export function mepGroups(doc: JobDoc, roomId: string, view: PlanView): MepGroup
           const info = pointInfo(p);
           const where = info.place === 'wall' ? `${inch(p.elevation ?? 0)} AFF` : `${inch(p.depth)} out from the wall`;
           const status = view === 'design' && p.status === 'new' ? ' (new)' : view === 'demo' && p.status === 'remove' ? ' (cap)' : '';
-          rows.push({ title: pointName(p) + status, sub: `Wall ${w.number} · ${inch(p.position)} from the left · ${where}`, end: '', open: p.id });
+          rows.push({ title: pointWords(p) + status, sub: `Wall ${w.number} · ${inch(p.position)} from the left · ${where}`, end: '', open: p.id });
         }
       return { trade, title, rows };
     })

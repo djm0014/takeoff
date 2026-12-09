@@ -11,6 +11,18 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 9, 2026
 
+- **MEP points: Simple or Detailed** (owner, Dec 9: "simple just says 'light
+  box' or 'outlet'. some may want to use simple nomenclature for existing
+  conditions to save time and detailed for specifying in the design"). Per
+  point, in its sheet on the floor plan and the wall screens; a new point
+  starts the way the last one of its status (existing or new) was set, on
+  that phone. The owner's lists, "nothing else for now": outlets 1/2/3 gangs,
+  standard/GFCI/AFCI; switches 1/2/3 gangs, toggle/rocker/dimmer/fan timer;
+  light boxes round/square, feeds vanity light/sconce/ceiling light;
+  supplies 1/2″ or 3/8″, copper/PEX/steel/CPVC; drains 1 1/2″ or 2″; valve
+  "just leave as valve"; exhaust fan CFM, duct 4″ or 6″. Kept as
+  `props.detailed` / `props.detail` (`src/plan/pointDetail.ts`). The MEP
+  readout reads them ("2-gang GFCI outlet").
 - **Under the floor plan: a readout, not editors** (owner, Dec 9, from the
   mockups: "the fresh look is pretty slick"). Outside Build, once the room is
   closed: three tiles (Checks, Floor, Ceiling or defaults to confirm), then

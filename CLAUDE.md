@@ -52,7 +52,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied
   to Key Dimensions rows), `points.ts` (MEP points: mechanical (exhaust fan in the ceiling, register), electrical, plumbing (flange,
   drains, supplies, valve, head); the plan's MEP button shows one trade at a time, off by default; item type 'point', stay when a fixture
-  is demoed), `demo.ts` (demolition list from the Demo view's marks), `readout.ts` (under the plan outside Build, owner Dec 9: tiles + Walls / In the room / MEP rows, read only; sizes one way), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
+  is demoed), `demo.ts` (demolition list from the Demo view's marks), `pointDetail.ts` (Simple / Detailed points, the owner's lists, Dec 9; sheet part `screens/pointDetails.ts` on the plan, wall and vanity sheets), `readout.ts` (under the plan outside Build, owner Dec 9: tiles + Walls / In the room / MEP rows, read only; sizes one way), `icons.ts` (card icons), `changes.ts` (design vs existing points: move,
   new, cap, no change within 1″; a new vanity uses the vanity tab's solve),
   `elevation.ts` (a wall as found), `walk.ts` (walking the room on the drawing:
   plain lines, Left/Right arrows at the last wall's end, ✓ Close when one wall

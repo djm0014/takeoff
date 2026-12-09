@@ -51,10 +51,15 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   elevations and sheets too.
 - [ ] In the room: key sizes for ordering and parts, written one way (owner,
   Dec 9: "an object gets its length and width. the door gets its width.").
-- [ ] MEP readout, more detail, no tally (owner, Dec 9: "it is good to know how
+- [x] MEP readout, more detail, no tally (owner, Dec 9: "it is good to know how
   many outlets are double or triple gang vs single gang or GFCI or AFCI. light
   boxes are good to know if they are round or square. does the design call
   for a rocker switch or toggle switch?"). Needs those choices on the points.
+  Built Dec 9 from the owner's list ("simple" or "detailed" per point): outlets
+  gangs + standard/GFCI/AFCI; switches gangs + toggle/rocker/dimmer/fan timer;
+  light boxes round/square + vanity light/sconce/ceiling light; supplies
+  1/2″ or 3/8″ + copper/PEX/steel/CPVC; drains 1 1/2″ or 2″; valve stays
+  valve; fan CFM + 4″/6″ duct. Not yet on the drawings' labels or the sheets.
 - [x] The Room and Doors/windows/fixtures lists under the floor plan (owner,
   Dec 9: "I'm wondering what the utility of these wall drop downs and object
   drop downs are since most things are probably edited and built in build
