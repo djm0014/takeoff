@@ -60,6 +60,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   light boxes round/square + vanity light/sconce/ceiling light; supplies
   1/2″ or 3/8″ + copper/PEX/steel/CPVC; drains 1 1/2″ or 2″; valve stays
   valve; fan CFM + 4″/6″ duct. Not yet on the drawings' labels or the sheets.
+- [x] Vanity outlet missing from the MEP readout (owner, Dec 9: "it should be
+  identical to a normal outlet as an object. just called a vanity outlet").
+  Fixed Dec 9: Simple / Detailed in its sheet, listed under MEP. The vanity's
+  bidet and wall outlets still aren't in the readout.
 - [x] The Room and Doors/windows/fixtures lists under the floor plan (owner,
   Dec 9: "I'm wondering what the utility of these wall drop downs and object
   drop downs are since most things are probably edited and built in build

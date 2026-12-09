@@ -3,6 +3,8 @@ import { createJob } from '../src/data/model';
 import { newPlanItem } from '../src/plan/items';
 import { newPoint } from '../src/plan/points';
 import { mepGroups, sizeOf, tally, thingRows, wallLength, wallRows } from '../src/plan/readout';
+import { addVanity, keepVanityOutlet, readVanity, vanityOutletPoint, writeVanity } from '../src/vanity/bind';
+import { setDetail, setDetailed } from '../src/plan/pointDetail';
 import { addPartition, ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 
 function job() {
@@ -51,6 +53,25 @@ describe('floor plan readout (owner, Dec 9)', () => {
     const g = mepGroups(doc, r.id, 'existing');
     expect(g.map((x) => x.title)).toEqual(['Electrical', 'Plumbing']);
     expect(g[1]!.rows[0]!.sub).toBe('Wall 3 · 30″ from the left · 48″ AFF');
+  });
+
+  it('MEP: the vanity outlet reads as an outlet, called a vanity outlet (owner, Dec 9)', () => {
+    const { doc, r, w1 } = job();
+    addVanity(doc, w1);
+    const row = () => mepGroups(doc, r.id, 'design')[0]!.rows.find((x) => x.open === `vanity:${w1.id}`)!;
+    expect(row().title).toBe('Vanity outlet (new)');
+    expect(mepGroups(doc, r.id, 'existing')).toEqual([]);
+    const D = readVanity(doc, w1.id);
+    const pt = vanityOutletPoint(D, w1.id)!;
+    setDetailed(pt, true);
+    setDetail(pt, 'gangs', '2');
+    setDetail(pt, 'type', 'gfci');
+    keepVanityOutlet(D, pt);
+    writeVanity(doc, w1.id, D);
+    expect(row().title).toBe('2-gang GFCI vanity outlet (new)');
+    expect(wallRows(doc, r.id, 'design')[0]!.sub).toBe('Vanity outlet');
+    writeVanity(doc, w1.id, { ...readVanity(doc, w1.id), rec: 'none' });
+    expect(mepGroups(doc, r.id, 'design')).toEqual([]);
   });
 
   it('plain words', () => {

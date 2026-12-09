@@ -14,6 +14,7 @@
 import type { Id, Item, JobDoc, Preset, StudSize, Wall } from '../data/model';
 import { formatInches, parseInches } from '../lib/inches';
 import { TOILET_REACH, newPlanItem } from '../plan/items';
+import { lastMode } from '../plan/pointDetail';
 import { STUD_DEPTH } from '../plan/room';
 import { DEF, PRESETS, PRESET_KEYS, type VanityD } from './settings';
 import { solve } from './solve';
@@ -175,4 +176,45 @@ export function addVanity(doc: JobDoc, wall: Wall): Item {
   doc.items.push(it);
   writeVanity(doc, wall.id, { ...readVanity(doc, wall.id), vpos: 'center' });
   return it;
+}
+
+/** The vanity outlet's Simple / Detailed choices, kept with the vanity settings (`recp`, owner Dec 9). */
+export function vanityOutletProps(D: VanityD): Record<string, unknown> {
+  try {
+    const p = JSON.parse(D.recp || '{}') as Record<string, unknown>;
+    return p && typeof p === 'object' ? p : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The vanity outlet as an outlet point (owner, Dec 9: "it should be identical to a normal outlet as an object, just
+ * called a vanity outlet"). Not stored on the record: its place comes from the vanity's solve, its details from
+ * `recp`. Null when the vanity has no outlet.
+ */
+export function vanityOutletPoint(D: VanityD, wallId: Id): Item | null {
+  if (D.rec === 'none') return null;
+  const rec = solve(D).rec;
+  if (!rec) return null;
+  return {
+    id: `vanity-outlet:${wallId}`,
+    wallId,
+    type: 'point',
+    status: 'new',
+    position: rec.x,
+    width: 0,
+    depth: 0,
+    height: null,
+    elevation: rec.aff,
+    label: '',
+    // Never set yet: starts the way the last new point was set, like any outlet.
+    props: { ...(D.recp === undefined && lastMode('new') ? { detailed: true } : vanityOutletProps(D)), kind: 'outlet', name: 'Vanity outlet' },
+  };
+}
+
+/** Keep the vanity outlet point's choices with the vanity settings. */
+export function keepVanityOutlet(D: VanityD, pt: Item): void {
+  const { detailed, detail } = pt.props;
+  D.recp = JSON.stringify({ ...(detailed ? { detailed } : {}), ...(detail && Object.keys(detail as object).length ? { detail } : {}) });
 }
