@@ -27,6 +27,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   but realize rotating 90° is easier to understand"). Built Dec 7: Room card
   and landscape Build column; turns every view, the job home and the sheets.
   Portrait Build row: with step 4.
+- [x] Add a partition (owner, Dec 9: "I think had I put a wall in between the
+  shower and tub which is what is actually there, I could have used the fit
+  to space feature for both"; "this is a common build"). Built Dec 9: a
+  wall's sheet in Build, "+ Add a partition"; five real walls, each side its
+  own elevation. Not yet: moving or removing a partition after it's added
+  (delete its three walls and lengthen the back wall by hand for now).
 - [x] Tub and shower fit between two walls (owner, Dec 8: "most of the time in
   existing conditions those two will be fit between two walls"). Built Dec 8:
   on placing, and a "Wall to wall" snap in the sheet.

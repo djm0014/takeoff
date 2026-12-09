@@ -42,7 +42,7 @@ import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { takeHandoff } from './handoff';
-import { deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, rotateRoom, squareGap } from '../plan/room';
+import { addPartition, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, rotateRoom, squareGap } from '../plan/room';
 import { href } from '../router';
 import { topbar } from './shell';
 import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
@@ -629,7 +629,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         const w = ws[i]!;
         // The wall's elevation, in the view you're in (Dec 5).
         const open = h('a', { class: 'btn small-btn open-elev', href: href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view }) }, `Open the elevation (${VIEW_NAMES[view]})`);
-        body = h('div', { class: 'stack' }, open, wallRow(w, i === ws.length - 1, geom().closed, true));
+        body = h('div', { class: 'stack' }, open, wallRow(w, i === ws.length - 1, geom().closed, true), geom().closed ? partitionBox(w) : null);
         title = `Wall ${ws[i]!.number}`;
       }
     } else {
@@ -950,6 +950,69 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         h('button', { class: 'btn small-btn', type: 'button', onclick: () => { w.turn = dir * 90; changed(true); } }, 'Make it square'),
       ),
     );
+  }
+
+  /**
+   * Add a partition (owner, Dec 9): the knee wall between a shower and a tub.
+   * The wall splits into five real walls, so each side gets its own elevation
+   * and a tub or shower fits wall to wall on either back wall.
+   */
+  function partitionBox(w: Wall): HTMLElement {
+    const box = h('div', { class: 'subcard stack partition-box' });
+    const closedView = () =>
+      box.replaceChildren(
+        h('button', { class: 'btn', type: 'button', onclick: () => openView() }, '+ Add a partition'),
+        h('p', { class: 'small muted', style: 'margin:0' }, 'A wall coming off this one, like the one between a shower and a tub.'),
+      );
+    const openView = () => {
+      let from = 0;
+      let deep = 0;
+      let thick = 4.5;
+      const thickIn = h('input', { type: 'text', autocomplete: 'off', value: '4 1/2', 'aria-label': 'Partition thickness', ...keypadAttrs() });
+      const thickRead = h('span', { class: 'len-read small muted' }, '');
+      const readThick = () => {
+        const v = parseInches(thickIn.value);
+        thick = v ?? 0;
+        thickIn.setAttribute('aria-invalid', String(!(thick > 0)));
+        thickRead.textContent = thick > 0 ? formatInches(thick) : 'Not a length';
+      };
+      thickIn.addEventListener('input', readThick);
+      readThick();
+      box.replaceChildren(
+        h('b', {}, `Partition on wall ${w.number}`),
+        h(
+          'div',
+          { class: 'form-grid' },
+          lengthField('From left corner', 0, (v) => (from = v)),
+          lengthField('Into the room', 0, (v) => (deep = v)),
+          h('label', { class: 'field len-field' }, h('span', {}, 'Thickness'), thickIn, thickRead),
+        ),
+        h('p', { class: 'small muted', style: 'margin:0' }, 'From the left corner as you face the wall to the near face of the partition. 2×4 with 1/2″ board both sides is 4 1/2″.'),
+        h(
+          'div',
+          { class: 'row' },
+          h(
+            'button',
+            {
+              class: 'btn primary',
+              type: 'button',
+              onclick: () => {
+                const r = addPartition(doc, w.id, from, deep, thick);
+                if ('error' in r) return toast(r.error, 'error');
+                const [a, , , , b] = r.walls;
+                toast(`Wall ${w.number} is now walls ${a!.number}–${b!.number}: back wall, partition, back wall.`);
+                closeSheet();
+                changed(true);
+              },
+            },
+            'Add it',
+          ),
+          h('button', { class: 'btn', type: 'button', onclick: () => closedView() }, 'Cancel'),
+        ),
+      );
+    };
+    closedView();
+    return box;
   }
 
   function wallRow(w: Wall, isLast: boolean, closed: boolean, open = false): HTMLElement {
