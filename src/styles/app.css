@@ -1960,3 +1960,68 @@ button.rd-tile { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pd-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pd-words { margin: 0; font-weight: 600; color: var(--accent); }
 .pd-num input { max-width: 120px; }
+
+/* ---------- The Fresh look, app-wide (owner, Dec 10: "I want the new look to keep going for the rest of the app") ----------
+ * The mockup's shapes on the app's colors and font: a light top bar with square buttons, cards without
+ * outlines (soft shadow, rounder), rounder buttons, chips and fields, tabs as a switch, and the views in a
+ * floating dark bar. Kept here at the end so it overrides the older rules above. */
+:root { --radius: 12px; --card-radius: 16px; --shadow-card: 0 1px 2px rgb(0 0 0 / 8%); --nav-ink: #121417; --nav-off: #c9ccd0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --shadow-card: 0 0 0 1px var(--line); --nav-ink: #0b0e0d; --nav-off: #9ba7a3; }
+}
+:root[data-theme='dark'] { --shadow-card: 0 0 0 1px var(--line); --nav-ink: #0b0e0d; --nav-off: #9ba7a3; }
+
+/* Top bar: light, the title bold, back and the tools as square buttons. */
+.topbar,
+:root[data-theme='dark'] .topbar { background: var(--bg); color: var(--ink); border-bottom: 0; gap: 10px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .topbar { background: var(--bg); color: var(--ink); border-bottom: 0; }
+}
+.topbar h1 { font: 700 19px/1.15 var(--font-text); }
+.topbar .icon-btn { min-width: 40px; min-height: 40px; width: 40px; height: 40px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); color: var(--ink); }
+.topbar .icon-btn svg { width: 20px; height: 20px; }
+.topbar .saved-note { color: var(--ink-3); opacity: 1; }
+.wall-title small { opacity: 1; color: var(--ink-2); }
+
+/* Cards: no outline, soft shadow, rounder. */
+.card { border: 0; border-radius: var(--card-radius); box-shadow: var(--shadow-card); }
+.card .card { box-shadow: none; background: var(--surface-2); }
+.menu { border: 0; border-radius: 14px; }
+.menu button { border-radius: 10px; }
+.toast { border-radius: 14px; }
+
+/* Buttons, fields, chips: rounder, lighter outlines. */
+.btn { border-color: var(--line); border-radius: var(--radius); font-weight: 600; }
+.btn.primary { border-color: var(--accent); }
+.field input, .field select, .field textarea { border-radius: var(--radius); }
+.chips button { border-color: var(--line); border-radius: 10px; }
+.tool-btn { border-radius: var(--radius); }
+.add-tile { border: 0; border-radius: 14px; }
+
+/* Tabs: a switch, the picked one raised (as the readout's Walls / In the room / MEP). */
+.tabs { border: 0; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs button { border-radius: 10px; color: var(--ink-2); }
+.tabs button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 14%); }
+
+/* Sheets: rounder top. */
+.edit-sheet { border-top: 0; border-radius: 20px 20px 0 0; }
+
+/* The views: a floating dark bar, the one you're on in orange. */
+:root { --nav-h: 76px; }
+.plan-nav {
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 6px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--nav-ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 20%);
+}
+.plan-nav button, .plan-nav a { min-height: 48px; border-radius: 14px; color: var(--nav-off); font-weight: 500; }
+.plan-nav button[aria-current='page'], .plan-nav a[aria-current='page'] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+.tool-btn { border: 0; border-radius: var(--radius); background: var(--surface-2); opacity: 1; }
+.tool-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.dw-card { border: 0; border-radius: var(--card-radius); box-shadow: var(--shadow-card); }
+.dw-screen { border: 0; border-radius: var(--card-radius); box-shadow: var(--shadow-card); }

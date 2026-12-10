@@ -138,6 +138,12 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Minimize at the floor plan's bottom right (portrait, outside Build): a small
   pinned plan to glance at, wall numbers only; tap again for the size it was.
   Hide is on the size button. No drag to resize. *(Owner, Dec 9)*
+- **The Fresh look, everywhere** (owner, Dec 10: "I want the new look to keep
+  going for the rest of the app"). Light top bar with square buttons; cards
+  without outlines (soft shadow, 16px corners); buttons, fields and tool
+  buttons with 12px corners; tabs as a switch with the picked one raised; the
+  four views in a floating dark bar, the one you're on in orange. The app's
+  own colors and Barlow stay. One block at the end of `src/styles/app.css`.
 
 ## 7. Numbers and defaults
 
