@@ -19,6 +19,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 - **Frosted band:** top corners rounded, 15% more see-through (47% instead of
   62%). Owner: "round the top corners of the translucent view bar ... and
   increase the transparency by 15%." Same on the parts and punch lists.
+- **Done adds what's typed.** On the punch list and parts sheets, Done (or a
+  tap outside the sheet) adds the item in the box, then closes; empty, it just
+  closes. "Add · keep going" stays for several in a row. Owner: "I am tempted
+  to tap “done” after typing the item. but done closes the window and doesn't
+  add the item." Drawing notes already save as you type.
 - **Color schemes:** Field green and Blueprint blue mocked up; staying with
   orange for now. Owner: "I'll keep those schemes in mind."
 

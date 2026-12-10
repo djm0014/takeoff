@@ -1212,6 +1212,12 @@ Sketches 7–10 on the UI canvas: "that looks excellent and reads cleanly."
 
 ## Shortcuts and punch list (Nov 30, 2026)
 
+- [x] **Done adds the typed item** (Dec 10, 2026): "when adding a note or
+  punch list item, I am tempted to tap “done” after typing the item. but done
+  closes the window and doesn't add the item. “add, keep going” saves it but
+  also doesn't close the window." Done (or a tap outside) adds it, then
+  closes; parts list too.
+
 Owner: "a button somewhere, maybe near the dark mode icon that is a shortcut to
 a few options. maybe once tapped it can open a shortcut to the current job's
 order list and another list similar to the order list that is a punch list.

@@ -209,7 +209,11 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
   vv?.addEventListener('scroll', lift);
   window.addEventListener('hashchange', () => { vv?.removeEventListener('resize', lift); vv?.removeEventListener('scroll', lift); }, { once: true });
 
+  // Done (or a tap outside) adds what's typed first (owner, Dec 10: "I am tempted to tap “done” after typing the
+  // item. but done closes the window and doesn't add the item").
+  let pending: (() => void) | null = null;
   function openSheet(title: string, body: HTMLElement) {
+    pending = null;
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab' }),
       h('div', { class: 'sheet-head' }, h('h2', {}, title), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn done-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
@@ -220,6 +224,8 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
     lift();
   }
   function closeSheet() {
+    pending?.();
+    pending = null;
     sheet.hidden = true;
     scrim.hidden = true;
     sheet.style.bottom = '';
@@ -246,7 +252,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
         h('button', { type: 'button', class: 'run-pick', 'aria-pressed': String(addRunning), onclick: () => { addRunning = true; paintList(); } }, 'Running list'),
       );
     paintList();
-    const add = () => {
+    const add = (keep = true) => {
       if (!text.value.trim()) return;
       const p = newPart(text.value, { qty, note: note.value.trim(), when: addWhen });
       if (running || !addRunning) {
@@ -264,7 +270,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
       qty = 1;
       qtyEl.textContent = '1';
       // Still inside the tap (or Enter), so the phone keyboard stays up for the next one.
-      text.focus();
+      if (keep) text.focus();
     };
     const onEnter = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
@@ -286,9 +292,10 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
       ),
       whenSeg,
       running ? null : listSeg,
-      h('button', { class: 'btn primary block', type: 'button', onclick: add }, 'Add · keep going'),
+      h('button', { class: 'btn primary block', type: 'button', onclick: () => add() }, 'Add · keep going'),
     );
     openSheet('Add a part', body);
+    pending = () => add(false);
     // Focus inside the tap that opened the sheet (iPhone Safari only raises the keyboard then).
     text.focus();
   }
