@@ -6,6 +6,7 @@
  * the rough-in sheet, the cuts and the Adjust card. Same flow and words as
  * the old tool.
  */
+import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -462,7 +463,14 @@ export function renderTileTab(c: WallCtx): void {
     },
     `Wall ${number} · Tile`,
   );
-  const tileCard = h('section', { class: 'card plan-card tile-card' }, drawWrap, buildBadge, tools);
+  // Minimize, as the floor plan's (owner, Dec 10).
+  const small = () => !build && !landscape.matches && wallSmall();
+  const minB = wallMinButton(() => {
+    tileVb = null;
+    layoutPinned();
+    if (lastL) paintDrawing(lastL);
+  });
+  const tileCard = h('section', { class: 'card plan-card tile-card' }, drawWrap, buildBadge, tools, minB.el);
   const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar' }, viewTabs), tileCard);
   const side = h('div', { class: 'plan-side stack' });
   const grid = h('div', { class: 'plan-layout' }, pinned, side);
@@ -1371,6 +1379,7 @@ export function renderTileTab(c: WallCtx): void {
   /* ---------- pinned drawing (as the vanity tab) ---------- */
 
   function layoutPinned() {
+    minB.paint(build || landscape.matches, pinned);
     const topH = bar.offsetHeight;
     const rootStyle = document.documentElement.style;
     pinned.style.top = `${topH}px`;
@@ -1386,9 +1395,9 @@ export function renderTileTab(c: WallCtx): void {
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
+    let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
-    drawWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
+    drawWrap.style.height = `${Math.round(Math.max(small() ? 100 : 140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
   }
   const offKeypad = onKeypadChange(() => {

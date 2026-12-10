@@ -397,6 +397,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
   const minBtn = h('button', { class: 'min-btn', type: 'button' });
+  // Small: MEP and Dims are hidden and off (owner, Dec 10: "the drawing is too small to be of any use with them").
+  mep.row.classList.add('min-hide');
+  dimsBtn.classList.add('min-hide');
   const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn, minBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
@@ -807,7 +810,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           labels,
           nextWall: !room.drawn,
           // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.
-          points: mep.show,
+          points: size === 'small' && !build ? 'none' : mep.show, // too small to use (owner, Dec 10)
           demoFloor: !!room.demoFloor,
           moves: view === 'design' && mep.show !== 'none' ? planChanges(doc).list.filter((c) => c.trade === mep.show && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
