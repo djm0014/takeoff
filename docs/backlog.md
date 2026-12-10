@@ -666,6 +666,28 @@ From building it (Nov 27, 2026):
 - [x] ~~Old survey's saved answers aren't imported~~: no import needed
   (Milestone 6, Nov 29: nothing in the old tools worth bringing over).
 
+## Goal: the App Store by February (Dec 10, 2026)
+
+- [ ] Owner, Dec 10: "the store demo I think can wait. I'm giving myself a
+  goal of February. but by then I want to have a real app that functions in
+  the app store." Wrap with Capacitor (planned), Apple developer account,
+  icons and splash, privacy policy, TestFlight in January, then review.
+
+## Kitchens (idea, Dec 10, 2026)
+
+- [ ] Owner, Dec 10: "I still want to be able to do kitchens as well. they
+  have more components but I think can use the same framework here.
+  cabinetry is what I would need to actually figure out. the precision there
+  is important. I'm just not sure yet how involved cabinetry details will be.
+  especially if this is what someone would use to communicate to a cabinet
+  maker." Proposed levels: (1) site conditions for the cabinet maker (walls to
+  1/16″, measured at several heights, out of square, floor out of level,
+  openings with casing, soffits, MEP); (2) cabinet layout (runs of standard
+  boxes with the usual names like B30 and W3030, fillers, appliance openings,
+  elevations, kitchen checks); (3) shop drawings and cut lists: leave to the
+  cabinet maker's own software. Do 1 and 2. After the February App Store
+  release; first step: a room type on the record (bathroom / kitchen).
+
 ## 3D and presentation (future milestone)
 
 Discussed Nov 27, 2026. For showing clients the design.
@@ -1212,6 +1234,12 @@ Sketches 7–10 on the UI canvas: "that looks excellent and reads cleanly."
 
 ## Shortcuts and punch list (Nov 30, 2026)
 
+- [x] **Done adds the typed item** (Dec 10, 2026): "when adding a note or
+  punch list item, I am tempted to tap “done” after typing the item. but done
+  closes the window and doesn't add the item. “add, keep going” saves it but
+  also doesn't close the window." Done (or a tap outside) adds it, then
+  closes; parts list too.
+
 Owner: "a button somewhere, maybe near the dark mode icon that is a shortcut to
 a few options. maybe once tapped it can open a shortcut to the current job's
 order list and another list similar to the order list that is a punch list.
@@ -1328,6 +1356,15 @@ nice."
   their own rules with a note on where it comes from (local code, inspector,
   rule of thumb). Saved as their standard for every job. Goes with the Key
   Dimensions rows (`src/plan/rules.ts`) and the override above.
+- [ ] **View, edit and set defaults and checks** (Dec 10, 2026): "at what
+  point to we add in the ability to view, edit and set defaults and checks?
+  ... this is something the user could personalize after we build a default
+  library of some common ones like toilet clearance and such." Plan: no new
+  database; a "My numbers" screen reading the Key Dimensions library, the
+  builder's changes saved on the phone (like prices) and carried by sync
+  later. Two lists: checks (warn below/above) and starting numbers (outlet
+  height, vanity height...). Step 1 before it: move the numbers still written
+  into the vanity, tile and survey code over to the rules table.
 
 ## App
 

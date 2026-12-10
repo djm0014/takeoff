@@ -188,7 +188,12 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
   vv?.addEventListener('resize', lift);
   vv?.addEventListener('scroll', lift);
   window.addEventListener('hashchange', () => { vv?.removeEventListener('resize', lift); vv?.removeEventListener('scroll', lift); }, { once: true });
+  // Done (or a tap outside) adds what's typed first (owner, Dec 10: "I am tempted to tap “done” after typing the
+  // item. but done closes the window and doesn't add the item").
+  let pending: (() => void) | null = null;
   function closeSheet() {
+    pending?.();
+    pending = null;
     sheet.hidden = true;
     scrim.hidden = true;
     sheet.style.bottom = '';
@@ -196,7 +201,7 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
   function openAdd() {
     const text = h('input', { type: 'text', placeholder: 'What needs fixing, e.g. caulk tub to tile', enterkeyhint: 'enter', autocomplete: 'off', autocapitalize: 'sentences' });
     const where = h('input', { type: 'text', placeholder: 'where (optional), e.g. wall 2', autocomplete: 'off', enterkeyhint: 'enter' });
-    const add = () => {
+    const add = (keep = true) => {
       if (!text.value.trim()) return;
       const it = newPunch(text.value, { where: where.value.trim() });
       items.push(it);
@@ -205,8 +210,9 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
       toast(`Added: ${it.text}`);
       text.value = '';
       where.value = '';
-      text.focus();
+      if (keep) text.focus();
     };
+    pending = () => add(false);
     for (const el of [text, where])
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -217,7 +223,7 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab' }),
       h('div', { class: 'sheet-head' }, h('h2', {}, 'Add to punch list'), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn done-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
-      h('div', { class: 'stack add-part' }, text, where, h('button', { class: 'btn primary block', type: 'button', onclick: add }, 'Add · keep going')),
+      h('div', { class: 'stack add-part' }, text, where, h('button', { class: 'btn primary block', type: 'button', onclick: () => add() }, 'Add · keep going')),
     );
     sheet.hidden = false;
     scrim.hidden = false;
