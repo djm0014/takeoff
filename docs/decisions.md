@@ -9,6 +9,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 10, 2026
+
+- **The Fresh look for the whole app** (owner, Dec 10: "I want the new look to
+  keep going for the rest of the app. so we can start with #5"). Step 1: the
+  shared pieces every screen uses (top bar, cards, buttons, fields, chips,
+  tabs, sheets, tool buttons, the views bar), so every screen moves at once.
+  The mockup's shapes on the app's colors and Barlow, as on Dec 9; the
+  mockup's font (Inter) and grey-black are not taken. Screen-by-screen
+  touch-ups follow as the owner finds them. `docs/design-rules.md` §6.
+
 ## Dec 9, 2026
 
 - **Wall names** (owner, Dec 9: "naming the walls is already something we do

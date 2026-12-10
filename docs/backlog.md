@@ -37,6 +37,11 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   the sides' numbers sit out at the partition's tip. Built Dec 9: no number or
   dimension on the end; the sides' numbers just past the tip, one each side;
   the depth dimensioned once, on the side without a fixture.
+- [ ] The Fresh look on every screen (owner, Dec 10: "I want the new look to
+  keep going for the rest of the app"). Step 1 built Dec 10: the shared
+  pieces (top bar, cards, buttons, fields, chips, tabs, sheets, tool buttons,
+  the floating views bar). Next: screen-by-screen touch-ups the owner flags
+  (lists on Parts and Punch, Survey and Takeoff sections, the tile setup).
 - [x] Under the plan: the Fresh look readout (owner, Dec 9, from the mockups:
   "the fresh look is pretty slick"). Text views (Existing, Demo, Framing,
   Design), no icons: "I actually like the text ... better than the icons".
