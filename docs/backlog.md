@@ -1328,6 +1328,15 @@ nice."
   their own rules with a note on where it comes from (local code, inspector,
   rule of thumb). Saved as their standard for every job. Goes with the Key
   Dimensions rows (`src/plan/rules.ts`) and the override above.
+- [ ] **View, edit and set defaults and checks** (Dec 10, 2026): "at what
+  point to we add in the ability to view, edit and set defaults and checks?
+  ... this is something the user could personalize after we build a default
+  library of some common ones like toilet clearance and such." Plan: no new
+  database; a "My numbers" screen reading the Key Dimensions library, the
+  builder's changes saved on the phone (like prices) and carried by sync
+  later. Two lists: checks (warn below/above) and starting numbers (outlet
+  height, vanity height...). Step 1 before it: move the numbers still written
+  into the vanity, tile and survey code over to the rules table.
 
 ## App
 
