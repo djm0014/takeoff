@@ -40,8 +40,9 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [ ] The Fresh look on every screen (owner, Dec 10: "I want the new look to
   keep going for the rest of the app"). Step 1 built Dec 10: the shared
   pieces (top bar, cards, buttons, fields, chips, tabs, sheets, tool buttons,
-  the floating views bar). Next: screen-by-screen touch-ups the owner flags
-  (lists on Parts and Punch, Survey and Takeoff sections, the tile setup).
+  the floating views bar). Dec 10: frosted views bar, Parts and Punch lists,
+  wall finder. Next: screen-by-screen touch-ups the owner flags (Survey and
+  Takeoff sections, the tile setup).
 - [x] Under the plan: the Fresh look readout (owner, Dec 9, from the mockups:
   "the fresh look is pretty slick"). Text views (Existing, Demo, Framing,
   Design), no icons: "I actually like the text ... better than the icons".

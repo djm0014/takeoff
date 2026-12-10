@@ -9,6 +9,7 @@
  * Everything is saved on the same items the floor plan uses, so each number is
  * entered once.
  */
+import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, acceptAll, defaultCount, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
@@ -172,12 +173,21 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
   buildBadge.innerHTML = VIEW_ICONS[view];
   buildBadge.append(h('span', { class: 'bv-word' }, VIEW_WORD[view]));
+  // Minimize, as the floor plan's (owner, Dec 10); while small, no MEP or Dims.
+  const small = () => !build && !landscape.matches && wallSmall();
+  const minB = wallMinButton(() => {
+    vb = null;
+    layoutPinned();
+    refresh();
+  });
+  mep.row.classList.add('min-hide');
+  dimsBtn.classList.add('min-hide');
   const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colSize.b, colExit.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
   /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
   const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
-  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, dragRead, buildBadge, tools, addFab));
+  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, dragRead, buildBadge, tools, addFab, minB.el));
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
   // Framing is for looking: its tools are greyed out, not dropped, so nothing shifts (design rule 2).
   if (isFraming) for (const b of [mep.row, mep.col.b, dimsBtn, colDims.b, buildBtn]) (b as HTMLButtonElement).disabled = true;
@@ -716,7 +726,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: mep.show, dims, plates: true } : { tap: true, active, mep: mep.show, dims, defaults: true, design: isDesign, tile: tileRun });
+    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
     const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
@@ -890,6 +900,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   }
 
   function layoutPinned() {
+    minB.paint(build || landscape.matches, pinned);
     const topH = bar.offsetHeight;
     const rootStyle = document.documentElement.style;
     pinned.style.top = `${topH}px`;
@@ -904,9 +915,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
+    let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
-    svgWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
+    svgWrap.style.height = `${Math.round(Math.max(small() ? 100 : 140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
   }
   const offKeypad = onKeypadChange(() => {

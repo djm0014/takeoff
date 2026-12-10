@@ -3,6 +3,7 @@
  * shared job record: setup questions, then the elevation (or presentation)
  * drawing, checks with quick fixes and undo, and the rough-in schedule.
  */
+import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast } from '../lib/dom';
@@ -353,11 +354,18 @@ export function renderVanityTab(c: WallCtx): void {
   }
   // Into the tile builder from the drawing (owner, Dec 5: the Vanity / Tile switch confused more than it helped).
   const tileLink = h('a', { class: 'tool-btn tile-link', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }), 'aria-label': 'Tile layout for this wall' }, h('span', { class: 'tb-word' }, 'Tile'));
+  // Minimize, as the floor plan's (owner, Dec 10); while small, no MEP, Dims or Lines.
+  const small = () => !build && !landscape.matches && wallSmall();
+  const minB = wallMinButton(() => {
+    layoutPinned();
+    refresh();
+  });
+  for (const b of [mep.row, dimsBtn, linesBtn]) b.classList.add('min-hide');
   const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, linesBtn, buildBtn, tileLink, sizeBtn);
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, dragRead, buildBadge, tools, addFab));
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, dragRead, buildBadge, tools, addFab, minB.el));
   // Under the drawing, the checks in one line (owner, Dec 5: "the checks are also helpful at a glance on that screen,
   // though not easy to notice without some scrolling"). Tap it to go to the Checks card.
   const tapHint = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showChecks() });
@@ -945,8 +953,8 @@ export function renderVanityTab(c: WallCtx): void {
     lastR = R;
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
-    const show = view === 'pres' ? 'all' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims, lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : pointInfo(i).trade === show)), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
+    const show = view === 'pres' ? 'all' : small() ? 'none' : mep.show;
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : pointInfo(i).trade === show)), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
@@ -1074,6 +1082,7 @@ export function renderVanityTab(c: WallCtx): void {
   }
 
   function layoutPinned() {
+    minB.paint(build || landscape.matches, pinned);
     const topH = bar.offsetHeight;
     const rootStyle = document.documentElement.style;
     pinned.style.top = `${topH}px`;
@@ -1089,9 +1098,9 @@ export function renderVanityTab(c: WallCtx): void {
       return;
     }
     rootStyle.removeProperty('--keypad-left');
-    let h0 = window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
+    let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
-    svgWrap.style.height = `${Math.round(Math.max(140, h0))}px`;
+    svgWrap.style.height = `${Math.round(Math.max(small() ? 100 : 140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
   }
   const offKeypad = onKeypadChange(() => {

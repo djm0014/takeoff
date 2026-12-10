@@ -11,6 +11,25 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 10, 2026
 
+- **Views bar: frosted, lower** (owner, Dec 10: "seeing the text scroll behind
+  it is ideal. unless it blurs ... similar to how it works in the claude app
+  ... the bar has to get bigger to fill the bottom of the screen. I think it
+  can move down as a whole as well"). A frosted band across the bottom with
+  the page blurred behind it and the rounded bar in it, nearer the home bar.
+  The buttons at the bottom of the parts and punch lists ride the same band.
+- **Minimize on the wall screens too** (owner, Dec 10: "the elevation view
+  needs to have the minimize button that functions just like in plan mode. it
+  is also essentially an info screen and build mode takes care of edits").
+  Existing, Demo, Framing and Design (vanity, tile, plain) alike; it stays
+  small as you go wall to wall and view to view; Build shows it full size.
+- **Small drawing: no MEP or Dims** (owner, Dec 10: "when the drawing is
+  minimized, the Dims and MEP button serve no purpose ... let's hide those
+  when minimized"). Hidden and off while small, plan and walls; they come back
+  with the size.
+- **Wall finder** (owner, Dec 10: "the line weight is too big. and the numbers
+  are clustered together"): thinner lines; each number a small tag on its
+  wall, as the plan's; a partition's two sides push apart; its short end gets
+  none.
 - **The Fresh look for the whole app** (owner, Dec 10: "I want the new look to
   keep going for the rest of the app. so we can start with #5"). Step 1: the
   shared pieces every screen uses (top bar, cards, buttons, fields, chips,
