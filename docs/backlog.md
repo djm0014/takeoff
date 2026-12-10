@@ -666,6 +666,28 @@ From building it (Nov 27, 2026):
 - [x] ~~Old survey's saved answers aren't imported~~: no import needed
   (Milestone 6, Nov 29: nothing in the old tools worth bringing over).
 
+## Goal: the App Store by February (Dec 10, 2026)
+
+- [ ] Owner, Dec 10: "the store demo I think can wait. I'm giving myself a
+  goal of February. but by then I want to have a real app that functions in
+  the app store." Wrap with Capacitor (planned), Apple developer account,
+  icons and splash, privacy policy, TestFlight in January, then review.
+
+## Kitchens (idea, Dec 10, 2026)
+
+- [ ] Owner, Dec 10: "I still want to be able to do kitchens as well. they
+  have more components but I think can use the same framework here.
+  cabinetry is what I would need to actually figure out. the precision there
+  is important. I'm just not sure yet how involved cabinetry details will be.
+  especially if this is what someone would use to communicate to a cabinet
+  maker." Proposed levels: (1) site conditions for the cabinet maker (walls to
+  1/16″, measured at several heights, out of square, floor out of level,
+  openings with casing, soffits, MEP); (2) cabinet layout (runs of standard
+  boxes with the usual names like B30 and W3030, fillers, appliance openings,
+  elevations, kitchen checks); (3) shop drawings and cut lists: leave to the
+  cabinet maker's own software. Do 1 and 2. After the February App Store
+  release; first step: a room type on the record (bathroom / kitchen).
+
 ## 3D and presentation (future milestone)
 
 Discussed Nov 27, 2026. For showing clients the design.
