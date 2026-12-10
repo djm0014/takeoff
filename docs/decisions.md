@@ -11,6 +11,17 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 10, 2026
 
+- **Switches look like switches.** Walls / In the room / MEP (and the wall
+  screen's tabs) show the picked one as a dark pill like the views bar, the
+  others in full black on a darker track; in dark mode the pill is light.
+  No counts on the tabs. Owner: "they don't look clickable ... let's go with
+  dark. but no numbers beside the tab. I don't think the numbers say much."
+- **Frosted band:** top corners rounded, 15% more see-through (47% instead of
+  62%). Owner: "round the top corners of the translucent view bar ... and
+  increase the transparency by 15%." Same on the parts and punch lists.
+- **Color schemes:** Field green and Blueprint blue mocked up; staying with
+  orange for now. Owner: "I'll keep those schemes in mind."
+
 - **Views bar: frosted, lower** (owner, Dec 10: "seeing the text scroll behind
   it is ideal. unless it blurs ... similar to how it works in the claude app
   ... the bar has to get bigger to fill the bottom of the screen. I think it

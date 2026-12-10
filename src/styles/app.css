@@ -2106,3 +2106,20 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .key-btn .kp-tag { display: none; }
 .key-big .key-plan .kp-n { font-size: 5px; fill: var(--ink); }
 .key-big .key-plan .kp-n.on { fill: var(--accent-ink); }
+
+/* Switches you can see are switches (owner, Dec 10: "the bar that has Walls, In the Room and MEP needs more
+ * contrast. they don't look clickable ... let's go with dark. but no numbers"): the picked one a dark pill like the
+ * views bar, the others in full ink on a darker track. In dark mode the pill turns light so it still stands out. */
+.rd-switch, .tabs { border: 0; background: color-mix(in srgb, var(--ink) 9%, var(--surface-2)); box-shadow: none; }
+.rd-switch button, .tabs button { color: var(--ink); font-weight: 600; }
+.rd-switch button[aria-selected='true'], .tabs button[aria-selected='true'] { background: var(--nav-ink); color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 20%); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .rd-switch button[aria-selected='true'],
+  :root:not([data-theme='light']) .tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); }
+}
+:root[data-theme='dark'] .rd-switch button[aria-selected='true'],
+:root[data-theme='dark'] .tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); }
+
+/* The frosted band under the views bar (owner, Dec 10: "round the top corners ... increase the transparency by
+ * 15%"): rounded top, 47% instead of 62%. Same for the parts and punch lists' buttons at the bottom. */
+.plan-nav, .bottom-actions { border-radius: 22px 22px 0 0; background: color-mix(in srgb, var(--bg) 47%, transparent); }
