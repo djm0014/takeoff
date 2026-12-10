@@ -685,8 +685,22 @@ From building it (Nov 27, 2026):
   openings with casing, soffits, MEP); (2) cabinet layout (runs of standard
   boxes with the usual names like B30 and W3030, fillers, appliance openings,
   elevations, kitchen checks); (3) shop drawings and cut lists: leave to the
-  cabinet maker's own software. Do 1 and 2. After the February App Store
-  release; first step: a room type on the record (bathroom / kitchen).
+  cabinet maker's own software. Do 1 and 2. Timing changed, see below; first step: a room type on the record (bathroom / kitchen).
+- [ ] Kitchens before February (owner, Dec 10): "I don't think I can demo
+  without kitchens being ready. a major part of the remodeling industry is
+  kitchens and bathrooms." Scope, owner's words: "we usually provide
+  measurments to the cabinet maker. I think the cabinet maker could benefit
+  from clean floor plans and elevations of the space. perhaps in a format that
+  can be imported into popular programs"; "being able to see cabinets in an
+  elevation or section is helpful for planning and visualization. they can be
+  simple boxes with doors and drawers like we've done for the storage cabinet
+  in the vanity builder. I don't plan to hand cut sheets to a cabinet maker";
+  "this will simply be a layout and planning tool. knowing what sizes or
+  combination of sizes will fit in a space is what helps." So: kitchen room
+  type, appliances, cabinet runs (standard sizes), simple boxes on plan,
+  elevation and a section, "what fits" options per run, measurements sheet,
+  export (DXF to look into). Owner is researching how cabinet drawings are
+  made first; not started.
 
 ## 3D and presentation (future milestone)
 
