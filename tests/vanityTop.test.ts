@@ -25,3 +25,15 @@ describe('vanity top overhang (owner, Dec 11)', () => {
     expect(outline(t)).toEqual(span(t));
   });
 });
+
+describe('vanity top at a corner (owner, Dec 11: "the top now moves into the wall")', () => {
+  it('stops at the end of its wall when the cabinet is tight to the corner', () => {
+    const v = newPlanItem('vanity', 'w1', 'existing');
+    v.position = 0;
+    v.width = 30;
+    v.depth = 21;
+    expect(outline(v, 60)).toEqual([0, 30.5, 0, 22]);
+    v.position = 30;
+    expect(outline(v, 60)).toEqual([29.5, 60, 0, 22]);
+  });
+});
