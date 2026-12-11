@@ -84,7 +84,7 @@ describe('drawings to a PDF (owner, Dec 2: printing through the share sheet)', (
     expect(p1).toContain('width="816" height="1056"');
     expect(p1).toContain('P-1  FLOOR PLAN');
     expect(p1).toContain('rotate(90)');
-    expect(p1).toContain('SMITH BATH');
+    expect(p1).toContain('Smith Bath'); // Simple, the starting title block
     expect(p1).toContain(`sheet 1 of ${sheets.length}`);
     const pv = previewSvg(doc, sheets[0]!, 0, sheets.length);
     expect(pv.landscape).toBe(true);

@@ -1,0 +1,228 @@
+/**
+ * Settings (owner, Dec 11, 2026: "I think we need to build in the settings menu
+ * now so we can start thinking about it"). Kept on this phone for every job.
+ * The title block is set up here; paper size, scale and line weights come next.
+ */
+import { createJob } from '../data/model';
+import { previewSvg } from '../drawings/page';
+import { jobSheets } from '../drawings/sheets';
+import { h, icon, ICONS, toast } from '../lib/dom';
+import { applyTheme, loadTheme, type ThemeChoice } from '../lib/theme';
+import { ensureRoom, makeRectangle } from '../plan/room';
+import { href } from '../router';
+import {
+  addLine,
+  GROUPS,
+  groupOf,
+  isCustom,
+  LINE_INFO,
+  loadTitleBlock,
+  moveLine,
+  removeLine,
+  saveTitleBlock,
+  STATUSES,
+  STYLES,
+  type TbLine,
+  type TbStyle,
+  type TitleBlock,
+} from '../settings/titleBlock';
+import { roomLine } from './jobSummary';
+import { buildLabel } from './jobs';
+import { topbar } from './shell';
+
+const UP = 'M6 15l6-6 6 6';
+const DOWN = 'M6 9l6 6 6-6';
+const CLOSE = 'M6 6l12 12M18 6L6 18';
+
+function card(title: string, sub: string, to: string | null): HTMLElement {
+  const body = [h('span', { class: 'st-body' }, h('b', {}, title), h('span', { class: 'small muted' }, sub)), to ? icon(ICONS.chevron) : h('span', { class: 'st-soon small' }, 'Coming next')];
+  return to ? h('a', { class: 'st-card', href: to }, ...body) : h('div', { class: 'st-card soon', 'aria-disabled': 'true' }, ...body);
+}
+
+export function renderSettings(root: HTMLElement): void {
+  const tb = loadTitleBlock();
+  const style = STYLES.find((s) => s.key === tb.style)!;
+  let theme = loadTheme();
+  const themeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Look' });
+  const paintTheme = () =>
+    themeSeg.replaceChildren(
+      ...(
+        [
+          ['auto', 'Match phone'],
+          ['light', 'Light'],
+          ['dark', 'Dark'],
+        ] as [ThemeChoice, string][]
+      ).map(([k, label]) =>
+        h('button', { type: 'button', 'aria-pressed': String(theme === k), onclick: () => { theme = k; applyTheme(k); paintTheme(); } }, label),
+      ),
+    );
+  paintTheme();
+  const main = h(
+    'main',
+    { class: 'settings stack' },
+    h('h2', { class: 'parts-head' }, 'Drawings'),
+    card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
+    card('Paper and scale', '8½×11 for now. 11×17 and bigger, and “To fit” instead of a scale.', null),
+    card('Line weights', 'Heavy, medium and light lines on paper.', null),
+    h('h2', { class: 'parts-head' }, 'Look'),
+    themeSeg,
+    h('h2', { class: 'parts-head' }, 'About'),
+    h('p', { class: 'small muted', style: 'margin:0' }, `Version: ${buildLabel()}`),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Settings are kept on this phone, for every job. They aren’t in a job file you send.'),
+  );
+  root.replaceChildren(topbar('Settings', { back: href({ name: 'jobs' }) }), main);
+}
+
+/** A job to show the title block on: a plain 5' × 8' bath. */
+function sampleJob() {
+  const doc = createJob({ name: 'Home Bath' });
+  makeRectangle(doc, ensureRoom(doc).id, 60, 96);
+  return doc;
+}
+
+/** A small picture: the logo made to fit 600 × 240, as a PNG. */
+function shrinkLogo(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 600 / img.naturalWidth, 240 / img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('not a picture'));
+    };
+    img.src = url;
+  });
+}
+
+export function renderTitleBlock(root: HTMLElement): void {
+  let tb: TitleBlock = loadTitleBlock();
+  const doc = sampleJob();
+  const sheets = jobSheets(doc);
+  const line = roomLine(doc);
+  const preview = h('div', { class: 'pp-holder tb-preview' });
+  const save = (next: TitleBlock) => {
+    tb = next;
+    if (!saveTitleBlock(tb)) toast('Couldn’t keep that on this phone (full or private mode).', 'error');
+    paintPreview();
+  };
+  const paintPreview = () => {
+    preview.innerHTML = previewSvg(doc, sheets[0]!, 0, 6, line, [], undefined, { tb, standIns: true }).svg;
+    const svg = preview.querySelector('svg')!;
+    svg.setAttribute('width', '100%');
+    svg.removeAttribute('height');
+  };
+
+  const styleRow = h('div', { class: 'tb-styles', role: 'radiogroup', 'aria-label': 'Style' });
+  const hint = h('p', { class: 'small muted', style: 'margin:6px 2px 0' });
+  const paintStyles = () => {
+    styleRow.replaceChildren(
+      ...STYLES.map((s) =>
+        h(
+          'button',
+          { type: 'button', role: 'radio', 'aria-checked': String(tb.style === s.key), onclick: () => { save({ ...tb, style: s.key }); paintStyles(); } },
+          styleIcon(s.key),
+          s.label,
+        ),
+      ),
+    );
+    hint.textContent = STYLES.find((s) => s.key === tb.style)!.hint;
+  };
+
+  const list = h('div', { class: 'tb-lines' });
+  const set = (key: string, patch: Partial<TbLine>) => save({ ...tb, lines: tb.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) });
+  const paintLines = () => {
+    const out: HTMLElement[] = [];
+    for (const g of GROUPS) {
+      out.push(h('h3', { class: 'parts-head' }, g.label));
+      const mine = tb.lines.filter((l) => groupOf(l) === g.key);
+      mine.forEach((l, k) => out.push(lineRow(l, k === 0, k === mine.length - 1)));
+    }
+    out.push(
+      h('div', { class: 'tb-row fixed' }, h('span', { class: 'tb-name' }, h('b', {}, 'Date and sheet number'), h('span', { class: 'small muted' }, 'Always on'))),
+      h('button', { class: 'btn link-btn tb-add', type: 'button', onclick: () => { const next = addLine(tb, ''); const key = next.lines.find((l) => !tb.lines.some((o) => o.key === l.key))!.key; save(next); paintLines(); list.querySelector<HTMLInputElement>(`[data-line="${key}"] input`)?.focus(); } }, '+ Add a line'),
+    );
+    list.replaceChildren(...out);
+  };
+  const lineRow = (l: TbLine, first: boolean, last: boolean): HTMLElement => {
+    const info = LINE_INFO[l.key];
+    const name = h('span', { class: 'tb-name' });
+    if (isCustom(l)) {
+      const inp = h('input', { type: 'text', value: l.text ?? '', placeholder: 'A line of your own', 'aria-label': 'A line of your own', enterkeyhint: 'done' }) as HTMLInputElement;
+      inp.addEventListener('input', () => set(l.key, { text: inp.value }));
+      name.append(inp);
+    } else if (info?.typed) {
+      const inp = h('input', { type: l.key === 'email' ? 'email' : l.key === 'phone' ? 'tel' : 'text', value: l.text ?? '', placeholder: info.typed, 'aria-label': info.label, enterkeyhint: 'done' }) as HTMLInputElement;
+      inp.addEventListener('input', () => set(l.key, { text: inp.value }));
+      name.append(h('b', {}, info.label), inp);
+    } else if (l.key === 'logo') {
+      const file = h('input', { type: 'file', accept: 'image/*', hidden: '' }) as HTMLInputElement;
+      file.addEventListener('change', () => {
+        const f = file.files?.[0];
+        if (!f) return;
+        void shrinkLogo(f).then(
+          (logo) => { save({ ...tb, logo }); paintLines(); },
+          () => toast('That file isn’t a picture the phone can read.', 'error'),
+        );
+      });
+      const pick = h('button', { class: 'btn small-btn', type: 'button', onclick: () => file.click() }, tb.logo ? 'Change' : 'Pick a picture');
+      const clear = tb.logo ? h('button', { class: 'btn small-btn', type: 'button', onclick: () => { const { logo: _gone, ...rest } = tb; save(rest); paintLines(); } }, 'Remove') : null;
+      name.append(h('b', {}, 'Logo'), h('span', { class: 'row' }, tb.logo ? h('img', { class: 'tb-logo', src: tb.logo, alt: 'Your logo' }) : null, pick, clear), file);
+    } else if (l.key === 'status') {
+      const seg = h(
+        'div',
+        { class: 'seg tb-status', role: 'group', 'aria-label': 'Status' },
+        ...STATUSES.map((st) => h('button', { type: 'button', 'aria-pressed': String(l.text === st), onclick: () => { set(l.key, { text: st }); paintLines(); } }, st)),
+      );
+      name.append(h('b', {}, 'Status'), seg);
+    } else name.append(h('b', {}, info?.label ?? l.key), ...(info?.hint ? [h('span', { class: 'small muted' }, info.hint)] : []));
+
+    const mv = (by: -1 | 1, d: string, label: string, off: boolean) =>
+      h('button', { class: 'icon-btn tb-mv', type: 'button', 'aria-label': `${label}: ${info?.label ?? 'your line'}`, disabled: off ? '' : undefined, onclick: () => { save(moveLine(tb, l.key, by)); paintLines(); } }, icon(d));
+    const sw = h('button', { class: `st-sw${l.on ? ' on' : ''}`, type: 'button', role: 'switch', 'aria-checked': String(l.on), 'aria-label': `Show ${info?.label ?? 'your line'}`, onclick: () => { set(l.key, { on: !l.on }); paintLines(); } });
+    const del = isCustom(l) ? h('button', { class: 'icon-btn tb-mv', type: 'button', 'aria-label': 'Take this line out', onclick: () => { save(removeLine(tb, l.key)); paintLines(); } }, icon(CLOSE)) : null;
+    return h('div', { class: `tb-row${l.on ? '' : ' off'}`, 'data-line': l.key }, name, mv(-1, UP, 'Move up', first), mv(1, DOWN, 'Move down', last), del ?? sw);
+  };
+
+  paintPreview();
+  paintStyles();
+  paintLines();
+  const main = h(
+    'main',
+    { class: 'settings stack' },
+    preview,
+    h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, 'A sample sheet. It changes as you tap below.'),
+    h('h2', { class: 'parts-head' }, 'Style'),
+    styleRow,
+    hint,
+    h('h2', { class: 'parts-head' }, 'What shows'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Switch a line off to leave it out. The arrows change the order.'),
+    list,
+    h('p', { class: 'small muted' }, 'Kept on this phone for every job. Blank lines are left off the sheets.'),
+  );
+  root.replaceChildren(topbar('Title block', { back: href({ name: 'settings' }) }), main);
+}
+
+/** A little sheet showing where the style's block goes. */
+function styleIcon(s: TbStyle): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 54 40');
+  svg.setAttribute('width', '54');
+  svg.setAttribute('height', '40');
+  svg.setAttribute('aria-hidden', 'true');
+  const parts = ['<rect x="1" y="1" width="52" height="38" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>', '<rect x="9" y="9" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.2"/>'];
+  if (s === 'none') parts.push('<path d="M43 34h7" stroke="currentColor" stroke-width="2"/>');
+  if (s === 'simple') parts.push('<path d="M1 32h52M5 35.5h26M42 35.5h8" stroke="currentColor" stroke-width="1.2"/>');
+  if (s === 'strip') parts.push('<path d="M39 1v38M42 6h8M42 10h6M42 30h8M39 27h14" stroke="currentColor" stroke-width="1.2"/>');
+  if (s === 'band') parts.push('<path d="M1 29h52M34 29v10M37 32h12M37 35h8M5 32h20M5 35h16" stroke="currentColor" stroke-width="1.2"/>');
+  svg.innerHTML = parts.join('');
+  return svg;
+}

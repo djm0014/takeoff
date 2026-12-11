@@ -175,9 +175,9 @@ export interface Fit {
  * The biggest standard scale the drawing fits at, and the page turned the way
  * that allows it (landscape when it's a tie and the drawing is wider than tall).
  */
-export function fitSheet(widthIn: number, heightIn: number): Fit {
+export function fitSheet(widthIn: number, heightIn: number, area: Record<'landscape' | 'portrait', { w: number; h: number }> = AREA): Fit {
   const best = (o: 'landscape' | 'portrait') => {
-    const a = AREA[o];
+    const a = area[o];
     const s = SCALES.find(([pf]) => (widthIn * pf) / 12 <= a.w && (heightIn * pf) / 12 <= a.h) ?? SCALES[SCALES.length - 1]!;
     return { orientation: o, perFoot: s[0], label: s[1], w: (widthIn * s[0]) / 12, h: (heightIn * s[0]) / 12 } as Fit;
   };
