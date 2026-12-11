@@ -201,6 +201,27 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Field test, Dec 11, 2026
+
+- [ ] Owner: "elevation of existing should show tile for a shower
+  automatically. it can be a simple square grid of 4x4 tiles to illustrate the
+  shower area and have the option to be demo'd in the elevation". (Existing
+  elevations show no tile today; the tile grid is only on the Tile tab.)
+- [ ] Owner: "when placing plumbing points for the shower, you should be able
+  to choose which wall the shower head and valve go on. the option to center on
+  the wall should exist." (Today the valve and head start on the shower's own
+  wall; the sheet's Wall chips move them but keep the same number from the
+  left corner, and there's no Center on wall.)
+- [ ] Owner: "does the vanity assume an overhang? if I measure the base, is
+  there a default overhang that then shows up in elevation?" Answer (Dec 11):
+  Vanity width and depth are the cabinet ("Cabinet, without the top"). The
+  elevation draws the top 1/2″ past the cabinet each side; the plan draws the
+  cabinet only, no top. Nothing to set. To decide: a top overhang setting
+  (sides and front) drawn on the plan and elevation.
+- [ ] Owner: "I'm not sure how we handle soffitted ceilings say in this
+  basement bathroom we are starting soon. but we should probably come up with
+  something." Nothing handles them yet (one ceiling height per room).
+
 ## Floor plan
 
 Number entry (Nov 25, 2026):
