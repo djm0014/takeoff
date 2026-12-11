@@ -210,7 +210,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   its sheet); tap it in Demo to mark it coming out.
 - [x] Owner, Dec 11: "the vanity overhang now intrudes into the wall area.
   this has a 1/2" overhand. but you can see that the top now moves into the
-  wall." Fixed Dec 11: the top stops at the wall at a corner.
+  wall." Fixed Dec 11: the top stops at the wall at a corner. Owner, Dec 11:
+  "the vanity in elevation at least still shows the top moving into the
+  wall. the plan looks ok." Fixed Dec 11 on the Existing elevation too.
+- [x] Owner, Dec 11: "elevation drawings don't show wall thickness. can we
+  adjust the whole app to only show a single line as the end of the wall?
+  similar to the floor and ceiling." Done Dec 11.
 - [x] Owner: "when placing plumbing points for the shower, you should be able
   to choose which wall the shower head and valve go on. the option to center on
   the wall should exist." Built Dec 11: Valve and head on (back wall or an

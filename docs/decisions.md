@@ -11,6 +11,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Elevations: the wall's ends are single lines.** Owner: "elevation
+  drawings don't show wall thickness. can we adjust the whole app to only show
+  a single line as the end of the wall? similar to the floor and ceiling." The
+  grey side-wall bands are gone from Existing, Demo, Framing, the vanity wall
+  and the existing elevation sheets: the wall is its outline. The Tile tab's
+  drawings are the old tool's, unchanged (they never had the bands).
+- **Vanity top on the Existing elevation.** Owner, from the field: "the
+  vanity in elevation at least still shows the top moving into the wall." The
+  Existing view drew its own top (¾″ past each side); it now uses the floor
+  plan's overhang and stops at the wall's ends, as the vanity wall does.
 - **Tile on the Existing elevations.** Owner: "elevation of existing should
   show tile for a shower automatically. it can be a simple square grid of 4x4
   tiles to illustrate the shower area and have the option to be demo'd in the

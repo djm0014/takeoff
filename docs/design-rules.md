@@ -104,8 +104,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 ## 5. Drawing style
 
 - **Walls look the same in all four views of a drawing.** Plan: walls are
-  grey bands. Elevation: the wall face and its side walls are drawn the same
-  way in every view.
+  grey bands. Elevation: the wall face, its ends drawn as single lines like
+  the floor and ceiling, no wall thickness (owner, Dec 11), the same way in
+  every view.
 - **The same thing is drawn the same way in every view** (a toilet is the
   same toilet on Existing, Demo and Design). Only its color and line change
   with its status.

@@ -43,11 +43,12 @@ describe('one frame for the four wall views', () => {
     }
   });
 
-  it('the wall is drawn the same way: face and side walls in every view', () => {
+  it('the wall is drawn the same way: its face, the ends as single lines (owner, Dec 11)', () => {
     const { doc, wall } = job();
     for (const svg of [drawExisting(doc, wall, 96, { tap: true }).svg, drawExisting(doc, wall, 96, { demo: true }).svg, drawWallFraming(doc, wall, 96, true).svg]) {
       expect(svg).toContain('class="face"');
-      expect(svg.match(/class="side"/g)?.length).toBe(2);
+      expect(svg).toContain('class="edge"');
+      expect(svg).not.toContain('class="side"');
     }
   });
 

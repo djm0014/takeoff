@@ -660,6 +660,7 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 :root[data-theme='dark'] .elev-svg, :root[data-theme='dark'] .ex-svg { --face: #222a28; --glass: #2c3b3f; }
 .plan-svg .elev-svg * { vector-effect: non-scaling-stroke; }
 .elev-svg .face { fill: var(--face); stroke: none; }
+.elev-svg .edge { fill: none; stroke: var(--ink); stroke-width: 0.6; }
 .elev-svg .side { fill: var(--wallc); }
 .elev-svg .stud { fill: none; stroke: var(--ink-2); stroke-width: 0.6; stroke-dasharray: 3 3; }
 .elev-svg .ob { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
@@ -2191,7 +2192,7 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .ppage .wall-edge { stroke: #111; stroke-width: var(--lw-h); stroke-linejoin: miter; }
 .ppage .plan-svg .cut { stroke: #fff; stroke-width: calc(var(--lw-h) + 1px); }
 .ppage .elev-svg .face, .ppage .ex-svg .face, .ppage .elev-svg .side, .ppage .ex-svg .side { stroke: #111; stroke-width: var(--lw-h); }
-.ppage .ex-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
+.ppage .ex-svg .edge, .ppage .elev-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
 /* Medium: fixtures, cabinets, doors, windows. */
 .ppage .plan-svg .fx, .ppage .plan-svg .leaf, .ppage .plan-svg .ln, .ppage .plan-svg .plate, .ppage .plan-svg .tagc,
 .ppage .plan-svg .pt .ptc, .ppage .plan-svg .pt .lm, .ppage .plan-svg .mvto, .ppage .plan-svg .mk,
