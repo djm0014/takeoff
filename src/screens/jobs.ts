@@ -13,7 +13,7 @@ import { openNewJob } from './newJob';
 // The old tools stay at ./legacy/ (docs/legacy-tools.md); no links here since the switch-over (UX review, Dec 2).
 
 /** When this copy of the app was built, in the phone's own time, and its commit. */
-function buildLabel(): string {
+export function buildLabel(): string {
   if (typeof __BUILD__ === 'undefined') return 'dev';
   const d = new Date(__BUILD__.at);
   return `${d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${__BUILD__.sha}`;
@@ -154,7 +154,7 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
   );
 
   main.append(h('p', { class: 'small muted', 'data-build': '' }, `Version: ${buildLabel()}`));
-  root.replaceChildren(topbar('Jobs'), main);
+  root.replaceChildren(topbar('Jobs', { actions: [h('a', { class: 'icon-btn', href: href({ name: 'settings' }), 'aria-label': 'Settings', title: 'Settings' }, icon(ICONS.settings))] }), main);
   await refresh();
 }
 

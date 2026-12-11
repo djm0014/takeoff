@@ -135,7 +135,24 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   Dec 11: plain ' everywhere (8'-0″).
 - Drawings: finish the
   drawings (see Drawings, "To finish the drawings"); line weights once seen on
-  paper; the real title block; arrows and clouds on notes.
+  paper; arrows and clouds on notes. (Title block built Dec 11.)
+- Settings (Dec 11, 2026). Owner: "I think we need to build in the settings
+  menu now so we can start thinking about it. the title block builder looks
+  great." Built: Settings (sliders button on the Jobs screen), Title block
+  (None / Simple / Strip / Band, lines on/off and in order, logo, lines of
+  your own), Look. Next, in order:
+  - [ ] Paper and scale. Owner: "what happens when the user wants to print
+    11x17 or 24x18? ... an economical option might be simple 8.5x11 with a 'to
+    fit' option for plans and elevations. some may want a scale for sure. but
+    some may want to max out the drawing on a printer they have at home."
+    Plan: paper 8½×11, 11×17, 18×24, 24×36; the title block keeps its printed
+    size and the drawing gets the extra room; "To fit (not to scale)" or
+    "Standard scale" (to fit: no scale bar, "Not to scale, written dimensions
+    govern"). Settings sets the default; the PDF step can change it per set.
+  - [ ] Line weights: Heavy / Medium / Light in mm, paper only, from the
+    mockup. Owner: "a good place to start. I think it will grow".
+  - [ ] Title block, later: job or permit # (a field on the job), revisions
+    (per job), drag ≡ to reorder instead of the arrows if the arrows are slow.
 - Revisit drawing the floor plan. Owner, Dec 2: "I also want to add a note to
   revisit the floor plan drawing again. I tried it on the fly today and
   struggled to get something quickly and had to edit a lot."
@@ -1207,8 +1224,8 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
 - [ ] Lists as sheets: the rough-in schedule (vanity wall), the plumbing and
   electrical changes, the demolition list (the job step said "plans,
   elevations and lists").
-- [ ] The real title block: company name, phone, license (set once for every
-  job), and a logo.
+- [x] The real title block: company name, phone, license (set once for every
+  job), and a logo. Built Dec 11: Settings › Title block, four styles.
 - [ ] Line weights tuned on paper; the PDF's lettering in Barlow, not Helvetica.
 - [x] Check a print's scale against the scale bar on paper. Owner, Dec 2: "I
   verified that the scale is correct".
@@ -1221,7 +1238,7 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   etc." Take the item labels off the sheets; the sheet's name says which it is.
 - [ ] Line weights on the printed sheets (owner: "line weights but I don't even
   know how we address that"). Start from even weights; tune once seen on paper.
-- [ ] The title block: company name, phone, license, logo (filler for now).
+- [x] The title block: company name, phone, license, logo (built Dec 11).
 - [ ] Existing elevations (walls with points but no vanity or tile) as sheets.
 
 ## Parts to order (Nov 30, 2026)

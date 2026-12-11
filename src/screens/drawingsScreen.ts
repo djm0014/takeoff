@@ -121,8 +121,8 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       queueMicrotask(paintToggle);
       const thumb = h('span', { class: `dw-thumb ${s.wrap}` });
       thumb.innerHTML = s.svg;
-      const f = fitOf(s);
       const count = s.kind === 'notes' ? 0 : groupNotes(notes).open.filter((x) => onSpot(x.anchor, s.frame.spot)).length;
+      const f = fitOf(s, undefined, count > 0);
       return h(
         'a',
         { class: 'dw-card', href: href({ name: 'drawings', jobId, sheet: s.code }) },

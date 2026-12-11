@@ -14,6 +14,8 @@ export type Route =
   /** The job's drawings; with a sheet code (P-1, E-2…), that sheet. */
   | { name: 'drawings'; jobId: string; sheet?: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
+  /** Settings (Dec 11), kept on this phone; with a page, that page (the title block). */
+  | { name: 'settings'; page?: 'title-block' }
   | { name: 'notFound' };
 
 /** The floor plan's views, for a link that opens one. */
@@ -27,6 +29,8 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'jobs' };
   if (/^\/parts\/?$/.test(path)) return { name: 'parts' };
+  const st = /^\/settings(?:\/(title-block))?\/?$/.exec(path);
+  if (st) return st[1] ? { name: 'settings', page: 'title-block' } : { name: 'settings' };
   const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|demo|framing|design|vanity|tile))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
@@ -66,6 +70,8 @@ export function href(route: Route): string {
       return `#/job/${encodeURIComponent(route.jobId)}/punch`;
     case 'wall':
       return `#/job/${encodeURIComponent(route.jobId)}/wall/${encodeURIComponent(route.wallId)}${route.tab ? '/' + route.tab : ''}`;
+    case 'settings':
+      return route.page ? `#/settings/${route.page}` : '#/settings';
     default:
       return '#/';
   }

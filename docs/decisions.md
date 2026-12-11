@@ -11,6 +11,21 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Settings, and a title block you set up yourself.** Kept on this phone
+  for every job (not in the job file). Four styles: None, Simple (new users
+  start here: one line along the bottom), Strip (a column down the right),
+  Band (a block across the bottom). Lines in three groups (your company, set
+  once; from each job; each sheet), each switched on or off and moved up or
+  down; a logo; lines of your own. Date and sheet number always on. A
+  smaller block gives the drawing more room, so it can print at a bigger
+  scale. Owner: "the title block should be customizable ... some people who
+  want a title block and some who do not care for it at all", then "the
+  title block builder looks great."
+- **Paper size and "to fit" next.** On bigger paper the same style keeps its
+  printed size and the drawing grows. "To fit" offered beside a standard
+  scale. Owner: "an economical option might be simple 8.5x11 with a 'to fit'
+  option ... some may want a scale for sure."
+
 - **Partition from the + grid.** Pick it, tap the wall where it goes; it
   goes tight to a tub or shower end within 12″ and as deep as it (else 30″).
   Its numbers live in its walls' sheets: change them, or take it out. Owner

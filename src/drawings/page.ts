@@ -1,7 +1,7 @@
 /**
  * A drawing sheet as one 8½×11 page, all in SVG (Dec 2, 2026): the drawing at
  * its scale, the sheet's name, a scale bar, general notes and the title block
- * (filler for now). One SVG so it can be turned into a PDF on the phone (iPhone
+ * (set up in Settings › Title block, Dec 11: None, Simple, Strip or Band). One SVG so it can be turned into a PDF on the phone (iPhone
  * won't open the print screen from a home-screen app; the share sheet's Print
  * works). Page units are CSS pixels, 96 to the inch; landscape sheets are laid
  * out 11 wide and turned onto the portrait page.
@@ -9,6 +9,7 @@
 import type { JobDoc } from '../data/model';
 import { bubblesSvg, groupNotes, onSpot, withBubbles, type DrawNote } from './notes';
 import { fitSheet, viewBoxOf, type Fit, type Sheet } from './sheets';
+import { LINE_INFO, lineOn, loadTitleBlock, tbTexts, type TbStyle, type TbText, type TitleBlock } from '../settings/titleBlock';
 
 export const DPI = 96;
 export const PAGE_W = 8.5 * DPI;
@@ -17,13 +18,6 @@ export const PAGE_H = 11 * DPI;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r = (v: number) => Math.round(v * 100) / 100;
 const FONT = "Barlow, 'Helvetica Neue', Helvetica, Arial, sans-serif";
-
-export const fitOf = (s: Sheet): Fit => {
-  const [, , w, h] = viewBoxOf(s.svg);
-  // The notes page is upright, its key plan sized to fit, not to scale.
-  if (s.kind === 'notes') return { orientation: 'portrait', perFoot: 0, label: 'Key plan, not to scale', w: 0, h: 0 };
-  return fitSheet(w, h);
-};
 
 /** A note as a line of text: its number, words, and (on the notes page) where it is. */
 const noteLine = (x: DrawNote, where?: string) => `${x.n}. ${x.text || '(no words yet)'}${where ? ` · ${where}` : ''}`;
@@ -49,41 +43,80 @@ const marks = (t: string) => t.replace(/′/g, "'").replace(/″/g, '"');
 const text = (x: number, y: number, t: string, size: number, opts: { weight?: number; anchor?: string; fill?: string; italic?: boolean } = {}) =>
   `<text x="${r(x)}" y="${r(y)}" font-family="${esc(FONT)}" font-size="${r(size)}" font-weight="${opts.weight ?? 400}"${opts.anchor ? ` text-anchor="${opts.anchor}"` : ''}${opts.italic ? ' font-style="italic"' : ''} fill="${opts.fill ?? '#111'}" style="fill:${opts.fill ?? '#111'}">${esc(marks(t))}</text>`;
 
-/** The page's SVG text. `cls` on the root carries the light paper colors. */
-export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', date = new Date(), notes: DrawNote[] = [], whereOf: (x: DrawNote) => string = () => ''): string {
-  const f = fitOf(s);
-  const open = groupNotes(notes).open;
-  const mine = s.kind === 'notes' ? open : open.filter((x) => onSpot(x.anchor, s.frame.spot));
-  const land = f.orientation === 'landscape';
-  // The sheet laid out upright: 11 × 8.5 for landscape, 8.5 × 11 for portrait.
+export interface PageOpts {
+  /** The title block; the one kept on this phone when left out. */
+  tb?: TitleBlock;
+  /** Gray stand-ins for lines not typed yet (the setup screen's preview). */
+  standIns?: boolean;
+}
+
+/** Where things go on the sheet, laid out upright, for a title block style. */
+function layOut(style: TbStyle, land: boolean, hasNotes: boolean) {
   const W = land ? PAGE_H : PAGE_W;
   const H = land ? PAGE_W : PAGE_H;
   const m = 0.4 * DPI;
-  const tbW = 2.4 * DPI; // title block column (landscape)
-  const tbH = 1.55 * DPI; // title block band (portrait)
-  const fx = m;
-  const fy = m;
   const fw = W - 2 * m;
   const fh = H - 2 * m;
+  const colW = style === 'strip' ? (land ? 2.4 : 2.0) * DPI : 0;
+  const bandH = style === 'band' ? 1.55 * DPI : 0;
+  const footH = style === 'simple' ? 0.5 * DPI : 0;
+  // None and Simple have no box for this sheet's notes: they go under the drawing.
+  const notesH = (style === 'none' || style === 'simple') && hasNotes ? 1.0 * DPI : 0;
+  return { W, H, fx: m, fy: m, fw, fh, colW, bandH, footH, notesH, dw: fw - colW, dh: fh - bandH - footH };
+}
+
+/** The sheet's fit (scale, page turn) for the room the title block leaves. */
+export const fitOf = (s: Sheet, tb: TitleBlock = loadTitleBlock(), hasNotes = false): Fit => {
+  const [, , w, h] = viewBoxOf(s.svg);
+  // The notes page is upright, its key plan sized to fit, not to scale.
+  if (s.kind === 'notes') return { orientation: 'portrait', perFoot: 0, label: 'Key plan, not to scale', w: 0, h: 0 };
+  const area = (land: boolean) => {
+    const l = layOut(tb.style, land, hasNotes);
+    return { w: l.dw / DPI - 0.2, h: (l.dh - l.notesH) / DPI - 0.85 };
+  };
+  return fitSheet(w, h, { landscape: area(true), portrait: area(false) });
+};
+
+/** How a title block line prints: the job name biggest, the company next. */
+const styleOf = (t: TbText): { size: number; weight: number; fill: string; italic: boolean; upper: boolean } => {
+  const big = t.key === 'job' ? 14 : t.key === 'company' ? 12.5 : 10.5;
+  const bold = t.key === 'job' || t.key === 'company' || t.key === 'status';
+  return { size: big, weight: bold ? 600 : 400, fill: t.stand ? '#999' : '#111', italic: !!t.stand, upper: t.key === 'job' || t.key === 'company' };
+};
+
+const logoSvg = (tb: TitleBlock, standIns: boolean, x: number, y: number, w: number, hh: number) => {
+  if (tb.logo) return `<image href="${esc(tb.logo)}" x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(hh)}" preserveAspectRatio="xMinYMid meet"/>`;
+  if (!standIns) return '';
+  const bw = Math.min(w, hh * 2);
+  return `<rect x="${r(x)}" y="${r(y)}" width="${r(bw)}" height="${r(hh)}" style="fill:none;stroke:#bbb;stroke-width:1px;stroke-dasharray:4 3"/>${text(x + bw / 2, y + hh / 2 + 4, 'Logo', 10.5, { anchor: 'middle', fill: '#999', italic: true })}`;
+};
+
+/** The page's SVG text. `cls` on the root carries the light paper colors. */
+export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', date = new Date(), notes: DrawNote[] = [], whereOf: (x: DrawNote) => string = () => '', opts: PageOpts = {}): string {
+  const tb = opts.tb ?? loadTitleBlock();
+  const standIns = !!opts.standIns;
+  const open = groupNotes(notes).open;
+  const isNotes = s.kind === 'notes';
+  const mine = isNotes ? open : open.filter((x) => onSpot(x.anchor, s.frame.spot));
+  const f = fitOf(s, tb, !isNotes && mine.length > 0);
+  const land = f.orientation === 'landscape';
+  const lay = layOut(tb.style, land, !isNotes && mine.length > 0);
+  const { fx, fy, fw, fh, dw, dh } = lay;
   const L = 1.5;
+  const line = (d: string) => `<path d="${d}" stroke="#111" stroke-width="${L}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
   let g = `<rect x="${fx}" y="${fy}" width="${r(fw)}" height="${r(fh)}" fill="#fff" stroke="#111" stroke-width="${L}" style="fill:#fff;stroke:#111;stroke-width:${L}px"/>`;
-  // Drawing area and title block.
   const dx = fx;
   const dy = fy;
-  const dw = land ? fw - tbW : fw;
-  const dh = land ? fh : fh - tbH;
-  g += land
-    ? `<path d="M${r(fx + dw)} ${fy}V${r(fy + fh)}" stroke="#111" stroke-width="${L}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`
-    : `<path d="M${fx} ${r(fy + dh)}H${r(fx + fw)}" stroke="#111" stroke-width="${L}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
+  if (lay.colW) g += line(`M${r(fx + dw)} ${fy}V${r(fy + fh)}`);
+  if (lay.bandH || lay.footH) g += line(`M${fx} ${r(fy + dh)}H${r(fx + fw)}`);
 
   // Sheet name.
   g += text(dx + 16, dy + 26, `${s.code}  ${s.title.toUpperCase()}`, 17, { weight: 600 });
 
   // The drawing at its scale, centered in what's left.
   const artTop = dy + 40;
-  const artBot = dy + dh - 44;
+  const artBot = dy + dh - 44 - lay.notesH;
   const [vx, vy, vw, vh] = viewBoxOf(s.svg);
-  const isNotes = s.kind === 'notes';
   // The notes page: the key plan in the top 45%, the list under it.
   const keyH = (artBot - artTop) * 0.45;
   const keyK = Math.min((dw - 32) / vw, keyH / vh);
@@ -101,9 +134,9 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
     let yy = artTop + keyH + 34;
     g += text(dx + 16, yy - 10, 'OPEN NOTES', 12, { weight: 600 });
     for (const x of open) {
-      for (const line of wrap(noteLine(x, whereOf(x)), dw - 40, 12)) {
+      for (const ln of wrap(noteLine(x, whereOf(x)), dw - 40, 12)) {
         if (yy > artBot) break;
-        g += text(dx + 20, yy + 8, line, 12);
+        g += text(dx + 20, yy + 8, ln, 12);
         yy += 17;
       }
       yy += 3;
@@ -118,23 +151,22 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
   if (!isNotes) [['0', 0], ["1'", 1], ["2'", 2], ["4'", 4]].forEach(([t, k]) => (g += text(bx + ft * (k as number), by + 17, t as string, 9, { anchor: 'middle' })));
   if (!isNotes) g += text(bx + 4 * ft + 14, by + 6, `${f.label} on 8½×11 · print at Actual size (100%)`, 10.5, { fill: '#333' });
 
-  // Title block: general notes, then the job.
+  // The title block.
   const gen = 'Positions along a wall are from its left corner, as faced from inside the room. Heights are above the finished floor (AFF). Written dimensions govern: don’t scale a reprint.';
-  const id = [
-    [doc.job.name.toUpperCase(), 15, 600, '#111', false],
-    [[doc.job.address, doc.job.client].filter(Boolean).join(' · ') || 'Address · Client', 10.5, 400, '#111', false],
-    [roomLine, 10.5, 400, '#111', false],
-    [doc.job.contractor || 'Company name · phone · license', 10.5, 400, '#888', !doc.job.contractor],
-    [date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), 10.5, 400, '#111', false],
-  ].filter((x) => x[0]) as [string, number, number, string, boolean][];
-  const block = (x: number, y: number, w: number, hh: number) => {
+  const texts = tbTexts(tb, { name: doc.job.name, client: doc.job.client, address: doc.job.address, contractor: doc.job.contractor, roomLine }, standIns);
+  const showLogo = lineOn(tb, 'logo') && (!!tb.logo || standIns);
+  const showGen = lineOn(tb, 'general');
+  const dateText = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const sheetNo = `${s.code} · sheet ${i + 1} of ${n}`;
+  const genBlock = (x: number, y: number, w: number, yEnd: number) => {
     let t = text(x + 12, y + 20, 'GENERAL', 10.5, { weight: 600 });
     let yy = y + 36;
-    for (const line of wrap(gen, w - 24, 10.5)) {
-      t += text(x + 12, yy, line, 10.5);
+    for (const ln of wrap(gen, w - 24, 10.5)) {
+      if (yy > yEnd) break;
+      t += text(x + 12, yy, ln, 10.5);
       yy += 14;
     }
-    return { t, end: yy, hh };
+    return { t, end: yy };
   };
   /** This sheet's open notes, as many lines as fit between y and yEnd. */
   const notesBlock = (x: number, y: number, w: number, yEnd: number) => {
@@ -144,52 +176,108 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
     const lines = mine.flatMap((nt) => wrap(noteLine(nt), w - 24, 10.5));
     const room = Math.max(1, Math.floor((yEnd - yy) / 14));
     const shown = lines.length > room ? lines.slice(0, room - 1) : lines;
-    for (const line of shown) {
-      t += text(x + 12, yy, line, 10.5);
+    for (const ln of shown) {
+      t += text(x + 12, yy, ln, 10.5);
       yy += 14;
     }
     if (shown.length < lines.length) t += text(x + 12, yy, 'More on the notes page (N-1).', 10.5, { italic: true, fill: '#555' });
     return t;
   };
-  if (land) {
+  /** Lines down a column from y, a little gap where the group changes; stops at yEnd. */
+  const column = (list: TbText[], x: number, y: number, w: number, yEnd: number) => {
+    let t = '';
+    let yy = y;
+    let last = '';
+    for (const it of list) {
+      const st = styleOf(it);
+      const grp = it.key in LINE_INFO ? LINE_INFO[it.key]!.group : 'sheet';
+      if (last && grp !== last) yy += 6;
+      last = grp;
+      for (const ln of wrap(st.upper ? it.text.toUpperCase() : it.text, w - 24, st.size)) {
+        if (yy + st.size > yEnd) return { t, end: yy };
+        yy += st.size + 4;
+        t += text(x + 12, yy, ln, st.size, { weight: st.weight, fill: st.fill, italic: st.italic });
+      }
+    }
+    return { t, end: yy };
+  };
+
+  if (tb.style === 'none' || tb.style === 'simple') {
+    // This sheet's notes under the drawing, above the scale bar.
+    if (lay.notesH) g += notesBlock(dx + 4, artBot, dw - 8, artBot + lay.notesH - 4);
+    if (tb.style === 'none') g += text(fx + fw - 14, fy + fh - 14, sheetNo, 11, { weight: 600, anchor: 'end' });
+    else {
+      const y = fy + dh;
+      const fh2 = lay.footH;
+      let x = fx + 12;
+      if (showLogo) {
+        g += logoSvg(tb, standIns, x, y + 7, 1.1 * DPI, fh2 - 14);
+        x += 1.1 * DPI + 10;
+      }
+      const rightW = 1.7 * DPI;
+      const one = texts.map((t) => t.text).join(' · ');
+      const rows = wrap(one, fx + fw - rightW - x, 10.5);
+      const shown = rows.length > 2 ? [rows[0]!, `${rows[1]!.replace(/\s*\S*$/, '')} …`] : rows;
+      const allStand = texts.length > 0 && texts.every((t) => t.stand);
+      shown.forEach((ln, k) => (g += text(x, y + (shown.length === 1 ? fh2 / 2 + 4 : 19 + k * 15), ln, 10.5, { fill: allStand ? '#999' : '#111' })));
+      g += text(fx + fw - 12, y + 19, sheetNo, 11, { weight: 600, anchor: 'end' });
+      g += text(fx + fw - 12, y + 35, dateText, 10.5, { anchor: 'end' });
+    }
+  } else if (tb.style === 'strip') {
     const x = fx + dw;
-    const idTop = fy + fh - 150;
-    // Notes at the top of the column, the general notes just above the job.
-    const genLines = wrap(gen, tbW - 24, 10.5).length;
-    const genTop = idTop - 44 - genLines * 14;
-    g += notesBlock(x, fy, tbW, genTop - 6);
-    const gb = block(x, mine.length && !isNotes ? genTop : fy, tbW, 0);
-    g += gb.t;
-    g += `<path d="M${r(x)} ${r(idTop)}H${r(fx + fw)}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
-    let yy = idTop + 24;
-    for (const [t, size, w, fill, it] of id) {
-      for (const line of wrap(t, tbW - 24, size)) {
-        g += text(x + 12, yy, line, size, { weight: w, fill, italic: it });
-        yy += size + 5;
-      }
+    const w = lay.colW;
+    const footTop = fy + fh - 46;
+    let yy = fy + 4;
+    if (showLogo) {
+      g += logoSvg(tb, standIns, x + 12, yy + 8, w - 24, 0.65 * DPI);
+      yy += 0.65 * DPI + 12;
     }
-    g += text(x + 12, fy + fh - 12, `${s.code} · sheet ${i + 1} of ${n}`, 11, { weight: 600 });
+    const col = column(texts, x, yy, w, footTop - 10);
+    g += col.t;
+    yy = col.end + 12;
+    if (showGen || (mine.length && !isNotes)) {
+      g += line(`M${r(x)} ${r(yy)}H${r(fx + fw)}`);
+      if (showGen) {
+        const gb = genBlock(x, yy, w, footTop - 10);
+        g += gb.t;
+        yy = gb.end;
+      }
+      g += notesBlock(x, yy, w, footTop - 8);
+    }
+    g += line(`M${r(x)} ${r(footTop)}H${r(fx + fw)}`);
+    g += text(x + 12, footTop + 17, dateText, 10.5);
+    g += text(x + 12, fy + fh - 10, sheetNo, 11, { weight: 600 });
   } else {
+    // Band: notes and general notes on the left, the company, then the job and sheet on the right.
     const y = fy + dh;
+    const yEnd = fy + fh - 8;
     const idW = 2.6 * DPI;
-    const leftW = fw - idW;
-    if (mine.length && !isNotes) {
-      // Notes on the left of the band, the general notes beside them.
+    const company = texts.filter((t) => LINE_INFO[t.key]?.group === 'company');
+    const rest = texts.filter((t) => LINE_INFO[t.key]?.group !== 'company');
+    const coW = company.length || showLogo ? 2.2 * DPI : 0;
+    const leftW = fw - idW - coW;
+    const hasMine = mine.length > 0 && !isNotes;
+    if (hasMine && showGen) {
       const nW = leftW * 0.58;
-      g += notesBlock(fx, y, nW, fy + fh - 8);
-      g += `<path d="M${r(fx + nW)} ${r(y)}V${r(fy + fh)}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
-      g += block(fx + nW, y, leftW - nW, tbH).t;
-    } else g += block(fx, y, leftW, tbH).t;
-    const x = fx + fw - idW;
-    g += `<path d="M${r(x)} ${r(y)}V${r(fy + fh)}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
-    let yy = y + 22;
-    for (const [t, size, w, fill, it] of id) {
-      for (const line of wrap(t, idW - 24, size)) {
-        g += text(x + 12, yy, line, size, { weight: w, fill, italic: it });
-        yy += size + 4;
+      g += notesBlock(fx, y, nW, yEnd);
+      g += line(`M${r(fx + nW)} ${r(y)}V${r(fy + fh)}`);
+      g += genBlock(fx + nW, y, leftW - nW, yEnd).t;
+    } else if (hasMine) g += notesBlock(fx, y, leftW, yEnd);
+    else if (showGen) g += genBlock(fx, y, leftW, yEnd).t;
+    if (coW) {
+      const x = fx + leftW;
+      g += line(`M${r(x)} ${r(y)}V${r(fy + fh)}`);
+      let yy = y + 4;
+      if (showLogo) {
+        g += logoSvg(tb, standIns, x + 12, yy + 8, coW - 24, 0.5 * DPI);
+        yy += 0.5 * DPI + 8;
       }
+      g += column(company, x, yy, coW, yEnd).t;
     }
-    g += text(x + 12, fy + fh - 10, `${s.code} · sheet ${i + 1} of ${n}`, 11, { weight: 600 });
+    const x = fx + fw - idW;
+    g += line(`M${r(x)} ${r(y)}V${r(fy + fh)}`);
+    g += column([...rest, { key: 'date', text: dateText }], x, y + 4, idW, fy + fh - 24).t;
+    g += text(x + 12, fy + fh - 10, sheetNo, 11, { weight: 600 });
   }
 
   const body = land ? `<g transform="translate(${PAGE_W} 0) rotate(90)">${g}</g>` : g;
@@ -197,9 +285,9 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
 }
 
 /** The page drawn the way it reads (landscape sheets not turned), for looking at on the phone. */
-export function previewSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', notes: DrawNote[] = [], whereOf?: (x: DrawNote) => string): { svg: string; landscape: boolean } {
-  const svg = pageSvg(doc, s, i, n, roomLine, new Date(), notes, whereOf);
-  if (fitOf(s).orientation !== 'landscape') return { svg, landscape: false };
+export function previewSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', notes: DrawNote[] = [], whereOf?: (x: DrawNote) => string, opts: PageOpts = {}): { svg: string; landscape: boolean } {
+  const svg = pageSvg(doc, s, i, n, roomLine, new Date(), notes, whereOf, opts);
+  if (!svg.includes(`<g transform="translate(${PAGE_W} 0) rotate(90)">`)) return { svg, landscape: false };
   // Undo the turn and swap the page around.
   return {
     svg: svg
