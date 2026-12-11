@@ -8,6 +8,7 @@
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { geometry, roomWalls } from '../plan/room';
+import { wallTitle } from '../plan/wallNames';
 import { DEF as TILE_DEF } from '../tile/settings';
 import { compute, type SheetLayout } from './sheets';
 import { tileTakeoff } from './tile';
@@ -306,13 +307,13 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       const y = r16(w.height - s.bottom);
       if (y <= 0) continue;
       const layout = compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]);
-      surfaces.push({ label: `Wall ${w.number}, ${where(s)}`, wallId: w.wall.id, kind: 'wet', product: S.wetBoard, x, y, layout, base: s.base, bottom: s.bottom });
+      surfaces.push({ label: `${wallTitle(doc, w.wall)}, ${where(s)}`, wallId: w.wall.id, kind: 'wet', product: S.wetBoard, x, y, layout, base: s.base, bottom: s.bottom });
       const sm = seams(layout, x);
       bandIn += sm + x;
-      bandHow.push(`Wall ${w.number}, ${where(s)}: ${formatInches(sm)} of board seams, ${formatInches(x)} where the ${s.base === 'tub' ? 'tub' : 'pan'} meets the wall`);
+      bandHow.push(`${wallTitle(doc, w.wall)}, ${where(s)}: ${formatInches(sm)} of board seams, ${formatInches(x)} where the ${s.base === 'tub' ? 'tub' : 'pan'} meets the wall`);
       const ah = Math.max(0, Math.min(S.ardexTo, w.height) - s.bottom);
       ardexSf += (x * ah) / 144;
-      ardexHow.push(`Wall ${w.number}, ${where(s)}: ${formatInches(x)} × ${formatInches(ah)} = ${((x * ah) / 144).toFixed(1)} sq ft`);
+      ardexHow.push(`${wallTitle(doc, w.wall)}, ${where(s)}: ${formatInches(x)} × ${formatInches(ah)} = ${((x * ah) / 144).toFixed(1)} sq ft`);
     }
     if (w.leftCornerWet) {
       const h = w.height - Math.max(...w.wet.filter((s) => s.a <= 0.5).map((s) => s.bottom));
@@ -324,14 +325,14 @@ export function takeoff(doc: JobDoc, S: TakeoffSettings, prices: Partial<Record<
       const y = w.height;
       const next = w.wet.find((s) => Math.abs(s.a - b) < 0.6 || Math.abs(s.b - a) < 0.6);
       const part = next ? `, tile past the ${next.base === 'tub' ? 'tub' : 'pan'}` : w.tiled.length === 1 && !w.wet.length ? ', tiled' : a <= 0.5 ? ', left part, tiled' : b >= w.wall.length - 0.5 ? ', right part, tiled' : ', middle part, tiled';
-      surfaces.push({ label: `Wall ${w.number}${part}`, wallId: w.wall.id, kind: 'tiled', product: S.wetBoard, x, y, layout: compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]), bottom: 0 });
+      surfaces.push({ label: `${wallTitle(doc, w.wall)}${part}`, wallId: w.wall.id, kind: 'tiled', product: S.wetBoard, x, y, layout: compute(x, y, S.spacing, wet.sheet![0], wet.sheet![1]), bottom: 0 });
     }
     for (const [a, b] of w.dry) {
       const x = r16(b - a);
       const y = w.height;
       const layout = compute(x, y, S.spacing, dry.sheet![0], dry.sheet![1]);
       const part = w.dry.length === 1 && !w.wet.length ? '' : a <= 0.5 ? ', left part' : b >= w.wall.length - 0.5 ? ', right part' : ', middle part';
-      surfaces.push({ label: `Wall ${w.number}${part}`, wallId: w.wall.id, kind: 'dry', product: S.drywall, x, y, layout, bottom: 0 });
+      surfaces.push({ label: `${wallTitle(doc, w.wall)}${part}`, wallId: w.wall.id, kind: 'dry', product: S.drywall, x, y, layout, bottom: 0 });
     }
   }
   if ((S.ceiling || room.demoCeiling) && g.closed && g.area > 0) {

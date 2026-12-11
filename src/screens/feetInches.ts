@@ -51,7 +51,7 @@ export function lengthField(label: string, value: number, onValue: (v: number) =
   const input = h('input', {
     type: 'text',
     autocomplete: 'off',
-    value: value > 0 ? formatInches(value, { feet: true, mark: false }).replace('′-', "' ") : '',
+    value: value > 0 ? formatInches(value, { feet: true, mark: false }).replace("'-", "' ") : '',
     placeholder: "8' 5 1/2",
     'aria-label': label,
     ...keypadAttrs(),

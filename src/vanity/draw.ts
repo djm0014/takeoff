@@ -116,7 +116,7 @@ function presHeights(D: VanityD, R: VanityResult): Ht[] {
   if (R.sconces.length) pts.push(['Sconces', R.sconces[0]!.box, R.sconces[0]!.x]);
   if (D.fig !== 'none') {
     const fh = Math.max(36, Math.min(84, vOf(D, 'figh')));
-    pts.push([`Eye (${fmtN(Math.floor(fh / 12))}′ ${fmtN(fh % 12)}″ person)`, fh * 0.93, null]);
+    pts.push([`Eye (${fmtN(Math.floor(fh / 12))}' ${fmtN(fh % 12)}″ person)`, fh * 0.93, null]);
   }
   return pts;
 }

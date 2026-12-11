@@ -22,7 +22,7 @@ import { deleteWall, insertWall, roomWalls } from '../plan/room';
 import { closeHere, closing, lineUp, walkPath } from '../plan/walk';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
-const ft = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
+const ft = (v: number) => formatInches(v, { mark: false, feet: v >= 24 });
 /** Direction of a stroke, as a heading: 0 up, 90 right, 180 down, 270 left. */
 const headingOf = (dx: number, dy: number) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 90 : 270) : dy > 0 ? 180 : 0);
 const vec = (hd: number): [number, number] => [[0, 1, 0, -1][hd / 90]!, [-1, 0, 1, 0][hd / 90]!];
@@ -53,7 +53,7 @@ export function openRoomSketch(o: SketchOpts): void {
   const lenLabel = h('span', { class: 'sketch-len-label' });
   const readout = h('span', { class: 'sketch-readout' });
   const lenRow = h('label', { class: 'sketch-len-row', hidden: true }, lenLabel, input, readout);
-  const howTo = h('p', { class: 'sketch-howto', hidden: true }, 'Feet and inches: 9, ft, 2 for 9′-2″. Or inches: 110, ½. Done when it reads right.');
+  const howTo = h('p', { class: 'sketch-howto', hidden: true }, "Feet and inches: 9, ft, 2 for 9'-2″. Or inches: 110, ½. Done when it reads right.");
   const undoBtn = h('button', { class: 'btn', type: 'button' }, 'Undo');
   const closeBtn = h('button', { class: 'btn primary', type: 'button', hidden: true });
   const lineBtn = h('button', { class: 'btn sketch-line-up', type: 'button', hidden: true });

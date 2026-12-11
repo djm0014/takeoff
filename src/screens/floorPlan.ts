@@ -131,7 +131,7 @@ const inchText = (v: number) => (v ? formatInches(v, { mark: false }) : '');
 const VIEW_NAMES: Record<PlanView, string> = { existing: 'Existing', demo: 'Demo', framing: 'Framing', design: 'Design' };
 
 /** A wall length the way the drawing labels it: 8'-0. */
-const ftIn = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
+const ftIn = (v: number) => formatInches(v, { mark: false, feet: v >= 24 });
 
 /** Text input for inches; calls back only with valid numbers. */
 function inchInput(label: string, value: number, onValue: (v: number) => void, attrs: Record<string, string> = {}): HTMLElement {
@@ -1048,7 +1048,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             type: 'button',
             onclick: () => {
               if (!(a > 0 && b > 0)) return toast('Enter the length and the width.', 'error');
-              if (a < TOO_SHORT || b < TOO_SHORT) return toast('That’s under 2′. Tap ft after the feet: 8 ft 5 1/2.', 'error');
+              if (a < TOO_SHORT || b < TOO_SHORT) return toast("That’s under 2'. Tap ft after the feet: 8 ft 5 1/2.", 'error');
               makeRectangle(doc, room.id, a, b);
               changed(true);
             },

@@ -58,8 +58,8 @@ describe('formatInches', () => {
   });
 
   it('can show feet and inches', () => {
-    expect(formatInches(59.5, { feet: true })).toBe('4′-11 1/2″');
-    expect(formatInches(96, { feet: true })).toBe('8′-0″');
+    expect(formatInches(59.5, { feet: true })).toBe("4'-11 1/2″");
+    expect(formatInches(96, { feet: true })).toBe("8'-0″");
     expect(formatInches(11.5, { feet: true })).toBe('11 1/2″');
   });
 

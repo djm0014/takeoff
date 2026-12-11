@@ -12,7 +12,7 @@ import { isPoint, pointInfo, pointName, type PointInfo } from './points';
 import { minorWall, roomWalls } from './room';
 import { pointWords } from './pointDetail';
 import { wallName } from './wallNames';
-import { readVanity, vanityItemOf, vanityOutletPoint } from '../vanity/bind';
+import { readVanity, vanityItemOf, vanityOutletPoints } from '../vanity/bind';
 
 export interface ReadRow {
   /** Wall number tag, walls only. */
@@ -29,7 +29,7 @@ export interface ReadRow {
 const inch = (v: number) => formatInches(v);
 /** Lengths at the end of a wall row: 4' 9", plain inches under 2′. */
 // Plain marks: the app font has no ′ and shows a gap (as on paper, Dec 8).
-export const wallLength = (v: number): string => (v >= 24 ? formatInches(v, { feet: true }).replace('′-', "' ").replace('″', '"') : inch(v));
+export const wallLength = (v: number): string => (v >= 24 ? formatInches(v, { feet: true }).replace("'-", "' ").replace('″', '"') : inch(v));
 
 /** The plan's things (no points) on this wall, in the view. */
 function thingsOn(doc: JobDoc, w: Wall, view: PlanView): (Item & { type: PlanItemType })[] {
@@ -37,14 +37,13 @@ function thingsOn(doc: JobDoc, w: Wall, view: PlanView): (Item & { type: PlanIte
 }
 function pointsOn(doc: JobDoc, w: Wall, view: PlanView): Item[] {
   const pts = doc.items.filter((it) => it.wallId === w.id && isPoint(it) && visibleIn(view, it));
-  const vo = vanityOutlet(doc, w);
-  if (vo && visibleIn(view, vo)) pts.push(vo);
+  for (const vo of vanityOutlets(doc, w)) if (visibleIn(view, vo)) pts.push(vo);
   return pts.sort((a, b) => a.position - b.position);
 }
-/** The vanity outlet, kept with the vanity's settings, read as an outlet (owner, Dec 9). */
-function vanityOutlet(doc: JobDoc, w: Wall): Item | null {
-  if (!vanityItemOf(doc, w.id)) return null;
-  return vanityOutletPoint(readVanity(doc, w.id), w.id);
+/** The vanity tab's outlets (vanity, bidet, wall), kept with the vanity's settings: plain outlets (owner, Dec 11). */
+function vanityOutlets(doc: JobDoc, w: Wall): Item[] {
+  if (!vanityItemOf(doc, w.id)) return [];
+  return vanityOutletPoints(readVanity(doc, w.id), w.id);
 }
 
 const plural = (n: string): string => (/(x|ch|sh|s)$/.test(n) ? n + 'es' : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's');
@@ -73,7 +72,7 @@ export function wallRows(doc: JobDoc, roomId: string, view: PlanView): ReadRow[]
         // Its name (owner, Dec 9), then what's on it.
         title: wallName(doc, w),
         sub:
-          [things.length ? tally(things.map((t) => ITEM_NAMES[t.type])) : '', pts.length ? tally(pts.map((p) => (typeof p.props.name === 'string' ? p.props.name : pointName(p)))) : '']
+          [things.length ? tally(things.map((t) => ITEM_NAMES[t.type])) : '', pts.length ? tally(pts.map((p) => pointName(p))) : '']
             .filter(Boolean)
             .join(' · ') || 'Nothing on it',
         end: w.length > 0 ? wallLength(w.length) : '—',
@@ -154,9 +153,10 @@ export function mepGroups(doc: JobDoc, roomId: string, view: PlanView): MepGroup
           const info = pointInfo(p);
           const where = info.place === 'wall' ? `${inch(p.elevation ?? 0)} AFF` : `${inch(p.depth)} out from the wall`;
           const status = view === 'design' && p.status === 'new' ? ' (new)' : view === 'demo' && p.status === 'remove' ? ' (cap)' : '';
-          // The vanity outlet opens its wall's vanity tab, where it lives.
+          // The vanity tab's outlets open its wall's vanity tab, where they live; "by the vanity" is only a way finder.
           const open = p.id.startsWith('vanity-outlet:') ? `vanity:${w.id}` : p.id;
-          rows.push({ title: pointWords(p) + status, sub: `Wall ${w.number} · ${inch(p.position)} from the left · ${where}`, end: '', open });
+          const at = typeof p.props.at === 'string' ? `${p.props.at} · ` : '';
+          rows.push({ title: pointWords(p) + status, sub: `Wall ${w.number} · ${at}${inch(p.position)} from the left · ${where}`, end: '', open });
         }
       return { trade, title, rows };
     })

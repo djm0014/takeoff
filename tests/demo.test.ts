@@ -31,12 +31,12 @@ describe('demo', () => {
     const supply = doc.items.find((i) => i.props.kind === 'toiletSupply')!;
     supply.status = 'remove';
     const d = demoList(doc);
-    expect(d.items).toEqual(['Toilet (wall 2)']);
-    expect(d.walls).toEqual(['Wall 1: gut to the studs (60″)', 'Wall 3: the wall comes out (60″)']);
+    expect(d.items).toEqual(['Toilet (Wall 2 · Tub end wall)']);
+    expect(d.walls).toEqual(['Wall 1 · Tub wall: gut to the studs (60″)', 'Wall 3: the wall comes out (60″)']);
     expect(d.room).toEqual(['Floor comes up to the subfloor']);
-    expect(d.caps).toEqual(['Cap the toilet supply (wall 2, 44″ from the left corner)']);
-    expect(d.stays).toEqual(['Toilet flange stays (wall 2, 50″ from the left corner)']);
-    expect(demoText(doc)).toContain('COMES OUT\n- Toilet (wall 2)');
+    expect(d.caps).toEqual(['Cap the toilet supply (Wall 2 · Tub end wall, 44″ from the left corner)']);
+    expect(d.stays).toEqual(['Toilet flange stays (Wall 2 · Tub end wall, 50″ from the left corner)']);
+    expect(demoText(doc)).toContain('COMES OUT\n- Toilet (Wall 2 · Tub end wall)');
     // Drawn in the Demo view.
     const svg = drawPlan({ room: geometry(doc, room.id), walls: roomWalls(doc, room.id), items: doc.items, view: 'demo', zones: [], demoFloor: true });
     expect(svg).toContain('wall gut');

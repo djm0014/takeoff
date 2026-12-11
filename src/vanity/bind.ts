@@ -178,43 +178,62 @@ export function addVanity(doc: JobDoc, wall: Wall): Item {
   return it;
 }
 
-/** The vanity outlet's Simple / Detailed choices, kept with the vanity settings (`recp`, owner Dec 9). */
-export function vanityOutletProps(D: VanityD): Record<string, unknown> {
+/**
+ * The outlets the vanity tab places: the vanity outlet (`rec`), the bidet outlet (`bid`) and the wall outlet (`wo`).
+ * Owner, Dec 11: "there is no need to distinguish them from other outlets. those names just act as a way finder. they
+ * will be whatever type of outlet is chosen. we can still have them link so default heights and such can be
+ * assigned. but they are just outlets." So each is a plain outlet point; `at` only says where to find it.
+ */
+export type VanityOutletKey = 'rec' | 'bid' | 'wo';
+const OUTLET_AT: Record<VanityOutletKey, string> = { rec: 'by the vanity', bid: 'by the toilet (bidet)', wo: '' };
+
+/** An outlet's Simple / Detailed choices, kept with the vanity settings (`recp`, `bidp`, `wop`). */
+export function vanityOutletProps(D: VanityD, key: VanityOutletKey = 'rec'): Record<string, unknown> {
   try {
-    const p = JSON.parse(D.recp || '{}') as Record<string, unknown>;
+    const p = JSON.parse(D[`${key}p`] || '{}') as Record<string, unknown>;
     return p && typeof p === 'object' ? p : {};
   } catch {
     return {};
   }
 }
 
-/**
- * The vanity outlet as an outlet point (owner, Dec 9: "it should be identical to a normal outlet as an object, just
- * called a vanity outlet"). Not stored on the record: its place comes from the vanity's solve, its details from
- * `recp`. Null when the vanity has no outlet.
- */
-export function vanityOutletPoint(D: VanityD, wallId: Id): Item | null {
-  if (D.rec === 'none') return null;
-  const rec = solve(D).rec;
-  if (!rec) return null;
-  return {
-    id: `vanity-outlet:${wallId}`,
-    wallId,
-    type: 'point',
-    status: 'new',
-    position: rec.x,
-    width: 0,
-    depth: 0,
-    height: null,
-    elevation: rec.aff,
-    label: '',
+/** The vanity tab's outlets as outlet points. Not stored on the record: places from the vanity's solve. */
+export function vanityOutletPoints(D: VanityD, wallId: Id): Item[] {
+  const R = solve(D);
+  const spots: [VanityOutletKey, { x: number; aff: number } | null][] = [
+    ['rec', D.rec !== 'none' ? (R.rec ?? null) : null],
+    ['bid', R.outs.find((o) => o.key === 'bid') ?? null],
+    ['wo', R.outs.find((o) => o.key === 'wo') ?? null],
+  ];
+  return spots.flatMap(([key, at]) => {
+    if (!at) return [];
     // Never set yet: starts the way the last new point was set, like any outlet.
-    props: { ...(D.recp === undefined && lastMode('new') ? { detailed: true } : vanityOutletProps(D)), kind: 'outlet', name: 'Vanity outlet' },
-  };
+    const own = D[`${key}p`] === undefined && lastMode('new') ? { detailed: true } : vanityOutletProps(D, key);
+    const pt: Item = {
+      id: key === 'rec' ? `vanity-outlet:${wallId}` : `vanity-outlet:${wallId}:${key}`,
+      wallId,
+      type: 'point',
+      status: 'new',
+      position: at.x,
+      width: 0,
+      depth: 0,
+      height: null,
+      elevation: at.aff,
+      label: '',
+      props: { ...own, kind: 'outlet', ...(OUTLET_AT[key] ? { at: OUTLET_AT[key] } : {}) },
+    };
+    return [pt];
+  });
 }
 
-/** Keep the vanity outlet point's choices with the vanity settings. */
-export function keepVanityOutlet(D: VanityD, pt: Item): void {
+/** One of them (the vanity outlet unless named), or null when it's off. */
+export function vanityOutletPoint(D: VanityD, wallId: Id, key: VanityOutletKey = 'rec'): Item | null {
+  const suffix = key === 'rec' ? '' : `:${key}`;
+  return vanityOutletPoints(D, wallId).find((p) => p.id === `vanity-outlet:${wallId}${suffix}`) ?? null;
+}
+
+/** Keep an outlet point's choices with the vanity settings. */
+export function keepVanityOutlet(D: VanityD, pt: Item, key: VanityOutletKey = 'rec'): void {
   const { detailed, detail } = pt.props;
-  D.recp = JSON.stringify({ ...(detailed ? { detailed } : {}), ...(detail && Object.keys(detail as object).length ? { detail } : {}) });
+  D[`${key}p`] = JSON.stringify({ ...(detailed ? { detailed } : {}), ...(detail && Object.keys(detail as object).length ? { detail } : {}) });
 }

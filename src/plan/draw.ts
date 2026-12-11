@@ -44,7 +44,7 @@ export interface DrawInput {
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pts = (list: Pt[]) => list.map((p) => `${r2(p.x)},${r2(p.y)}`).join(' ');
-const dimText = (v: number) => formatInches(v, { mark: false, feet: v >= 24 }).replace('′-', "'-");
+const dimText = (v: number) => formatInches(v, { mark: false, feet: v >= 24 });
 
 export function visibleIn(view: PlanView, it: Item): boolean {
   // Design shows the finished room: what comes out (marked in Demo) is hidden, so a new fixture can sit where the old one was.

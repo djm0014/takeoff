@@ -8,7 +8,7 @@ describe('drawings on 8½×11', () => {
   it('picks the biggest standard scale that fits, and turns the page to allow it', () => {
     // A 5′ × 8′ bathroom with its dimension strings: about 110″ × 80″.
     const f = fitSheet(110, 80);
-    expect(f.label).toBe('¾″ = 1′-0″');
+    expect(f.label).toBe("¾″ = 1'-0″");
     expect(f.orientation).toBe('landscape');
     expect(f.w).toBeCloseTo(6.875);
     // A wall elevation, taller than wide, goes portrait.
@@ -16,7 +16,7 @@ describe('drawings on 8½×11', () => {
     expect(e.orientation).toBe('portrait');
     expect(e.perFoot).toBe(0.75);
     // A big room drops to a smaller scale.
-    expect(fitSheet(200, 160).label).toBe('⅜″ = 1′-0″');
+    expect(fitSheet(200, 160).label).toBe("⅜″ = 1'-0″");
   });
 });
 

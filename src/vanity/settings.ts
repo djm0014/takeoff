@@ -131,7 +131,7 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
     title: 'Presentation',
     fields: [
       C('fig', 'Scale figure', [['sink', 'At the sink'], ['side', 'Beside the vanity'], ['none', 'None']]),
-      N('figh', 'Figure height', 'In inches: 5′4″ = 64, 5′9″ = 69, 6′0″ = 72', (D) => D.fig !== 'none'),
+      N('figh', 'Figure height', "In inches: 5'4″ = 64, 5'9″ = 69, 6'0″ = 72", (D) => D.fig !== 'none'),
     ],
   },
   {

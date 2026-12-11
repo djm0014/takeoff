@@ -28,15 +28,15 @@ describe('takeoff', () => {
     const t = takeoff(doc, SETTINGS0);
     const wet = t.surfaces.filter((s) => s.kind === 'wet');
     expect(wet.map((s) => [s.label, s.x, s.y])).toEqual([
-      ['Wall 1, above the tub', 60, 81],
-      ['Wall 2, tub end', 30, 81],
-      ['Wall 4, tub end', 30, 81],
+      ['Wall 1 · Tub wall, above the tub', 60, 81],
+      ['Wall 2 · Tub end wall, tub end', 30, 81],
+      ['Wall 4 · Tub end wall, tub end', 30, 81],
     ]);
     const dry = t.surfaces.filter((s) => s.kind === 'dry');
     expect(dry.map((s) => [s.label, s.x, s.y])).toEqual([
-      ['Wall 2, right part', 66, 96],
+      ['Wall 2 · Tub end wall, right part', 66, 96],
       ['Wall 3', 60, 96],
-      ['Wall 4, left part', 66, 96],
+      ['Wall 4 · Tub end wall, left part', 66, 96],
     ]);
     const durock = t.lines.find((l) => l.key === 'durock')!;
     // Three 60″ courses above the tub, three 30″ courses on each end: two end pieces a sheet.
@@ -93,7 +93,7 @@ describe('tile and setting materials (7b)', () => {
     writeTile(doc, walls[3]!.id, r3.S, r3.ui);
 
     const t = takeoff(doc, readSettings(doc));
-    expect(t.missing).toEqual(['Wall 4: finish the tile setup to count its tile.']);
+    expect(t.missing).toEqual(['Wall 4 · Tub end wall: finish the tile setup to count its tile.']);
     const tile = t.lines.find((l) => l.key.startsWith('tile:'))!;
     expect(tile).toMatchObject({ group: 'Tile', unit: 'box', scope: 'job', box: { sf: 10, assumed: true } });
     expect(tile.qty).toBeGreaterThan(0);
