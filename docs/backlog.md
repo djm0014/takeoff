@@ -1264,6 +1264,15 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
 - [x] The title block: company name, phone, license, logo (built Dec 11).
 - [ ] Existing elevations (walls with points but no vanity or tile) as sheets.
 
+- [x] Overhead lighting and switch legs (owner, Dec 11: "we need to be able to
+  add overhead lighting into the electrical plan and curved lines from the
+  switch to the fixture. similar to how electrical plans actually work").
+  Built Dec 11: Ceiling light, Recessed light, Pendant in the + grid; a
+  switch's Turns on; curved dashed lines on the electrical plan and P-4.
+- [ ] Electrical plan, next: a symbol legend on P-4 (the owner's example has
+  one), 3-way switches (two switches on one light), and switch legs on the
+  wall screens' sheets (only the floor plan's switch sheet has Turns on).
+
 ## Parts to order (Nov 30, 2026)
 
 Owner: "building a supply or parts list in app during construction that can

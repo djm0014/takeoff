@@ -987,6 +987,11 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }
 .plan-svg .pt.on .ptc { stroke: var(--accent); stroke-width: 2; }
 .plan-svg .ptl { fill: var(--ink-2); font-weight: 600; }
+/* Overhead lights' marks and switch legs (owner, Dec 11): a curved dashed line from the switch to what it turns on. */
+.plan-svg .pt .lm { fill: none; stroke: #b07d12; stroke-width: 1.1; }
+.plan-svg .pt .lmf { fill: #b07d12; }
+.plan-svg.mep-on .pt .lm { stroke-width: 1.5; }
+.plan-svg .leg { fill: none; stroke: #b07d12; stroke-width: 1.1; stroke-dasharray: 6 3; stroke-linecap: round; pointer-events: none; }
 /* MEP on (owner, Dec 4): "all objects lose any fill color or shading and get a light line weight" so the points
    read first. Walls stay; fixtures, doors and windows go to thin lines; no clearance boxes. */
 .plan-svg.mep-on .zone { display: none; }
@@ -2180,13 +2185,13 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .ppage .ex-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
 /* Medium: fixtures, cabinets, doors, windows. */
 .ppage .plan-svg .fx, .ppage .plan-svg .leaf, .ppage .plan-svg .ln, .ppage .plan-svg .plate, .ppage .plan-svg .tagc,
-.ppage .plan-svg .pt .ptc, .ppage .plan-svg .mvto, .ppage .plan-svg .mk,
+.ppage .plan-svg .pt .ptc, .ppage .plan-svg .pt .lm, .ppage .plan-svg .mvto, .ppage .plan-svg .mk,
 .ppage .elev-svg .ob, .ppage .elev-svg .glass, .ppage .elev-svg .wi, .ppage .elev-svg .mk,
 .ppage .ex-svg .ob, .ppage .ex-svg .glass, .ppage .ex-svg .wi, .ppage .ex-svg .mk,
 .ppage .tile-svg .tub, .ppage .tile-svg .wood, .ppage .tile-svg .block, .ppage .tile-svg .marble { stroke-width: var(--lw-m); }
 /* Light: dimensions, hidden and dashed lines, studs, leaders, swings, grout. */
 .ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr,
-.ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx,
+.ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx, .ppage .plan-svg .leg,
 .ppage .elev-svg .dim, .ppage .elev-svg .ob2, .ppage .elev-svg .hid, .ppage .elev-svg .stud, .ppage .elev-svg .lead,
 .ppage .elev-svg .cl, .ppage .elev-svg .ro, .ppage .elev-svg .eye,
 .ppage .ex-svg .dim, .ppage .ex-svg .ex-dim, .ppage .ex-svg .ob2, .ppage .ex-svg .hid, .ppage .ex-svg .stud,
