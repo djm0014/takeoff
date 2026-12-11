@@ -31,7 +31,7 @@ export const OBJECTS: Record<ObjKey, ObjDef> = {
   lightbox: { title: () => 'Existing light box', icon: 'lightBar', locked: ['lbx', 'lbh'], fields: ['lbkeep'], more: ['lset', 'laff'] },
   faucet: { title: () => 'Faucet', icon: 'faucet', locked: [], fields: ['fau', 'fh', 'spout', 'freach'], more: [] },
   plumb: { title: () => 'Sink drain and supplies', icon: 'faucet', locked: ['exdx'], fields: ['drain', 'sup', 'spread'], more: ['plumb'] },
-  vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), icon: 'vanity', locked: ['vw', 'vd', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['vh', 'ctr', 'bs'], more: ['sink', 'sinks', 'space', 'prim'] },
+  vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), icon: 'vanity', locked: ['vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['vh', 'ctr', 'bs'], more: ['sink', 'sinks', 'space', 'prim'] },
   toilet: { title: () => 'Toilet', icon: 'toilet', locked: ['wcx', 'wcri'], fields: ['wcseat', 'wct', 'wch'], more: ['wcmove', 'wcs'] },
   outlet: { title: () => 'Vanity outlet', icon: 'outlet', locked: [], fields: ['rec', 'recx', 'rech'], more: [] },
   bidet: { title: () => 'Bidet outlet', icon: 'outlet', locked: [], fields: ['bidx', 'bidh'], more: ['bid'] },

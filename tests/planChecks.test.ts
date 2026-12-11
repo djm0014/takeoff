@@ -80,7 +80,8 @@ export function fromOld(state: OldState) {
           props: { roughIn: n('ri') },
         };
       default:
-        return { ...base, width: n('wid'), depth: n('dep') };
+        // The old tool had no vanity top overhang (added Dec 11): none here, to compare.
+        return { ...base, width: n('wid'), depth: n('dep'), props: o.type === 'vanity' ? { topSide: 0, topFront: 0 } : {} };
     }
   });
   return { room: buildRoom(input), walls, items };

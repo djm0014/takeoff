@@ -2,7 +2,7 @@
  * Vanity wall elevation and presentation drawings, ported from the old
  * Vanity Wall Solver. (The section view is left out for now.)
  */
-import { formatInches } from '../lib/inches';
+import { formatInches, parseInches } from '../lib/inches';
 import type { VanityD } from './settings';
 import type { Trade } from '../plan/points';
 import { optOf, vOf, type VanityResult } from './solve';
@@ -213,7 +213,9 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
       for (let i = 0; i < n; i++) s += `<rect class="ob2" x="${x0 + 1 + i * w + 0.5}" y="${Y(dt)}" width="${w - 1}" height="${dt - tk - 1}"/>`;
       s += `<rect class="ob2" x="${x0 + 1.5}" y="${Y(counter - 2.5)}" width="${x1 - x0 - 3}" height="${counter - 2.5 - dt - 0.5}"/>`;
     }
-    s += `<rect class="ob" x="${x0 - 0.5}" y="${Y(counter)}" width="${x1 - x0 + 1}" height="1.5"/>`;
+    // The top past the cabinet each side (½″ to start; owner, Dec 11).
+    const oh = Math.max(0, parseInches(D.ohs ?? '') ?? 0.5);
+    s += `<rect class="ob" x="${x0 - oh}" y="${Y(counter)}" width="${x1 - x0 + 2 * oh}" height="1.5"/>`;
     if (R.bs > 0) s += `<rect class="ob" x="${x0}" y="${Y(R.bsTop)}" width="${x1 - x0}" height="${R.bs}"/>`;
   }
   for (const c of R.cls) {

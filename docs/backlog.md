@@ -207,20 +207,28 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   automatically. it can be a simple square grid of 4x4 tiles to illustrate the
   shower area and have the option to be demo'd in the elevation". (Existing
   elevations show no tile today; the tile grid is only on the Tile tab.)
-- [ ] Owner: "when placing plumbing points for the shower, you should be able
+- [x] Owner: "when placing plumbing points for the shower, you should be able
   to choose which wall the shower head and valve go on. the option to center on
-  the wall should exist." (Today the valve and head start on the shower's own
-  wall; the sheet's Wall chips move them but keep the same number from the
-  left corner, and there's no Center on wall.)
-- [ ] Owner: "does the vanity assume an overhang? if I measure the base, is
+  the wall should exist." Built Dec 11: Valve and head on (back wall or an
+  end wall) in the tub's or shower's sheet; Center on wall in each wall
+  point's sheet. Not yet on the wall screens' point sheets.
+- [x] Owner: "does the vanity assume an overhang? if I measure the base, is
   there a default overhang that then shows up in elevation?" Answer (Dec 11):
   Vanity width and depth are the cabinet ("Cabinet, without the top"). The
   elevation draws the top 1/2″ past the cabinet each side; the plan draws the
-  cabinet only, no top. Nothing to set. To decide: a top overhang setting
-  (sides and front) drawn on the plan and elevation.
+  cabinet only, no top. Owner: "let's add the overhang for the vanity. tight
+  spaces may need that precision from time to time." Built Dec 11: Top past
+  sides (½″) and Top past front (1″); clearances measure to the top.
 - [ ] Owner: "I'm not sure how we handle soffitted ceilings say in this
   basement bathroom we are starting soon. but we should probably come up with
-  something." Nothing handles them yet (one ceiling height per room).
+  something." Nothing handles them yet (one ceiling height per room). Owner,
+  Dec 11, with a sketched wall elevation (84 1/2″ ceiling, a soffit down to
+  77 1/2″ in the middle of the wall, back up to 84 1/2″): "the soffit/bulkhead
+  is complicated. there are a few different heights above the floor. likely
+  housing plumbing and mechanical systems ... there is another height change
+  if I drew the section further closer but on the same plane." Thinking:
+  ceiling areas on the plan, each with its own height (a drop is a box on
+  the plan: where, how far out, bottom AFF), shown on every wall it meets.
 
 ## Floor plan
 

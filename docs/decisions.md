@@ -11,6 +11,22 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Valve and head wall.** Owner: "when placing plumbing points for the
+  shower, you should be able to choose which wall the shower head and valve go
+  on. the option to center on the wall should exist." A tub's or shower's sheet
+  has **Valve and head on**: Back wall, Left end, Right end (an end shows when
+  the fixture runs into that wall at an inside corner). Picking one moves the
+  valve, spout, head and handheld together, centered on the fixture there
+  (on an end wall, centered on its depth). Every wall point's sheet has
+  **Center on wall**. Moving a point to a shorter wall puts it in the middle.
+- **Vanity top overhang.** Owner: "let's add the overhang for the vanity. tight
+  spaces may need that precision from time to time." Width and depth stay the
+  cabinet's (what gets measured); **Top past sides** (½″ to start) and **Top
+  past front** (1″ to start) in the vanity's sheet, also on the vanity wall
+  (locked, from the plan). The plan draws the top with the cabinet dashed
+  under it; the elevation draws the top past the sides. Clearances (toilet
+  side room, room in front) now measure to the top's edge. The old tool had
+  no overhang: the comparison tests set it to 0.
 - **Overhead lighting and switch legs.** Owner: "we need to be able to add
   overhead lighting into the electrical plan and curved lines from the switch
   to the fixture. similar to how electrical plans actually work" (with a

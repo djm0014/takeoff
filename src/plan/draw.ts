@@ -10,7 +10,7 @@ import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
-import { doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
+import { doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
 
@@ -67,7 +67,12 @@ function fixtureSymbol(it: Item, pad: number): string {
     const bot = d;
     s += `<rect class="fx" x="${c - 10}" y="0.75" width="20" height="8.5" rx="1.2"/><ellipse class="fx" cx="${c}" cy="${(top + bot) / 2}" rx="7.5" ry="${Math.max(1, (bot - top) / 2)}"/><ellipse class="fx2" cx="${c}" cy="${(top + bot) / 2 + 1}" rx="5" ry="${Math.max(1, (bot - top) / 2 - 3)}"/>`;
   } else {
-    s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/><ellipse class="fx2" cx="${(u0 + u1) / 2}" cy="${d / 2 + 1}" rx="${Math.max(2, Math.min(w / 2 - 3, 9))}" ry="${Math.max(2, Math.min(d / 2 - 3, 7))}"/>`;
+    // A vanity: the top's outline, the cabinet under it dashed when the top runs past it (Dec 11).
+    const [t0, t1, , td] = outline(it);
+    const past = t0 < u0 - 1e-6 || t1 > u1 + 1e-6 || td > d + 1e-6;
+    if (past) s += `<rect class="fx" x="${r2(t0)}" y="0" width="${r2(t1 - t0)}" height="${r2(td)}"/><rect class="fx2 cab" x="${u0}" y="0" width="${w}" height="${d}"/>`;
+    else s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/>`;
+    s += `<ellipse class="fx2" cx="${(u0 + u1) / 2}" cy="${d / 2 + 1}" rx="${Math.max(2, Math.min(w / 2 - 3, 9))}" ry="${Math.max(2, Math.min(d / 2 - 3, 7))}"/>`;
   }
   return s;
 }

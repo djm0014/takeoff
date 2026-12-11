@@ -119,7 +119,13 @@ export const NUMBER_FIELDS: Record<PlanItemType, NumberField[]> = {
       },
     },
   ],
-  vanity: [position, width('Width'), depth],
+  vanity: [
+    position,
+    width('Width'),
+    depth,
+    { key: 'topSide', label: 'Top past sides', get: (it) => topOverhang(it).side, set: (it, v) => (it.props.topSide = Math.max(0, v)) },
+    { key: 'topFront', label: 'Top past front', get: (it) => topOverhang(it).front, set: (it, v) => (it.props.topFront = Math.max(0, v)) },
+  ],
   mirror: wallHungFields,
   'medicine-cabinet': wallHungFields,
 };
@@ -193,6 +199,26 @@ export function newPlanItem(type: PlanItemType, wallId: Id, status: ItemStatus):
     case 'medicine-cabinet':
       return { ...base, position: 0, width: 16, depth: 0, height: 26, elevation: 44, props: { mount: 'recessed' } };
   }
+}
+
+/**
+ * A vanity's top past the cabinet (owner, Dec 11: "let's add the overhang for
+ * the vanity. tight spaces may need that precision"). Width and depth stay the
+ * cabinet's; the top runs past each side and the front by these.
+ */
+export const TOP_SIDE = 0.5;
+export const TOP_FRONT = 1;
+const numProp = (it: Item, key: string, dflt: number) => (typeof it.props[key] === 'number' && Number.isFinite(it.props[key]) ? (it.props[key] as number) : dflt);
+export function topOverhang(it: Item): { side: number; front: number } {
+  return { side: numProp(it, 'topSide', TOP_SIDE), front: numProp(it, 'topFront', TOP_FRONT) };
+}
+
+/** What sticks out into the room, for clearances: a vanity's top, else its footprint. */
+export function outline(it: Item): [number, number, number, number] {
+  const s = span(it);
+  if (it.type !== 'vanity') return s;
+  const o = topOverhang(it);
+  return [s[0] - o.side, s[1] + o.side, 0, s[3] + o.front];
 }
 
 /** Footprint in wall-local coordinates: [u0, u1, v0, v1]. */
