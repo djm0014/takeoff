@@ -142,10 +142,12 @@ export function jobSheets(doc: JobDoc): Sheet[] {
   return out;
 }
 
-/* ---------- printing on 8½×11 ---------- */
+/* ---------- printing (8½×11 to start; bigger paper from Settings) ---------- */
 
 /** Architect's scales, inches on paper per foot, largest first. */
 export const SCALES: [number, string][] = [
+  [3, "3″ = 1'-0″"],
+  [1.5, "1½″ = 1'-0″"],
   [1, "1″ = 1'-0″"],
   [0.75, "¾″ = 1'-0″"],
   [0.5, "½″ = 1'-0″"],
@@ -175,9 +177,14 @@ export interface Fit {
  * The biggest standard scale the drawing fits at, and the page turned the way
  * that allows it (landscape when it's a tie and the drawing is wider than tall).
  */
-export function fitSheet(widthIn: number, heightIn: number, area: Record<'landscape' | 'portrait', { w: number; h: number }> = AREA): Fit {
+export function fitSheet(widthIn: number, heightIn: number, area: Record<'landscape' | 'portrait', { w: number; h: number }> = AREA, mode: 'scale' | 'fit' = 'scale'): Fit {
   const best = (o: 'landscape' | 'portrait') => {
     const a = area[o];
+    if (mode === 'fit') {
+      // As big as the page allows (owner, Dec 11: "max out the drawing").
+      const pf = Math.min((a.w * 12) / Math.max(widthIn, 1), (a.h * 12) / Math.max(heightIn, 1));
+      return { orientation: o, perFoot: pf, label: 'Not to scale', w: (widthIn * pf) / 12, h: (heightIn * pf) / 12 } as Fit;
+    }
     const s = SCALES.find(([pf]) => (widthIn * pf) / 12 <= a.w && (heightIn * pf) / 12 <= a.h) ?? SCALES[SCALES.length - 1]!;
     return { orientation: o, perFoot: s[0], label: s[1], w: (widthIn * s[0]) / 12, h: (heightIn * s[0]) / 12 } as Fit;
   };

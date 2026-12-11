@@ -10,7 +10,7 @@ import { renderJobs } from './screens/jobs';
 import { renderParts } from './screens/partsScreen';
 import { renderDrawings } from './screens/drawingsScreen';
 import { renderPunch } from './screens/punchScreen';
-import { renderSettings, renderTitleBlock } from './screens/settingsScreen';
+import { renderPaper, renderSettings, renderTitleBlock } from './screens/settingsScreen';
 import { renderSurvey } from './screens/surveyScreen';
 import { renderTakeoff } from './screens/takeoffScreen';
 import { renderWallScreen } from './screens/wallScreen';
@@ -51,6 +51,7 @@ async function render(): Promise<void> {
       break;
     case 'settings':
       if (route.page === 'title-block') renderTitleBlock(root);
+      else if (route.page === 'paper') renderPaper(root);
       else renderSettings(root);
       break;
     case 'wall':

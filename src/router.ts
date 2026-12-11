@@ -15,7 +15,7 @@ export type Route =
   | { name: 'drawings'; jobId: string; sheet?: string }
   | { name: 'wall'; jobId: string; wallId: string; tab?: WallTab }
   /** Settings (Dec 11), kept on this phone; with a page, that page (the title block). */
-  | { name: 'settings'; page?: 'title-block' }
+  | { name: 'settings'; page?: 'title-block' | 'paper' }
   | { name: 'notFound' };
 
 /** The floor plan's views, for a link that opens one. */
@@ -29,8 +29,8 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
   if (path === '/' || path === '') return { name: 'jobs' };
   if (/^\/parts\/?$/.test(path)) return { name: 'parts' };
-  const st = /^\/settings(?:\/(title-block))?\/?$/.exec(path);
-  if (st) return st[1] ? { name: 'settings', page: 'title-block' } : { name: 'settings' };
+  const st = /^\/settings(?:\/(title-block|paper))?\/?$/.exec(path);
+  if (st) return st[1] ? { name: 'settings', page: st[1] as 'title-block' | 'paper' } : { name: 'settings' };
   const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|demo|framing|design|vanity|tile))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };

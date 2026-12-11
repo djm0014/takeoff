@@ -2,20 +2,20 @@
  * Drawing sheets to a PDF on the phone (Dec 2, 2026). iPhone won't open the
  * print screen from a home-screen app, so the sheets go out as a PDF through
  * the share sheet (Print, Messages, Mail, Files). Each page is drawn to an
- * image at 200 dpi and placed full size on a letter page, so it prints at the
- * drawing's scale.
+ * image at 200 dpi (less on big paper) and placed full size on a page of its
+ * paper size, so it prints at the drawing's scale.
  *
  * The page SVG is styled by the app's CSS; an SVG drawn as an image can't see
  * that, so every element's computed style is written onto it first. Lines that
  * keep their width on screen (non-scaling-stroke) get their width in drawing
  * units instead, so they print the same weight as on the page preview.
  */
-import { PAGE_H, PAGE_W } from './page';
+import { DPI } from './page';
 
 const enc = new TextEncoder();
 
-/** A PDF of full-page JPEG images, one per page, each on an 8½×11 page. */
-export function jpegsToPdf(pages: { jpeg: Uint8Array; w: number; h: number }[]): Uint8Array {
+/** A PDF of full-page JPEG images, one per page; each page is `pt` points (72 to the inch), letter when left out. */
+export function jpegsToPdf(pages: { jpeg: Uint8Array; w: number; h: number; pt?: { w: number; h: number } }[]): Uint8Array {
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
   let size = 0;
@@ -38,8 +38,10 @@ export function jpegsToPdf(pages: { jpeg: Uint8Array; w: number; h: number }[]):
   obj(2, [`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`]);
   pages.forEach((p, i) => {
     const pg = 3 + i * 3;
-    const content = `q 612 0 0 792 0 0 cm /Im0 Do Q`;
-    obj(pg, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${pg + 2} 0 R >> >> /Contents ${pg + 1} 0 R >>`]);
+    const pw = Math.round(p.pt?.w ?? 612);
+    const ph = Math.round(p.pt?.h ?? 792);
+    const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    obj(pg, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${pg + 2} 0 R >> >> /Contents ${pg + 1} 0 R >>`]);
     obj(pg + 1, [`<< /Length ${content.length} >>\nstream\n${content}\nendstream`]);
     obj(pg + 2, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`, p.jpeg, '\nendstream']);
   });
@@ -98,18 +100,25 @@ const loadImage = (src: string) =>
 /** Page SVGs (from pageSvg) to a PDF, a page at a time. */
 export async function pagesToPdf(svgs: string[], onPage?: (i: number) => void, dpi = 200): Promise<Blob> {
   const holder = document.createElement('div');
-  holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${PAGE_W}px;height:${PAGE_H}px;overflow:hidden;pointer-events:none`;
   document.body.append(holder);
-  const W = Math.round(8.5 * dpi);
-  const H = Math.round(11 * dpi);
-  const out: { jpeg: Uint8Array; w: number; h: number }[] = [];
+  const out: { jpeg: Uint8Array; w: number; h: number; pt: { w: number; h: number } }[] = [];
   try {
     for (let i = 0; i < svgs.length; i++) {
       onPage?.(i);
+      // The page's size from its own SVG (8½×11 up to 24×36).
+      const PW = Number(/^<svg\b[^>]*\swidth="([\d.]+)"/.exec(svgs[i]!)?.[1] ?? 8.5 * DPI);
+      const PH = Number(/^<svg\b[^>]*\sheight="([\d.]+)"/.exec(svgs[i]!)?.[1] ?? 11 * DPI);
+      const inW = PW / DPI;
+      const inH = PH / DPI;
+      // Big paper at a lower dpi: iPhone won't draw a picture much over 16 million pixels.
+      const d = Math.min(dpi, Math.sqrt(16e6 / (inW * inH)));
+      const W = Math.round(inW * d);
+      const H = Math.round(inH * d);
+      holder.style.cssText = `position:fixed;left:-20000px;top:0;width:${PW}px;height:${PH}px;overflow:hidden;pointer-events:none`;
       holder.innerHTML = svgs[i]!;
       const svg = holder.querySelector('svg')!;
-      svg.setAttribute('width', String(PAGE_W));
-      svg.setAttribute('height', String(PAGE_H));
+      svg.setAttribute('width', String(PW));
+      svg.setAttribute('height', String(PH));
       inlineStyles(svg);
       svg.removeAttribute('class');
       const text = new XMLSerializer().serializeToString(svg);
@@ -125,7 +134,7 @@ export async function pagesToPdf(svgs: string[], onPage?: (i: number) => void, d
         ctx.drawImage(img, 0, 0, W, H);
         const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
         if (!blob) throw new Error('The page could not be saved as an image.');
-        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: W, h: H });
+        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: W, h: H, pt: { w: inW * 72, h: inH * 72 } });
         canvas.width = canvas.height = 0;
       } finally {
         URL.revokeObjectURL(url);
