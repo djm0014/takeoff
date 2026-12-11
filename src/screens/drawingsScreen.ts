@@ -1,8 +1,8 @@
 /**
  * Drawings (owner, Dec 2, 2026; sketches 11–14 on the UI canvas): the job's
  * sheets, each viewed on the phone (fit to the screen, pinch to zoom, turn the
- * phone for more room) or as it prints on 8½×11, at a real scale with a scale
- * bar and a title block (filler for now). Printing goes through a PDF made on
+ * phone for more room) or as it prints (8½×11 up to 24×36, at a real scale
+ * with a scale bar or to fit; Dec 11), with the title block from Settings. Printing goes through a PDF made on
  * the phone and the share sheet (iPhone won't print from a home-screen app).
  * Notes (Dec 2): tap + Note, then the spot; a numbered bubble pinned to the
  * room, resolved and archived like the punch list. Zoom is the app's own:
@@ -17,6 +17,7 @@ import { newPunch } from '../parts/punch';
 import { pageSvg, previewSvg, fitOf } from '../drawings/page';
 import { archiveResolved, bubblesSvg, fromDrawing, groupNotes, newNote, notesOf, onSpot, toDrawing, type DrawNote } from '../drawings/notes';
 import { pagesToPdf } from '../drawings/pdf';
+import { loadPaper, paperOf, PAPERS, SCALE_MODES, type PaperKey, type PaperSettings } from '../settings/paper';
 import { inSet as isInSet, jobSheets, notesSheet, setInSet, viewBoxOf, type Sheet } from '../drawings/sheets';
 import { href } from '../router';
 import { topbar } from './shell';
@@ -42,6 +43,34 @@ const whereOf = (all: Sheet[]) => (x: DrawNote) =>
     .map((s) => s.code)
     .join(', ') || (x.anchor.on === 'plan' ? 'plan' : 'a wall');
 
+/** Paper and scale for this set only (owner, Dec 11): starts from Settings, kept while the app is open. */
+let forSet: { jobId: string; p: PaperSettings } | null = null;
+const paperFor = (jobId: string): PaperSettings => (forSet?.jobId === jobId ? forSet.p : loadPaper());
+
+/** Paper size and Standard scale / To fit, for this set. */
+function paperPicker(jobId: string, onChange: () => void): HTMLElement {
+  const p = paperFor(jobId);
+  const set = (next: PaperSettings) => {
+    forSet = { jobId, p: next };
+    onChange();
+  };
+  const sel = h('select', { class: 'dw-paper-size', 'aria-label': 'Paper size' }, ...PAPERS.map((x) => h('option', { value: x.key, selected: x.key === p.paper }, x.label))) as HTMLSelectElement;
+  sel.addEventListener('change', () => set({ ...p, paper: sel.value as PaperKey }));
+  const seg = h(
+    'div',
+    { class: 'seg dw-paper-mode', role: 'group', 'aria-label': 'Scale' },
+    ...SCALE_MODES.map((m) => h('button', { type: 'button', 'aria-pressed': String(p.mode === m.key), onclick: () => set({ ...p, mode: m.key }) }, m.label)),
+  );
+  const usual = loadPaper();
+  const same = usual.paper === p.paper && usual.mode === p.mode;
+  return h(
+    'div',
+    { class: 'dw-paper' },
+    h('div', { class: 'row' }, sel, seg),
+    h('p', { class: 'small muted', style: 'margin:4px 2px 0' }, same ? 'Your usual paper, from Settings. Change it here for this set only.' : 'For this set only. Your usual is set in Settings.'),
+  );
+}
+
 /** The PDF of these sheets, made on the phone, then shared (Print is in the share sheet). */
 function pdfFlow(job: JobDoc, list: Sheet[], all: Sheet[], bar: HTMLElement, restore: () => void) {
   const name = `${job.job.name || 'Drawings'}${list.length === 1 ? ` ${list[0]!.code}` : ''}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
@@ -50,7 +79,8 @@ function pdfFlow(job: JobDoc, list: Sheet[], all: Sheet[], bar: HTMLElement, res
   const line = roomLine(job);
   const notes = notesOf(job);
   const where = whereOf(all);
-  const svgs = list.map((s) => pageSvg(job, s, all.indexOf(s), all.length, line, new Date(), notes, where));
+  const paper = paperFor(job.job.id);
+  const svgs = list.map((s) => pageSvg(job, s, all.indexOf(s), all.length, line, new Date(), notes, where, { paper }));
   void pagesToPdf(svgs, (i) => (status.textContent = `Making the PDF… page ${i + 1} of ${svgs.length}`)).then(
     (blob) => {
       const file = new File([blob], name, { type: 'application/pdf' });
@@ -122,7 +152,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       const thumb = h('span', { class: `dw-thumb ${s.wrap}` });
       thumb.innerHTML = s.svg;
       const count = s.kind === 'notes' ? 0 : groupNotes(notes).open.filter((x) => onSpot(x.anchor, s.frame.spot)).length;
-      const f = fitOf(s, undefined, count > 0);
+      const f = fitOf(s, undefined, count > 0, paperFor(jobId));
       return h(
         'a',
         { class: 'dw-card', href: href({ name: 'drawings', jobId, sheet: s.code }) },
@@ -135,6 +165,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       'main',
       { class: 'stack dw-main' },
       h('p', { class: 'small muted', style: 'margin:0' }, 'Made from the job as it stands, so they’re always up to date. Tap a sheet to see it full size and add notes.'),
+      sheets.length ? paperPicker(jobId, () => void renderDrawings(root, jobId)) : null,
       sheets.length ? h('div', { class: 'dw-list' }, cards) : h('p', { class: 'empty' }, 'Draw the room on the floor plan first. The plan and elevations show up here as you go.'),
       h('p', { class: 'small muted' }, 'Elevations come from every wall with a vanity or a finished tile layout. The notes page shows up when there are open notes.'),
     );
@@ -222,7 +253,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     layer = null;
     seg.replaceChildren(
       h('button', { type: 'button', 'aria-pressed': String(!paper), onclick: () => { paper = false; paint(); } }, 'Screen'),
-      h('button', { type: 'button', 'aria-pressed': String(paper), onclick: () => { paper = true; placing = false; paint(); } }, 'Paper 8½×11'),
+      h('button', { type: 'button', 'aria-pressed': String(paper), onclick: () => { paper = true; placing = false; paint(); } }, `Paper ${paperOf(paperFor(jobId).paper).label}`),
     );
     paintTools();
     if (!paper) {
@@ -238,13 +269,13 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       return;
     }
     // The page as it prints, the way it reads (a landscape sheet is turned on the paper).
-    const pv = previewSvg(job, s, idx, sheets.length, roomLine(job), notes, whereOf(sheets));
+    const pv = previewSvg(job, s, idx, sheets.length, roomLine(job), notes, whereOf(sheets), { paper: paperFor(jobId) });
     const holder = h('div', { class: 'pp-holder' });
     holder.innerHTML = pv.svg;
     const svg = holder.querySelector('svg')!;
     svg.setAttribute('width', '100%');
     svg.removeAttribute('height');
-    view.replaceChildren(holder, h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, pv.landscape ? 'Prints sideways on the page. Pinch to zoom.' : 'Prints upright on the page. Pinch to zoom.'));
+    view.replaceChildren(paperPicker(jobId, paint), holder, h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, pv.landscape ? 'Prints sideways on the page. Pinch to zoom.' : 'Prints upright on the page. Pinch to zoom.'));
     pz = panZoom(svg, { maxZoom: 6 });
   };
 

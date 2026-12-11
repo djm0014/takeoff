@@ -1,5 +1,5 @@
 /**
- * A drawing sheet as one 8½×11 page, all in SVG (Dec 2, 2026): the drawing at
+ * A drawing sheet as one page (8½×11 to start; 11×17, 18×24, 24×36 from Settings › Paper and scale, Dec 11), all in SVG (Dec 2, 2026): the drawing at
  * its scale, the sheet's name, a scale bar, general notes and the title block
  * (set up in Settings › Title block, Dec 11: None, Simple, Strip or Band). One SVG so it can be turned into a PDF on the phone (iPhone
  * won't open the print screen from a home-screen app; the share sheet's Print
@@ -9,6 +9,7 @@
 import type { JobDoc } from '../data/model';
 import { bubblesSvg, groupNotes, onSpot, withBubbles, type DrawNote } from './notes';
 import { fitSheet, viewBoxOf, type Fit, type Sheet } from './sheets';
+import { loadPaper, paperOf, type PaperSettings } from '../settings/paper';
 import { LINE_INFO, lineOn, loadTitleBlock, tbTexts, type TbStyle, type TbText, type TitleBlock } from '../settings/titleBlock';
 
 export const DPI = 96;
@@ -48,12 +49,21 @@ export interface PageOpts {
   tb?: TitleBlock;
   /** Gray stand-ins for lines not typed yet (the setup screen's preview). */
   standIns?: boolean;
+  /** Paper size and scale; the ones kept on this phone when left out. */
+  paper?: PaperSettings;
 }
 
+/** The paper's size in page units (portrait). */
+const sheetOf = (paper: PaperSettings) => {
+  const p = paperOf(paper.paper);
+  return { pw: p.w * DPI, ph: p.h * DPI, label: p.label };
+};
+
 /** Where things go on the sheet, laid out upright, for a title block style. */
-function layOut(style: TbStyle, land: boolean, hasNotes: boolean) {
-  const W = land ? PAGE_H : PAGE_W;
-  const H = land ? PAGE_W : PAGE_H;
+function layOut(style: TbStyle, land: boolean, hasNotes: boolean, paper: PaperSettings) {
+  const { pw, ph } = sheetOf(paper);
+  const W = land ? ph : pw;
+  const H = land ? pw : ph;
   const m = 0.4 * DPI;
   const fw = W - 2 * m;
   const fh = H - 2 * m;
@@ -66,15 +76,15 @@ function layOut(style: TbStyle, land: boolean, hasNotes: boolean) {
 }
 
 /** The sheet's fit (scale, page turn) for the room the title block leaves. */
-export const fitOf = (s: Sheet, tb: TitleBlock = loadTitleBlock(), hasNotes = false): Fit => {
+export const fitOf = (s: Sheet, tb: TitleBlock = loadTitleBlock(), hasNotes = false, paper: PaperSettings = loadPaper()): Fit => {
   const [, , w, h] = viewBoxOf(s.svg);
   // The notes page is upright, its key plan sized to fit, not to scale.
   if (s.kind === 'notes') return { orientation: 'portrait', perFoot: 0, label: 'Key plan, not to scale', w: 0, h: 0 };
   const area = (land: boolean) => {
-    const l = layOut(tb.style, land, hasNotes);
+    const l = layOut(tb.style, land, hasNotes, paper);
     return { w: l.dw / DPI - 0.2, h: (l.dh - l.notesH) / DPI - 0.85 };
   };
-  return fitSheet(w, h, { landscape: area(true), portrait: area(false) });
+  return fitSheet(w, h, { landscape: area(true), portrait: area(false) }, paper.mode);
 };
 
 /** How a title block line prints: the job name biggest, the company next. */
@@ -94,13 +104,16 @@ const logoSvg = (tb: TitleBlock, standIns: boolean, x: number, y: number, w: num
 /** The page's SVG text. `cls` on the root carries the light paper colors. */
 export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', date = new Date(), notes: DrawNote[] = [], whereOf: (x: DrawNote) => string = () => '', opts: PageOpts = {}): string {
   const tb = opts.tb ?? loadTitleBlock();
+  const paper = opts.paper ?? loadPaper();
+  const { pw: PW, ph: PH, label: paperLabel } = sheetOf(paper);
   const standIns = !!opts.standIns;
   const open = groupNotes(notes).open;
   const isNotes = s.kind === 'notes';
   const mine = isNotes ? open : open.filter((x) => onSpot(x.anchor, s.frame.spot));
-  const f = fitOf(s, tb, !isNotes && mine.length > 0);
+  const f = fitOf(s, tb, !isNotes && mine.length > 0, paper);
+  const toFit = paper.mode === 'fit';
   const land = f.orientation === 'landscape';
-  const lay = layOut(tb.style, land, !isNotes && mine.length > 0);
+  const lay = layOut(tb.style, land, !isNotes && mine.length > 0, paper);
   const { fx, fy, fw, fh, dw, dh } = lay;
   const L = 1.5;
   const line = (d: string) => `<path d="${d}" stroke="#111" stroke-width="${L}" style="stroke:#111;stroke-width:${L}px;fill:none"/>`;
@@ -147,9 +160,10 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
   const ft = f.perFoot * DPI;
   const by = dy + dh - 30;
   const bx = dx + 16;
-  if (!isNotes) g += `<rect x="${bx}" y="${by}" width="${r(ft)}" height="5" style="fill:#111;stroke:none"/><rect x="${r(bx + ft)}" y="${by}" width="${r(ft)}" height="5" style="fill:#fff;stroke:#111;stroke-width:0.8px"/><rect x="${r(bx + 2 * ft)}" y="${by}" width="${r(2 * ft)}" height="5" style="fill:#111;stroke:none"/>`;
-  if (!isNotes) [['0', 0], ["1'", 1], ["2'", 2], ["4'", 4]].forEach(([t, k]) => (g += text(bx + ft * (k as number), by + 17, t as string, 9, { anchor: 'middle' })));
-  if (!isNotes) g += text(bx + 4 * ft + 14, by + 6, `${f.label} on 8½×11 · print at Actual size (100%)`, 10.5, { fill: '#333' });
+  if (!isNotes && toFit) g += text(bx, by + 6, `Not to scale: written dimensions govern · ${paperLabel}`, 10.5, { fill: '#333' });
+  if (!isNotes && !toFit) g += `<rect x="${bx}" y="${by}" width="${r(ft)}" height="5" style="fill:#111;stroke:none"/><rect x="${r(bx + ft)}" y="${by}" width="${r(ft)}" height="5" style="fill:#fff;stroke:#111;stroke-width:0.8px"/><rect x="${r(bx + 2 * ft)}" y="${by}" width="${r(2 * ft)}" height="5" style="fill:#111;stroke:none"/>`;
+  if (!isNotes && !toFit) [['0', 0], ["1'", 1], ["2'", 2], ["4'", 4]].forEach(([t, k]) => (g += text(bx + ft * (k as number), by + 17, t as string, 9, { anchor: 'middle' })));
+  if (!isNotes && !toFit) g += text(bx + 4 * ft + 14, by + 6, `${f.label} on ${paperLabel} · print at Actual size (100%)`, 10.5, { fill: '#333' });
 
   // The title block.
   const gen = 'Positions along a wall are from its left corner, as faced from inside the room. Heights are above the finished floor (AFF). Written dimensions govern: don’t scale a reprint.';
@@ -280,19 +294,20 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
     g += text(x + 12, fy + fh - 10, sheetNo, 11, { weight: 600 });
   }
 
-  const body = land ? `<g transform="translate(${PAGE_W} 0) rotate(90)">${g}</g>` : g;
-  return `<svg class="ppage" xmlns="http://www.w3.org/2000/svg" width="${PAGE_W}" height="${PAGE_H}" viewBox="0 0 ${PAGE_W} ${PAGE_H}"><rect width="${PAGE_W}" height="${PAGE_H}" style="fill:#fff;stroke:none"/>${body}</svg>`;
+  const body = land ? `<g transform="translate(${PW} 0) rotate(90)">${g}</g>` : g;
+  return `<svg class="ppage" xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><rect width="${PW}" height="${PH}" style="fill:#fff;stroke:none"/>${body}</svg>`;
 }
 
 /** The page drawn the way it reads (landscape sheets not turned), for looking at on the phone. */
 export function previewSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = '', notes: DrawNote[] = [], whereOf?: (x: DrawNote) => string, opts: PageOpts = {}): { svg: string; landscape: boolean } {
   const svg = pageSvg(doc, s, i, n, roomLine, new Date(), notes, whereOf, opts);
-  if (!svg.includes(`<g transform="translate(${PAGE_W} 0) rotate(90)">`)) return { svg, landscape: false };
+  const { pw: PW, ph: PH } = sheetOf(opts.paper ?? loadPaper());
+  if (!svg.includes(`<g transform="translate(${PW} 0) rotate(90)">`)) return { svg, landscape: false };
   // Undo the turn and swap the page around.
   return {
     svg: svg
-      .replace(`<g transform="translate(${PAGE_W} 0) rotate(90)">`, '<g>')
-      .replace(`width="${PAGE_W}" height="${PAGE_H}" viewBox="0 0 ${PAGE_W} ${PAGE_H}"><rect width="${PAGE_W}" height="${PAGE_H}"`, `width="${PAGE_H}" height="${PAGE_W}" viewBox="0 0 ${PAGE_H} ${PAGE_W}"><rect width="${PAGE_H}" height="${PAGE_W}"`),
+      .replace(`<g transform="translate(${PW} 0) rotate(90)">`, '<g>')
+      .replace(`width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><rect width="${PW}" height="${PH}"`, `width="${PH}" height="${PW}" viewBox="0 0 ${PH} ${PW}"><rect width="${PH}" height="${PW}"`),
     landscape: true,
   };
 }

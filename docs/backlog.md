@@ -141,7 +141,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   great." Built: Settings (sliders button on the Jobs screen), Title block
   (None / Simple / Strip / Band, lines on/off and in order, logo, lines of
   your own), Look. Next, in order:
-  - [ ] Paper and scale. Owner: "what happens when the user wants to print
+  - [x] Paper and scale (built Dec 11: Settings › Paper and scale, and a
+    picker on the Drawings screen for one set). Owner: "what happens when the user wants to print
     11x17 or 24x18? ... an economical option might be simple 8.5x11 with a 'to
     fit' option for plans and elevations. some may want a scale for sure. but
     some may want to max out the drawing on a printer they have at home."

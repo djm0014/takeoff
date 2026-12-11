@@ -26,6 +26,7 @@ import {
   type TbStyle,
   type TitleBlock,
 } from '../settings/titleBlock';
+import { loadPaper, paperOf, PAPERS, savePaper, SCALE_MODES, type PaperSettings } from '../settings/paper';
 import { roomLine } from './jobSummary';
 import { buildLabel } from './jobs';
 import { topbar } from './shell';
@@ -41,6 +42,7 @@ function card(title: string, sub: string, to: string | null): HTMLElement {
 
 export function renderSettings(root: HTMLElement): void {
   const tb = loadTitleBlock();
+  const paper = loadPaper();
   const style = STYLES.find((s) => s.key === tb.style)!;
   let theme = loadTheme();
   const themeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Look' });
@@ -62,7 +64,7 @@ export function renderSettings(root: HTMLElement): void {
     { class: 'settings stack' },
     h('h2', { class: 'parts-head' }, 'Drawings'),
     card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
-    card('Paper and scale', '8½×11 for now. 11×17 and bigger, and “To fit” instead of a scale.', null),
+    card('Paper and scale', `${paperOf(paper.paper).label}, ${SCALE_MODES.find((m) => m.key === paper.mode)!.label.toLowerCase()}. Bigger paper, or the drawing to fit the page.`, href({ name: 'settings', page: 'paper' })),
     card('Line weights', 'Heavy, medium and light lines on paper.', null),
     h('h2', { class: 'parts-head' }, 'Look'),
     themeSeg,
@@ -225,4 +227,39 @@ function styleIcon(s: TbStyle): SVGSVGElement {
   if (s === 'band') parts.push('<path d="M1 29h52M34 29v10M37 32h12M37 35h8M5 32h20M5 35h16" stroke="currentColor" stroke-width="1.2"/>');
   svg.innerHTML = parts.join('');
   return svg;
+}
+
+/** Paper and scale (owner, Dec 11): the usual paper size, and a standard scale or to fit. */
+export function renderPaper(root: HTMLElement): void {
+  let ps: PaperSettings = loadPaper();
+  const doc = sampleJob();
+  const sheets = jobSheets(doc);
+  const line = roomLine(doc);
+  const preview = h('div', { class: 'pp-holder tb-preview' });
+  const sizes = h('div', { class: 'pa-list', role: 'radiogroup', 'aria-label': 'Paper size' });
+  const modes = h('div', { class: 'pa-list', role: 'radiogroup', 'aria-label': 'Scale' });
+  const paint = () => {
+    savePaper(ps);
+    preview.innerHTML = previewSvg(doc, sheets[0]!, 0, 6, line, [], undefined, { paper: ps }).svg;
+    const svg = preview.querySelector('svg')!;
+    svg.setAttribute('width', '100%');
+    svg.removeAttribute('height');
+    const opt = (on: boolean, label: string, hint: string, pick: () => void) =>
+      h('button', { class: 'pa-opt', type: 'button', role: 'radio', 'aria-checked': String(on), onclick: () => { pick(); paint(); } }, h('span', { class: 'pa-dot' }), h('span', { class: 'st-body' }, h('b', {}, label), h('span', { class: 'small muted' }, hint)));
+    sizes.replaceChildren(...PAPERS.map((p) => opt(ps.paper === p.key, p.label, p.hint, () => (ps = { ...ps, paper: p.key }))));
+    modes.replaceChildren(...SCALE_MODES.map((m) => opt(ps.mode === m.key, m.label, m.hint, () => (ps = { ...ps, mode: m.key }))));
+  };
+  paint();
+  const main = h(
+    'main',
+    { class: 'settings stack' },
+    preview,
+    h('p', { class: 'small muted', style: 'margin:6px 2px 0' }, 'A sample sheet on this paper. The title block stays the same size; the drawing gets the room.'),
+    h('h2', { class: 'parts-head' }, 'Paper size'),
+    sizes,
+    h('h2', { class: 'parts-head' }, 'Scale'),
+    modes,
+    h('p', { class: 'small muted' }, 'Your usual, kept on this phone for every job. A set can use something else: change it on the Drawings screen before you make the PDF.'),
+  );
+  root.replaceChildren(topbar('Paper and scale', { back: href({ name: 'settings' }) }), main);
 }

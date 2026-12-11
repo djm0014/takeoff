@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Paper and scale built.** Settings › Paper and scale: 8½×11 (to start),
+  11×17, 18×24, 24×36; Standard scale or To fit. To fit: the drawing as big
+  as the page allows, marked "Not to scale: written dimensions govern", no
+  scale bar. The title block keeps its printed size on any paper. The
+  Drawings screen can change both for one set (kept while the app is open,
+  Settings unchanged). 1½″ and 3″ scales added for big paper. Big paper
+  goes into the PDF at a lower dpi (iPhone limit on picture size).
+
 - **Settings, and a title block you set up yourself.** Kept on this phone
   for every job (not in the job file). Four styles: None, Simple (new users
   start here: one line along the bottom), Strip (a column down the right),
