@@ -102,7 +102,7 @@ export function walkSvg(walls: Wall[], start = 0, arrows = true): string {
     const m: V = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
     const n = turn(walls[i]!.length > 0 ? [(q[0] - p[0]) / walls[i]!.length, (q[1] - p[1]) / walls[i]!.length] : [0, -1], -90);
     const lp: V = [m[0] + n[0] * fs * 1.3, m[1] + n[1] * fs * 1.3];
-    s += `<text class="walk-dim" x="${r2(lp[0])}" y="${r2(lp[1])}" font-size="${r2(fs * 0.75)}" text-anchor="middle" dominant-baseline="central">${i + 1}: ${formatInches(walls[i]!.length, { mark: false, feet: walls[i]!.length >= 24 }).replace('′-', "'-")}</text>`;
+    s += `<text class="walk-dim" x="${r2(lp[0])}" y="${r2(lp[1])}" font-size="${r2(fs * 0.75)}" text-anchor="middle" dominant-baseline="central">${i + 1}: ${formatInches(walls[i]!.length, { mark: false, feet: walls[i]!.length >= 24 })}</text>`;
   }
   // The starting corner.
   s += `<circle class="walk-start" cx="0" cy="0" r="${r2(fs * 0.45)}"/>`;

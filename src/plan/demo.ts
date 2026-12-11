@@ -10,6 +10,7 @@ import { formatInches } from '../lib/inches';
 import { isPlanItem, itemName } from './items';
 import { isPoint, pointName } from './points';
 import { roomWalls } from './room';
+import { wallTitle } from './wallNames';
 
 export interface DemoList {
   /** Fixtures and other items coming out. */
@@ -30,7 +31,9 @@ export function demoList(doc: JobDoc): DemoList {
   if (!room) return out;
   const walls = roomWalls(doc, room.id);
   const num = new Map(walls.map((w, i) => [w.id, i + 1]));
-  const where = (it: Item) => `wall ${num.get(it.wallId) ?? '?'}`;
+  const byId = new Map(walls.map((w) => [w.id, w]));
+  // Wall names too (owner, Dec 9): "Wall 3 · Toilet wall".
+  const where = (it: Item) => { const w = byId.get(it.wallId); return w ? wallTitle(doc, w) : 'wall ?'; };
   for (const it of doc.items) {
     if (!num.has(it.wallId)) continue;
     if (isPoint(it)) {
@@ -41,9 +44,9 @@ export function demoList(doc: JobDoc): DemoList {
       out.items.push(`${itemName(it)} (${where(it)})`);
     }
   }
-  walls.forEach((w, i) => {
-    if (w.demo === 'gut') out.walls.push(`Wall ${i + 1}: gut to the studs (${formatInches(w.length)})`);
-    if (w.demo === 'remove') out.walls.push(`Wall ${i + 1}: the wall comes out (${formatInches(w.length)})`);
+  walls.forEach((w) => {
+    if (w.demo === 'gut') out.walls.push(`${wallTitle(doc, w)}: gut to the studs (${formatInches(w.length)})`);
+    if (w.demo === 'remove') out.walls.push(`${wallTitle(doc, w)}: the wall comes out (${formatInches(w.length)})`);
   });
   if (room.demoFloor) out.room.push('Floor comes up to the subfloor');
   if (room.demoCeiling) out.room.push('Ceiling comes down');

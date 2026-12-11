@@ -9,6 +9,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 11, 2026
+
+- **Vanity, bidet and wall outlets are just outlets.** Listed and described
+  like any outlet; "by the vanity" is only a way finder. They stay linked to
+  the vanity (default heights, placed beside the mirror). Owner: "there is no
+  need to distinguish them from other outlets. those names just act as a way
+  finder. they will be whatever type of outlet is chosen."
+- **Plain foot mark (').** The app font has no ′; on screen too now, as on
+  paper.
+
 ## Dec 10, 2026
 
 - **Switches look like switches.** Walls / In the room / MEP (and the wall

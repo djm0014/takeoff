@@ -77,7 +77,7 @@ function gcd(a: number, b: number): number {
 export interface FormatOptions {
   /** Add the inch mark (″). Default true. */
   mark?: boolean;
-  /** Show feet and inches (4′-11 1/2″) when 12″ or more. Default false. */
+  /** Show feet and inches (4'-11 1/2″; plain ' since the app font has no ′, owner Dec 8) when 12″ or more. Default false. */
   feet?: boolean;
 }
 
@@ -101,7 +101,7 @@ export function formatInches(inches: number, opts: FormatOptions = {}): string {
     const ft = Math.floor(wholeInches / 12);
     wholeInches = wholeInches % 12;
     const inchText = frac ? `${wholeInches} ${frac}` : `${wholeInches}`;
-    return `${sign}${ft}′-${inchText}${inchMark}`;
+    return `${sign}${ft}'-${inchText}${inchMark}`;
   }
 
   if (wholeInches === 0 && frac) return `${sign}${frac}${inchMark}`;

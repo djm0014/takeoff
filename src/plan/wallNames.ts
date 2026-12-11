@@ -56,3 +56,6 @@ export function wallName(doc: JobDoc, wall: Wall): string {
 
 /** True when the name says more than "Wall N". */
 export const isNamed = (doc: JobDoc, wall: Wall): boolean => wallName(doc, wall) !== `Wall ${wall.number}`;
+
+/** "Wall 3 · Toilet wall", or just "Wall 3" with no name: for lists (demo, takeoff) that also need the number. */
+export const wallTitle = (doc: JobDoc, wall: Wall): string => (isNamed(doc, wall) ? `Wall ${wall.number} · ${wallName(doc, wall)}` : `Wall ${wall.number}`);

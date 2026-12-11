@@ -16,7 +16,7 @@ import { pointDetailBox } from './pointDetails';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { href } from '../router';
-import { addVanity, keepVanityOutlet, readVanity, vanityItemOf, vanityOutletPoint, writeVanity } from '../vanity/bind';
+import { addVanity, keepVanityOutlet, readVanity, vanityItemOf, vanityOutletPoint, writeVanity, type VanityOutletKey } from '../vanity/bind';
 import { drawElevation, type ElevationView } from '../vanity/draw';
 import { OBJECTS, hitTest, objTrade, type ObjKey } from '../vanity/objects';
 import { canRelink, isVKey, linkedTo, relink, unlink, vDragTo, vDragWay, vGrip, vGuide, vReadout, type VKey } from '../vanity/drag';
@@ -673,18 +673,18 @@ export function renderVanityTab(c: WallCtx): void {
         linkBox(key),
         fields.length ? h('div', { class: 'form-grid' }, fields) : null,
         center,
-        key === 'outlet' ? vanityOutletDetails() : null,
+        key === 'outlet' ? outletDetails('rec') : key === 'bidet' ? outletDetails('bid') : key === 'wallout' ? outletDetails('wo') : null,
         more.length ? h('details', { class: 'more' }, h('summary', {}, 'More'), h('div', { class: 'form-grid' }, more)) : null,
       ),
     );
   }
 
-  /** The vanity outlet's Simple / Detailed, the same as any outlet's (owner, Dec 9). */
-  function vanityOutletDetails(): HTMLElement | null {
-    const pt = vanityOutletPoint(D, wallId);
+  /** The vanity, bidet and wall outlets' Simple / Detailed, the same as any outlet's (owner, Dec 9, Dec 11). */
+  function outletDetails(key: VanityOutletKey): HTMLElement | null {
+    const pt = vanityOutletPoint(D, wallId, key);
     if (!pt) return null;
     return pointDetailBox(pt, () => {
-      keepVanityOutlet(D, pt);
+      keepVanityOutlet(D, pt, key);
       save();
     });
   }

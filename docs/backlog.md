@@ -57,10 +57,11 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   side wall, Vanity wall, Toilet wall, Vanity and toilet wall, Door wall,
   Window wall, Partition, else Wall N) until you type your own in the wall's
   sheet in Build; on the readout, wall screen, job home's Elevations and the
-  sheet titles, number tags kept. Not yet in the takeoff lines or demo list
-  (still "Wall N").
-- [ ] In the room: key sizes for ordering and parts, written one way (owner,
+  sheet titles, number tags kept. Dec 11: in the takeoff lines and the demo
+  list too ("Wall 3 · Toilet wall").
+- [x] In the room: key sizes for ordering and parts, written one way (owner,
   Dec 9: "an object gets its length and width. the door gets its width.").
+  Built Dec 9 with the readout (`sizeOf`); box ticked Dec 11.
 - [x] MEP readout, more detail, no tally (owner, Dec 9: "it is good to know how
   many outlets are double or triple gang vs single gang or GFCI or AFCI. light
   boxes are good to know if they are round or square. does the design call
@@ -72,8 +73,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   valve; fan CFM + 4″/6″ duct. Not yet on the drawings' labels or the sheets.
 - [x] Vanity outlet missing from the MEP readout (owner, Dec 9: "it should be
   identical to a normal outlet as an object. just called a vanity outlet").
-  Fixed Dec 9: Simple / Detailed in its sheet, listed under MEP. The vanity's
-  bidet and wall outlets still aren't in the readout.
+  Fixed Dec 9: Simple / Detailed in its sheet, listed under MEP. Dec 11
+  (owner: "there is no need to distinguish them from other outlets. those
+  names just act as a way finder. they will be whatever type of outlet is
+  chosen. we can still have them link so default heights and such can be
+  assigned. but they are just outlets."): the vanity, bidet and wall outlets
+  are all listed as plain outlets ("2-gang GFCI outlet"), "by the vanity" /
+  "by the toilet (bidet)" only in the line under; each has its own Simple /
+  Detailed in its sheet.
 - [x] The Room and Doors/windows/fixtures lists under the floor plan (owner,
   Dec 9: "I'm wondering what the utility of these wall drop downs and object
   drop downs are since most things are probably edited and built in build
@@ -120,9 +127,9 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   (built Dec 7: before a design the line says what's on the wall).
 - [x] Drawings: empty sheets left out to start; the scale's stray gap (built
   Dec 8).
-- The app's font (Barlow) has no foot mark ′: on screen "8′-0″" shows a gap
-  after the ′ (seen Dec 8 on the job home). Paper already uses plain '. Fix
-  across the app: plain ' or a font that has ′.
+- [x] The app's font (Barlow) has no foot mark ′: on screen "8′-0″" shows a gap
+  after the ′ (seen Dec 8 on the job home). Paper already uses plain '. Fixed
+  Dec 11: plain ' everywhere (8'-0″).
 - Drawings: finish the
   drawings (see Drawings, "To finish the drawings"); line weights once seen on
   paper; the real title block; arrows and clouds on notes.

@@ -146,13 +146,13 @@ export function jobSheets(doc: JobDoc): Sheet[] {
 
 /** Architect's scales, inches on paper per foot, largest first. */
 export const SCALES: [number, string][] = [
-  [1, '1″ = 1′-0″'],
-  [0.75, '¾″ = 1′-0″'],
-  [0.5, '½″ = 1′-0″'],
-  [0.375, '⅜″ = 1′-0″'],
-  [0.25, '¼″ = 1′-0″'],
-  [0.1875, '³⁄₁₆″ = 1′-0″'],
-  [0.125, '⅛″ = 1′-0″'],
+  [1, "1″ = 1'-0″"],
+  [0.75, "¾″ = 1'-0″"],
+  [0.5, "½″ = 1'-0″"],
+  [0.375, "⅜″ = 1'-0″"],
+  [0.25, "¼″ = 1'-0″"],
+  [0.1875, "³⁄₁₆″ = 1'-0″"],
+  [0.125, "⅛″ = 1'-0″"],
 ];
 
 /** Room for the drawing on a letter page (inches), after margins and the title block. */

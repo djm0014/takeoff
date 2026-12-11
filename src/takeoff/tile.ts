@@ -7,6 +7,7 @@
 import type { JobDoc } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { roomWalls } from '../plan/room';
+import { wallTitle } from '../plan/wallNames';
 import { readTile } from '../tile/bind';
 import { countTiles, tilesNeeded } from '../tile/count';
 import { STEPS } from '../tile/fields';
@@ -66,24 +67,23 @@ export function tileTakeoff(doc: JobDoc, S: TakeoffSettings): TileTakeoff {
   let grout = 0;
   const groutHow: string[] = [];
 
-  roomWalls(doc, room.id).forEach((w, k) => {
+  roomWalls(doc, room.id).forEach((w) => {
     if (!w.tileLayout) return;
-    const n = k + 1;
     let read;
     try {
       read = readTile(doc, w.id);
     } catch {
-      out.missing.push(`Wall ${n}: couldn't read its tile layout; open it to check.`);
+      out.missing.push(`${wallTitle(doc, w)}: couldn't read its tile layout; open it to check.`);
       return;
     }
     const { S: T, ui, src } = read;
     if (ui.cur < STEPS.length - 1) {
-      out.missing.push(`Wall ${n}: finish the tile setup to count its tile.`);
+      out.missing.push(`${wallTitle(doc, w)}: finish the tile setup to count its tile.`);
       return;
     }
     const L = layout(T, ui.optIdx, ui);
     if (!L) {
-      out.missing.push(`Wall ${n}: no tile layout fits; open the Tile tab.`);
+      out.missing.push(`${wallTitle(doc, w)}: no tile layout fits; open the Tile tab.`);
       return;
     }
     out.walls.push({ id: w.id, span: src.group?.stop ?? null });
@@ -95,7 +95,7 @@ export function tileTakeoff(doc: JobDoc, S: TakeoffSettings): TileTakeoff {
     const e = bySize.get(key) ?? { tw: L.S.tileW, th: L.S.tileH, tiles: 0, how: [] };
     e.tiles += need.tiles;
     e.how.push(
-      `Wall ${n}${style}: ${plural(c.full, 'full tile')}, ${plural(c.cuts.length, 'cut piece')} from ${need.fromCuts} tiles` +
+      `${wallTitle(doc, w)}${style}: ${plural(c.full, 'full tile')}, ${plural(c.cuts.length, 'cut piece')} from ${need.fromCuts} tiles` +
         (c.strips.length ? `, ${plural(c.strips.length, 'strip')} (frame, edge, niche returns) from ${need.fromStrips}` : '') +
         ` = ${need.tiles} tiles, ${sf.toFixed(1)} sq ft`,
     );
@@ -103,15 +103,15 @@ export function tileTakeoff(doc: JobDoc, S: TakeoffSettings): TileTakeoff {
 
     const tr = trowel(Math.max(L.S.tileW, L.S.tileH));
     thinsetBags += sf / tr.sf;
-    thinsetHow.push(`Wall ${n}: ${sf.toFixed(1)} sq ft, ${tr.name} trowel, about ${tr.sf} sq ft a bag`);
+    thinsetHow.push(`${wallTitle(doc, w)}: ${sf.toFixed(1)} sq ft, ${tr.name} trowel, about ${tr.sf} sq ft a bag`);
     const lbs = groutLbs(c.area, L.S.tileW, L.S.tileH, L.S.grout, L.S.tileT);
     grout += lbs;
-    groutHow.push(`Wall ${n}: ${formatInches(L.S.grout)} joints, ${formatInches(L.S.tileT)} tile, ${sf.toFixed(1)} sq ft = ${lbs.toFixed(1)} lb`);
+    groutHow.push(`${wallTitle(doc, w)}: ${formatInches(L.S.grout)} joints, ${formatInches(L.S.tileT)} tile, ${sf.toFixed(1)} sq ft = ${lbs.toFixed(1)} lb`);
 
     for (const p of c.parts) {
       const q = parts.get(p.name) ?? { qty: 0, how: [], sample: /Prefab|KERDI/i.test(p.name) ? SAMPLE.prefab : /shelf/i.test(p.name) ? SAMPLE.shelf : SAMPLE.sill };
       q.qty += p.qty;
-      q.how.push(`Wall ${n} niche: ${p.qty}`);
+      q.how.push(`${wallTitle(doc, w)} niche: ${p.qty}`);
       parts.set(p.name, q);
     }
   });

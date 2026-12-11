@@ -26,7 +26,7 @@ export function openNewJob(): void {
       return;
     }
     if (!draw && (len < TOO_SHORT || wid < TOO_SHORT)) {
-      toast('That’s under 2′. Tap ft after the feet: 8 ft 5 1/2.', 'error');
+      toast("That’s under 2'. Tap ft after the feet: 8 ft 5 1/2.", 'error');
       return;
     }
     busy = true;
