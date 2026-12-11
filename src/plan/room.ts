@@ -4,6 +4,7 @@
  * and links stay right.
  */
 import { newId, type Id, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
+import { formatInches } from '../lib/inches';
 import { buildRoom, rectangle, solveLastTwo, type RoomGeom } from './geometry';
 
 export const STUD_DEPTH: Record<StudSize, number> = {
@@ -234,4 +235,117 @@ export function addPartition(
 /** A short wall with nothing on it (a partition's end): on the plan, but no elevation of its own. */
 export function minorWall(doc: JobDoc, w: Wall): boolean {
   return w.length > 0 && w.length < 8 && !doc.items.some((it) => it.wallId === w.id) && !(doc.drawNotes ?? []).some((n) => n.anchor.on === 'wall' && n.anchor.wallId === w.id);
+}
+
+/** A partition found on the room: its five walls, left to right as faced from inside the back wall. */
+export interface Partition {
+  leftBack: Wall;
+  sideL: Wall;
+  end: Wall;
+  sideR: Wall;
+  rightBack: Wall;
+  /** Left corner of the back wall to the partition's near face. */
+  fromLeft: number;
+  /** How far it comes into the room. */
+  depth: number;
+  thickness: number;
+  /** The back wall's whole length, both back walls and the partition. */
+  total: number;
+}
+
+const near90 = (t: number, want: number) => Math.abs(t - want) < 0.5;
+
+/**
+ * The partition that wall `wallId` is part of (either back wall, a side or its end), or null. Found by shape: an end
+ * shorter than 8″ between two equal sides, with the four turns a partition makes (owner, Dec 11: change or take out a
+ * partition after it's in).
+ */
+export function findPartition(doc: JobDoc, wallId: Id): Partition | null {
+  const wall = doc.walls.find((w) => w.id === wallId);
+  if (!wall) return null;
+  const ws = roomWalls(doc, wall.roomId);
+  const n = ws.length;
+  if (n < 8) return null;
+  const g = geometry(doc, wall.roomId);
+  const s = g.clockwise ? 1 : -1;
+  const at = (k: number) => ws[((k % n) + n) % n]!;
+  const found: Partition[] = [];
+  for (let j = 0; j < n; j++) {
+    const [a, b, c, d] = [at(j - 2), at(j - 1), at(j), at(j + 1)];
+    const e = at(j + 2);
+    if (!(c.length > 0 && c.length < 8)) continue;
+    if (Math.abs(b.length - d.length) > 0.01) continue;
+    if (!(near90(a.turn, s * 90) && near90(b.turn, -s * 90) && near90(c.turn, -s * 90) && near90(d.turn, s * 90))) continue;
+    // Walk order is [leftBack, sideL, end, sideR, rightBack] walked clockwise, reversed the other way.
+    const [leftBack, sideL, sideR, rightBack] = g.clockwise ? [a, b, d, e] : [e, d, b, a];
+    found.push({ leftBack, sideL, end: c, sideR, rightBack, fromLeft: leftBack.length, depth: b.length, thickness: c.length, total: leftBack.length + c.length + rightBack.length });
+  }
+  return found.find((p) => [p.leftBack, p.sideL, p.end, p.sideR, p.rightBack].some((w) => w.id === wallId)) ?? null;
+}
+
+/** Change a partition's place, depth or thickness. Things on the back walls stay where they are in the room. */
+export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth: number, thickness: number): { error: string } | null {
+  if (!(depth >= 1)) return { error: 'Enter how far it comes into the room.' };
+  if (!(thickness >= 1 && thickness < 8)) return { error: 'Enter its thickness (under 8″).' };
+  if (!(fromLeft >= 1) || fromLeft + thickness > p.total - 1) return { error: `It has to fit on the ${formatInches(p.total)} wall with wall on both sides.` };
+  const shift = fromLeft + thickness - (p.fromLeft + p.thickness);
+  const right = p.total - fromLeft - thickness;
+  for (const it of doc.items) {
+    if (it.wallId === p.leftBack.id) it.position = Math.max(0, Math.min(it.position, fromLeft - it.width));
+    if (it.wallId === p.rightBack.id) it.position = Math.max(0, Math.min(it.position - shift, right - it.width));
+  }
+  for (const nt of doc.drawNotes ?? [])
+    if (nt.anchor.on === 'wall' && nt.anchor.wallId === p.rightBack.id) nt.anchor = { ...nt.anchor, x: Math.max(0, nt.anchor.x - shift) };
+  p.leftBack.length = fromLeft;
+  p.rightBack.length = right;
+  p.sideL.length = depth;
+  p.sideR.length = depth;
+  p.end.length = thickness;
+  const st = thickness >= 6.5 ? '2x6' : '2x4';
+  for (const w of [p.sideL, p.end, p.sideR]) {
+    w.studSize = st;
+    w.finishThickness = Math.max(0, (thickness - STUD_DEPTH[st]) / 2);
+  }
+  return null;
+}
+
+/**
+ * Take a partition out: the back wall is one wall again (the left back wall's id, its things and the right back
+ * wall's, moved over); the partition's own walls go, with anything on them.
+ */
+export function removePartition(doc: JobDoc, p: Partition): void {
+  const roomId = p.leftBack.roomId;
+  const g = geometry(doc, roomId);
+  const off = p.fromLeft + p.thickness;
+  for (const it of doc.items) if (it.wallId === p.rightBack.id) {
+    it.wallId = p.leftBack.id;
+    it.position += off;
+  }
+  for (const nt of doc.drawNotes ?? [])
+    if (nt.anchor.on === 'wall' && nt.anchor.wallId === p.rightBack.id) nt.anchor = { ...nt.anchor, wallId: p.leftBack.id, x: nt.anchor.x + off };
+  const gone = new Set([p.sideL.id, p.end.id, p.sideR.id, p.rightBack.id]);
+  doc.items = doc.items.filter((it) => !gone.has(it.wallId));
+  doc.drawNotes = doc.drawNotes?.filter((nt) => !(nt.anchor.on === 'wall' && gone.has(nt.anchor.wallId)));
+  // One back wall again, the left back wall's. Walked clockwise it comes first of the five and takes the right back
+  // wall's turn; walked the other way it was last (its turn is already right) and takes the right back wall's place.
+  const all = roomWalls(doc, roomId);
+  const iR = all.findIndex((w) => w.id === p.rightBack.id);
+  p.leftBack.length = p.total;
+  if (g.clockwise) p.leftBack.turn = p.rightBack.turn;
+  const kept = all.filter((w) => !gone.has(w.id) && (g.clockwise || w.id !== p.leftBack.id));
+  if (!g.clockwise) kept.splice(all.slice(0, iR).filter((w) => !gone.has(w.id) && w.id !== p.leftBack.id).length, 0, p.leftBack);
+  renumber(doc, roomId, kept);
+}
+
+/** Where a partition picked in the + grid goes on the tapped wall: centered on the tap, tight to a tub or shower end within 12″. */
+export function partitionSpot(doc: JobDoc, wall: Wall, u: number, thickness = 4.5): number {
+  let from = u - thickness / 2;
+  for (const it of doc.items) {
+    if (it.wallId !== wall.id || (it.type !== 'tub' && it.type !== 'shower') || it.status === 'remove') continue;
+    const a = it.position;
+    const b = it.position + it.width;
+    if (Math.abs(u - b) <= 12) from = b;
+    else if (Math.abs(u - a) <= 12) from = a - thickness;
+  }
+  return Math.max(1, Math.min(from, wall.length - thickness - 1));
 }

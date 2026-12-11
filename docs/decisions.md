@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Partition from the + grid.** Pick it, tap the wall where it goes; it
+  goes tight to a tub or shower end within 12″ and as deep as it (else 30″).
+  Its numbers live in its walls' sheets: change them, or take it out. Owner
+  (Dec 9): "I think just trying to find the add button and making it go to
+  the right place."
 - **Vanity, bidet and wall outlets are just outlets.** Listed and described
   like any outlet; "by the vanity" is only a way finder. They stay linked to
   the vanity (default heights, placed beside the mirror). Owner: "there is no

@@ -3,7 +3,7 @@ import { createJob, type JobDoc } from '../src/data/model';
 import { newPlanItem } from '../src/plan/items';
 import { fitsWallToWall, placeAt } from '../src/plan/place';
 import { jobSheets } from '../src/drawings/sheets';
-import { addPartition, ensureRoom, geometry, makeRectangle, minorWall, roomWalls } from '../src/plan/room';
+import { addPartition, ensureRoom, findPartition, geometry, makeRectangle, minorWall, partitionSpot, removePartition, roomWalls, setPartition } from '../src/plan/room';
 
 function room(ccw = false) {
   const doc: JobDoc = createJob({ name: 't' });
@@ -76,5 +76,60 @@ describe('add a partition (owner, Dec 9)', () => {
     expect('error' in addPartition(doc, back.id, 130, 36)).toBe(true);
     expect('error' in addPartition(doc, back.id, 0, 36)).toBe(true);
     expect('error' in addPartition(doc, back.id, 57, 0)).toBe(true);
+  });
+});
+
+describe('change or take out a partition (owner, Dec 11)', () => {
+  for (const ccw of [false, true]) {
+    it(`found from any of its walls, moved, deepened, then taken out (${ccw ? 'walked left' : 'walked right'})`, () => {
+      const { doc, r, back } = room(ccw);
+      const firstId = roomWalls(doc, r.id)[0]!.id;
+      const tub = newPlanItem('tub', back.id, 'existing');
+      tub.position = 70;
+      tub.width = 60;
+      doc.items.push(tub);
+      const res = addPartition(doc, back.id, 57, 36, 4.5);
+      if ('error' in res) throw new Error(res.error);
+      for (const w of res.walls) {
+        const p = findPartition(doc, w.id)!;
+        expect([p.fromLeft, p.depth, p.thickness, p.total]).toEqual([57, 36, 4.5, 132]);
+        expect(p.leftBack.id).toBe(back.id);
+      }
+      // A plain wall isn't part of one.
+      const other = roomWalls(doc, r.id).find((w) => !res.walls.includes(w))!;
+      expect(findPartition(doc, other.id)).toBeNull();
+
+      const p = findPartition(doc, res.walls[1]!.id)!;
+      expect(setPartition(doc, p, 60, 30, 5.5)).toBeNull();
+      let g = geometry(doc, r.id);
+      expect(g.closed).toBe(true);
+      expect(g.area).toBeCloseTo(132 * 60 - 30 * 5.5, 6);
+      // The tub stays where it is in the room: 70″ from the corner.
+      expect(tub.wallId).toBe(res.walls[4]!.id);
+      expect(tub.position + 60 + 5.5).toBeCloseTo(70, 6);
+      const q = findPartition(doc, back.id)!;
+      expect([q.fromLeft, q.depth, q.thickness]).toEqual([60, 30, 5.5]);
+      expect('error' in (setPartition(doc, q, 130, 30, 4.5) ?? {})).toBe(true);
+
+      removePartition(doc, q);
+      g = geometry(doc, r.id);
+      expect(roomWalls(doc, r.id)).toHaveLength(4);
+      expect(g.closed).toBe(true);
+      expect(g.area).toBeCloseTo(132 * 60, 6);
+      expect(back.length).toBe(132);
+      expect([tub.wallId, tub.position]).toEqual([back.id, 70]);
+      expect(roomWalls(doc, r.id)[0]!.id).toBe(firstId);
+    });
+  }
+
+  it('picked in the + grid: goes where the wall was tapped, tight to a tub end within 12″', () => {
+    const { doc, back } = room();
+    const tub = newPlanItem('tub', back.id, 'existing');
+    tub.position = 0;
+    tub.width = 60;
+    doc.items.push(tub);
+    expect(partitionSpot(doc, back, 66)).toBe(60);
+    expect(partitionSpot(doc, back, 100)).toBe(97.75);
+    expect(partitionSpot(doc, back, 131)).toBe(126.5);
   });
 });
