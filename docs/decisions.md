@@ -11,6 +11,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Line weights: three pens, paper only.** Heavy 0.50 mm (walls cut on the
+  plan, drawn as their two faces; a wall's outline in elevation), Medium
+  0.30 mm (fixtures, cabinets, doors, windows), Light 0.13 mm (dimensions,
+  hidden and dashed lines, studs, leaders, swings). The same on every sheet,
+  plans and elevations alike, the same thickness at any scale or paper
+  size (elevations used to grow with the scale and printed heavy). Each
+  steps through the standard pen sizes, 0.09 to 1.00 mm. "Print a test
+  sheet" makes a PDF of the pens and a sample bath. Owner: "the line weight
+  visualizer is a good place to start. I think it will grow".
+
 - **Paper and scale built.** Settings › Paper and scale: 8½×11 (to start),
   11×17, 18×24, 24×36; Standard scale or To fit. To fit: the drawing as big
   as the page allows, marked "Not to scale: written dimensions govern", no

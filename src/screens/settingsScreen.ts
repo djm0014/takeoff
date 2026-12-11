@@ -27,6 +27,9 @@ import {
   type TitleBlock,
 } from '../settings/titleBlock';
 import { loadPaper, paperOf, PAPERS, savePaper, SCALE_MODES, type PaperSettings } from '../settings/paper';
+import { fmtMm, loadWeights, saveWeights, STANDARD, stepPen, WEIGHTS, type LineWeights } from '../settings/lineWeights';
+import { testPages } from '../drawings/testSheet';
+import { offerPdf } from './drawingsScreen';
 import { roomLine } from './jobSummary';
 import { buildLabel } from './jobs';
 import { topbar } from './shell';
@@ -43,6 +46,7 @@ function card(title: string, sub: string, to: string | null): HTMLElement {
 export function renderSettings(root: HTMLElement): void {
   const tb = loadTitleBlock();
   const paper = loadPaper();
+  const lw = loadWeights();
   const style = STYLES.find((s) => s.key === tb.style)!;
   let theme = loadTheme();
   const themeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Look' });
@@ -65,7 +69,7 @@ export function renderSettings(root: HTMLElement): void {
     h('h2', { class: 'parts-head' }, 'Drawings'),
     card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
     card('Paper and scale', `${paperOf(paper.paper).label}, ${SCALE_MODES.find((m) => m.key === paper.mode)!.label.toLowerCase()}. Bigger paper, or the drawing to fit the page.`, href({ name: 'settings', page: 'paper' })),
-    card('Line weights', 'Heavy, medium and light lines on paper.', null),
+    card('Line weights', `Heavy ${fmtMm(lw.heavy)}, medium ${fmtMm(lw.medium)}, light ${fmtMm(lw.light)}. Lines on paper.`, href({ name: 'settings', page: 'weights' })),
     h('h2', { class: 'parts-head' }, 'Look'),
     themeSeg,
     h('h2', { class: 'parts-head' }, 'About'),
@@ -262,4 +266,51 @@ export function renderPaper(root: HTMLElement): void {
     h('p', { class: 'small muted' }, 'Your usual, kept on this phone for every job. A set can use something else: change it on the Drawings screen before you make the PDF.'),
   );
   root.replaceChildren(topbar('Paper and scale', { back: href({ name: 'settings' }) }), main);
+}
+
+/** Line weights (owner, Dec 11): three pens for paper, with a test sheet to print. */
+export function renderWeights(root: HTMLElement): void {
+  let lw: LineWeights = loadWeights();
+  const rows = h('div', { class: 'lw-list' });
+  const paint = () => {
+    saveWeights(lw);
+    rows.replaceChildren(
+      ...WEIGHTS.map((w) => {
+        const mm = lw[w.key];
+        const set = (by: -1 | 1) => {
+          lw = { ...lw, [w.key]: stepPen(mm, by) };
+          paint();
+        };
+        return h(
+          'div',
+          { class: 'lw-row' },
+          h('div', { class: 'lw-head' }, h('b', {}, w.label), h('span', { class: 'lw-mm' }, fmtMm(mm))),
+          h('span', { class: 'lw-line', style: `height:${Math.max(1, mm * 6)}px`, 'aria-hidden': 'true' }),
+          h('p', { class: 'small muted', style: 'margin:0' }, w.what),
+          h(
+            'div',
+            { class: 'row lw-step' },
+            h('button', { class: 'btn small-btn', type: 'button', 'aria-label': `${w.label} thinner`, onclick: () => set(-1) }, 'Thinner'),
+            h('button', { class: 'btn small-btn', type: 'button', 'aria-label': `${w.label} heavier`, onclick: () => set(1) }, 'Heavier'),
+          ),
+        );
+      }),
+    );
+  };
+  paint();
+  const bar = h('div', { class: 'bottom-actions' });
+  const restore = () =>
+    bar.replaceChildren(
+      h('button', { class: 'btn primary continue', type: 'button', onclick: () => offerPdf(testPages(lw), 'Line weight test.pdf', bar, restore) }, 'Print a test sheet'),
+      h('button', { class: 'btn', type: 'button', onclick: () => { lw = { ...STANDARD }; paint(); } }, 'Back to standard'),
+    );
+  restore();
+  const main = h(
+    'main',
+    { class: 'settings stack dw-main' },
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Paper only: every sheet, plans and elevations alike, the same thickness at any scale or paper size. The screen keeps its own lines. Kept on this phone.'),
+    rows,
+    h('p', { class: 'small muted' }, 'A phone can’t show a thin line true to size, so the bars above only compare the three. Print the test sheet to see them on paper.'),
+  );
+  root.replaceChildren(topbar('Line weights', { back: href({ name: 'settings' }) }), main, bar);
 }

@@ -29,7 +29,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
 
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
   offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/drawings[/P-1]`, `#/job/:id/plan[/existing|demo|framing|design]`,
-  `#/job/:id/wall/:wallId[/existing|demo|framing|design|vanity|tile]`, `#/settings[/title-block|paper]`.
+  `#/job/:id/wall/:wallId[/existing|demo|framing|design|vanity|tile]`, `#/settings[/title-block|paper|weights]`.
 - `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
   push; `main` deploys.
 - Browser checks: Playwright + Chromium are preinstalled (`require('playwright')`
@@ -96,7 +96,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   `#/job/:id/punch`). `quick.ts` hands an item typed in the shortcuts menu to
   its list's screen, which adds it as it opens (so the screen you left saves
   first and can't write over it).
-- `src/settings/titleBlock.ts` — the title block (owner, Dec 11), kept on the phone (localStorage `titleBlock`): style None / Simple / Strip / Band (Simple to start), lines in groups (company, job, sheet) on/off and ordered, logo (small PNG data URL), lines of your own; `page.ts` draws it and `fitOf` gives the drawing the room it leaves. Screens: `screens/settingsScreen.ts` (Settings from the Jobs screen's sliders button; Title block with a live sample sheet). `src/settings/paper.ts`: paper size (8½×11, 11×17, 18×24, 24×36) and Standard scale / To fit (localStorage `paper`); the Drawings screen's picker changes them for one set (`paperFor`). Line weights come next.
+- `src/settings/titleBlock.ts` — the title block (owner, Dec 11), kept on the phone (localStorage `titleBlock`): style None / Simple / Strip / Band (Simple to start), lines in groups (company, job, sheet) on/off and ordered, logo (small PNG data URL), lines of your own; `page.ts` draws it and `fitOf` gives the drawing the room it leaves. Screens: `screens/settingsScreen.ts` (Settings from the Jobs screen's sliders button; Title block with a live sample sheet). `src/settings/paper.ts`: paper size (8½×11, 11×17, 18×24, 24×36) and Standard scale / To fit (localStorage `paper`); the Drawings screen's picker changes them for one set (`paperFor`). `src/settings/lineWeights.ts`: Heavy / Medium / Light pens in mm (localStorage `lineWeights`), set on the page as `--lw-h/-m/-l`; the `.ppage` rules in `app.css` map each line class to a pen, every stroke on paper non-scaling; plans get `wall-edge` (the walls' faces, paper only); `drawings/testSheet.ts` makes the test sheet PDF.
 - `src/drawings/sheets.ts` — the job's sheets (P-1 plan without points, P-2
   existing and demo, P-3 plumbing, P-4 electrical, P-5 framing; E-n existing,
   vanity and tile elevations), made live from the record; `JobDoc.sheetsOff`
