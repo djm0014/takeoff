@@ -11,6 +11,18 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Overhead lighting and switch legs.** Owner: "we need to be able to add
+  overhead lighting into the electrical plan and curved lines from the switch
+  to the fixture. similar to how electrical plans actually work" (with a
+  hand-drawn electrical plan as the example). Three ceiling points in the +
+  grid: Ceiling light (circle with four ticks), Recessed light (ring inside),
+  Pendant (dot), placed like the exhaust fan (along a wall and out from it). A
+  new one starts in the middle of the room, 2′ off any light already there. A
+  switch's sheet has **Turns on**: tap the lights, light boxes or fan it runs.
+  With Electrical on (and on P-4), a curved dashed line runs from the switch to
+  the nearest of them, then fixture to fixture. A new light goes on the room's
+  switch by itself when there's only one (existing with existing, new with
+  new). Code: `plan/switchLegs.ts`.
 - **Line weights: three pens, paper only.** Heavy 0.50 mm (walls cut on the
   plan, drawn as their two faces; a wall's outline in elevation), Medium
   0.30 mm (fixtures, cabinets, doors, windows), Light 0.13 mm (dimensions,

@@ -4,7 +4,8 @@
  * angle.
  */
 import type { Item, Wall } from '../data/model';
-import { isPoint, pointInfo } from './points';
+import { isPoint, kindOf, pointInfo } from './points';
+import { controlsOf, isSwitch, legChain, legPath } from './switchLegs';
 import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
@@ -293,6 +294,16 @@ export function drawPlan(input: DrawInput): string {
   // Plumbing and electrical points: a ring with its letter, on the wall's face or out on the floor.
   const ptsOn = input.points ?? 'all';
   // In Framing they show only when one trade is picked (MEP): where the blocking and rough-ins meet the points.
+  const ptAt = (it: Item) => toPlan(geomOf(it), it.position, pointInfo(it).place !== 'wall' ? it.depth : fs * 0.55);
+  const capOut = (it: Item) => it.status === 'remove' && (view === 'design' || view === 'demo');
+  // Switch legs (owner, Dec 11): with Electrical on, a curved dashed line from each switch to what it turns on.
+  if (ptsOn === 'electrical') {
+    for (const sw of vis.filter((x) => isSwitch(x) && !capOut(x))) {
+      const ids = new Set(controlsOf(sw));
+      const to = vis.filter((x) => ids.has(x.id) && isPoint(x) && !capOut(x)).map(ptAt);
+      for (const [a, b2] of legChain(ptAt(sw), to)) s += `<path class="leg" d="${legPath(a, b2)}"/>`;
+    }
+  }
   if ((!F || ptsOn !== 'all') && ptsOn !== 'none') {
     for (const it of vis.filter((x) => isPoint(x) && (ptsOn === 'all' || pointInfo(x).trade === ptsOn))) {
       const w = geomOf(it);
@@ -304,7 +315,7 @@ export function drawPlan(input: DrawInput): string {
       const x = capped ? `<path class="ptx" d="M${r2(it.position - r)} ${r2(v - r)}L${r2(it.position + r)} ${r2(v + r)}M${r2(it.position + r)} ${r2(v - r)}L${r2(it.position - r)} ${r2(v + r)}"/>` : '';
       s += grp(
         w,
-        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad * 0.4)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${x}`,
+        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad * 0.4)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${lightMark(kindOf(it), it.position, v, r)}${x}`,
         cls,
         it.id,
       );
@@ -467,4 +478,17 @@ export function drawPlan(input: DrawInput): string {
   const vb = [fit.x0, fit.y0, fit.x1 - fit.x0, fit.y1 - fit.y0].map(r2).join(' ');
   const label = view === 'existing' ? 'Existing conditions plan' : view === 'demo' ? 'Demolition plan' : view === 'framing' ? 'Framing plan' : 'Design plan';
   return `<svg id="plan" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${s}</svg>`;
+}
+
+/** Overhead lights drawn the way plans show them: ceiling light with four ticks, recessed with a ring inside, pendant with a dot. */
+function lightMark(kind: string, x: number, y: number, r: number): string {
+  if (kind === 'ceilingLight') {
+    const a = r * 0.71;
+    const b = r * 1.15;
+    const d = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => `M${r2(x + i! * a)} ${r2(y + j! * a)}L${r2(x + i! * b)} ${r2(y + j! * b)}`).join('');
+    return `<path class="lm" d="${d}"/>`;
+  }
+  if (kind === 'recessed') return `<circle class="lm" cx="${r2(x)}" cy="${r2(y)}" r="${r2(r * 0.55)}"/>`;
+  if (kind === 'pendant') return `<circle class="lm lmf" cx="${r2(x)}" cy="${r2(y)}" r="${r2(r * 0.32)}"/>`;
+  return '';
 }

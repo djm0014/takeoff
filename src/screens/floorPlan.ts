@@ -12,7 +12,7 @@ import { noteSaves, undoStack } from '../lib/undo';
 import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
-import { HANDHELD_OFFSET, POINTS, POINT_STATUS, TYPICAL, defaultPoints, isPoint, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
+import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints, isPoint, kindOf, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
@@ -24,7 +24,8 @@ import { mepGroups, thingRows, wallRows, type ReadRow } from '../plan/readout';
 import { pointDetailBox } from './pointDetails';
 import { drawPlan, visibleIn, type PlanView } from '../plan/draw';
 import { blockingText, framing } from '../plan/framing';
-import { toLocal, type RoomGeom } from '../plan/geometry';
+import { pointInPolygon, toLocal, toPlan, type Pt, type RoomGeom } from '../plan/geometry';
+import { autoSwitch, controlsOf, isSwitched, switchesFor, toggleControl } from '../plan/switchLegs';
 import {
   CHOICE_FIELDS,
   ITEM_NAMES,
@@ -788,7 +789,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       ...group(
         'Mechanical, electrical, plumbing',
-        (['fan', 'register', 'light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
+        (['ceilingLight', 'recessed', 'pendant', 'fan', 'light', 'outlet', 'switch', 'register', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
       h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture or partition, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
     );
@@ -1644,6 +1645,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           changed();
         }),
       ),
+      // Switch legs (owner, Dec 11): what this switch turns on, drawn as curved lines on the electrical plan.
+      ...(kindOf(pt) === 'switch' ? [turnsOnField(pt, ws)] : []),
+      ...(isSwitched(pt) ? switchedByLine(pt, ws) : []),
       // Simple or detailed (owner, Dec 9).
       pointDetailBox(pt, () => changed()),
       h(
@@ -1668,6 +1672,59 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
   }
 
+  /** The lights, light boxes and fans on the plan, named so two of a kind tell apart ("Recessed light 2 · wall 3"). */
+  function switchedNames(ws: Wall[]): [Item, string][] {
+    const ids = new Set(ws.map((w) => w.id));
+    const list = doc.items.filter((i) => isSwitched(i) && ids.has(i.wallId) && !(view === 'design' && i.status === 'remove') && !(view === 'existing' && i.status === 'new'));
+    const count = new Map<string, number>();
+    for (const i of list) count.set(kindOf(i), (count.get(kindOf(i)) ?? 0) + 1);
+    const seen = new Map<string, number>();
+    return list.map((i) => {
+      const n = (seen.get(kindOf(i)) ?? 0) + 1;
+      seen.set(kindOf(i), n);
+      const name = pointName(i) + ((count.get(kindOf(i)) ?? 0) > 1 ? ` ${n}` : '');
+      // A ceiling light isn't on a wall as you'd say it; a light box or fan is named by its wall.
+      return [i, pointInfo(i).place === 'ceiling' ? name : `${name} · wall ${ws.find((w) => w.id === i.wallId)?.number ?? '?'}`];
+    });
+  }
+
+  function turnsOnField(sw: Item, ws: Wall[]): HTMLElement {
+    const list = switchedNames(ws);
+    const on = new Set(controlsOf(sw));
+    return h(
+      'div',
+      { class: 'field' },
+      h('span', {}, 'Turns on'),
+      list.length
+        ? h(
+            'div',
+            { class: 'chips wrap', role: 'group', 'aria-label': 'Turns on' },
+            list.map(([it, name]) =>
+              h(
+                'button',
+                {
+                  class: 'chip',
+                  type: 'button',
+                  'aria-pressed': on.has(it.id) ? 'true' : 'false',
+                  onclick: () => {
+                    toggleControl(sw, it.id);
+                    changed(true);
+                  },
+                },
+                name,
+              ),
+            ),
+          )
+        : h('p', { class: 'small muted', style: 'margin:0' }, 'Add a ceiling light, light box or fan with the + on the drawing, then pick it here.'),
+    );
+  }
+
+  function switchedByLine(it: Item, ws: Wall[]): HTMLElement[] {
+    const sws = switchesFor(doc, it);
+    if (!sws.length) return [h('p', { class: 'small muted', style: 'margin:0' }, 'No switch yet: open a switch and pick this under Turns on.')];
+    return [h('p', { class: 'small', style: 'margin:0' }, 'Switched from ' + sws.map((x) => `the switch on wall ${ws.find((w) => w.id === x.wallId)?.number ?? '?'}`).join(' and '))];
+  }
+
   /** Points that belong with no fixture on the plan: added on their own (light box, outlets…), or left when a fixture was deleted. */
   function otherPointsCard(ws: Wall[], fixtureIds: Set<string>): HTMLElement {
     const ids = new Set(ws.map((w) => w.id));
@@ -1680,6 +1737,64 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
   }
 
+  /** The room's middle, along and out from this wall (null when the room isn't closed). */
+  function roomMiddle(wallId: string): { wallId: string; u: number; v: number } | null {
+    const g = geom();
+    const k = walls().findIndex((w) => w.id === wallId);
+    const wg = g.walls[k];
+    if (!g.closed || !wg || g.inner.length < 3) return null;
+    // Center of the floor's area; the box's middle when that falls outside (an L-shaped room).
+    let ax = 0, ay = 0, a2 = 0;
+    for (let i = 0; i < g.inner.length; i++) {
+      const p = g.inner[i]!, q = g.inner[(i + 1) % g.inner.length]!;
+      const c = p.x * q.y - q.x * p.y;
+      a2 += c;
+      ax += (p.x + q.x) * c;
+      ay += (p.y + q.y) * c;
+    }
+    let c: Pt = Math.abs(a2) > 1e-6 ? { x: ax / (3 * a2), y: ay / (3 * a2) } : { x: (g.bounds.minX + g.bounds.maxX) / 2, y: (g.bounds.minY + g.bounds.maxY) / 2 };
+    if (!pointInPolygon(c, g.inner)) c = { x: (g.bounds.minX + g.bounds.maxX) / 2, y: (g.bounds.minY + g.bounds.maxY) / 2 };
+    // On the wall picked when the middle is in front of it, else the nearest wall it is in front of.
+    const ws = walls();
+    const order = [k, ...g.walls.map((_, i) => i).filter((i) => i !== k)];
+    let best: { wallId: string; u: number; v: number } | null = null;
+    for (const i of order) {
+      const w = g.walls[i]!;
+      const l = toLocal(w, c);
+      if (l.y <= 0 || l.x < 0 || l.x > w.length || !ws[i]) continue;
+      if (i === k) return { wallId: ws[i]!.id, u: l.x, v: l.y };
+      if (!best || l.y < best.v) best = { wallId: ws[i]!.id, u: l.x, v: l.y };
+    }
+    return best;
+  }
+
+  /** The spot nearest this one that's 12″ or more from other ceiling points: a second light doesn't land on the first. */
+  function clearSpot(at: { wallId: string; u: number; v: number } | null): { wallId: string; u: number; v: number } | null {
+    if (!at) return null;
+    const g = geom();
+    const ws = walls();
+    const wg = g.walls[ws.findIndex((w) => w.id === at.wallId)];
+    if (!wg) return at;
+    const taken = doc.items
+      .filter((i) => isPoint(i) && pointInfo(i).place === 'ceiling')
+      .map((i) => {
+        const w = g.walls[ws.findIndex((x) => x.id === i.wallId)];
+        return w ? toPlan(w, i.position, i.depth) : null;
+      })
+      .filter((x): x is Pt => !!x);
+    const steps = [0, 24, -24, 48, -48, 72, -72];
+    const tries = steps.flatMap((du) => steps.map((dv) => [du, dv] as const)).sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    for (const [du, dv] of tries) {
+      const u = at.u + du;
+      const v = at.v + dv;
+      if (u < 6 || u > wg.length - 6 || v < 6) continue;
+      const p = toPlan(wg, u, v);
+      if (!pointInPolygon(p, g.inner)) continue;
+      if (taken.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 12)) return { wallId: at.wallId, u, v };
+    }
+    return at;
+  }
+
   /** Put a plumbing or electrical point on a wall, at its middle and its usual height. */
   function placePoint(kind: PointKind, wallId: string, status: 'existing' | 'new'): Item {
     const wall = walls().find((w) => w.id === wallId)!;
@@ -1687,8 +1802,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
     const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
     const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60, register: 6, fan: 36 }[kind as 'light'] ?? 36;
-    const pt = newPoint(kind, wallId, status, at, height);
+    // An overhead light starts in the middle of the room (Dec 11); slide it or set its numbers.
+    const mid = POINTS[kind].place === 'ceiling' && kind !== 'fan' ? clearSpot(roomMiddle(wallId)) : null;
+    const pt = mid ? newPoint(kind, mid.wallId, status, mid.u, mid.v) : newPoint(kind, wallId, status, at, height);
     doc.items.push(pt);
+    // A light or fan goes on the room's switch when there's just one (Dec 11); change it in the switch's sheet.
+    if (SWITCHED.includes(kind)) autoSwitch(doc, pt);
     focusItemId = pt.id;
     return pt;
   }

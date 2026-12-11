@@ -16,7 +16,7 @@ import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data
 import { geometry, roomWalls } from './room';
 import { roughIn, toiletCenter } from './items';
 
-export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch' | 'fan' | 'register';
+export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch' | 'fan' | 'register' | 'ceilingLight' | 'recessed' | 'pendant';
 
 /** MEP (owner, Dec 4): mechanical, electrical, plumbing, as on traditional plans. */
 export type Trade = 'mechanical' | 'electrical' | 'plumbing';
@@ -48,7 +48,14 @@ export const POINTS: Record<PointKind, PointInfo> = {
   // Mechanical (Dec 4): the exhaust fan in the ceiling, a heat or AC register in the floor.
   fan: { name: 'Exhaust fan', tag: 'EF', place: 'ceiling', trade: 'mechanical' },
   register: { name: 'Register', tag: 'R', place: 'floor', trade: 'mechanical' },
+  // Overhead lighting (owner, Dec 11: "add overhead lighting into the electrical plan"), placed like the fan.
+  ceilingLight: { name: 'Ceiling light', tag: 'CL', place: 'ceiling', trade: 'electrical' },
+  recessed: { name: 'Recessed light', tag: 'RL', place: 'ceiling', trade: 'electrical' },
+  pendant: { name: 'Pendant', tag: 'PL', place: 'ceiling', trade: 'electrical' },
 };
+
+/** What a switch can turn on: the lights, the light box, the fan. */
+export const SWITCHED: PointKind[] = ['ceilingLight', 'recessed', 'pendant', 'light', 'fan'];
 
 /** A floor or ceiling point: placed out from the wall rather than at a height. */
 export const isOut = (info: PointInfo): boolean => info.place !== 'wall';
