@@ -702,6 +702,22 @@ From building it (Nov 27, 2026):
   the app store." Wrap with Capacitor (planned), Apple developer account,
   icons and splash, privacy policy, TestFlight in January, then review.
 
+## Working on a computer (Dec 11, 2026)
+
+- [ ] Owner, Dec 11: "if people in the future want to be able to work on
+  this on a computer, do we consider a different layout so that it is
+  prioritized for interface via computer? or just squeeze the all into a
+  window". Agreed plan: one app, a layout that changes with the screen
+  size, phone first. On a big screen: the drawing big in the middle, the
+  bottom sheets as a panel docked on the right (drawing and numbers seen
+  together), the bottom bars as a left rail, the real keyboard for numbers
+  (the app's pad off), scroll wheel to zoom, click and drag, Ctrl+Z; Drawings
+  with the sheet list beside the sheet. Lean toward desk work: the set,
+  title block, takeoffs and pricing, sending to a client or cabinet maker.
+  After sync and accounts (Milestone 8): until then a job lives on one phone.
+  iPad uses the same layout and comes with the App Store version. Until then:
+  new screens shouldn't assume a phone-sized screen.
+
 ## Kitchens (idea, Dec 10, 2026)
 
 - [ ] Owner, Dec 10: "I still want to be able to do kitchens as well. they
