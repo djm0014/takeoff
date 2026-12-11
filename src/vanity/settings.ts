@@ -12,7 +12,7 @@ export type VanityD = Record<string, string>;
 
 export const DEF: VanityD = {
   wall: '60', ceil: '96', stud: '', vpos: 'center', vside: 'R', qdone: '', wallc: 'open', wcmove: 'keep', plumb: 'keep', exdx: '',
-  vref: 'clear', voff: '12', vw: '36', ctr: '36', bs: '4', sinks: '1', space: '', sink: 'under', vh: '5',
+  vref: 'clear', voff: '12', vw: '36', ohs: '0.5', ohf: '1', ctr: '36', bs: '4', sinks: '1', space: '', sink: 'under', vh: '5',
   fau: 'deck', fh: '10', spout: '4', mir: 'mirror', mm: 'one', mw: '24', mh: '30', mro: '', mroh: '', place: 'eye', mc: '64', mt: '76', fgap: '2',
   lt: 'bar', lw: '24', lh: '6', lgap: '3', sw: '5', sh: '12', sgap: '4', saff: '', rec: 'R', rech: '42', drain: '19', sup: '22', spread: '8',
   pw: '24', prim: '34', fig: 'sink', figh: '69', preset: 'comfort', mb: '40', lbkeep: 'move', lbx: '', lbh: '', bid: 'none', bidx: '', bidh: '20',
@@ -95,6 +95,9 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       C('sink', 'Sink type', [['under', 'Undermount / drop-in'], ['vessel', 'Vessel'], ['ped', 'Pedestal']]),
       N('vw', 'Vanity width', '', (D) => D.sink !== 'ped'),
       N('vd', 'Vanity depth', 'Cabinet, without the top', (D) => D.sink !== 'ped'),
+      // The top past the cabinet (owner, Dec 11): kept on the floor plan's vanity.
+      N('ohs', 'Top past sides', 'Each side, past the cabinet', (D) => D.sink !== 'ped'),
+      N('ohf', 'Top past front', 'Past the cabinet face', (D) => D.sink !== 'ped'),
       N('pw', 'Sink width', 'Widest part of the basin', (D) => D.sink === 'ped'),
       N('pd', 'Sink depth', 'Wall to front edge', (D) => D.sink === 'ped'),
       N('prim', 'Rim height', 'Top of the basin, usually 33–36″', (D) => D.sink === 'ped'),
@@ -244,7 +247,7 @@ export const STEPS: Step[] = [
   { t: 'The wall', p: 'Width and ceiling come from the floor plan. Studs and finish are shared with the floor plan’s framing.', f: ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud'] },
   { t: 'Toilet', show: (D) => D.wc !== 'none', p: 'The flange usually decides where everything else on this wall goes. Its place comes from the floor plan.', f: ['wcmove', 'wcx', 'wcri', 'wcseat', 'wct', 'wch', 'wcs'] },
   { t: 'Sink plumbing', p: 'If the drain is staying, its location may set the sink centerline.', f: ['plumb', 'exdx', 'drain', 'sup', 'spread'] },
-  { t: 'Vanity or sink', f: ['sink', 'vw', 'vd', 'pw', 'pd', 'prim', 'ctr', 'bs', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff'] },
+  { t: 'Vanity or sink', f: ['sink', 'vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'prim', 'ctr', 'bs', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff'] },
   { t: 'Faucet', f: ['fau', 'fh', 'spout', 'freach'] },
   { t: 'Mirror or medicine cabinet', show: (D) => D.mir !== 'none', f: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'mcd', 'mrd', 'place', 'mc', 'mt', 'fgap'] },
   { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || D.bid === 'yes' || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },

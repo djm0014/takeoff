@@ -987,6 +987,7 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }
 .plan-svg .pt.on .ptc { stroke: var(--accent); stroke-width: 2; }
 .plan-svg .ptl { fill: var(--ink-2); font-weight: 600; }
+.plan-svg .fx2.cab { fill: none; stroke-dasharray: 3 2; }
 /* Overhead lights' marks and switch legs (owner, Dec 11): a curved dashed line from the switch to what it turns on. */
 .plan-svg .pt .lm { fill: none; stroke: #b07d12; stroke-width: 1.1; }
 .plan-svg .pt .lmf { fill: #b07d12; }

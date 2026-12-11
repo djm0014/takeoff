@@ -156,7 +156,7 @@ export function defaultPoints(doc: JobDoc, it: Item, status: ItemStatus): Item[]
 }
 
 /** The wall a tub's end runs into, and where along it the tub's depth is centered. */
-function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; at: number } | null {
+export function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; at: number } | null {
   const room = doc.rooms[0];
   if (!room) return null;
   const walls = roomWalls(doc, room.id);
@@ -182,3 +182,48 @@ function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; a
 
 /** Where a point is, in words: "18″ AFF" or "12″ from the wall". */
 export const pointHeightLabel = (it: Item) => (pointInfo(it).place !== 'wall' ? 'Out from the wall' : 'Height AFF');
+
+/** The valve, spout, shower head and handheld: what moves when the valve goes to another wall. */
+const VALVE_SET: PointKind[] = ['valve', 'spout', 'head', 'handheld'];
+
+export interface ValveSpot {
+  key: 'back' | 'left' | 'right';
+  label: string;
+  wallId: Id;
+  /** The valve's centerline along that wall. */
+  at: number;
+}
+
+/**
+ * Where a tub's or shower's valve can go (owner, Dec 11: "you should be able to
+ * choose which wall the shower head and valve go on"): its own wall, centered on
+ * it, or an end wall it runs into at an inside corner, centered on its depth.
+ */
+export function valveSpots(doc: JobDoc, it: Item): ValveSpot[] {
+  const out: ValveSpot[] = [{ key: 'back', label: 'Back wall', wallId: it.wallId, at: it.position + it.width / 2 }];
+  const l = endWall(doc, it, 'left');
+  if (l) out.push({ key: 'left', label: 'Left end', ...l });
+  const r = endWall(doc, it, 'right');
+  if (r) out.push({ key: 'right', label: 'Right end', ...r });
+  return out;
+}
+
+/** The spot the valve is at now, if it's on one of them. */
+export function valveSpotOf(doc: JobDoc, it: Item): ValveSpot['key'] | null {
+  const v = pointsOf(doc, it).find((p) => kindOf(p) === 'valve');
+  if (!v) return null;
+  return valveSpots(doc, it).find((s) => s.wallId === v.wallId)?.key ?? null;
+}
+
+/** Move the valve and what goes with it to a spot, centered there; the handheld keeps its offset from the head. */
+export function moveValve(doc: JobDoc, it: Item, spot: ValveSpot): void {
+  const set = pointsOf(doc, it).filter((p) => VALVE_SET.includes(kindOf(p)));
+  const valve = set.find((p) => kindOf(p) === 'valve') ?? set[0];
+  if (!valve) return;
+  const shift = spot.at - valve.position;
+  const moved = valve.wallId !== spot.wallId;
+  for (const p of set) {
+    p.position = Math.round((moved ? spot.at + (kindOf(p) === 'handheld' ? HANDHELD_OFFSET : 0) : p.position + shift) * 16) / 16;
+    p.wallId = spot.wallId;
+  }
+}

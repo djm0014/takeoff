@@ -10,7 +10,7 @@
 import type { Id, Item, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { toLocal, toPlan, type Pt, type RoomGeom, type WallGeom } from './geometry';
-import { doorSize, isFixture, itemName, span, toiletCenter } from './items';
+import { doorSize, isFixture, itemName, outline, span, toiletCenter } from './items';
 import { PLAN_RULES as R } from './rules';
 
 export type Level = 'ok' | 'warn' | 'bad';
@@ -166,7 +166,7 @@ function overlaps(p: Pt[], q: Pt[], tol: number): boolean {
 }
 
 export function footprint(w: WallGeom, it: Item): Pt[] {
-  const [u0, u1, v0, v1] = span(it);
+  const [u0, u1, v0, v1] = outline(it);
   return [toPlan(w, u0, v0), toPlan(w, u1, v0), toPlan(w, u1, v1), toPlan(w, u0, v1)];
 }
 
@@ -236,7 +236,7 @@ export function runChecks(ctx: PlanContext): CheckResult {
   function zone(it: Item, a: number, b: number, depth: number, need: number | null, label: string, rule: string) {
     const k = wallOf(it);
     const w = room.walls[k]!;
-    const d = span(it)[3];
+    const d = outline(it)[3];
     a = Math.max(a, 0);
     b = Math.min(b, w.length);
     const width = need ?? b - a;

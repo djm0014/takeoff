@@ -13,7 +13,7 @@
  */
 import type { Id, Item, JobDoc, Preset, StudSize, Wall } from '../data/model';
 import { formatInches, parseInches } from '../lib/inches';
-import { TOILET_REACH, newPlanItem } from '../plan/items';
+import { TOILET_REACH, newPlanItem, topOverhang } from '../plan/items';
 import { lastMode } from '../plan/pointDetail';
 import { STUD_DEPTH } from '../plan/room';
 import { DEF, PRESETS, PRESET_KEYS, type VanityD } from './settings';
@@ -99,6 +99,9 @@ export function readVanity(doc: JobDoc, wallId: Id): VanityD {
     } else {
       D.vw = fmtN(v.width);
       D.vd = fmtN(v.depth);
+      const o = topOverhang(v);
+      D.ohs = fmtN(o.side);
+      D.ohf = fmtN(o.front);
     }
     // Moved in the floor plan since: use that spot.
     const R = solve(D);
@@ -163,6 +166,12 @@ export function writeVanity(doc: JobDoc, wallId: Id, D: VanityD): void {
     v.width = R.vw;
     const dep = num(D.sink === 'ped' ? D.pd : D.vd);
     if (dep !== null && dep > 0) v.depth = dep;
+    if (D.sink !== 'ped') {
+      const os = num(D.ohs);
+      const of = num(D.ohf);
+      if (os !== null && os >= 0) v.props.topSide = os;
+      if (of !== null && of >= 0) v.props.topFront = of;
+    }
   }
 }
 

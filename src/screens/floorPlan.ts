@@ -12,7 +12,7 @@ import { noteSaves, undoStack } from '../lib/undo';
 import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
-import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints, isPoint, kindOf, newPoint, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
+import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints, isPoint, kindOf, moveValve, newPoint, valveSpotOf, valveSpots, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
@@ -1623,10 +1623,33 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           pt.wallId,
           (v) => {
             pt.wallId = v;
+            // Past the end of the new wall: put it in the middle.
+            const len = walls().find((w) => w.id === v)?.length ?? 0;
+            if (pt.position > len) pt.position = Math.round((len / 2) * 16) / 16;
             changed(true);
           },
         ),
       ),
+      info.place === 'wall'
+        ? h(
+            'div',
+            { class: 'row', style: 'gap:6px;flex-wrap:wrap' },
+            h(
+              'button',
+              {
+                class: 'btn small-btn',
+                type: 'button',
+                onclick: () => {
+                  const len = walls().find((w) => w.id === pt.wallId)?.length ?? 0;
+                  pt.position = Math.round((len / 2) * 16) / 16;
+                  syncBoxes(pt);
+                  changed(true);
+                },
+              },
+              'Center on wall',
+            ),
+          )
+        : null,
       h(
         'div',
         { class: 'form-grid' },
@@ -2033,6 +2056,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       snapRow,
       h('div', { class: 'num-grid' }, boxes),
+      valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,
       h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, inSheet ? null : h('button', { class: 'btn small-btn primary', type: 'button', onclick: () => fold(it.id) }, `Finish ${name.toLowerCase()}`), more),
     );
@@ -2058,6 +2082,32 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       h('span', { class: 'point-name' }, info.name + (p.status === 'remove' ? ' (cap)' : '')),
       numBox(p, 'position', 'From left', () => p.position, (v) => (p.position = v)),
       numBox(p, 'h', floor ? 'Out' : 'AFF', () => (floor ? p.depth : (p.elevation ?? 0)), (v) => (floor ? (p.depth = v) : (p.elevation = v))),
+    );
+  }
+
+  /** Tub or shower: the wall the valve and head go on (owner, Dec 11), centered on the fixture there. */
+  function valveWallField(it: Item): HTMLElement | null {
+    if (it.type !== 'tub' && it.type !== 'shower') return null;
+    const spots = valveSpots(doc, it);
+    const now = valveSpotOf(doc, it);
+    if (!now && !pointsOf(doc, it).some((p) => kindOf(p) === 'valve')) return null;
+    const ws = walls();
+    return h(
+      'div',
+      { class: 'field' },
+      h('span', {}, 'Valve and head on'),
+      chips(
+        `${ITEM_NAMES[it.type as PlanItemType]}: valve wall`,
+        spots.map((sp) => [sp.key, `${sp.label} (wall ${ws.find((w) => w.id === sp.wallId)?.number ?? '?'})`] as [string, string]),
+        now ?? '',
+        (k) => {
+          const sp = spots.find((x) => x.key === k);
+          if (!sp) return;
+          moveValve(doc, it, sp);
+          changed(true);
+        },
+      ),
+      spots.length < 2 ? h('small', { class: 'muted' }, 'An end wall shows here when the fixture runs into it at a corner.') : null,
     );
   }
 
