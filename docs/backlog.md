@@ -203,10 +203,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 
 ## Field test, Dec 11, 2026
 
-- [ ] Owner: "elevation of existing should show tile for a shower
+- [x] Owner: "elevation of existing should show tile for a shower
   automatically. it can be a simple square grid of 4x4 tiles to illustrate the
-  shower area and have the option to be demo'd in the elevation". (Existing
-  elevations show no tile today; the tile grid is only on the Tile tab.)
+  shower area and have the option to be demo'd in the elevation". Built
+  Dec 11: a 4″ grid on the tub's or shower's walls, up to 72″ (Tile up to in
+  its sheet); tap it in Demo to mark it coming out.
+- [x] Owner, Dec 11: "the vanity overhang now intrudes into the wall area.
+  this has a 1/2" overhand. but you can see that the top now moves into the
+  wall." Fixed Dec 11: the top stops at the wall at a corner.
 - [x] Owner: "when placing plumbing points for the shower, you should be able
   to choose which wall the shower head and valve go on. the option to center on
   the wall should exist." Built Dec 11: Valve and head on (back wall or an

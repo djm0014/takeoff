@@ -753,6 +753,14 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .plan-svg .ex-svg .ex-tilez { stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ex-svg .ex-tilel { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
 .ex-svg .ex-tilezone { cursor: pointer; }
+.ex-svg .ex-wetz { fill: var(--surface); stroke: var(--ink-2); stroke-width: 0.6; }
+.ex-svg .ex-wetg { fill: none; stroke: var(--ink-3); stroke-width: 0.35; }
+.plan-svg .ex-svg .ex-wetz, .plan-svg .ex-svg .ex-wetg { vector-effect: non-scaling-stroke; }
+.plan-svg .ex-svg .ex-wetz { stroke-width: 1; }
+.plan-svg .ex-svg .ex-wetg { stroke-width: 0.6; }
+.ex-svg .ex-wet { cursor: pointer; }
+.ppage .ex-svg .ex-wetg { stroke-width: var(--lw-l); }
+.ppage .ex-svg .ex-wetz { stroke-width: var(--lw-m); }
 .ex-svg .ex-hit { fill: transparent; stroke: none; }
 .ex-svg .ex-cl, .ex-svg text { pointer-events: none; }
 .ex-svg.marking .ex-item { cursor: pointer; }

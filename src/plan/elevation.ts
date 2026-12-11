@@ -10,6 +10,7 @@ import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
+import { WET_TILE_GRID, wetTileOn } from './wetTile';
 
 /** Default heights for things measured only along the wall so far. */
 export const EXISTING = { vanityTop: 32, doorHead: 80, windowSill: 36, windowHead: 72, tubRim: 15, toiletTank: 30, toiletSeat: 15 };
@@ -168,6 +169,21 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   if (opts.tile) {
     const [t0, t1] = opts.tile;
     s += `<g class="ex-tilezone" data-tile="1">${R(t0, 0, t1 - t0, H, 'ex-tilez')}${T((t0 + t1) / 2, H - fs * 1.6, 'Tile', 'ex-tilel', 'middle', fs * 0.85)}${T((t0 + t1) / 2, H - fs * 2.6, 'tap for the layout', 'ex-tilel', 'middle', fs * 0.55)}</g>`;
+  }
+
+  // Tile around a tub or shower as found (owner, Dec 11): a 4″ grid, under the fixtures and points. Tap it in Demo
+  // (Build) to mark it coming out; in Existing it opens the fixture, where its height is set.
+  if (!opts.design) {
+    for (const t of wetTileOn(doc, wall, H)) {
+      const g = WET_TILE_GRID;
+      let d = '';
+      for (let x = t.a + g; x < t.b - 0.25; x += g) d += `M${r2(x)} ${r2(t.lo)}V${r2(t.hi)}`;
+      for (let y = t.lo + g; y < t.hi - 0.25; y += g) d += `M${r2(t.a)} ${r2(y)}H${r2(t.b)}`;
+      const gone = demo && t.out;
+      const lbl = T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile comes out' : 'Tile', 'ex-tilel', 'middle', fs * 0.6);
+      s += `<g class="ex-wet" data-wet="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${gone ? R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-hatch') : ''}${lbl}</g>`;
+      heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
+    }
   }
 
   for (const it of items) {

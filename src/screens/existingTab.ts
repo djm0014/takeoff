@@ -26,6 +26,7 @@ import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
+import { tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
@@ -337,6 +338,22 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' });
       return;
     }
+    // The tile around a tub or shower (owner, Dec 11): Demo marks it coming out; Existing opens its fixture.
+    const wet = !it ? (e.target as Element).closest('[data-wet]') : null;
+    if (wet) {
+      const fx = itemById(wet.getAttribute('data-wet') ?? '');
+      if (!fx) return;
+      if (isDemo) {
+        if (!build) return toast('Tap Build to mark the tile');
+        fx.props.exTileOut = !tileOut(fx);
+        toast(fx.props.exTileOut ? 'Tile comes out' : 'Tile stays');
+        saver.schedule();
+        refresh();
+        return;
+      }
+      openSheet(fx.id);
+      return;
+    }
     if (isDemo && build && !it && (e.target as Element).closest('.face, .side')) {
       // Tap the wall itself: stays, gut to the studs, comes out.
       const i = WALL_DEMO.findIndex(([k]) => k === (wall.demo ?? ''));
@@ -582,7 +599,12 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
           break;
         case 'tub':
           boxes.push(numBox('Rim AFF', null, () => it.height ?? EXISTING.tubRim, (v) => (it.height = v)));
+          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it), (v) => (it.props.exTileTop = v)));
           plan = fromPlan(`${f(it.width)} long, ${f(it.position)} from the left corner`);
+          break;
+        case 'shower':
+          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it), (v) => (it.props.exTileTop = v)));
+          plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
           break;
         case 'toilet':
           plan = fromPlan(`℄ ${f(toiletCenter(it))} from the left corner, ${f(roughIn(it))} rough-in`);
