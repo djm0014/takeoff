@@ -215,7 +215,10 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
     }
     // The top past the cabinet each side (½″ to start; owner, Dec 11).
     const oh = Math.max(0, parseInches(D.ohs ?? '') ?? 0.5);
-    s += `<rect class="ob" x="${x0 - oh}" y="${Y(counter)}" width="${x1 - x0 + 2 * oh}" height="1.5"/>`;
+    // Tight to a corner, the top stops at the wall.
+    const t0 = Math.max(Math.min(0, x0), x0 - oh);
+    const t1 = Math.min(Math.max(Wd, x1), x1 + oh);
+    s += `<rect class="ob" x="${t0}" y="${Y(counter)}" width="${t1 - t0}" height="1.5"/>`;
     if (R.bs > 0) s += `<rect class="ob" x="${x0}" y="${Y(R.bsTop)}" width="${x1 - x0}" height="${R.bs}"/>`;
   }
   for (const c of R.cls) {

@@ -11,6 +11,19 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 11, 2026
 
+- **Tile on the Existing elevations.** Owner: "elevation of existing should
+  show tile for a shower automatically. it can be a simple square grid of 4x4
+  tiles to illustrate the shower area and have the option to be demo'd in the
+  elevation". Every existing tub or shower draws a 4″ grid on its own wall
+  (over its length) and on each end wall it runs into at a corner (over its
+  depth): from the tub rim (shower: the floor) up to 72″, never past the
+  ceiling. **Tile up to AFF** in the tub's or shower's sheet on the wall
+  screen. In Demo (Build), tap the tile to mark it coming out; with nothing
+  marked it comes out with its fixture. Also on the existing elevation sheets.
+  Code: `plan/wetTile.ts`.
+- **Vanity top at a corner.** Owner, from the field: "the vanity overhang now
+  intrudes into the wall area ... the top now moves into the wall." The top
+  stops at the end of its wall: tight to a corner, no overhang on that side.
 - **Valve and head wall.** Owner: "when placing plumbing points for the
   shower, you should be able to choose which wall the shower head and valve go
   on. the option to center on the wall should exist." A tub's or shower's sheet

@@ -52,7 +52,7 @@ export function visibleIn(view: PlanView, it: Item): boolean {
   return view === 'existing' || view === 'demo' ? it.status !== 'new' : it.status !== 'remove';
 }
 
-function fixtureSymbol(it: Item, pad: number): string {
+function fixtureSymbol(it: Item, pad: number, wallLength = Infinity): string {
   const [u0, u1, , d] = span(it);
   const w = u1 - u0;
   let s = `<rect class="hit" x="${r2(u0 - pad)}" y="${r2(-pad)}" width="${r2(w + 2 * pad)}" height="${r2(d + 2 * pad)}"/>`;
@@ -68,7 +68,7 @@ function fixtureSymbol(it: Item, pad: number): string {
     s += `<rect class="fx" x="${c - 10}" y="0.75" width="20" height="8.5" rx="1.2"/><ellipse class="fx" cx="${c}" cy="${(top + bot) / 2}" rx="7.5" ry="${Math.max(1, (bot - top) / 2)}"/><ellipse class="fx2" cx="${c}" cy="${(top + bot) / 2 + 1}" rx="5" ry="${Math.max(1, (bot - top) / 2 - 3)}"/>`;
   } else {
     // A vanity: the top's outline, the cabinet under it dashed when the top runs past it (Dec 11).
-    const [t0, t1, , td] = outline(it);
+    const [t0, t1, , td] = outline(it, wallLength);
     const past = t0 < u0 - 1e-6 || t1 > u1 + 1e-6 || td > d + 1e-6;
     if (past) s += `<rect class="fx" x="${r2(t0)}" y="0" width="${r2(t1 - t0)}" height="${r2(td)}"/><rect class="fx2 cab" x="${u0}" y="0" width="${w}" height="${d}"/>`;
     else s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/>`;
@@ -241,7 +241,7 @@ export function drawPlan(input: DrawInput): string {
     view === 'framing' ? 'ghost' : view === 'design' ? (it.status === 'new' ? 'new' : it.status === 'remove' ? 'rem' : '') : view === 'demo' && it.status === 'remove' ? 'demo' : '';
   for (const it of vis.filter(isFixture)) {
     const cls = ['drag', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
-    s += grp(geomOf(it), fixtureSymbol(it, hitPad), cls, it.id);
+    s += grp(geomOf(it), fixtureSymbol(it, hitPad, geomOf(it).length), cls, it.id);
   }
   for (const it of vis.filter(isOpening)) {
     const w = geomOf(it);

@@ -213,12 +213,16 @@ export function topOverhang(it: Item): { side: number; front: number } {
   return { side: numProp(it, 'topSide', TOP_SIDE), front: numProp(it, 'topFront', TOP_FRONT) };
 }
 
-/** What sticks out into the room, for clearances: a vanity's top, else its footprint. */
-export function outline(it: Item): [number, number, number, number] {
+/**
+ * What sticks out into the room, for clearances: a vanity's top, else its
+ * footprint. The top stops at the ends of its wall: tight to a corner, it
+ * butts the side wall there (owner, Dec 11: "the top now moves into the wall").
+ */
+export function outline(it: Item, wallLength = Infinity): [number, number, number, number] {
   const s = span(it);
   if (it.type !== 'vanity') return s;
   const o = topOverhang(it);
-  return [s[0] - o.side, s[1] + o.side, 0, s[3] + o.front];
+  return [Math.max(Math.min(0, s[0]), s[0] - o.side), Math.min(Math.max(wallLength, s[1]), s[1] + o.side), 0, s[3] + o.front];
 }
 
 /** Footprint in wall-local coordinates: [u0, u1, v0, v1]. */
