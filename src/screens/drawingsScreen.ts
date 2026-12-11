@@ -74,13 +74,18 @@ function paperPicker(jobId: string, onChange: () => void): HTMLElement {
 /** The PDF of these sheets, made on the phone, then shared (Print is in the share sheet). */
 function pdfFlow(job: JobDoc, list: Sheet[], all: Sheet[], bar: HTMLElement, restore: () => void) {
   const name = `${job.job.name || 'Drawings'}${list.length === 1 ? ` ${list[0]!.code}` : ''}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
-  const status = h('span', { class: 'small muted dw-status' }, 'Making the PDF…');
-  bar.replaceChildren(status);
   const line = roomLine(job);
   const notes = notesOf(job);
   const where = whereOf(all);
   const paper = paperFor(job.job.id);
   const svgs = list.map((s) => pageSvg(job, s, all.indexOf(s), all.length, line, new Date(), notes, where, { paper }));
+  offerPdf(svgs, name, bar, restore);
+}
+
+/** Page SVGs made into a PDF, then the bar's buttons to print or send it (also the line weights test sheet). */
+export function offerPdf(svgs: string[], name: string, bar: HTMLElement, restore: () => void): void {
+  const status = h('span', { class: 'small muted dw-status' }, 'Making the PDF…');
+  bar.replaceChildren(status);
   void pagesToPdf(svgs, (i) => (status.textContent = `Making the PDF… page ${i + 1} of ${svgs.length}`)).then(
     (blob) => {
       const file = new File([blob], name, { type: 'application/pdf' });

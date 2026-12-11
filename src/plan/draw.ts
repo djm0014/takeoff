@@ -178,6 +178,8 @@ export function drawPlan(input: DrawInput): string {
       s += `<polygon class="${F ? 'face' : 'wall'}${demoCls}${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" points="${pts(w.body)}"/>`;
     }
   }
+  // The walls' two faces as lines, drawn only on paper (heavy line weight, Dec 11).
+  if (room.closed && room.walls.length) s += `<path class="wall-edge" d="M${pts(room.inner).replace(/ /g, 'L')}ZM${room.walls.map((w) => `${r2(w.body[3]!.x)},${r2(w.body[3]!.y)}`).join('L')}Z"/>`;
   if (F) {
     for (const f of F.walls) {
       const w = room.walls[f.wall]!;

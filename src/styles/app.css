@@ -2166,3 +2166,35 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .dw-paper .row { flex-wrap: nowrap; }
 .dw-paper-size { min-height: 42px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--ink); font: 600 15px var(--font-text); }
 .dw-paper-mode { flex: 1; }
+
+/* Line weights on paper (owner, Dec 11; Settings › Line weights). Every line on a sheet keeps its thickness on paper
+ * whatever the scale, and takes one of three pens set on the page (--lw-h, --lw-m, --lw-l in page px). The screen
+ * keeps its own lines. */
+.wall-edge { fill: none; stroke: none; }
+.ppage svg * { vector-effect: non-scaling-stroke; }
+.ppage { --lw-h: 1.89px; --lw-m: 1.134px; --lw-l: 0.491px; }
+/* Heavy: walls cut on the plan, a wall's outline in elevation. */
+.ppage .wall-edge { stroke: #111; stroke-width: var(--lw-h); stroke-linejoin: miter; }
+.ppage .plan-svg .cut { stroke: #fff; stroke-width: calc(var(--lw-h) + 1px); }
+.ppage .elev-svg .face, .ppage .ex-svg .face, .ppage .elev-svg .side, .ppage .ex-svg .side { stroke: #111; stroke-width: var(--lw-h); }
+.ppage .ex-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
+/* Medium: fixtures, cabinets, doors, windows. */
+.ppage .plan-svg .fx, .ppage .plan-svg .leaf, .ppage .plan-svg .ln, .ppage .plan-svg .plate, .ppage .plan-svg .tagc,
+.ppage .plan-svg .pt .ptc, .ppage .plan-svg .mvto, .ppage .plan-svg .mk,
+.ppage .elev-svg .ob, .ppage .elev-svg .glass, .ppage .elev-svg .wi, .ppage .elev-svg .mk,
+.ppage .ex-svg .ob, .ppage .ex-svg .glass, .ppage .ex-svg .wi, .ppage .ex-svg .mk,
+.ppage .tile-svg .tub, .ppage .tile-svg .wood, .ppage .tile-svg .block, .ppage .tile-svg .marble { stroke-width: var(--lw-m); }
+/* Light: dimensions, hidden and dashed lines, studs, leaders, swings, grout. */
+.ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr,
+.ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx,
+.ppage .elev-svg .dim, .ppage .elev-svg .ob2, .ppage .elev-svg .hid, .ppage .elev-svg .stud, .ppage .elev-svg .lead,
+.ppage .elev-svg .cl, .ppage .elev-svg .ro, .ppage .elev-svg .eye,
+.ppage .ex-svg .dim, .ppage .ex-svg .ex-dim, .ppage .ex-svg .ob2, .ppage .ex-svg .hid, .ppage .ex-svg .stud,
+.ppage .ex-svg .ex-lead, .ppage .ex-svg .lead, .ppage .ex-svg .ex-cl, .ppage .ex-svg .cl, .ppage .ex-svg .ex-hatchln,
+.ppage .tile-svg .dim, .ppage .tile-svg rect[class^='p-'], .ppage .tile-svg .filler { stroke-width: var(--lw-l); }
+.lw-list { display: flex; flex-direction: column; gap: 10px; }
+.lw-row { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+.lw-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; }
+.lw-mm { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lw-line { display: block; width: 100%; background: var(--ink); border-radius: 1px; }
+.lw-step .btn { flex: 1; }

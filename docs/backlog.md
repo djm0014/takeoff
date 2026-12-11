@@ -150,7 +150,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
     size and the drawing gets the extra room; "To fit (not to scale)" or
     "Standard scale" (to fit: no scale bar, "Not to scale, written dimensions
     govern"). Settings sets the default; the PDF step can change it per set.
-  - [ ] Line weights: Heavy / Medium / Light in mm, paper only, from the
+  - [x] Line weights (built Dec 11): Heavy / Medium / Light in mm, paper only,
+    from the
     mockup. Owner: "a good place to start. I think it will grow".
   - [ ] Title block, later: job or permit # (a field on the job), revisions
     (per job), drag ≡ to reorder instead of the arrows if the arrows are slow.
@@ -1227,7 +1228,8 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   elevations and lists").
 - [x] The real title block: company name, phone, license (set once for every
   job), and a logo. Built Dec 11: Settings › Title block, four styles.
-- [ ] Line weights tuned on paper; the PDF's lettering in Barlow, not Helvetica.
+- [x] Line weights tuned on paper (Dec 11: Settings › Line weights, test sheet).
+- [ ] The PDF's lettering in Barlow, not Helvetica.
 - [x] Check a print's scale against the scale bar on paper. Owner, Dec 2: "I
   verified that the scale is correct".
 - [ ] Step 3: arrows and clouds on notes.
@@ -1237,8 +1239,12 @@ itself", "plans", "elevations". Sketches 11–14 on the UI canvas. Title block:
   other, the shower label sits on its drain. Owner (Dec 2): "remove labels in
   the drawing since we can simply name the drawing sheet to specify demo vs new
   etc." Take the item labels off the sheets; the sheet's name says which it is.
-- [ ] Line weights on the printed sheets (owner: "line weights but I don't even
-  know how we address that"). Start from even weights; tune once seen on paper.
+- [x] Line weights on the printed sheets (owner: "line weights but I don't even
+  know how we address that"). Built Dec 11: three pens in Settings.
+- [ ] Line weights, later (owner: "I think it will grow as time goes on"):
+  more groups (MEP, new vs existing, notes), jamb lines at door openings on
+  the plan, a closer look at the screen's paper preview (it shows lines
+  heavier than they print).
 - [x] The title block: company name, phone, license, logo (built Dec 11).
 - [ ] Existing elevations (walls with points but no vanity or tile) as sheets.
 

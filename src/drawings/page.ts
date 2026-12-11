@@ -10,6 +10,7 @@ import type { JobDoc } from '../data/model';
 import { bubblesSvg, groupNotes, onSpot, withBubbles, type DrawNote } from './notes';
 import { fitSheet, viewBoxOf, type Fit, type Sheet } from './sheets';
 import { loadPaper, paperOf, type PaperSettings } from '../settings/paper';
+import { loadWeights, weightVars, type LineWeights } from '../settings/lineWeights';
 import { LINE_INFO, lineOn, loadTitleBlock, tbTexts, type TbStyle, type TbText, type TitleBlock } from '../settings/titleBlock';
 
 export const DPI = 96;
@@ -51,6 +52,8 @@ export interface PageOpts {
   standIns?: boolean;
   /** Paper size and scale; the ones kept on this phone when left out. */
   paper?: PaperSettings;
+  /** Line weights on paper; the ones kept on this phone when left out. */
+  weights?: LineWeights;
 }
 
 /** The paper's size in page units (portrait). */
@@ -295,7 +298,7 @@ export function pageSvg(doc: JobDoc, s: Sheet, i: number, n: number, roomLine = 
   }
 
   const body = land ? `<g transform="translate(${PW} 0) rotate(90)">${g}</g>` : g;
-  return `<svg class="ppage" xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><rect width="${PW}" height="${PH}" style="fill:#fff;stroke:none"/>${body}</svg>`;
+  return `<svg class="ppage" style="${weightVars(opts.weights ?? loadWeights())}" xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><rect width="${PW}" height="${PH}" style="fill:#fff;stroke:none"/>${body}</svg>`;
 }
 
 /** The page drawn the way it reads (landscape sheets not turned), for looking at on the phone. */

@@ -66,10 +66,12 @@ const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-linec
 function inlineStyles(root: SVGSVGElement): void {
   const rootM = root.getScreenCTM();
   const inv = rootM?.inverse();
+  // Read every element's look first, then write: writing the page's own style first would lose the line weights it sets.
+  const todo: [SVGElement, string][] = [];
   for (const el of [root, ...root.querySelectorAll<SVGElement>('*')]) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none') {
-      el.setAttribute('style', 'display:none');
+      todo.push([el, 'display:none']);
       continue;
     }
     let st = PROPS.map((p) => `${p}:${cs.getPropertyValue(p)}`).join(';');
@@ -85,8 +87,9 @@ function inlineStyles(root: SVGSVGElement): void {
       }
     }
     st += `;stroke-width:${sw};stroke-dasharray:${dash || 'none'};vector-effect:none`;
-    el.setAttribute('style', st);
+    todo.push([el, st]);
   }
+  for (const [el, st] of todo) el.setAttribute('style', st);
 }
 
 const loadImage = (src: string) =>
