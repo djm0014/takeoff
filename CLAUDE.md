@@ -61,7 +61,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
   keeps wall 1's drawn direction (geometry starts from it); `rotateRoom` in `plan/room.ts`
   turns the plan 90° (heading + plan-pinned notes; owner, Dec 7). `addPartition` splits a wall into
-  five real walls (back, side, end, side, back; owner Dec 9), from the wall's sheet in Build; `minorWall`
+  five real walls (back, side, end, side, back; owner Dec 9), from the + grid (Partition, tap the wall; `partitionSpot`) or the wall's sheet in Build; `findPartition`/`setPartition`/`removePartition` change or take it out (Dec 11); `minorWall`
   (under 8″, nothing on it: a partition's end) is left out of the Elevations row and the sheets.
 - `src/vanity/` — vanity wall: `settings.ts`, `solve.ts` (checks, quick fixes,
   schedule), `draw.ts` (elevation, presentation), `bind.ts` (record ↔ settings),

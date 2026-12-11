@@ -44,7 +44,7 @@ import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { takeHandoff } from './handoff';
-import { addPartition, deleteWall, ensureRoom, geometry, insertWall, makeRectangle, roomWalls, rotateRoom, squareGap } from '../plan/room';
+import { addPartition, deleteWall, ensureRoom, findPartition, geometry, insertWall, makeRectangle, partitionSpot, removePartition, roomWalls, rotateRoom, setPartition, squareGap, type Partition } from '../plan/room';
 import { href } from '../router';
 import { autoWallName, wallName } from '../plan/wallNames';
 import { topbar } from './shell';
@@ -385,7 +385,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   /** Pick the thing, then tap the wall (owner, Dec 7): what's being placed, and the line that asks for the wall. */
-  let placing: { type: PlanItemType; status: 'existing' | 'new' } | null = null;
+  let placing: { type: PlanItemType | 'partition'; status: 'existing' | 'new' } | null = null;
   const placeWord = h('b', {});
   const placeBar = h(
     'div',
@@ -668,7 +668,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         const w = ws[i]!;
         // The wall's elevation, in the view you're in (Dec 5).
         const open = h('a', { class: 'btn small-btn open-elev', href: href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view }) }, `Open the elevation (${VIEW_NAMES[view]})`);
-        body = h('div', { class: 'stack' }, open, wallNameField(w), wallRow(w, i === ws.length - 1, geom().closed, true), geom().closed ? partitionBox(w) : null);
+        const part = geom().closed ? findPartition(doc, w.id) : null;
+        const onPart = part && (w.id === part.sideL.id || w.id === part.sideR.id || w.id === part.end.id);
+        // A partition's own walls lead with its numbers; a back wall keeps them at the bottom (owner, Dec 11).
+        body = h(
+          'div',
+          { class: 'stack' },
+          onPart ? partitionEditor(part) : null,
+          open,
+          wallNameField(w),
+          wallRow(w, i === ws.length - 1, geom().closed, true),
+          part && !onPart ? partitionEditor(part) : geom().closed && !part ? partitionBox(w) : null,
+        );
         title = wallTitle(w);
       }
     } else {
@@ -752,6 +763,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'Fixtures',
         (['tub', 'shower', 'toilet', 'vanity'] as PlanItemType[]).map((t) => tile(ITEM_NAMES[t], namedIcon(t), addItem(t))),
       ),
+      // A partition (owner, Dec 9: "I think just trying to find the add button and making it go to the right place"):
+      // pick it, tap the wall, it lands there (tight to a tub or shower end), its numbers open.
+      ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status))]),
       ...group(
         'On the wall',
         (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
@@ -776,7 +790,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'Mechanical, electrical, plumbing',
         (['fan', 'register', 'light', 'outlet', 'switch', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window or fixture, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture or partition, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
     );
   }
 
@@ -1152,6 +1166,72 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     };
     closedView();
     return box;
+  }
+
+  /** A partition that's in: its numbers (from the left corner, into the room, thickness), Update, or take it out. */
+  function partitionEditor(p: Partition): HTMLElement {
+    let from = p.fromLeft;
+    let deep = p.depth;
+    let thick = p.thickness;
+    const thickIn = h('input', { type: 'text', autocomplete: 'off', value: formatInches(p.thickness, { mark: false }), 'aria-label': 'Partition thickness', ...keypadAttrs() });
+    const thickRead = h('span', { class: 'len-read small muted' }, '');
+    const readThick = () => {
+      const v = parseInches(thickIn.value);
+      thick = v ?? 0;
+      thickIn.setAttribute('aria-invalid', String(!(thick > 0)));
+      thickRead.textContent = thick > 0 ? formatInches(thick) : 'Not a length';
+    };
+    thickIn.addEventListener('input', readThick);
+    readThick();
+    const back = `wall ${p.leftBack.number}${p.rightBack.number !== p.leftBack.number ? ` and ${p.rightBack.number}` : ''}`;
+    return h(
+      'div',
+      { class: 'subcard stack partition-box' },
+      h('b', {}, `Partition off ${back}`),
+      h(
+        'div',
+        { class: 'form-grid' },
+        lengthField('From left corner', p.fromLeft, (v) => (from = v)),
+        lengthField('Into the room', p.depth, (v) => (deep = v)),
+        h('label', { class: 'field len-field' }, h('span', {}, 'Thickness'), thickIn, thickRead),
+      ),
+      h('p', { class: 'small muted', style: 'margin:0' }, `From wall ${p.leftBack.number}'s left corner as you face it to the near face of the partition. Things on the back walls stay where they are.`),
+      h(
+        'div',
+        { class: 'row' },
+        h(
+          'button',
+          {
+            class: 'btn primary',
+            type: 'button',
+            onclick: () => {
+              const e = setPartition(doc, p, from, deep, thick);
+              if (e) return toast(e.error, 'error');
+              toast('Partition changed.');
+              changed(true);
+              renderSheet();
+            },
+          },
+          'Update',
+        ),
+        h(
+          'button',
+          {
+            class: 'btn danger',
+            type: 'button',
+            onclick: () => {
+              const n = doc.items.filter((it) => [p.sideL.id, p.end.id, p.sideR.id].includes(it.wallId)).length;
+              if (!confirm(`Take the partition out?${n ? ` The ${n} thing${n > 1 ? 's' : ''} on it go too.` : ''} Wall ${p.leftBack.number} becomes one wall again.`)) return;
+              removePartition(doc, p);
+              toast(`Partition out. Wall ${p.leftBack.number} is one wall again.`);
+              closeSheet();
+              changed(true);
+            },
+          },
+          'Take it out',
+        ),
+      ),
+    );
   }
 
   /** "Wall 3 · Shower back wall", or just "Wall 3" when nothing names it. */
@@ -1937,10 +2017,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   /** Picked a thing: Build on, the walls light up, "Tub: tap the wall it's on". */
-  function startPlacing(t: PlanItemType, status: 'existing' | 'new') {
+  function startPlacing(t: PlanItemType | 'partition', status: 'existing' | 'new') {
     closeSheet();
     placing = { type: t, status };
-    placeWord.textContent = `${ITEM_NAMES[t]}: tap the wall it’s on`;
+    placeWord.textContent = t === 'partition' ? 'Partition: tap the wall it comes off, where it goes' : `${ITEM_NAMES[t]}: tap the wall it’s on`;
     placeBar.hidden = false;
     svgWrap.classList.add('placing');
     if (!build) setBuild(true);
@@ -1958,12 +2038,29 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const w = walls()[wallIndex];
     stopPlacing();
     if (!p || !w) return;
+    if (p.type === 'partition') return finishPartition(w, u);
     const it = newPlanItem(p.type, w.id, p.status);
     doc.items.push(it);
     placeAt(doc, room.id, it, w.id, u);
     lastWallId = w.id;
     changed(true);
     openSheet(it.id);
+  }
+
+  /**
+   * A partition picked in the + grid, the wall tapped: it goes there (tight to a tub or shower end within 12″), as deep
+   * as that tub or shower (else 30″), and its sheet opens on the numbers.
+   */
+  function finishPartition(w: Wall, u: number) {
+    if (!geom().closed) return toast('Close the room first.', 'error');
+    if (findPartition(doc, w.id)) return toast(`Wall ${w.number} is already part of a partition. Change it in its sheet.`, 'error');
+    const from = partitionSpot(doc, w, u);
+    const by = doc.items.find((it) => it.wallId === w.id && (it.type === 'tub' || it.type === 'shower') && it.status !== 'remove' && (Math.abs(it.position + it.width - from) < 0.01 || Math.abs(it.position - from - 4.5) < 0.01));
+    const r = addPartition(doc, w.id, from, by && by.depth > 0 ? by.depth : 30, 4.5);
+    if ('error' in r) return toast(r.error, 'error');
+    lastWallId = r.walls[1]!.id;
+    changed(true);
+    openSheet(`wall:${r.walls[1]!.id}`);
   }
 
   /** Nothing placed yet: big buttons for what's in the room, the door first (owner, Dec 2: "a prompt for 'any windows?' or 'any doors'"). */

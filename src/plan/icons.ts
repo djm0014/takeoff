@@ -12,6 +12,8 @@ const S = (inner: string) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
 const ICONS: Record<string, string> = {
+  // Partition in plan: the back wall and a short wall coming off it into the room.
+  partition: S('<path d="M2.5 4.5h19"/><rect x="10" y="4.5" width="4" height="14"/>'),
   // From the front: tank and its handle, seat, bowl, base.
   toilet: S('<rect x="6" y="2.5" width="12" height="6" rx="1.2"/><path d="M8.5 5.5h2.5"/><rect x="5" y="9.5" width="14" height="2.3" rx="1"/><path d="M6 11.8c0 3.6 2.6 5.7 6 5.7s6-2.1 6-5.7"/><path d="M9.5 17.3v4h5v-4"/>'),
   // Tub with its rounded basin and drain.

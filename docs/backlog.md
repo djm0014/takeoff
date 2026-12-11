@@ -27,10 +27,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   but realize rotating 90° is easier to understand"). Built Dec 7: Room card
   and landscape Build column; turns every view, the job home and the sheets.
   Portrait Build row: with step 4.
-- [ ] Partition after the fact is still clunky (owner, Dec 9: "I need to use
+- [x] Partition after the fact is still clunky (owner, Dec 9: "I need to use
   it more to figure out what it is. I think just trying to find the add button
   and making it go to the right place."). Idea: Partition in the + add grid,
-  pick it, tap the wall where it goes (like a fixture), numbers in the sheet.
+  pick it, tap the wall where it goes (like a fixture), numbers in the sheet. Built Dec 11: Partition in
+  the + grid (Walls), tap the wall where it goes (tight to a tub or shower end
+  within 12″, as deep as it, else 30″), its sheet opens on the numbers. Tap
+  any of its walls later: From left corner / Into the room / Thickness,
+  Update, or Take it out (one wall again, things on the back walls kept).
 - [x] Wall numbers crowd on a partition (owner, Dec 9: "the wall labels are
   getting pretty tight together especially on the partition since they are
   technically 3 different elevations"). Idea: no number on the 4 1/2″ end;
@@ -104,8 +108,7 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   shower and tub which is what is actually there, I could have used the fit
   to space feature for both"; "this is a common build"). Built Dec 9: a
   wall's sheet in Build, "+ Add a partition"; five real walls, each side its
-  own elevation. Not yet: moving or removing a partition after it's added
-  (delete its three walls and lengthen the back wall by hand for now).
+  own elevation. Moving or removing it after it's added: built Dec 11.
 - [x] Tub and shower fit between two walls (owner, Dec 8: "most of the time in
   existing conditions those two will be fit between two walls"). Built Dec 8:
   on placing, and a "Wall to wall" snap in the sheet.
