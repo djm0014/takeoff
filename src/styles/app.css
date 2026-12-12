@@ -2218,3 +2218,33 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .topbar h1.tb-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .topbar h1.tb-two small { font: 500 12px var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar h1.tb-two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The menu (owner, Dec 12): ☰ at the end of every top bar, a panel from the left. */
+.nav-wrap { position: fixed; inset: 0; z-index: 70; }
+.nav-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0%); transition: background 0.2s; }
+.nav-wrap.open .nav-scrim { background: rgb(0 0 0 / 35%); }
+.nav-panel {
+  position: absolute; top: 0; bottom: 0; left: 0; width: min(320px, 86vw); overflow-y: auto;
+  padding: calc(6px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  background: var(--surface); box-shadow: 0 0 28px rgb(0 0 0 / 30%);
+  transform: translateX(-100%); transition: transform 0.2s ease-out;
+}
+.nav-wrap.open .nav-panel { transform: none; }
+@media (prefers-reduced-motion: reduce) { .nav-panel, .nav-scrim { transition: none; } }
+.nav-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px 0 8px; }
+.nav-head b { font: 700 22px var(--font-head); }
+.nav-head .icon-btn { color: var(--ink); }
+.nav-group { padding: 6px 0; border-top: 1px solid var(--line); }
+.nav-label { padding: 6px 8px 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-row { display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 4px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.nav-row b { font-weight: 600; font-size: 17px; }
+.nav-row span { font-size: 13.5px; color: var(--ink-2); }
+.nav-row.on { background: var(--accent-soft); }
+.nav-row.on b { color: var(--accent); }
+.nav-row.off { opacity: 0.5; }
+.nav-theme { margin: 6px 8px 4px; display: flex; }
+.nav-theme button { flex: 1; }
+.nav-theme button { font-size: 14px; white-space: nowrap; }
+.nav-theme button[aria-pressed='true'] { background: var(--nav-ink); color: #fff; }
+:root[data-theme='dark'] .nav-theme button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .nav-theme button[aria-pressed='true'] { background: var(--ink); color: var(--bg); } }
