@@ -2299,3 +2299,13 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 
 /* Three button kinds (owner, Dec 12): next step (orange, one per screen), plain (grey), delete (red outline). */
 .btn.danger { color: var(--bad); border-color: var(--bad); background: var(--surface); }
+
+/* Measured to tile (owner, Dec 12): under a wall's length. */
+.to-tile { display: grid; gap: 6px; }
+.to-tile .tt-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.to-tile .tt-label { min-width: 62px; font: 600 13px var(--font-text); color: var(--ink-2); }
+.to-tile .tt-btn { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 500 14px var(--font-text); cursor: pointer; }
+.to-tile .tt-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.to-tile .tt-note { margin: 0; font: 600 14px var(--font-text); color: var(--accent); }
+.sketch-tile { margin: 6px var(--gutter) 0; }
+.sketch-tile[hidden] { display: none; }
