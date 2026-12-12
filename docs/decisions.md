@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Three kinds of button.** Owner: "checks have been confirmed. lets update
+  the buttons." Next step orange (one per screen at most), plain grey, delete
+  red outline; text-only buttons gone. Changed: Finish on a fixture's card
+  and Place points on the floor plan, the tile's Move it quick fixes and
+  Download sheet, Drawings on the job home before the room is drawn, and
+  Take it out of the project went plain; Clear ordered, Turn off the reminder,
+  Skip to the layout, + add a line went from text to plain buttons; Draw the
+  room's Leave sits where Done does.
+
 - **Sheets close the same way.** Owner: "start with making all sheets close
   with the same done in the same spot." Every sheet (floor plan, wall, vanity,
   add grids, parts, punch, notes, the key plan, New job, Project) now closes

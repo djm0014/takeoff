@@ -812,7 +812,7 @@ export function renderTileTab(c: WallCtx): void {
       headline = h('div', { class: 'headline' }, h('span', {}, ui.sheet === 'a2' && !PL && !isPrefab(S) ? 'Sheet A-2 · Niche section' : 'Sheet A-1 · Construction drawings'));
       extra = [
         PL || isPrefab(S) ? null : h('div', { class: 'form-grid' }, uiChips('sheet', 'Sheet', [['a1', 'A-1 Elevations'], ['a2', 'A-2 Niche section']])),
-        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => downloadSheet(L) }, 'Download sheet (SVG)')),
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => downloadSheet(L) }, 'Download sheet (SVG)')),
         h('p', { class: 'note' }, 'The download opens in any browser full size, to zoom or print at 11×17.'),
       ];
     } else if (ui.view === 'present') {
@@ -1116,7 +1116,7 @@ export function renderTileTab(c: WallCtx): void {
     const btn = (m: { shift: number; min: number }) =>
       h(
         'button',
-        { class: 'btn small-btn primary fix', type: 'button', onclick: go(m.shift) },
+        { class: 'btn small-btn fix', type: 'button', onclick: go(m.shift) },
         `Move it ${fmt(Math.abs(m.shift))} ${m.shift < 0 ? 'left' : 'right'}: corner pieces ${fmt(m.min)} and up`,
       );
     const moved = S.shift

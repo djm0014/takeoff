@@ -172,7 +172,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
     if (g.later.length) out.push(head('Can wait'), ...g.later.map(partCard));
     if (g.ordered.length)
       out.push(
-        h('div', { class: 'row parts-head-row' }, head('Ordered'), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn', type: 'button', onclick: () => { parts = parts.filter((p) => !p.ordered); if (job) job.parts = parts; save(); paint(); } }, 'Clear ordered')),
+        h('div', { class: 'row parts-head-row' }, head('Ordered'), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => { parts = parts.filter((p) => !p.ordered); if (job) job.parts = parts; save(); paint(); } }, 'Clear ordered')),
         ...g.ordered.map(partCard),
       );
     listEl.replaceChildren(...out);
@@ -363,7 +363,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
       how,
       h('p', { class: 'small muted rem-note' }, 'The calendar alert goes off at that time even on days you ordered everything: the phone can’t look at the list. Tapping the alert opens the running list, which shows any job with parts to order today. ', saved ? 'To change the time, add the new one, then delete the old “Order today’s parts” event in your calendar.' : ''),
       addBtn,
-      saved ? h('button', { class: 'btn link-btn', type: 'button', onclick: () => { saveReminder(null); paintBell(); closeSheet(); toast('Reminder off here. Delete the “Order today’s parts” event in your calendar too.'); } }, 'Turn off the reminder') : null,
+      saved ? h('button', { class: 'btn', type: 'button', onclick: () => { saveReminder(null); paintBell(); closeSheet(); toast('Reminder off here. Delete the “Order today’s parts” event in your calendar too.'); } }, 'Turn off the reminder') : null,
     );
     openSheet('Order reminder', body);
   }

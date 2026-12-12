@@ -74,7 +74,7 @@ export async function openProjectSheet(job: JobSummary, onDone: () => void, appl
     others.length ? h('div', { class: 'proj-pick' }, h('span', { class: 'small muted' }, mine.project ? 'Move it to' : 'Add it to'), ...others.map((p) => h('button', { class: 'btn', type: 'button', onclick: () => void done(p, `${mine.name} is in ${p.name}.`) }, p.name))) : null,
     h('label', { class: 'field' }, h('span', {}, 'New project (the house)'), name),
     h('button', { class: 'btn primary', type: 'button', onclick: () => { const p = newProject(name.value, mine); void done(p, `Made ${p.name}.`); } }, 'Make a new project'),
-    mine.project ? h('button', { class: 'btn small-btn danger', type: 'button', onclick: () => void done(null, `${mine.name} is on its own.`) }, 'Take it out of the project') : null,
+    mine.project ? h('button', { class: 'btn small-btn', type: 'button', onclick: () => void done(null, `${mine.name} is on its own.`) }, 'Take it out of the project') : null,
   );
 }
 

@@ -169,7 +169,15 @@ function elevationsCard(doc: JobDoc): HTMLElement | null {
 /** Drawings: one button with the sheet count (sheets left out don't count). */
 function drawingsBtn(doc: JobDoc): HTMLElement {
   const label = h('span', {}, 'Drawings');
-  const a = h('a', { class: 'btn primary jh-drawings', href: href({ name: 'drawings', jobId: doc.job.id }) }, label, h('span', {}, 'PDF ›'));
+  // Orange once the room is drawn; before that Draw the room is the screen's one orange (owner, Dec 12: one per screen).
+  let drawn = false;
+  try {
+    const room = doc.rooms[0];
+    drawn = !!room && geometry(doc, room.id).closed;
+  } catch {
+    drawn = false;
+  }
+  const a = h('a', { class: `btn${drawn ? ' primary' : ''} jh-drawings`, href: href({ name: 'drawings', jobId: doc.job.id }) }, label, h('span', {}, 'PDF ›'));
   setTimeout(() => {
     try {
       const n = jobSheets(doc).filter((s) => inSet(doc, s)).length;

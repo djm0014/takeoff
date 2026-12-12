@@ -71,7 +71,7 @@ export function openRoomSketch(o: SketchOpts): void {
     fit();
     paint();
   });
-  const doneBtn = h('button', { class: 'btn link-btn', type: 'button' }, 'Leave');
+  const doneBtn = h('button', { class: 'sheet-done', type: 'button' }, 'Leave');
   const bar = h('div', { class: 'sketch-bar' }, undoBtn, h('span', { class: 'spacer' }), closeBtn);
   const top = h('div', { class: 'sketch-top' }, h('b', {}, 'Draw the room'), h('span', { class: 'spacer' }), doneBtn);
   const layer = h('div', { class: 'sketch', role: 'dialog', 'aria-label': 'Draw the room' }, top, hint, h('div', { class: 'sketch-canvas' }, svg), lenRow, howTo, h('div', { class: 'sketch-extra' }, lineBtn), bar);

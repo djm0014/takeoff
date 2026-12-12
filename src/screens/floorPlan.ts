@@ -2060,7 +2060,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       h('div', { class: 'num-grid' }, boxes),
       valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,
-      h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, inSheet ? null : h('button', { class: 'btn small-btn primary', type: 'button', onclick: () => fold(it.id) }, `Finish ${name.toLowerCase()}`), more),
+      h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, inSheet ? null : h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(it.id) }, `Finish ${name.toLowerCase()}`), more),
     );
     setTimeout(() => paintSnaps(it), 0);
     return card;
@@ -2161,7 +2161,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         ? h(
             'button',
             {
-              class: 'btn small-btn primary',
+              class: 'btn small-btn',
               type: 'button',
               onclick: () => {
                 for (const it of without) doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
