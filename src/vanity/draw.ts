@@ -193,8 +193,8 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   let s = '';
   // Presentation reads like paper in either theme.
   if (P) s += `<rect class="sheet" x="${r2(vb.x)}" y="${r2(vb.y)}" width="${r2(vb.w)}" height="${r2(vb.h)}"/>`;
-  s += `<rect class="face" x="0" y="0" width="${Wd}" height="${H}"/><rect class="side" x="${-fs * 0.8}" y="0" width="${fs * 0.8}" height="${H}"/><rect class="side" x="${Wd}" y="0" width="${fs * 0.8}" height="${H}"/>`;
-  s += `<path class="dim" d="M${-fs * 0.8} ${H}H${Wd + fs * 0.8}M${-fs * 0.8} 0H${Wd + fs * 0.8}"/>`;
+  // The wall's ends as single lines, like the floor and ceiling (owner, Dec 11).
+  s += `<rect class="face" x="0" y="0" width="${Wd}" height="${H}"/><path class="edge" d="M0 0V${H}H${Wd}V0Z"/>`;
   R.studs.forEach((c) => (s += `<rect class="stud" x="${c - 0.75}" y="0" width="1.5" height="${H}"/>`));
   const { x0, x1, counter } = R;
   const tk = 4;

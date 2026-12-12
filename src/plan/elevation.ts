@@ -8,7 +8,7 @@
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
-import { doorSize, roughIn, toiletCenter } from './items';
+import { doorSize, roughIn, toiletCenter, topOverhang } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 import { WET_TILE_GRID, wetTileOn } from './wetTile';
 
@@ -44,7 +44,10 @@ export function elevFrame(W: number, H: number): { fs: number; vb: string } {
 
 /** The wall face and the side walls' ends, drawn the same in every on-screen view (design rule 5, as Design). */
 export function wallFace(W: number, H: number, fs: number): string {
-  return `<rect class="face" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/><rect class="side" x="${r2(-fs * 0.8)}" y="0" width="${r2(fs * 0.8)}" height="${r2(H)}"/><rect class="side" x="${r2(W)}" y="0" width="${r2(fs * 0.8)}" height="${r2(H)}"/><path class="edge" d="M${r2(-fs * 0.8)} ${r2(H)}H${r2(W + fs * 0.8)}M${r2(-fs * 0.8)} 0H${r2(W + fs * 0.8)}"/>`;
+  // The wall's ends as single lines, like the floor and ceiling (owner, Dec 11: "only show a single line as the end
+  // of the wall"). `fs` stays in the call for the views that pass it.
+  void fs;
+  return `<rect class="face" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/><path class="edge" d="M0 0V${r2(H)}H${r2(W)}V0Z"/>`;
 }
 
 export interface Elevation {
@@ -197,7 +200,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         const o = out(it);
         const leg = 4;
         const c = x0 + w / 2;
-        s += R(x0 - 0.75, top - 1.5, w + 1.5, 1.5, 'ex-fx' + o) + R(x0, leg, w, top - 1.5 - leg, 'ex-fx' + o);
+        // The top past the cabinet (the floor plan's overhang), stopping at the wall's ends (owner, Dec 11).
+        const oh = topOverhang(it).side;
+        const t0 = Math.max(Math.min(0, x0), x0 - oh);
+        const t1 = Math.min(Math.max(wall.length, x0 + w), x0 + w + oh);
+        s += R(t0, top - 1.5, t1 - t0, 1.5, 'ex-fx' + o) + R(x0, leg, w, top - 1.5 - leg, 'ex-fx' + o);
         s += P(`M${x0 + 1.5} ${leg}v${-leg}M${x0 + w - 1.5} ${leg}v${-leg}`, 'ex-ln' + o);
         const doors = w >= 24 ? 2 : 1;
         for (let d = 1; d < doors; d++) s += P(`M${x0 + (w * d) / doors} ${leg}V${top - 1.5}`, 'ex-ln' + o);
