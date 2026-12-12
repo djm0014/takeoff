@@ -88,7 +88,7 @@ describe('job file', () => {
 
   it('rejects other files with a plain message', () => {
     expect(() => fromJobFile('not json')).toThrow(/not valid JSON/);
-    expect(() => fromJobFile('{"hello":1}')).toThrow(/not a Bathroom Tools job file/);
+    expect(() => fromJobFile('{"hello":1}')).toThrow(/not a Plumb job file/);
   });
 
   it('can give an imported job a fresh id', () => {

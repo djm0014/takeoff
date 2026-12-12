@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **The app is called Plumb.** Owner, picking from eight names drawn as
+  icons: "plumb is a good name. 'like plum, with a b'". A trade word with two
+  meanings: plumbing, and dead true. Icon: an orange plumb bob over a tile
+  grid on the app's dark ink. Name on the home screen, the browser tab, job
+  file messages and the calendar reminder. The repo and web address stay
+  "takeoff". Not checked against the App Store or trademarks yet.
+
 - **Three kinds of button.** Owner: "checks have been confirmed. lets update
   the buttons." Next step orange (one per screen at most), plain grey, delete
   red outline; text-only buttons gone. Changed: Finish on a fixture's card

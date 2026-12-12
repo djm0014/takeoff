@@ -23,10 +23,11 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg'],
+      includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Bathroom Tools',
-        short_name: 'Bath Tools',
+        // Plumb (owner, Dec 12: "plumb is a good name. 'like plum, with a b'").
+        name: 'Plumb',
+        short_name: 'Plumb',
         description: 'Field layout tools for bathroom remodels.',
         start_url: './',
         scope: './',
