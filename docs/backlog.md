@@ -201,6 +201,16 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## App name, Dec 12, 2026
+
+- [ ] Owner: "there are quite a few plumb apps on the app store. some
+  construction related. some photography. but they distinguish themselves
+  with a : + short description". Pick the part after the colon (App Store
+  name is 30 characters). Ideas: Plumb: Bathroom Layout (front runner),
+  Plumb: Bath Remodel Planner, Plumb: Bath Rough-In & Layout, Plumb: Wet
+  Wall Planner. Home-screen name stays "Plumb". Check trademarks before the
+  App Store version.
+
 ## Navigation and buttons review, Dec 12, 2026
 
 - [ ] Owner: "a more comprehensive review of the UX. specifically back buttons
