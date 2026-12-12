@@ -11,6 +11,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Home, built (step 3).** Owner: "the most recent job should be first. but
+  they should be clearly delineated from each other ... punch lists and parts
+  lists should be tied to jobs but still visible on the home page." Home now:
+  New job, an Order today card (every job's and the running list's parts
+  marked Order today, with where each is from), the running list, then each
+  job on its own card (small plan, name, when it changed, punch list and parts
+  counts that open the lists), most recent first and outlined. Import moved
+  to the bottom. The top bar says Home. Owner confirmed step 2: "the menu is
+  intuitive."
+
 - **The menu, built (step 2).** Owner: "yes on the menu button. left-edge
   would compete you are correct." A ☰ at the end of every top bar opens a
   panel from the left: Home, this job (job home, floor plan and walls,

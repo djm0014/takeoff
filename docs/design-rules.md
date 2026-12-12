@@ -212,7 +212,12 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 ## 11. Getting around (owner, Dec 12)
 
 - **Home is the Jobs list.** The house button is on every top bar but Home's,
-  and always goes there.
+  and always goes there. Home (`screens/jobs.ts`): New job; Order today
+  (parts to order today from every job and the running list, tap → that
+  list); the running list; the jobs, most recent first ("Last worked on"
+  outlined), each on its own card with a small plan, its open punch items and
+  its parts. Adding to lists happens with the bolt or inside the job, not on
+  Home.
 - **The top bar is the same every time:** back at the left, the title (the
   job's name small above it on a job's screens), the screen's own extras, then
   the house, shortcuts (bolt) and the menu (☰), always last and in that order
