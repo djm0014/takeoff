@@ -239,6 +239,17 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   that's the phone's back. The bolt stays, lists only: "pen and paper with
   pre-filled mental questions at the ready."
 
+## 12. Buttons (owner, Dec 12)
+
+- **Every sheet closes with the same Done, at the right end of its top row**
+  (`doneButton` in `lib/dom.ts`): plain, not orange. It reads Cancel only
+  where closing throws away what was typed (New job, Project). The add grid's
+  Close is Done too. Menus and the shortcuts panel close with ✕ or a tap
+  outside.
+- Orange is the next step (Build it, Add, Make a new project), not closing.
+- Still to sort (backlog): one orange per screen at most; three kinds in all
+  (next step, plain, delete).
+
 ## How these are checked
 
 - Before a screen change: read this file; say in the PR which rules it touches.

@@ -17,7 +17,7 @@ import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { h, icon, ICONS, menuButton, toast } from '../lib/dom';
+import { h, icon, ICONS, menuButton, toast, doneButton } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks, type Check } from '../plan/checks';
@@ -715,7 +715,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         ...(iconSvg ? [Object.assign(h('span', { class: 'sheet-icon', 'aria-hidden': 'true' }), { innerHTML: iconSvg })] : []),
         h('h2', {}, title),
         h('span', { class: 'spacer' }),
-        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => (sheetFor === 'add' ? closeSheet() : sheetDone()) }, sheetFor === 'add' ? 'Close' : 'Done'),
+        doneButton(() => (sheetFor === 'add' ? closeSheet() : sheetDone())),
       ),
       ...(viewing ? [h('div', { class: 'view-note' }, h('span', {}, 'Viewing. Tap Build to change it.'), h('button', { class: 'btn small-btn', type: 'button', onclick: () => setBuild(true) }, 'Build'))] : []),
       h('div', { class: 'sheet-body' }, body),

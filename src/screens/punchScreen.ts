@@ -6,7 +6,7 @@
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { h, icon, ICONS, shareText, toast } from '../lib/dom';
+import { h, icon, ICONS, shareText, toast, doneButton } from '../lib/dom';
 import { newPart, shortDay } from '../parts/parts';
 import { archiveDone, archiveText, doneText, groupPunch, newPunch, punchLine, punchText, type PunchItem } from '../parts/punch';
 import { takeQuick } from '../parts/quick';
@@ -222,7 +222,7 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
       });
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab' }),
-      h('div', { class: 'sheet-head' }, h('h2', {}, 'Add to punch list'), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn done-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
+      h('div', { class: 'sheet-head' }, h('h2', {}, 'Add to punch list'), h('span', { class: 'spacer' }), doneButton(() => closeSheet())),
       h('div', { class: 'stack add-part' }, text, where, h('button', { class: 'btn primary block', type: 'button', onclick: () => add() }, 'Add · keep going')),
     );
     sheet.hidden = false;

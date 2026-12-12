@@ -6,7 +6,7 @@
  */
 import { createJob, type Project } from '../data/model';
 import { jobs } from '../data/storage';
-import { h, toast } from '../lib/dom';
+import { h, toast, doneButton } from '../lib/dom';
 import { keypadHeight, onKeypadChange } from '../lib/keypad';
 import { ensureRoom, makeRectangle } from '../plan/room';
 import { go } from '../router';
@@ -52,7 +52,7 @@ export function openNewJob(opts: { project?: Project } = {}): void {
     'div',
     { class: 'nj-sheet', role: 'dialog', 'aria-label': 'New job' },
     h('div', { class: 'nj-grab', 'aria-hidden': 'true' }),
-    h('div', { class: 'row' }, h('div', {}, h('h2', { style: 'margin:0' }, 'New job'), opts.project ? h('small', { class: 'muted' }, `In ${opts.project.name}`) : null), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
+    h('div', { class: 'row' }, h('div', {}, h('h2', { style: 'margin:0' }, 'New job'), opts.project ? h('small', { class: 'muted' }, `In ${opts.project.name}`) : null), h('span', { class: 'spacer' }), doneButton(() => close(), 'Cancel')),
     h('label', { class: 'field' }, h('span', {}, 'Name (you can add it later)'), name),
     h('div', { class: 'nj-size' }, lengthField('Length', 0, (v) => (len = v)), lengthField('Width', 0, (v) => (wid = v))),
     h('button', { class: 'btn primary nj-build', type: 'button', onclick: () => void start(false) }, 'Build it'),

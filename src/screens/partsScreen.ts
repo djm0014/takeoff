@@ -8,7 +8,7 @@
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { downloadText, h, icon, ICONS, shareText, toast } from '../lib/dom';
+import { downloadText, h, icon, ICONS, shareText, toast, doneButton } from '../lib/dom';
 import { groupParts, listLine, partsText, markOrdered, newPart, searchUrl, shortDay, storeName, STORES, type Part, type When } from '../parts/parts';
 import { DAY_LETTERS, DEFAULT_REMINDER, daysLabel, loadReminder, reminderIcs, saveReminder, timeLabel, type Reminder } from '../parts/reminder';
 import { takeQuick } from '../parts/quick';
@@ -216,7 +216,7 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
     pending = null;
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab' }),
-      h('div', { class: 'sheet-head' }, h('h2', {}, title), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn done-btn', type: 'button', onclick: () => closeSheet() }, 'Done')),
+      h('div', { class: 'sheet-head' }, h('h2', {}, title), h('span', { class: 'spacer' }), doneButton(() => closeSheet())),
       body,
     );
     sheet.hidden = false;

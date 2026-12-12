@@ -7,7 +7,7 @@ import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
-import { h, icon, ICONS, toast } from '../lib/dom';
+import { h, icon, ICONS, toast, doneButton } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { colBtn, mepTool, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
@@ -590,7 +590,7 @@ export function renderVanityTab(c: WallCtx): void {
         h('h2', {}, title),
         h('span', { class: 'spacer' }),
         ...head,
-        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, sheetObj === 'add' ? 'Close' : 'Done'),
+        doneButton(() => closeSheet()),
       ),
       ...(viewing
         ? [h('div', { class: 'view-note' }, h('span', {}, 'Viewing. Tap Build to change it.'), h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'))]

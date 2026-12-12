@@ -6,7 +6,7 @@
 import type { Project } from '../data/model';
 import { allProjects, newProject } from '../data/projects';
 import { jobs, type JobSummary } from '../data/storage';
-import { h, toast } from '../lib/dom';
+import { h, toast, doneButton } from '../lib/dom';
 
 /** Save a job's project (null: on its own). */
 export async function setJobProject(jobId: string, project: Project | null): Promise<void> {
@@ -34,7 +34,7 @@ function sheet(title: string, ...body: (HTMLElement | null)[]): { close: () => v
     'div',
     { class: 'nj-sheet', role: 'dialog', 'aria-label': title },
     h('div', { class: 'nj-grab', 'aria-hidden': 'true' }),
-    h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, title), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
+    h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, title), h('span', { class: 'spacer' }), doneButton(() => close(), 'Cancel')),
     ...body,
   );
   const layer = h('div', { class: 'nj-layer' }, panel);

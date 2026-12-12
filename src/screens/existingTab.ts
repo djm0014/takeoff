@@ -13,7 +13,7 @@ import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, acceptAll, defaultCount, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
-import { h, icon, ICONS, toast } from '../lib/dom';
+import { h, icon, ICONS, toast, doneButton } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -415,7 +415,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         iconSvg ? Object.assign(h('span', { class: 'sheet-icon', 'aria-hidden': 'true' }), { innerHTML: iconSvg }) : null,
         h('h2', {}, title),
         h('span', { class: 'spacer' }),
-        h('button', { class: 'btn primary small-btn', type: 'button', onclick: () => closeSheet() }, adding ? 'Close' : 'Done'),
+        doneButton(() => closeSheet()),
       ),
       ...(viewing
         ? [

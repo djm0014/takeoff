@@ -10,7 +10,7 @@
  */
 import type { JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
-import { h, icon, toast } from '../lib/dom';
+import { h, icon, toast, doneButton } from '../lib/dom';
 import { autosave } from '../lib/autosave';
 import { panZoom, type PanZoom } from '../lib/panzoom';
 import { newPunch } from '../parts/punch';
@@ -382,7 +382,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     });
     sheetEl.replaceChildren(
       h('div', { class: 'sheet-grab' }),
-      h('div', { class: 'sheet-head' }, h('span', { class: 'note-num big' }, String(nt.n)), h('h2', {}, `Note ${nt.n}`), h('span', { class: 'spacer' }), h('button', { class: 'btn link-btn done-btn', type: 'button', onclick: closeEditor }, 'Done')),
+      h('div', { class: 'sheet-head' }, h('span', { class: 'note-num big' }, String(nt.n)), h('h2', {}, `Note ${nt.n}`), h('span', { class: 'spacer' }), doneButton(closeEditor)),
       h(
         'div',
         { class: 'stack' },

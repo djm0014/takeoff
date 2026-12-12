@@ -82,6 +82,15 @@ export const ICONS = {
   show: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 
+/**
+ * The one way a sheet closes (owner, Dec 12: "all sheets close with the same done in the same
+ * spot"): a plain Done at the right end of the sheet's top row. Plain, not orange: orange is the
+ * next step. `label` is Cancel only where closing throws away what was typed (New job, Project).
+ */
+export function doneButton(onClick: () => void, label: 'Done' | 'Cancel' = 'Done'): HTMLElement {
+  return h('button', { class: 'sheet-done', type: 'button', onclick: onClick }, label);
+}
+
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function toast(message: string, kind: 'info' | 'error' = 'info'): void {

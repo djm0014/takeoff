@@ -7,7 +7,7 @@
 import type { JobDoc, Wall } from '../data/model';
 import { jobs, type JobStore } from '../data/storage';
 import { autosave, type Autosaver } from '../lib/autosave';
-import { h, icon, toast } from '../lib/dom';
+import { h, icon, toast, doneButton } from '../lib/dom';
 import { formatInches } from '../lib/inches';
 import { VIEW_ICONS } from '../plan/icons';
 import { keyPlanSvg } from '../plan/keyPlan';
@@ -121,7 +121,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   const keyPop = h(
     'div',
     { class: 'key-pop', hidden: true, role: 'dialog', 'aria-label': 'Pick a wall' },
-    h('div', { class: 'key-card' }, h('div', { class: 'row' }, h('strong', {}, 'Tap a wall to go to it'), h('span', { class: 'spacer' }), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => (keyPop.hidden = true) }, icon('M6 6l12 12M18 6L6 18'))), bigKey),
+    h('div', { class: 'key-card' }, h('div', { class: 'row' }, h('strong', {}, 'Tap a wall to go to it'), h('span', { class: 'spacer' }), doneButton(() => (keyPop.hidden = true))), bigKey),
   );
   keyBtn.addEventListener('click', () => (keyPop.hidden = false));
   keyPop.addEventListener('click', (e) => {

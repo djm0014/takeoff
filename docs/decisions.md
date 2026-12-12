@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Sheets close the same way.** Owner: "start with making all sheets close
+  with the same done in the same spot." Every sheet (floor plan, wall, vanity,
+  add grids, parts, punch, notes, the key plan, New job, Project) now closes
+  with one plain Done at the right end of its top row. It was orange on the
+  floor plan, wall and vanity sheets, orange text on parts, punch and notes,
+  and "Close" on the add grids. New job and Project keep the word Cancel in
+  that same button: closing them drops what was typed.
+
 - **Projects, built (step 4).** Owner: "we need to find a way to link jobs in
   the same house to each other. like a larger remodel that has a kitchen and
   a bath. perhaps that is called a project." A project is a name and id kept

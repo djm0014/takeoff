@@ -2290,3 +2290,7 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .jh-house h2 { font: 700 18px var(--font-head); margin: 0; }
 .jh-house-jobs { display: flex; flex-wrap: wrap; gap: 8px; }
 .topbar h1.tb-two > span { font: inherit; }
+
+/* Done: the one way a sheet closes, at the right end of its top row (owner, Dec 12). Plain, not orange. */
+.sheet-done { flex: none; margin-left: auto; min-height: var(--tap); min-width: 72px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); font: 600 16px var(--font-text); cursor: pointer; }
+.sheet-done:active { background: var(--line); }
