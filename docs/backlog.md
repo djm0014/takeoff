@@ -201,7 +201,20 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Jobs lost when the home-screen icon was deleted, Dec 12, 2026
+
+Owner: "I deleted the bookmark on my homepage for the new name and icon. now the work appears to be deleted"
+
+- [ ] Why: jobs live only on the phone, inside the home-screen app. iPhone throws that
+  storage away when the icon is deleted. Nothing was on a server to bring back.
+- [ ] Back up all jobs: one file with every job, from the ☰ menu (share sheet → Files / iCloud Drive),
+  and Import puts them all back.
+- [ ] A reminder on Home when the last backup is more than a week old.
+- [ ] The real fix is sync (Milestone 8): jobs kept on a server too.
+
 ## App name, Dec 12, 2026
+
+Later, Dec 12: "Plumb" looks registered for software. Come back to the name.
 
 - [ ] Owner: "there are quite a few plumb apps on the app store. some
   construction related. some photography. but they distinguish themselves
