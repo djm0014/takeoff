@@ -203,6 +203,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 
 ## Field test, Dec 11, 2026
 
+- [x] Owner (Dec 12): "so was there a reason in existing elevations that items
+  marked for demo appear with a red dashed line outline?" No good reason. Built
+  Dec 12: Existing draws everything plain, like the floor plan; red dashed only
+  in Demo.
 - [x] Owner: "elevation of existing should show tile for a shower
   automatically. it can be a simple square grid of 4x4 tiles to illustrate the
   shower area and have the option to be demo'd in the elevation". Built

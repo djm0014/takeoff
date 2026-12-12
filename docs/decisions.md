@@ -9,6 +9,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 12, 2026
+
+- **Existing shows the room as it is.** Owner: "was there a reason in existing
+  elevations that items marked for demo appear with a red dashed line
+  outline?" There wasn't, for Existing: the status colors were applied in
+  every view. Now red dashed (and hatched) only in Demo; Existing draws
+  everything in plain lines, as the floor plan's Existing view already did.
+  The list under the drawing still says "(comes out)". Also on the existing
+  elevation sheets.
+
 ## Dec 11, 2026
 
 - **Elevations: the wall's ends are single lines.** Owner: "elevation

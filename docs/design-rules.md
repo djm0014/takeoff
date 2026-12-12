@@ -93,7 +93,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Dims on: heights up the left side, the string of distances along the floor,
   the overall length.
 - What each view adds:
-  - **Existing**: what's there now.
+  - **Existing**: what's there now, all in plain lines, even what's marked
+    to come out (owner, Dec 12; the list under the drawing still says so).
   - **Demo**: what's there now, with what comes out in red dashed and hatched,
     and points to be capped in red. Same MEP rule as the others: with MEP
     off, plumbing points are hidden. Turn MEP on to cap points. *(Approved Dec 5)*
@@ -117,7 +118,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Colors and lines by status:
   - existing / stays: ink (black) lines
   - new: orange (`--accent`) lines, light orange fill (`--newfill`)
-  - coming out / capped: red (`--bad`) dashed, hatched in Demo
+  - coming out / capped: red (`--bad`) dashed, hatched, in Demo only;
+    plain in Existing, gone in Design (owner, Dec 12)
   - selected: orange outline
   - a default still to accept: an open orange circle with a ✓
 - Centerlines: orange dash-dot, labeled above (℄ toilet 44″).
