@@ -6,6 +6,7 @@
  *
  * Fields with `data-nudge` also get a row of nudge buttons (−1″ … +1″).
  * A feet box (`data-unit="ft"`) hands off to the next field on "ft" or a fraction.
+ * No Next key (owner, Dec 12: "I don't think we need next anywhere"): one tall Done.
  *
  * Only on touch screens; with a mouse and keyboard, fields work as usual.
  */
@@ -96,6 +97,7 @@ export function onKeypadChange(fn: () => void): () => void {
 
 function notify() {
   document.documentElement.style.setProperty('--keypad-h', `${keypadHeight()}px`);
+  document.documentElement.classList.toggle('kp-up', keypadHeight() > 0);
   listeners.forEach((fn) => fn());
 }
 
@@ -129,10 +131,6 @@ function press(action: string) {
   const isFt = input.dataset.unit === 'ft';
   if (action === 'done') {
     input.blur();
-    return;
-  }
-  if (action === 'next') {
-    moveNext();
     return;
   }
   if (action === '16ths') {
@@ -203,8 +201,8 @@ function render() {
       { class: 'kp-grid' },
       keyBtn('7', '7'), keyBtn('8', '8'), keyBtn('9', '9'), frKey(0), frKey(1), keyBtn('⌫', 'back', 'kp-fn'),
       keyBtn('4', '4'), keyBtn('5', '5'), keyBtn('6', '6'), frKey(2), frKey(3), keyBtn('ft', 'feet', 'kp-fn'),
-      keyBtn('1', '1'), keyBtn('2', '2'), keyBtn('3', '3'), frKey(4), frKey(5), keyBtn('Next', 'next', 'kp-fn'),
-      keyBtn('.', 'dot'), keyBtn('0', '0'), keyBtn(sixteenths ? '8ths' : '16ths', '16ths', 'kp-fn'), frKey(6), frKey(7), keyBtn('Done', 'done', 'kp-done'),
+      keyBtn('1', '1'), keyBtn('2', '2'), keyBtn('3', '3'), frKey(4), frKey(5), keyBtn('Done', 'done', 'kp-done'),
+      keyBtn('.', 'dot'), keyBtn('0', '0'), keyBtn(sixteenths ? '8ths' : '16ths', '16ths', 'kp-fn'), frKey(6), frKey(7),
     ),
   );
 }

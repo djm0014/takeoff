@@ -201,6 +201,51 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Small build, Dec 12, 2026
+
+- [x] Owner: "the number input keypad blocks the input field" (landscape, Build, a point's
+  sheet). The sheet now sits above the pad and its header scrolls away while typing.
+- [x] Owner: "'next' and 'done' in the calculator is confusing. I don't think we need next
+  anywhere." Next is gone; one tall Done.
+- [x] Default ✓ goes away when a number is typed: confirmed as wanted (already worked).
+- [ ] Owner: "I keep coming up about an inch to an inch and a half short when closing a wall
+  after measuring tile to tile in a shower/tub. my hunch is that tile is usually proud of the
+  drywall or plaster ... the width of wall 4 affects closing up wall 6." Plan lengths are to the
+  drywall face, so a tub's back wall measured tile to tile is short by the tile at both ends
+  (about 1/2″ each). Wants a way to say "measured to tile". Waiting on the owner's pick.
+
+## Laser tape measure, Dec 12, 2026
+
+Owner: "rebuilding will give me more field testing. I might see how things go with a laser tape measure."
+
+- [ ] Field test: rebuild jobs measuring with a laser; note what's slow.
+- [ ] Bluetooth lasers (Leica Disto, Bosch GLM): iPhone Safari can't talk Bluetooth, so a straight
+  link waits for the App Store version (Capacitor). Some lasers can act as a keyboard and type the
+  number in; our own number pad keeps the phone keyboard down, so check whether that still lands.
+
+## Jobs lost when the home-screen icon was deleted, Dec 12, 2026
+
+Owner: "I deleted the bookmark on my homepage for the new name and icon. now the work appears to be deleted"
+
+- [ ] Why: jobs live only on the phone, inside the home-screen app. iPhone throws that
+  storage away when the icon is deleted. Nothing was on a server to bring back.
+- [ ] Back up all jobs: one file with every job, from the ☰ menu (share sheet → Files / iCloud Drive),
+  and Import puts them all back.
+- [ ] A reminder on Home when the last backup is more than a week old.
+- [ ] The real fix is sync (Milestone 8): jobs kept on a server too.
+
+## App name, Dec 12, 2026
+
+Later, Dec 12: "Plumb" looks registered for software. Come back to the name.
+
+- [ ] Owner: "there are quite a few plumb apps on the app store. some
+  construction related. some photography. but they distinguish themselves
+  with a : + short description". Pick the part after the colon (App Store
+  name is 30 characters). Ideas: Plumb: Bathroom Layout (front runner),
+  Plumb: Bath Remodel Planner, Plumb: Bath Rough-In & Layout, Plumb: Wet
+  Wall Planner. Home-screen name stays "Plumb". Check trademarks before the
+  App Store version.
+
 ## Navigation and buttons review, Dec 12, 2026
 
 - [ ] Owner: "a more comprehensive review of the UX. specifically back buttons

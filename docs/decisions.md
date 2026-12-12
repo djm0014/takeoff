@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **No Next on the number pad.** Owner: "'next' and 'done' in the calculator is
+  confusing. I don't think we need next anywhere." The pad has one tall Done.
+  (A feet box still hands off to its inches box on "ft" or a fraction.)
+- **Typing a number takes away its "default ✓".** Owner: "it is saying that the
+  user is inputting their own measurement. whether found in the field or guessed
+  they are acknowledging that they are not using the default." Already how it works;
+  confirmed.
+
 - **The app is called Plumb.** Owner, picking from eight names drawn as
   icons: "plumb is a good name. 'like plum, with a b'". A trade word with two
   meanings: plumbing, and dead true. Icon: an orange plumb bob over a tile

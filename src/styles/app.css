@@ -921,7 +921,7 @@ body { padding-bottom: var(--keypad-h, 0px); }
 .kp-frac { font-size: 16px; background: var(--accent-soft); border-color: transparent; }
 .kp-fn { font-size: 15px; background: var(--surface-2); border-color: var(--line-2); }
 .kp-nudge { min-height: 38px; font-size: 15px; background: var(--surface-2); border-color: var(--line-2); }
-.kp-done { font-size: 15px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.kp-done { grid-row: span 2; font-size: 15px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 input.kp-fresh { color: var(--accent); }
 
 /* Landscape: the pad sits under the fields column only (the floor plan sets
@@ -1809,7 +1809,9 @@ main.plan-main.walking { padding-bottom: 24px; }
   .side-rail .rail-add { position: static; width: 56px; height: 56px; }
   .side-rail .rail-add svg { width: 28px; height: 28px; }
   /* Sheets open over Checks, beside the column; the add menu two icons wide. */
-  .build-mode .edit-sheet { left: calc(var(--side-left, 50vw) + 4px); right: 80px; width: auto; bottom: 8px; border: 1px solid var(--line); border-radius: 16px; max-height: calc(100dvh - 16px); }
+  .build-mode .edit-sheet { left: calc(var(--side-left, 50vw) + 4px); right: 80px; width: auto; bottom: calc(var(--kb, 0px) + 8px); border: 1px solid var(--line); border-radius: 16px; max-height: calc(100dvh - var(--kb, 0px) - 16px); }
+  /* Typing (owner, Dec 12: the pad blocked the field): the sheet sits above the pad and its head scrolls away, so the field has the room. */
+  .kp-up .edit-sheet .sheet-head { position: static; }
   .build-mode .edit-sheet.adding .add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .build-mode .edit-sheet .sheet-head h2 { font-size: 16px; white-space: normal; line-height: 1.15; }
 }
