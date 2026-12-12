@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **The menu, built (step 2).** Owner: "yes on the menu button. left-edge
+  would compete you are correct." A ☰ at the end of every top bar opens a
+  panel from the left: Home, this job (job home, floor plan and walls,
+  drawings, punch list, parts, survey, takeoff), the three most recent other
+  jobs, the running list, Settings, light or dark (Match phone / Light /
+  Dark), and Account and profile greyed until sync. The dark mode button and
+  the Jobs screen's Settings button moved into it. Owner confirmed step 1
+  working on the phone the same day.
+
 - **Navigation (answers to the Dec 12 review).**
   - Home is the Jobs list. Owner: "home is now the jobs list. it makes sense
     and we can organize it to make the most sense. the most recent job should

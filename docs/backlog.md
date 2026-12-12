@@ -214,8 +214,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   top bar; Settings only from Jobs. Owner's answers Dec 12 (decisions.md).
   - [x] Step 1: one top bar, house → Home everywhere, back to the screen
     above (a wall → job home), swipe back in Build leaves Build. Dec 12.
-  - [ ] Step 2: ☰ menu button: Home, this job, recent jobs, running list,
-    Settings, dark mode; later account and profile. Bolt stays, lists only.
+  - [x] Step 2: ☰ menu button: Home, this job, recent jobs, running list,
+    Settings, light or dark; account and profile greyed until sync. Bolt
+    stays, lists only. Dec 12. (Owner confirmed step 1: "I can confirm that
+    is working".)
   - [ ] Step 3: home page: most recent job first, jobs clearly separated,
     each job's punch and parts counts, today's parts across jobs.
   - [ ] Step 4: projects: jobs in the same house linked (a kitchen and a

@@ -96,7 +96,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   `#/job/:id/punch`). `quick.ts` hands an item typed in the shortcuts menu to
   its list's screen, which adds it as it opens (so the screen you left saves
   first and can't write over it).
-- `src/settings/titleBlock.ts` — the title block (owner, Dec 11), kept on the phone (localStorage `titleBlock`): style None / Simple / Strip / Band (Simple to start), lines in groups (company, job, sheet) on/off and ordered, logo (small PNG data URL), lines of your own; `page.ts` draws it and `fitOf` gives the drawing the room it leaves. Screens: `screens/settingsScreen.ts` (Settings from the Jobs screen's sliders button; Title block with a live sample sheet). `src/settings/paper.ts`: paper size (8½×11, 11×17, 18×24, 24×36) and Standard scale / To fit (localStorage `paper`); the Drawings screen's picker changes them for one set (`paperFor`). `src/settings/lineWeights.ts`: Heavy / Medium / Light pens in mm (localStorage `lineWeights`), set on the page as `--lw-h/-m/-l`; the `.ppage` rules in `app.css` map each line class to a pen, every stroke on paper non-scaling; plans get `wall-edge` (the walls' faces, paper only); `drawings/testSheet.ts` makes the test sheet PDF.
+- `src/settings/titleBlock.ts` — the title block (owner, Dec 11), kept on the phone (localStorage `titleBlock`): style None / Simple / Strip / Band (Simple to start), lines in groups (company, job, sheet) on/off and ordered, logo (small PNG data URL), lines of your own; `page.ts` draws it and `fitOf` gives the drawing the room it leaves. Screens: `screens/settingsScreen.ts` (Settings from the ☰ menu; Title block with a live sample sheet). `src/settings/paper.ts`: paper size (8½×11, 11×17, 18×24, 24×36) and Standard scale / To fit (localStorage `paper`); the Drawings screen's picker changes them for one set (`paperFor`). `src/settings/lineWeights.ts`: Heavy / Medium / Light pens in mm (localStorage `lineWeights`), set on the page as `--lw-h/-m/-l`; the `.ppage` rules in `app.css` map each line class to a pen, every stroke on paper non-scaling; plans get `wall-edge` (the walls' faces, paper only); `drawings/testSheet.ts` makes the test sheet PDF.
 - `src/drawings/sheets.ts` — the job's sheets (P-1 plan without points, P-2
   existing and demo, P-3 plumbing, P-4 electrical, P-5 framing; E-n existing,
   vanity and tile elevations), made live from the record; `JobDoc.sheetsOff`
@@ -114,7 +114,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   double-tap zoom (viewBox; a tap's action runs on its click).
 - Getting around (owner, Dec 12; design rules 11): Home is the Jobs list, the house on every other top bar goes there; back goes to the screen above (the floor plan and walls sit under the job home); the phone's swipe is the last screen.
 - `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
-  (`shell.ts`), beside dark mode: Job home and the lists, each with +.
+  (`shell.ts`): Job home and the lists, each with + (lists only, owner Dec 12). `src/screens/menu.ts` — the ☰ menu, last in every top bar: a panel from the left with Home, this job's screens, recent jobs, the running list, Settings, light or dark, account (greyed until sync).
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job
   Planning Progress; "Existing" everywhere else; "Tile Layout and Planning",
   "Vanity Wall Layout", "Drawings"; the wall screen's tab is "Tile" (Dec 1). Icons in `src/plan/icons.ts`.

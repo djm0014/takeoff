@@ -215,7 +215,7 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   and always goes there.
 - **The top bar is the same every time:** back at the left, the title (the
   job's name small above it on a job's screens), the screen's own extras, then
-  the house, shortcuts and dark mode, always last and in that order
+  the house, shortcuts (bolt) and the menu (☰), always last and in that order
   (`topbar` in `screens/shell.ts`).
 - **The back arrow goes to the screen above,** never the last screen: Home →
   job home → floor plan, a wall, Drawings, punch list, parts, survey, takeoff
@@ -225,8 +225,11 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   walls, views and sheets is sideways and stays as it is.
 - **Build is exit-only;** a swipe back leaves Build and stays on the screen
   (`lib/buildHistory.ts`), the same as Leave Build.
-- Coming: a menu button (☰) in the top bar with Settings and the rest (not a
-  left-edge swipe: that's the phone's back). The bolt stays, lists only.
+- **The menu (☰)** opens a panel from the left (`screens/menu.ts`): Home,
+  this job's screens, recent jobs, the running list, Settings, light or dark,
+  and account and profile (coming with sync). A button, not a left-edge swipe:
+  that's the phone's back. The bolt stays, lists only: "pen and paper with
+  pre-filled mental questions at the ready."
 
 ## How these are checked
 
