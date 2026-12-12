@@ -214,7 +214,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   drywall face, so a tub's back wall measured tile to tile is short by the tile at both ends
   (about 1/2″ each). Wants a way to say "measured to tile". Built: To tile under the length
   (option 1). Owner: "Im wondering if people already do this addition mentally when measuring?"
-  Test for ease of use.
+  Test for ease of use. Then (same day) the thickness moved to Settings → Bath settings; the
+  wall only asks None / One end / Both ends.
+- [ ] Owner: "when we put the 'my numbers' section into settings we won't forget": **My numbers
+  goes in Bath settings** (a placeholder is there now), and Kitchen settings gets its own later.
 
 ## Laser tape measure, Dec 12, 2026
 
@@ -1551,7 +1554,7 @@ nice."
   point to we add in the ability to view, edit and set defaults and checks?
   ... this is something the user could personalize after we build a default
   library of some common ones like toilet clearance and such." Plan: no new
-  database; a "My numbers" screen reading the Key Dimensions library, the
+  database; a "My numbers" screen (in Settings → Bath settings, owner Dec 12) reading the Key Dimensions library, the
   builder's changes saved on the phone (like prices) and carried by sync
   later. Two lists: checks (warn below/above) and starting numbers (outlet
   height, vanity height...). Step 1 before it: move the numbers still written
