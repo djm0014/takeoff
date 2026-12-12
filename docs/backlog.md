@@ -201,6 +201,19 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Small build, Dec 12, 2026
+
+- [x] Owner: "the number input keypad blocks the input field" (landscape, Build, a point's
+  sheet). The sheet now sits above the pad and its header scrolls away while typing.
+- [x] Owner: "'next' and 'done' in the calculator is confusing. I don't think we need next
+  anywhere." Next is gone; one tall Done.
+- [x] Default ✓ goes away when a number is typed: confirmed as wanted (already worked).
+- [ ] Owner: "I keep coming up about an inch to an inch and a half short when closing a wall
+  after measuring tile to tile in a shower/tub. my hunch is that tile is usually proud of the
+  drywall or plaster ... the width of wall 4 affects closing up wall 6." Plan lengths are to the
+  drywall face, so a tub's back wall measured tile to tile is short by the tile at both ends
+  (about 1/2″ each). Wants a way to say "measured to tile". Waiting on the owner's pick.
+
 ## Laser tape measure, Dec 12, 2026
 
 Owner: "rebuilding will give me more field testing. I might see how things go with a laser tape measure."
