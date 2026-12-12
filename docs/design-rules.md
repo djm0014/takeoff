@@ -246,9 +246,16 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   where closing throws away what was typed (New job, Project). The add grid's
   Close is Done too. Menus and the shortcuts panel close with ✕ or a tap
   outside.
-- Orange is the next step (Build it, Add, Make a new project), not closing.
-- Still to sort (backlog): one orange per screen at most; three kinds in all
-  (next step, plain, delete).
+- **Three kinds of button, no more:**
+  - **Next step: orange,** one per screen at most (New job, Add a part, PDF of
+    the set, Build it). A sheet over the screen can have its own.
+  - **Plain: grey,** everything else, including Finish on a fixture's card,
+    quick fixes, downloads, Skip, Leave.
+  - **Delete: red outline,** only for what removes something (Delete, Start
+    over, Take out the partition).
+  - No text-only buttons.
+- The job home: Draw the room is the orange until the room is closed; then
+  Drawings is.
 
 ## How these are checked
 

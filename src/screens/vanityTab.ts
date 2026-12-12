@@ -223,7 +223,7 @@ export function renderVanityTab(c: WallCtx): void {
           h('span', { class: 'spacer' }),
           h('button', { class: 'btn primary', type: 'button', onclick: go(last ? 'done' : 'next') }, last ? 'See the layout' : 'Next'),
         ),
-        h('button', { class: 'btn link-btn', type: 'button', onclick: go('done') }, 'Skip to the layout'),
+        h('button', { class: 'btn', type: 'button', onclick: go('done') }, 'Skip to the layout'),
       ),
     );
   }

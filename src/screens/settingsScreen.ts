@@ -153,7 +153,7 @@ export function renderTitleBlock(root: HTMLElement): void {
     }
     out.push(
       h('div', { class: 'tb-row fixed' }, h('span', { class: 'tb-name' }, h('b', {}, 'Date and sheet number'), h('span', { class: 'small muted' }, 'Always on'))),
-      h('button', { class: 'btn link-btn tb-add', type: 'button', onclick: () => { const next = addLine(tb, ''); const key = next.lines.find((l) => !tb.lines.some((o) => o.key === l.key))!.key; save(next); paintLines(); list.querySelector<HTMLInputElement>(`[data-line="${key}"] input`)?.focus(); } }, '+ Add a line'),
+      h('button', { class: 'btn small-btn tb-add', type: 'button', onclick: () => { const next = addLine(tb, ''); const key = next.lines.find((l) => !tb.lines.some((o) => o.key === l.key))!.key; save(next); paintLines(); list.querySelector<HTMLInputElement>(`[data-line="${key}"] input`)?.focus(); } }, '+ Add a line'),
     );
     list.replaceChildren(...out);
   };
