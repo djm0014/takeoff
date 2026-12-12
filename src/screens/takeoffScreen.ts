@@ -39,7 +39,7 @@ export async function renderTakeoff(root: HTMLElement, jobId: string): Promise<v
 
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
   const saver = autosave(store, () => doc, (t) => (savedNote.textContent = t));
-  const bar = topbar('Takeoff', { back: href({ name: 'job', jobId }), actions: [savedNote] });
+  const bar = topbar('Takeoff', { back: href({ name: 'job', jobId }), job: doc.job.name, actions: [savedNote] });
 
   const totalEl = h('div', { class: 'stats' });
   const pricesNote = h('div', { class: 'prices-note', hidden: true });

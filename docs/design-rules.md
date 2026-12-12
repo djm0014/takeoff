@@ -209,6 +209,25 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 
 ---
 
+## 11. Getting around (owner, Dec 12)
+
+- **Home is the Jobs list.** The house button is on every top bar but Home's,
+  and always goes there.
+- **The top bar is the same every time:** back at the left, the title (the
+  job's name small above it on a job's screens), the screen's own extras, then
+  the house, shortcuts and dark mode, always last and in that order
+  (`topbar` in `screens/shell.ts`).
+- **The back arrow goes to the screen above,** never the last screen: Home →
+  job home → floor plan, a wall, Drawings, punch list, parts, survey, takeoff
+  (a sheet sits under Drawings). The floor plan and the walls are side by side
+  under the job home, so back from any of them is one tap to the job home.
+- **The phone's swipe is the last screen,** like a browser's. Moving between
+  walls, views and sheets is sideways and stays as it is.
+- **Build is exit-only;** a swipe back leaves Build and stays on the screen
+  (`lib/buildHistory.ts`), the same as Leave Build.
+- Coming: a menu button (☰) in the top bar with Settings and the rest (not a
+  left-edge swipe: that's the phone's back). The bolt stays, lists only.
+
 ## How these are checked
 
 - Before a screen change: read this file; say in the PR which rules it touches.

@@ -27,6 +27,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
     from the left.
   - Owner checked: the phone's swipe back and forward work like a browser's,
     except in Build: a swipe back leaves Build and goes back one page too far.
+  - Menu: a ☰ button, not a left-edge swipe ("left-edge would compete").
+  - The bolt stays, lists only: "it is essentially a pen and paper with
+    pre-filled mental questions at the ready."
+  - Built (step 1): the house goes to Home on every screen; back to the
+    screen above, a wall's to the job home (was the floor plan); the job's
+    name small over the title; a swipe back in Build leaves Build and stays.
+    Next: the ☰ menu, the home page, projects.
 
 - **Existing shows the room as it is.** Owner: "was there a reason in existing
   elevations that items marked for demo appear with a red dashed line

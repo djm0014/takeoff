@@ -44,7 +44,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   changes (optional new fields need no migration).
 - `src/data/storage.ts` — the only place that touches IndexedDB (Stage 2 sync
   swaps this). Reads wait for saves in progress. `jobfile.ts` export/import.
-- `src/lib/` — `undo.ts` (Undo/Redo in Build: every save noted, restored in place), `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),
+- `src/lib/` — `buildHistory.ts` (going into Build adds a history step: the phone's swipe back leaves Build and stays, owner Dec 12), `undo.ts` (Undo/Redo in Build: every save noted, restored in place), `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),
   `keypad.ts` (the app's own number pad; fields opt in with `keypadAttrs()`),
   `autosave.ts`, `dom.ts`, `theme.ts`.
 - `src/plan/` — floor plan: `geometry.ts` (walk-the-room → walls, local
@@ -112,6 +112,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   archive like the punch list; shown on sheets, the floor plan and wall
   screens; N-1 notes page. `src/lib/panzoom.ts`: the app's own pinch, drag and
   double-tap zoom (viewBox; a tap's action runs on its click).
+- Getting around (owner, Dec 12; design rules 11): Home is the Jobs list, the house on every other top bar goes there; back goes to the screen above (the floor plan and walls sit under the job home); the phone's swipe is the last screen.
 - `src/screens/shortcuts.ts` — the shortcuts button (bolt) in every top bar
   (`shell.ts`), beside dark mode: Job home and the lists, each with +.
 - UI words (owner, Nov 30): "Existing Conditions" only on the job home's Job

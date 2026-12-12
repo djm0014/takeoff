@@ -231,7 +231,7 @@ export async function renderPunch(root: HTMLElement, jobId: string): Promise<voi
     text.focus();
   }
 
-  const bar = topbar(`Punch list · ${job.job.name}`, { back: href({ name: 'job', jobId }) });
+  const bar = topbar('Punch list', { back: href({ name: 'job', jobId }), job: job.job.name });
   const main = h('main', { class: 'stack parts-main' }, q ? quickBanner(q) : null, h('div', { class: 'parts-sub-row' }, sub, h('span', { class: 'small muted' }, 'Just on this phone for now')), listEl);
   const addBar = h(
     'div',

@@ -211,7 +211,15 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   house only on a wall and a single sheet; back goes to a set screen, not where
   you came from (wall from the job home → floor plan; Tile layout → floor plan;
   parts from a wall → job home; running list in a job → Jobs); Build hides the
-  top bar; Settings only from Jobs. Waiting on the owner's notes.
+  top bar; Settings only from Jobs. Owner's answers Dec 12 (decisions.md).
+  - [x] Step 1: one top bar, house → Home everywhere, back to the screen
+    above (a wall → job home), swipe back in Build leaves Build. Dec 12.
+  - [ ] Step 2: ☰ menu button: Home, this job, recent jobs, running list,
+    Settings, dark mode; later account and profile. Bolt stays, lists only.
+  - [ ] Step 3: home page: most recent job first, jobs clearly separated,
+    each job's punch and parts counts, today's parts across jobs.
+  - [ ] Step 4: projects: jobs in the same house linked (a kitchen and a
+    bath).
 - [ ] Owner: "start on one of the other big objects of consistent buttons."
   First look Dec 12: sheets close three ways (orange Done, text Done, grey
   Done; Close on the add grid); orange means both "next step" and "close";

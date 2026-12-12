@@ -2213,3 +2213,8 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .lw-mm { font-weight: 600; font-variant-numeric: tabular-nums; }
 .lw-line { display: block; width: 100%; background: var(--ink); border-radius: 1px; }
 .lw-step .btn { flex: 1; }
+
+/* Top bar title on a job's screens (owner, Dec 12): the job's name small above the screen's. */
+.topbar h1.tb-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.topbar h1.tb-two small { font: 500 12px var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar h1.tb-two span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

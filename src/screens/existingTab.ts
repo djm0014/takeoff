@@ -9,6 +9,7 @@
  * Everything is saved on the same items the floor plan uses, so each number is
  * entered once.
  */
+import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, acceptAll, defaultCount, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
@@ -250,6 +251,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     build = !build;
     paintBuild();
   });
+  onLeaveBuild(() => { build = false; paintBuild(); }); // the phone's swipe back leaves Build (owner, Dec 12)
 
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 

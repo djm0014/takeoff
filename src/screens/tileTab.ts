@@ -6,6 +6,7 @@
  * the rough-in sheet, the cuts and the Adjust card. Same flow and words as
  * the old tool.
  */
+import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
@@ -478,6 +479,7 @@ export function renderTileTab(c: WallCtx): void {
     size = v;
     paintBuild();
   }
+  onLeaveBuild(() => setBuild(false)); // the phone's swipe back leaves Build (owner, Dec 12)
   function setBuild(on: boolean) {
     build = on;
     tileVb = null;
