@@ -201,6 +201,23 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Navigation and buttons review, Dec 12, 2026
+
+- [ ] Owner: "a more comprehensive review of the UX. specifically back buttons
+  and where they go, a dedicated "home page" and home button that is available
+  anywhere etc. I can't put my finger on it and I'm going to start taking notes
+  on the flow and page navigation." Map of today's screens and back targets
+  drawn Dec 12 (an Artifact page). Found: two homes (Jobs, job home) and the
+  house only on a wall and a single sheet; back goes to a set screen, not where
+  you came from (wall from the job home → floor plan; Tile layout → floor plan;
+  parts from a wall → job home; running list in a job → Jobs); Build hides the
+  top bar; Settings only from Jobs. Waiting on the owner's notes.
+- [ ] Owner: "start on one of the other big objects of consistent buttons."
+  First look Dec 12: sheets close three ways (orange Done, text Done, grey
+  Done; Close on the add grid); orange means both "next step" and "close";
+  parts list buttons 36px tall. Idea to react to: one top bar order,
+  three button kinds (next step, plain, delete), one Done spot.
+
 ## Field test, Dec 11, 2026
 
 - [x] Owner (Dec 12): "so was there a reason in existing elevations that items
