@@ -11,6 +11,23 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Navigation (answers to the Dec 12 review).**
+  - Home is the Jobs list. Owner: "home is now the jobs list. it makes sense
+    and we can organize it to make the most sense. the most recent job should
+    be first. but they should be clearly delineated from each other."
+  - Projects: "we need to find a way to link jobs in the same house to each
+    other. like a larger remodel that has a kitchen and a bath. perhaps that is
+    called a project."
+  - Punch and parts lists stay tied to jobs "but still visible on the home
+    page"; add to them from the shortcut button or the job's first screen.
+  - The back arrow goes to the screen above, not the last screen: "going back
+    multiple times to get to the screen above is annoying."
+  - Build stays exit-only for now ("but I do want to test more").
+  - A fuller menu for settings, account, profile: owner asked about a swipe
+    from the left.
+  - Owner checked: the phone's swipe back and forward work like a browser's,
+    except in Build: a swipe back leaves Build and goes back one page too far.
+
 - **Existing shows the room as it is.** Owner: "was there a reason in existing
   elevations that items marked for demo appear with a red dashed line
   outline?" There wasn't, for Existing: the status colors were applied in
