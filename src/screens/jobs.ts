@@ -1,9 +1,16 @@
-/** Jobs: the job list. New, open, rename, duplicate, export, import, delete. */
+/**
+ * Home (owner, Dec 12: "home is now the jobs list"): parts to order today from every job and the
+ * running list, then the jobs, most recent first, each on its own card with a small plan, its punch
+ * list and its parts. New, open, rename, duplicate, export, import, delete.
+ */
 import { fromJobFile, jobFileName, toJobFile, withFreshJobId } from '../data/jobfile';
-import { JobFormatError } from '../data/model';
+import { JobFormatError, type JobDoc } from '../data/model';
 import { jobs, type JobSummary } from '../data/storage';
 import { downloadText, h, icon, ICONS, menuButton, pickTextFile, toast } from '../lib/dom';
-import { listLine } from '../parts/parts';
+import { groupParts, listLine, type Part } from '../parts/parts';
+import { groupPunch } from '../parts/punch';
+import { drawPlan } from '../plan/draw';
+import { geometry, roomWalls } from '../plan/room';
 import { loadRunning } from '../parts/running';
 import { go, href } from '../router';
 import { NOTEPAD } from './partsScreen';
@@ -19,10 +26,48 @@ export function buildLabel(): string {
   return `${d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${__BUILD__.sha}`;
 }
 
+/** "Changed today", "Changed yesterday", "Changed Dec 3". */
 function formatUpdated(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d)) / 86400000);
+  if (diff <= 0) return 'Changed today';
+  if (diff === 1) return 'Changed yesterday';
+  return `Changed ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })}`;
+}
+
+/** A small plan of the job's room, so jobs are told apart at a glance; blank until the room is closed. */
+function planThumb(doc: JobDoc | null): HTMLElement {
+  const box = h('span', { class: 'hc-thumb plan-svg', 'aria-hidden': 'true' });
+  const room = doc?.rooms[0];
+  if (!doc || !room) return box;
+  try {
+    const g = geometry(doc, room.id);
+    if (!g.closed) return box;
+    const design = doc.items.some((i) => i.status === 'new');
+    box.innerHTML = drawPlan({ room: g, walls: roomWalls(doc, room.id), items: doc.items, view: design ? 'design' : 'existing', zones: [], showDims: false, points: 'none', nextWall: false, labels: false });
+  } catch {
+    /* a room that won't draw just shows blank */
+  }
+  return box;
+}
+
+/** Parts to order today, from every job and the running list (owner, Dec 12: lists "tied to jobs but still visible on the home page"). */
+function todayCard(rows: { part: Part; from: string; to: string }[]): HTMLElement | null {
+  if (!rows.length) return null;
+  const MAX = 6;
+  return h(
+    'section',
+    { class: 'card today-card' },
+    h('div', { class: 'row' }, h('h2', {}, 'Order today'), h('span', { class: 'spacer' }), h('span', { class: 'today-n' }, String(rows.length))),
+    h(
+      'ul',
+      {},
+      ...rows.slice(0, MAX).map((r) => h('li', {}, h('a', { href: r.to }, h('b', {}, r.part.text), h('span', {}, r.from)))),
+    ),
+    rows.length > MAX ? h('p', { class: 'small muted', style: 'margin:6px 0 0' }, `${rows.length - MAX} more on the lists below`) : null,
+  );
 }
 
 /** The running list (parts not tied to a job): yellow and dashed, above the jobs, so it doesn't read as a job. */
@@ -65,17 +110,31 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
     }
   }
 
-  function jobRow(job: JobSummary): HTMLElement {
-    const meta = [job.client, job.address, `Saved ${formatUpdated(job.updatedAt)}`].filter(Boolean).join(' · ');
+  function jobRow(job: JobSummary, doc: JobDoc | null, first: boolean): HTMLElement {
+    const meta = [job.client, job.address].filter(Boolean).join(' · ');
+    const punch = doc ? groupPunch(doc.punch ?? []).open.length : 0;
+    const pg = groupParts(doc?.parts ?? []);
+    const chip = (to: string, label: string, n: number, sub: string) =>
+      h('a', { class: `hc-chip${n ? ' has' : ''}`, href: to }, h('b', {}, label), h('span', {}, sub));
     return h(
       'li',
-      { class: 'card job-card' },
+      { class: `card job-card${first ? ' latest' : ''}` },
       h(
-        'button',
-        { class: 'open', type: 'button', onclick: () => go({ name: 'job', jobId: job.id }) },
-        h('span', { class: 'name' }, job.name),
-        h('span', { class: 'meta' }, meta),
-      ),
+        'div',
+        { class: 'hc-top' },
+        h(
+          'button',
+          { class: 'open', type: 'button', onclick: () => go({ name: 'job', jobId: job.id }) },
+          planThumb(doc),
+          h(
+            'span',
+            { class: 'hc-text' },
+            first ? h('span', { class: 'hc-tag' }, 'Last worked on') : null,
+            h('span', { class: 'name' }, job.name || 'Untitled job'),
+            meta ? h('span', { class: 'meta' }, meta) : null,
+            h('span', { class: 'meta' }, formatUpdated(job.updatedAt)),
+          ),
+        ),
       menuButton(`More for ${job.name}`, [
         {
           label: 'Rename',
@@ -115,6 +174,13 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
           },
         },
       ]),
+      ),
+      h(
+        'div',
+        { class: 'hc-lists' },
+        chip(href({ name: 'punch', jobId: job.id }), 'Punch list', punch, punch ? `${punch} open` : 'Nothing open'),
+        chip(href({ name: 'parts', jobId: job.id }), 'Parts', pg.today.length, pg.today.length ? `${pg.today.length} today${pg.later.length ? ` · ${pg.later.length} can wait` : ''}` : pg.later.length ? `${pg.later.length} can wait` : 'Nothing to order'),
+      ),
     );
   }
 
@@ -134,27 +200,34 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
       );
       return;
     }
-    listEl.replaceChildren(...list.map(jobRow));
+    const docs = await Promise.all(list.map((j) => store.get(j.id).catch(() => null)));
+    const today = [
+      ...groupParts(loadRunning()).today.map((part) => ({ part, from: 'Running list', to: href({ name: 'parts' }) })),
+      ...list.flatMap((j, i) => groupParts(docs[i]?.parts ?? []).today.map((part) => ({ part, from: j.name || 'Untitled job', to: href({ name: 'parts', jobId: j.id }) }))),
+    ];
+    const t = todayCard(today);
+    if (t) todaySlot.replaceChildren(t);
+    else todaySlot.replaceChildren();
+    listEl.replaceChildren(...list.map((j, i) => jobRow(j, docs[i] ?? null, i === 0)));
   }
 
+  const todaySlot = h('div');
   main.append(
-    h(
-      'div',
-      { class: 'row', style: 'margin-bottom:16px' },
-      h('button', { class: 'btn primary', type: 'button', onclick: newJob }, icon(ICONS.plus), 'New job'),
-      h('button', { class: 'btn', type: 'button', onclick: importJob }, 'Import job file'),
-    ),
+    h('button', { class: 'btn primary block', type: 'button', onclick: newJob, style: 'margin-bottom:14px' }, icon(ICONS.plus), 'New job'),
+    todaySlot,
     runningCard(),
+    h('h2', { class: 'home-h' }, 'Jobs'),
     listEl,
+    h('div', { class: 'row', style: 'margin-top:24px' }, h('button', { class: 'btn', type: 'button', onclick: importJob }, 'Import job file')),
     h(
       'p',
-      { class: 'small muted', style: 'margin-top:32px' },
+      { class: 'small muted', style: 'margin-top:12px' },
       'Jobs are saved on this phone and work with no signal. Export a job file to back it up or move it to another device.',
     ),
   );
 
   main.append(h('p', { class: 'small muted', 'data-build': '' }, `Version: ${buildLabel()}`));
-  root.replaceChildren(topbar('Jobs', { isHome: true }), main);
+  root.replaceChildren(topbar('Home', { isHome: true }), main);
   await refresh();
 }
 

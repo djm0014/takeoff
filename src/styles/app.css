@@ -2248,3 +2248,32 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .nav-theme button[aria-pressed='true'] { background: var(--nav-ink); color: #fff; }
 :root[data-theme='dark'] .nav-theme button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .nav-theme button[aria-pressed='true'] { background: var(--ink); color: var(--bg); } }
+
+/* Home (owner, Dec 12): jobs on their own cards, most recent first; today's parts from every job. */
+.home-h { font: 700 20px var(--font-head); margin: 18px 4px 8px; }
+.job-list li + li { margin-top: 14px; }
+.job-card { display: block; padding: 0; overflow: hidden; }
+.job-card .hc-top { display: flex; align-items: center; gap: 2px; padding-right: 4px; }
+.job-card .open { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.job-card.latest { box-shadow: 0 0 0 2px var(--accent), var(--shadow-card); }
+.hc-thumb { flex: none; width: 64px; height: 64px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; overflow: hidden; }
+.hc-thumb svg { width: 100%; height: 100%; display: block; }
+.hc-text { min-width: 0; display: flex; flex-direction: column; }
+.hc-tag { font-size: 12px; font-weight: 700; color: var(--accent); }
+.job-card .name { font: 700 19px/1.2 var(--font-text); }
+.hc-lists { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.hc-chip { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 14px; color: var(--ink); text-decoration: none; }
+.hc-chip + .hc-chip { border-left: 1px solid var(--line); }
+.hc-chip b { font-size: 15px; font-weight: 600; }
+.hc-chip span { font-size: 13.5px; color: var(--ink-2); }
+.hc-chip.has span { color: var(--accent); font-weight: 600; }
+.today-card { margin-bottom: 14px; padding: 12px 14px; }
+.today-card h2 { font: 700 19px var(--font-head); margin: 0; }
+.today-n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.today-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.today-card li + li { border-top: 1px solid var(--line); }
+.today-card a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 44px; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.today-card a b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-card a span { flex: none; max-width: 45%; font-size: 13.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-thumb.plan-svg { height: 64px; padding: 4px; }
+.hc-thumb.plan-svg svg { touch-action: auto; }

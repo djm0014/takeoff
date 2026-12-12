@@ -218,8 +218,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
     Settings, light or dark; account and profile greyed until sync. Bolt
     stays, lists only. Dec 12. (Owner confirmed step 1: "I can confirm that
     is working".)
-  - [ ] Step 3: home page: most recent job first, jobs clearly separated,
-    each job's punch and parts counts, today's parts across jobs.
+  - [x] Step 3: home page: most recent job first, jobs clearly separated,
+    each job's punch and parts counts, today's parts across jobs. Dec 12.
   - [ ] Step 4: projects: jobs in the same house linked (a kitchen and a
     bath).
 - [ ] Owner: "start on one of the other big objects of consistent buttons."
