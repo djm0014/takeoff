@@ -1,4 +1,6 @@
-# Bathroom Tools — notes for Claude
+# Plumb (bathroom tools) — notes for Claude
+
+The app is called **Plumb** (owner, Dec 12: "like plum, with a b"); icon: an orange plumb bob over a tile grid (`public/icons/`).
 
 A phone-first field app for bathroom remodel layout, replacing four separate
 tools (Claude artifacts) with one app on a shared job record. The owner is a

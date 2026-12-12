@@ -1,4 +1,6 @@
-# Bathroom Tools
+# Plumb
+
+(Was "Bathroom Tools"; named Plumb by the owner, Dec 12, 2026: "like plum, with a b".)
 
 A phone-first field app for bathroom remodel layout. One shared job record
 feeds every screen: measure a wall or place a toilet once, and every tool sees

@@ -41,7 +41,7 @@ export function fromJobFile(text: string): JobDoc {
   }
   const file = parsed as Partial<JobFile> | null;
   if (!file || file.kind !== FILE_KIND || !file.doc) {
-    throw new JobFormatError('That file is not a Bathroom Tools job file.');
+    throw new JobFormatError('That file is not a Plumb job file.');
   }
   return migrate(file.doc);
 }
