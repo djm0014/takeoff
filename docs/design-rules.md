@@ -217,7 +217,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   list); the running list; the jobs, most recent first ("Last worked on"
   outlined), each on its own card with a small plan, its open punch items and
   its parts. Adding to lists happens with the bolt or inside the job, not on
-  Home.
+  Home. **Projects** (the house: a kitchen and a bath) show as one tinted
+  block on Home with their jobs inside, placed by the newest job; the job home
+  shows the project's name over the job's and a card with the house's other
+  jobs; the ☰ menu lists them first ("Also in …").
 - **The top bar is the same every time:** back at the left, the title (the
   job's name small above it on a job's screens), the screen's own extras, then
   the house, shortcuts (bolt) and the menu (☰), always last and in that order

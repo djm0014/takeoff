@@ -220,8 +220,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
     is working".)
   - [x] Step 3: home page: most recent job first, jobs clearly separated,
     each job's punch and parts counts, today's parts across jobs. Dec 12.
-  - [ ] Step 4: projects: jobs in the same house linked (a kitchen and a
-    bath).
+  - [x] Step 4: projects: jobs in the same house linked (a kitchen and a
+    bath). Dec 12.
 - [ ] Owner: "start on one of the other big objects of consistent buttons."
   First look Dec 12: sheets close three ways (orange Done, text Done, grey
   Done; Close on the add grid); orange means both "next step" and "close";

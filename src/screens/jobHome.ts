@@ -10,7 +10,9 @@
  */
 import { jobFileName, toJobFile } from '../data/jobfile';
 import { PRESET_LABELS, type Job, type JobDoc, type Preset, type Wall } from '../data/model';
+import { openNewJob } from './newJob';
 import { jobs } from '../data/storage';
+import { openProjectSheet } from './projectSheet';
 import { inSet, jobSheets } from '../drawings/sheets';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { drawPlan } from '../plan/draw';
@@ -241,7 +243,10 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   }
   let current: JobDoc = doc;
 
-  const title = h('h1', {}, current.job.name);
+  // The project's name small above the job's (owner, Dec 12: jobs in the same house linked).
+  const titleName = h('span', {}, current.job.name);
+  const titleProj = h('small', {}, current.job.project?.name ?? '');
+  const title = h('h1', { class: current.job.project ? 'tb-two' : '' }, current.job.project ? titleProj : null, titleName);
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
 
   // Save shortly after typing stops, so every keystroke isn't a write.
@@ -279,7 +284,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     const input = h('input', { type: 'text', value: String(current.job[key] ?? ''), ...attrs });
     input.addEventListener('input', () => {
       (current.job[key] as string) = input.value;
-      if (key === 'name') title.textContent = input.value || 'Untitled job';
+      if (key === 'name') titleName.textContent = input.value || 'Untitled job';
       scheduleSave();
     });
     return h('label', { class: 'field' }, h('span', {}, label), input);
@@ -303,7 +308,38 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     scheduleSave();
   });
 
+  /** The other jobs in this job's project, a tap away, or a way to start one. */
+  const sameHouse = h('section', { class: 'card stack jh-house', hidden: true });
+  async function paintHouse() {
+    const p = current.job.project;
+    title.className = p ? 'tb-two' : '';
+    titleProj.textContent = p?.name ?? '';
+    if (p && !titleProj.isConnected) title.prepend(titleProj);
+    if (!p) titleProj.remove();
+    if (!p) {
+      sameHouse.hidden = true;
+      return;
+    }
+    // From this screen's copy, not the saved one: a project just picked may not be saved yet.
+    const others = (await store.list()).filter((j) => j.id !== current.job.id && j.project?.id === p.id);
+    sameHouse.hidden = false;
+    sameHouse.replaceChildren(
+      h('div', { class: 'row' }, h('h2', {}, p.name), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => void openProject() }, 'Project')),
+      others.length
+        ? h('div', { class: 'jh-house-jobs' }, ...others.map((j) => h('a', { class: 'btn', href: href({ name: 'job', jobId: j.id }) }, j.name || 'Untitled job')))
+        : h('p', { class: 'muted', style: 'margin:0' }, 'No other jobs in this project yet.'),
+      h('button', { class: 'btn small-btn', type: 'button', onclick: () => openNewJob({ project: p }) }, 'New job in this project'),
+    );
+  }
+  const openProject = () =>
+    openProjectSheet({ id: current.job.id, name: current.job.name, client: current.job.client, address: current.job.address, updatedAt: current.job.updatedAt, ...(current.job.project ? { project: current.job.project } : {}) }, () => void paintHouse(), (p) => {
+      if (p) current.job.project = { ...p };
+      else delete current.job.project;
+      scheduleSave();
+    });
+
   const more = menuButton('Job actions', [
+    { label: current.job.project ? 'Project…' : 'Add to a project…', run: () => void openProject() },
     { label: 'Export file', run: () => downloadText(jobFileName(current), toJobFile(current)) },
     {
       label: 'Duplicate',
@@ -367,6 +403,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   const main = h(
     'main',
     { class: 'stack job-home' },
+    sameHouse,
     planCard(current),
     whatsIn(current),
     elevationsCard(current),
@@ -378,4 +415,5 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   );
 
   root.replaceChildren(bar, main);
+  void paintHouse();
 }

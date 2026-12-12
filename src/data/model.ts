@@ -40,6 +40,17 @@ export interface Job {
   notes: string;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The project this job is part of (owner, Dec 12): jobs in the same house, "like a larger remodel
+   * that has a kitchen and a bath". The name is kept on each job of the project; missing = on its own.
+   */
+  project?: Project;
+}
+
+/** A project: the house. Its jobs share the id; renaming it renames it on each of them. */
+export interface Project {
+  id: Id;
+  name: string;
 }
 
 export interface Survey {

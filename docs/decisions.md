@@ -11,6 +11,17 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Projects, built (step 4).** Owner: "we need to find a way to link jobs in
+  the same house to each other. like a larger remodel that has a kitchen and
+  a bath. perhaps that is called a project." A project is a name and id kept
+  on each of its jobs (`Job.project`), so job files carry it and no new
+  storage was needed. Put a job in one from its ⋮ on Home or the job home
+  (pick a project or name a new one; blank uses the address), take it out
+  the same way. Home shows a project as one block with its jobs inside; ⋮ on
+  the block: New job in this project, Rename project. The job home shows the
+  project's name over the job's and a card with the other jobs in the house.
+  A duplicated job stays in its project.
+
 - **Home, built (step 3).** Owner: "the most recent job should be first. but
   they should be clearly delineated from each other ... punch lists and parts
   lists should be tied to jobs but still visible on the home page." Home now:
