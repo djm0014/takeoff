@@ -201,6 +201,15 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Laser tape measure, Dec 12, 2026
+
+Owner: "rebuilding will give me more field testing. I might see how things go with a laser tape measure."
+
+- [ ] Field test: rebuild jobs measuring with a laser; note what's slow.
+- [ ] Bluetooth lasers (Leica Disto, Bosch GLM): iPhone Safari can't talk Bluetooth, so a straight
+  link waits for the App Store version (Capacitor). Some lasers can act as a keyboard and type the
+  number in; our own number pad keeps the phone keyboard down, so check whether that still lands.
+
 ## Jobs lost when the home-screen icon was deleted, Dec 12, 2026
 
 Owner: "I deleted the bookmark on my homepage for the new name and icon. now the work appears to be deleted"
