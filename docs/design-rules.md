@@ -93,7 +93,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Dims on: heights up the left side, the string of distances along the floor,
   the overall length.
 - What each view adds:
-  - **Existing**: what's there now.
+  - **Existing**: what's there now, all in plain lines, even what's marked
+    to come out (owner, Dec 12; the list under the drawing still says so).
   - **Demo**: what's there now, with what comes out in red dashed and hatched,
     and points to be capped in red. Same MEP rule as the others: with MEP
     off, plumbing points are hidden. Turn MEP on to cap points. *(Approved Dec 5)*
@@ -117,7 +118,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Colors and lines by status:
   - existing / stays: ink (black) lines
   - new: orange (`--accent`) lines, light orange fill (`--newfill`)
-  - coming out / capped: red (`--bad`) dashed, hatched in Demo
+  - coming out / capped: red (`--bad`) dashed, hatched, in Demo only;
+    plain in Existing, gone in Design (owner, Dec 12)
   - selected: orange outline
   - a default still to accept: an open orange circle with a ✓
 - Centerlines: orange dash-dot, labeled above (℄ toilet 44″).
@@ -206,6 +208,25 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   subscription tiers (decisions, Dec 5). *(Approved Dec 5)*
 
 ---
+
+## 11. Getting around (owner, Dec 12)
+
+- **Home is the Jobs list.** The house button is on every top bar but Home's,
+  and always goes there.
+- **The top bar is the same every time:** back at the left, the title (the
+  job's name small above it on a job's screens), the screen's own extras, then
+  the house, shortcuts and dark mode, always last and in that order
+  (`topbar` in `screens/shell.ts`).
+- **The back arrow goes to the screen above,** never the last screen: Home →
+  job home → floor plan, a wall, Drawings, punch list, parts, survey, takeoff
+  (a sheet sits under Drawings). The floor plan and the walls are side by side
+  under the job home, so back from any of them is one tap to the job home.
+- **The phone's swipe is the last screen,** like a browser's. Moving between
+  walls, views and sheets is sideways and stays as it is.
+- **Build is exit-only;** a swipe back leaves Build and stays on the screen
+  (`lib/buildHistory.ts`), the same as Leave Build.
+- Coming: a menu button (☰) in the top bar with Settings and the rest (not a
+  left-edge swipe: that's the phone's back). The bolt stays, lists only.
 
 ## How these are checked
 

@@ -6,6 +6,7 @@
  * length and the turn to the next. Everything is stored on the shared job
  * record, so the wall screens see the same walls and items.
  */
+import { onLeaveBuild } from '../lib/buildHistory';
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
@@ -459,7 +460,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   );
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
-  const bar = topbar(doc.job.name, { back: href({ name: 'job', jobId }), actions: [savedNote] });
+  const bar = topbar('Floor plan', { back: href({ name: 'job', jobId }), job: doc.job.name, actions: [savedNote] });
   root.replaceChildren(bar, main, sheet, tabs);
 
 
@@ -523,6 +524,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderPlan();
   });
   buildBtn.addEventListener('click', () => setBuild(!build));
+  onLeaveBuild(() => setBuild(false)); // the phone's swipe back leaves Build (owner, Dec 12)
   /** Build is building; the rest is viewing. Building starts from the whole drawing. */
   function setBuild(on: boolean) {
     build = on;

@@ -131,7 +131,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     else if (!(e.target as Element).closest('.key-card')) keyPop.hidden = true;
   });
   const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
-  const bar = topbar(title, { back: href({ name: 'plan', jobId, view: design ? 'design' : (which as 'existing' | 'demo' | 'framing') }), home: href({ name: 'job', jobId }), actions: [savedNote] });
+  const bar = topbar(title, { back: href({ name: 'job', jobId }), actions: [savedNote] });
   const tabs = h(
     'div',
     { class: 'wall-tabs' },

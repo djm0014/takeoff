@@ -1,3 +1,4 @@
+import { startBuildHistory } from './lib/buildHistory';
 import './styles/app.css';
 import { registerSW } from 'virtual:pwa-register';
 import { h } from './lib/dom';
@@ -66,6 +67,7 @@ async function render(): Promise<void> {
   }
 }
 
+startBuildHistory();
 window.addEventListener('hashchange', () => void render());
 void render();
 

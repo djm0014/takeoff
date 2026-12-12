@@ -68,7 +68,7 @@ export async function renderSurvey(root: HTMLElement, jobId: string): Promise<vo
 
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
   const saver = autosave(store, () => doc, (t) => (savedNote.textContent = t));
-  const bar = topbar('Site survey', { back: href({ name: 'job', jobId }), actions: [savedNote] });
+  const bar = topbar('Site survey', { back: href({ name: 'job', jobId }), job: doc.job.name, actions: [savedNote] });
 
   const statsEl = h('div', { class: 'stats' });
   const flagsEl = h('ul', { class: 'checks' });

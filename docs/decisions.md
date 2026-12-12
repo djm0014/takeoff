@@ -9,6 +9,40 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 12, 2026
+
+- **Navigation (answers to the Dec 12 review).**
+  - Home is the Jobs list. Owner: "home is now the jobs list. it makes sense
+    and we can organize it to make the most sense. the most recent job should
+    be first. but they should be clearly delineated from each other."
+  - Projects: "we need to find a way to link jobs in the same house to each
+    other. like a larger remodel that has a kitchen and a bath. perhaps that is
+    called a project."
+  - Punch and parts lists stay tied to jobs "but still visible on the home
+    page"; add to them from the shortcut button or the job's first screen.
+  - The back arrow goes to the screen above, not the last screen: "going back
+    multiple times to get to the screen above is annoying."
+  - Build stays exit-only for now ("but I do want to test more").
+  - A fuller menu for settings, account, profile: owner asked about a swipe
+    from the left.
+  - Owner checked: the phone's swipe back and forward work like a browser's,
+    except in Build: a swipe back leaves Build and goes back one page too far.
+  - Menu: a ☰ button, not a left-edge swipe ("left-edge would compete").
+  - The bolt stays, lists only: "it is essentially a pen and paper with
+    pre-filled mental questions at the ready."
+  - Built (step 1): the house goes to Home on every screen; back to the
+    screen above, a wall's to the job home (was the floor plan); the job's
+    name small over the title; a swipe back in Build leaves Build and stays.
+    Next: the ☰ menu, the home page, projects.
+
+- **Existing shows the room as it is.** Owner: "was there a reason in existing
+  elevations that items marked for demo appear with a red dashed line
+  outline?" There wasn't, for Existing: the status colors were applied in
+  every view. Now red dashed (and hatched) only in Demo; Existing draws
+  everything in plain lines, as the floor plan's Existing view already did.
+  The list under the drawing still says "(comes out)". Also on the existing
+  elevation sheets.
+
 ## Dec 11, 2026
 
 - **Elevations: the wall's ends are single lines.** Owner: "elevation

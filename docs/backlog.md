@@ -201,8 +201,37 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Navigation and buttons review, Dec 12, 2026
+
+- [ ] Owner: "a more comprehensive review of the UX. specifically back buttons
+  and where they go, a dedicated "home page" and home button that is available
+  anywhere etc. I can't put my finger on it and I'm going to start taking notes
+  on the flow and page navigation." Map of today's screens and back targets
+  drawn Dec 12 (an Artifact page). Found: two homes (Jobs, job home) and the
+  house only on a wall and a single sheet; back goes to a set screen, not where
+  you came from (wall from the job home → floor plan; Tile layout → floor plan;
+  parts from a wall → job home; running list in a job → Jobs); Build hides the
+  top bar; Settings only from Jobs. Owner's answers Dec 12 (decisions.md).
+  - [x] Step 1: one top bar, house → Home everywhere, back to the screen
+    above (a wall → job home), swipe back in Build leaves Build. Dec 12.
+  - [ ] Step 2: ☰ menu button: Home, this job, recent jobs, running list,
+    Settings, dark mode; later account and profile. Bolt stays, lists only.
+  - [ ] Step 3: home page: most recent job first, jobs clearly separated,
+    each job's punch and parts counts, today's parts across jobs.
+  - [ ] Step 4: projects: jobs in the same house linked (a kitchen and a
+    bath).
+- [ ] Owner: "start on one of the other big objects of consistent buttons."
+  First look Dec 12: sheets close three ways (orange Done, text Done, grey
+  Done; Close on the add grid); orange means both "next step" and "close";
+  parts list buttons 36px tall. Idea to react to: one top bar order,
+  three button kinds (next step, plain, delete), one Done spot.
+
 ## Field test, Dec 11, 2026
 
+- [x] Owner (Dec 12): "so was there a reason in existing elevations that items
+  marked for demo appear with a red dashed line outline?" No good reason. Built
+  Dec 12: Existing draws everything plain, like the floor plan; red dashed only
+  in Demo.
 - [x] Owner: "elevation of existing should show tile for a shower
   automatically. it can be a simple square grid of 4x4 tiles to illustrate the
   shower area and have the option to be demo'd in the elevation". Built

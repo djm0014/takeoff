@@ -123,6 +123,8 @@ describe('outlets and switches drawn as devices', () => {
     const off = drawExisting(doc, wall, 96, { tap: true, mep: 'none' });
     expect(off.svg).toContain(`data-id="${out.id}"`);
     expect(off.svg).toContain('ex-dev');
+    // Existing draws what comes out in plain lines; only Demo marks it red (owner, Dec 12).
+    expect(off.svg).not.toContain('ex-out');
     expect(off.svg).not.toContain(`data-id="${drain.id}"`);
     const elec = drawExisting(doc, wall, 96, { tap: true, mep: 'electrical' });
     expect(elec.svg).not.toContain('ex-dev');

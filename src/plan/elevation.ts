@@ -140,7 +140,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     `<text class="${cls}" x="${r2(x)}" y="${r2(Y(y))}" font-size="${r2(size)}" text-anchor="${anchor}">${esc(t)}</text>`;
   // A path in wall coordinates (y up from the floor), flipped onto the drawing.
   const P = (d: string, cls: string) => `<path class="${cls}" transform="matrix(1 0 0 -1 0 ${r2(H)})" d="${d}"/>`;
-  const out = (it: Item) => (it.status === 'remove' ? ' ex-out' : '');
+  // Red dashed for what comes out only in Demo (owner, Dec 12): Existing shows the room as it is, like the floor plan.
+  const out = (it: Item) => (opts.demo && it.status === 'remove' ? ' ex-out' : '');
   const cls: { x: number; label: string }[] = [];
 
   const demo = !!opts.demo;
@@ -288,7 +289,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         const y0 = p.elevation ?? 0;
         s += `<rect class="ex-dev${out(p)}" x="${r2(p.position - 12)}" y="${r2(Y(y0 + 2.5))}" width="24" height="5" rx="1"/>`;
         for (const dx of [-8, 0, 8]) s += `<circle class="ex-ln${out(p)}" cx="${r2(p.position + dx)}" cy="${r2(Y(y0))}" r="1.6"/>`;
-      } else s += devicePlate(p, H, `ex-dev${p.status === 'remove' ? ' ex-out' : ''}`);
+      } else s += devicePlate(p, H, `ex-dev${out(p)}`);
       heights.push({ at: p.elevation ?? 0, x: p.position, label: info.name });
       wrap(p, at);
       continue;
@@ -297,7 +298,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
     const r = fs * 0.5;
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
-    s += `<circle class="ex-pt ${color}${p.status === 'remove' ? ' ex-out' : ''}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
+    s += `<circle class="ex-pt ${color}${out(p)}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
     if (info.place === 'wall' && (dims || !tap)) s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
     // The drain's centerline stops at the drain: the mirror and lights work off the sink centerline, not the drain

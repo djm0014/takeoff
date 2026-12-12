@@ -2,9 +2,13 @@ import { h, icon, ICONS } from '../lib/dom';
 import { shortcutsButton } from './shortcuts';
 import { applyTheme, loadTheme, nextTheme, THEME_LABELS } from '../lib/theme';
 
-/** The top bar every screen shares. */
-/** `home`: a one-tap way back to the job home from screens deeper than the floor plan (owner, Nov 30). */
-export function topbar(title: string | Node, opts: { back?: string; home?: string; actions?: HTMLElement[] } = {}): HTMLElement {
+/**
+ * The top bar every screen shares, the same spots every time (owner, Dec 12):
+ * back at the left (to the screen above, not the last screen), the title (with the job's name
+ * small above it on a job's screens), the screen's own extras, then the house (Home: the Jobs
+ * list), shortcuts and dark mode, always last and in that order. The Jobs screen is Home: no house.
+ */
+export function topbar(title: string | Node, opts: { back?: string; job?: string; isHome?: boolean; actions?: HTMLElement[] } = {}): HTMLElement {
   let theme = loadTheme();
   const themeBtn = h(
     'button',
@@ -22,9 +26,11 @@ export function topbar(title: string | Node, opts: { back?: string; home?: strin
     'header',
     { class: 'topbar' },
     opts.back ? h('a', { class: 'icon-btn', href: opts.back, 'aria-label': 'Back' }, icon(ICONS.back)) : null,
-    h('h1', {}, title),
+    opts.job && typeof title === 'string'
+      ? h('h1', { class: 'tb-two' }, h('small', {}, opts.job), h('span', {}, title))
+      : h('h1', {}, title),
     ...(opts.actions ?? []),
-    opts.home ? h('a', { class: 'icon-btn', href: opts.home, 'aria-label': 'Job home', title: 'Job home' }, icon(ICONS.home)) : null,
+    opts.isHome ? null : h('a', { class: 'icon-btn tb-home', href: '#/', 'aria-label': 'Home: all jobs', title: 'Home' }, icon(ICONS.home)),
     shortcutsButton(),
     themeBtn,
   );

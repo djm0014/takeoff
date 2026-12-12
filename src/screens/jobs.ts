@@ -154,7 +154,7 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
   );
 
   main.append(h('p', { class: 'small muted', 'data-build': '' }, `Version: ${buildLabel()}`));
-  root.replaceChildren(topbar('Jobs', { actions: [h('a', { class: 'icon-btn', href: href({ name: 'settings' }), 'aria-label': 'Settings', title: 'Settings' }, icon(ICONS.settings))] }), main);
+  root.replaceChildren(topbar('Jobs', { isHome: true, actions: [h('a', { class: 'icon-btn', href: href({ name: 'settings' }), 'aria-label': 'Settings', title: 'Settings' }, icon(ICONS.settings))] }), main);
   await refresh();
 }
 

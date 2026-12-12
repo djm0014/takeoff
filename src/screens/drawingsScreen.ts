@@ -180,7 +180,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       bar.replaceChildren(h('button', { class: 'btn primary continue', type: 'button', disabled: !set.length, onclick: () => pdfFlow(job, set, set, bar, restore) }, icon(PRINT), `PDF of the set · ${set.length} sheet${set.length === 1 ? '' : 's'}`));
     };
     restore();
-    root.replaceChildren(topbar('Drawings', { back: href({ name: 'job', jobId }) }), main, bar);
+    root.replaceChildren(topbar('Drawings', { back: href({ name: 'job', jobId }), job: doc!.job.name }), main, bar);
     return;
   }
 
@@ -446,5 +446,5 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       h('button', { class: 'btn', type: 'button', onclick: () => pdfFlow(job, setNow(), setNow(), bar, restore) }, 'The set'),
     );
   restore();
-  root.replaceChildren(topbar(`${s.code} · ${s.title}`, { back: href({ name: 'drawings', jobId }), home: href({ name: 'job', jobId }) }), main, bar, sheetEl);
+  root.replaceChildren(topbar(`${s.code} · ${s.title}`, { back: href({ name: 'drawings', jobId }), job: doc!.job.name }), main, bar, sheetEl);
 }

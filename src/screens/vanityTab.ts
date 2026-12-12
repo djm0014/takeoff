@@ -3,6 +3,7 @@
  * shared job record: setup questions, then the elevation (or presentation)
  * drawing, checks with quick fixes and undo, and the rough-in schedule.
  */
+import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
@@ -389,6 +390,7 @@ export function renderVanityTab(c: WallCtx): void {
     build = !build;
     paintBuild();
   });
+  onLeaveBuild(() => { build = false; paintBuild(); }); // the phone's swipe back leaves Build (owner, Dec 12)
 
   const wallItems = () => wallItemsOn(doc, wallId);
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;

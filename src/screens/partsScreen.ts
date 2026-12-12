@@ -369,8 +369,8 @@ export async function renderParts(root: HTMLElement, jobId?: string): Promise<vo
   }
 
   /* ---------- The screen ---------- */
-  const title = running ? 'Running list' : `Parts · ${job!.job.name}`;
-  const bar = topbar(title, { back: running ? href({ name: 'jobs' }) : href({ name: 'job', jobId: job!.job.id }), actions: [bell] });
+  const title = running ? 'Running list' : 'Parts';
+  const bar = topbar(title, { back: running ? href({ name: 'jobs' }) : href({ name: 'job', jobId: job!.job.id }), ...(running ? {} : { job: job!.job.name }), actions: [bell] });
   if (running) bar.querySelector('h1')?.before(h('span', { class: 'note-icon', 'aria-hidden': 'true' }, icon(NOTEPAD)));
   const main = h(
     'main',
