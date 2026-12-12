@@ -5,7 +5,9 @@
  */
 import { fromJobFile, jobFileName, toJobFile, withFreshJobId } from '../data/jobfile';
 import { JobFormatError, type JobDoc } from '../data/model';
+import { homeEntries } from '../data/projects';
 import { jobs, type JobSummary } from '../data/storage';
+import { openProjectSheet, openRenameProject } from './projectSheet';
 import { downloadText, h, icon, ICONS, menuButton, pickTextFile, toast } from '../lib/dom';
 import { groupParts, listLine, type Part } from '../parts/parts';
 import { groupPunch } from '../parts/punch';
@@ -137,6 +139,10 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
         ),
       menuButton(`More for ${job.name}`, [
         {
+          label: job.project ? 'Project…' : 'Add to a project…',
+          run: () => void openProjectSheet(job, () => void refresh()),
+        },
+        {
           label: 'Rename',
           run: async () => {
             const doc = await store.get(job.id);
@@ -208,7 +214,28 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
     const t = todayCard(today);
     if (t) todaySlot.replaceChildren(t);
     else todaySlot.replaceChildren();
-    listEl.replaceChildren(...list.map((j, i) => jobRow(j, docs[i] ?? null, i === 0)));
+    const docOf = new Map(list.map((j, i) => [j.id, docs[i] ?? null]));
+    const latest = list[0]?.id;
+    listEl.replaceChildren(
+      ...homeEntries(list).map((e) =>
+        e.kind === 'job'
+          ? jobRow(e.job, docOf.get(e.job.id) ?? null, e.job.id === latest)
+          : h(
+              'li',
+              { class: 'proj-block' },
+              h(
+                'div',
+                { class: 'proj-head' },
+                h('span', { class: 'proj-text' }, h('span', { class: 'proj-tag' }, 'Project'), h('b', {}, e.project.name), h('span', { class: 'meta' }, [e.client, e.address !== e.project.name ? e.address : '', `${e.jobs.length} job${e.jobs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))),
+                menuButton(`More for ${e.project.name}`, [
+                  { label: 'New job in this project', run: () => openNewJob({ project: e.project }) },
+                  { label: 'Rename project', run: () => openRenameProject(e.project, () => void refresh()) },
+                ]),
+              ),
+              h('ul', { class: 'job-list' }, ...e.jobs.map((j) => jobRow(j, docOf.get(j.id) ?? null, j.id === latest))),
+            ),
+      ),
+    );
   }
 
   const todaySlot = h('div');

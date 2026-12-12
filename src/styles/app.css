@@ -2277,3 +2277,16 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .today-card a span { flex: none; max-width: 45%; font-size: 13.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-thumb.plan-svg { height: 64px; padding: 4px; }
 .hc-thumb.plan-svg svg { touch-action: auto; }
+
+/* Projects on Home (owner, Dec 12): a house's jobs inside one block. */
+.proj-block { padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); }
+.proj-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 10px 6px; }
+.proj-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.proj-tag { font-size: 12px; font-weight: 700; color: var(--accent); }
+.proj-text b { font: 700 20px/1.2 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-text .meta { font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-block .job-list li + li { margin-top: 10px; }
+.proj-pick { display: flex; flex-direction: column; gap: 8px; }
+.jh-house h2 { font: 700 18px var(--font-head); margin: 0; }
+.jh-house-jobs { display: flex; flex-wrap: wrap; gap: 8px; }
+.topbar h1.tb-two > span { font: inherit; }

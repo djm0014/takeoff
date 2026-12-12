@@ -102,8 +102,11 @@ function openMenu(btn: HTMLElement) {
     .then((list: JobSummary[]) => {
       const mine = list.find((j) => j.id === jobId);
       if (mine) jobGroup.querySelector('.nav-label')!.textContent = mine.name || 'This job';
+      // The same house's other jobs first (owner, Dec 12: projects), then the most recent others.
+      const house = mine?.project ? list.filter((j) => j.id !== jobId && j.project?.id === mine.project!.id) : [];
+      if (house.length) recent.append(group(`Also in ${mine!.project!.name}`, ...house.map((j) => row(`job:${j.id}`, j.name || 'Untitled job', href({ name: 'job', jobId: j.id }), `Changed ${when(j.updatedAt)}`))));
       const others = [...list]
-        .filter((j) => j.id !== jobId)
+        .filter((j) => j.id !== jobId && !house.includes(j))
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
         .slice(0, 3);
       if (others.length) recent.append(group('Recent jobs', ...others.map((j) => row(`job:${j.id}`, j.name || 'Untitled job', href({ name: 'job', jobId: j.id }), `Changed ${when(j.updatedAt)}`))));

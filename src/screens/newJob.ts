@@ -4,7 +4,7 @@
  * rectangle ("Build it"); "More than four walls: draw by hand" opens Draw the
  * room. The name is optional and typed here, not in the browser's pop-up.
  */
-import { createJob } from '../data/model';
+import { createJob, type Project } from '../data/model';
 import { jobs } from '../data/storage';
 import { h, toast } from '../lib/dom';
 import { keypadHeight, onKeypadChange } from '../lib/keypad';
@@ -13,7 +13,8 @@ import { go } from '../router';
 import { lengthField, TOO_SHORT } from './feetInches';
 import { setHandoff } from './handoff';
 
-export function openNewJob(): void {
+/** `project`: start the job in that project (Home's "New job in this project"). */
+export function openNewJob(opts: { project?: Project } = {}): void {
   let len = 0;
   let wid = 0;
   let busy = false;
@@ -32,6 +33,7 @@ export function openNewJob(): void {
     busy = true;
     try {
       const doc = createJob({ name: name.value.trim() || 'New job' });
+      if (opts.project) doc.job.project = { ...opts.project };
       const room = ensureRoom(doc);
       if (!draw) makeRectangle(doc, room.id, len, wid);
       const saved = await jobs().save(doc);
@@ -50,7 +52,7 @@ export function openNewJob(): void {
     'div',
     { class: 'nj-sheet', role: 'dialog', 'aria-label': 'New job' },
     h('div', { class: 'nj-grab', 'aria-hidden': 'true' }),
-    h('div', { class: 'row' }, h('h2', { style: 'margin:0' }, 'New job'), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
+    h('div', { class: 'row' }, h('div', {}, h('h2', { style: 'margin:0' }, 'New job'), opts.project ? h('small', { class: 'muted' }, `In ${opts.project.name}`) : null), h('span', { class: 'spacer' }), h('button', { class: 'btn small-btn', type: 'button', onclick: () => close() }, 'Cancel')),
     h('label', { class: 'field' }, h('span', {}, 'Name (you can add it later)'), name),
     h('div', { class: 'nj-size' }, lengthField('Length', 0, (v) => (len = v)), lengthField('Width', 0, (v) => (wid = v))),
     h('button', { class: 'btn primary nj-build', type: 'button', onclick: () => void start(false) }, 'Build it'),

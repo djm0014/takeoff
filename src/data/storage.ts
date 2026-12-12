@@ -5,7 +5,7 @@
  *
  * Stage 1: one record per job in the browser's IndexedDB.
  */
-import { duplicateJobDoc, migrate, type Id, type JobDoc } from './model';
+import { duplicateJobDoc, migrate, type Id, type JobDoc, type Project } from './model';
 
 export interface JobSummary {
   id: Id;
@@ -13,6 +13,7 @@ export interface JobSummary {
   client: string;
   address: string;
   updatedAt: string;
+  project?: Project;
 }
 
 export interface JobStore {
@@ -50,8 +51,8 @@ function openDb(factory: IDBFactory): Promise<IDBDatabase> {
 }
 
 function summarize(doc: JobDoc): JobSummary {
-  const { id, name, client, address, updatedAt } = doc.job;
-  return { id, name, client, address, updatedAt };
+  const { id, name, client, address, updatedAt, project } = doc.job;
+  return { id, name, client, address, updatedAt, ...(project ? { project } : {}) };
 }
 
 export function createIdbStore(factory: IDBFactory = indexedDB): JobStore {
