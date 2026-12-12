@@ -227,6 +227,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   Done; Close on the add grid); orange means both "next step" and "close";
   parts list buttons 36px tall. Idea to react to: one top bar order,
   three button kinds (next step, plain, delete), one Done spot.
+  - [x] Every sheet closes with the same plain Done in the same spot. Dec 12.
+  - [ ] One orange per screen at most; three kinds (next step, plain, delete).
 
 ## Field test, Dec 11, 2026
 
