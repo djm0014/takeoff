@@ -126,6 +126,12 @@ export interface Wall {
   demo?: 'gut' | 'remove' | null;
   /** The owner's name for the wall ("Shower back wall"); blank = the app's name from what's on it (src/plan/wallNames.ts). */
   name?: string | null;
+  /**
+   * Measured to tile (owner, Dec 12, 2026: "tile is usually proud of the drywall"): the tape read
+   * tile face at one or both ends; `each` is the tile's thickness at an end. `length` stays the
+   * drywall length (the tape plus the tile); see src/plan/toTile.ts.
+   */
+  toTile?: { ends: 1 | 2; each: number } | null;
 }
 
 export type ItemType =

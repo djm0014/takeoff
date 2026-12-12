@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Measured to tile.** Owner: "I keep coming up about an inch to an inch and a half short
+  when closing a wall after measuring tile to tile ... tile is usually proud of the drywall."
+  Picked the first option: "we can try it and I'll test for ease of use." Under a wall's
+  length (Draw the room, and the wall's fields): To tile None / One end / Both ends, and
+  the tile at each end (3/8″ to 1″, ½″ to start, the phone remembers the last). The box
+  keeps the tape's number; the plan's length adds the tile (`Wall.toTile`, `plan/toTile.ts`).
+
 - **No Next on the number pad.** Owner: "'next' and 'done' in the calculator is
   confusing. I don't think we need next anywhere." The pad has one tall Done.
   (A feet box still hands off to its inches box on "ft" or a fraction.)

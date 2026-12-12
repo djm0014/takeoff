@@ -45,6 +45,8 @@ import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
+import { setTape, tapeLength } from '../plan/toTile';
+import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
 import { addPartition, deleteWall, ensureRoom, findPartition, geometry, insertWall, makeRectangle, partitionSpot, removePartition, roomWalls, rotateRoom, setPartition, squareGap, type Partition } from '../plan/room';
 import { href } from '../router';
@@ -1283,8 +1285,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         h(
           'div',
           { class: 'wall-top' },
-          feetInches(`Wall ${w.number}`, w.length, (v) => {
-            w.length = v;
+          // The tape's number; "To tile" below adds the tile back (owner, Dec 12).
+          feetInches(`Wall ${w.number}`, tapeLength(w), (v) => {
+            setTape(w, v);
             changed();
           }),
           h(
@@ -1305,6 +1308,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           ),
         ),
         ),
+        toTileChoice(w, () => changed(true)),
         // Square corners need no words (owner, Dec 3); an angled one keeps its angle box.
         !(isLast && closed) && Math.abs(w.turn) !== 90 ? turnControls(w) : null,
         h('div', { class: 'row' }, h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(w.id) }, `Finish wall ${w.number}`)),
