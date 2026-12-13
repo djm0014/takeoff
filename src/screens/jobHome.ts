@@ -23,6 +23,10 @@ import { geometry, minorWall, roomWalls } from '../plan/room';
 import { groupParts } from '../parts/parts';
 import { groupPunch } from '../parts/punch';
 import { wallGroups } from '../tile/group';
+import { readVanity, vanityItemOf } from '../vanity/bind';
+import { drawElevation } from '../vanity/draw';
+import { solve } from '../vanity/solve';
+import { drawWallItems, wallItemsOn, wallPts } from '../vanity/wallItems';
 import { formatInches } from '../lib/inches';
 import { go, href } from '../router';
 import { wallName } from '../plan/wallNames';
@@ -124,11 +128,33 @@ function whatsIn(doc: JobDoc): HTMLElement | null {
   );
 }
 
+/** A vanity wall's small Design elevation: the vanity layout's drawing, cropped to the wall face. */
+function vanityThumb(doc: JobDoc, w: Wall): HTMLElement | null {
+  try {
+    const D = readVanity(doc, w.id);
+    const R = solve(D);
+    const wi = wallItemsOn(doc, w.id);
+    const fs = Math.max(R.Wd, R.H) / 26;
+    const svg = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi) })
+      .replace(/viewBox="[^"]*"/, `viewBox="-3 -3 ${R.Wd + 6} ${R.H + 6}"`)
+      .replace('</svg>', `${drawWallItems(wi, R.H, fs, null, 'none')}</svg>`);
+    const pic = svgEl(svg);
+    pic.classList.add('ex-wrap');
+    return pic;
+  } catch {
+    return null;
+  }
+}
+
 /** One wall's small elevation: Design once a design is started, else Existing; "Empty" when nothing's on it. */
 function wallCard(doc: JobDoc, w: Wall, n: number, ceiling: number, design: boolean): HTMLElement {
   const on = design ? designOn(doc, w) : existingOn(doc, w);
   let pic: HTMLElement;
+  // A vanity wall in Design: the vanity layout's own drawing, so its mirror and lights show (owner, Dec 13:
+  // "the mirror doesn't appear in the quick reference elevation").
+  const vanity = on.length && design && vanityItemOf(doc, w.id) ? vanityThumb(doc, w) : null;
   if (!on.length) pic = h('div', { class: 'jh-wall-empty' }, 'Empty');
+  else if (vanity) pic = vanity;
   else {
     try {
       const d = drawExisting(doc, w, ceiling, { design, mep: 'none', plates: true });

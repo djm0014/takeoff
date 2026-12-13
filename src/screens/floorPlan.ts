@@ -45,6 +45,7 @@ import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
+import { freshVanityWall } from '../vanity/bind';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
@@ -2216,6 +2217,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (p.type === 'partition') return finishPartition(w, u);
     const it = newPlanItem(p.type, w.id, p.status);
     doc.items.push(it);
+    if (it.type === 'vanity') freshVanityWall(doc, w, it);
     placeAt(doc, room.id, it, w.id, u);
     lastWallId = w.id;
     changed(true);

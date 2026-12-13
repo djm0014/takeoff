@@ -181,7 +181,17 @@ export function writeVanity(doc: JobDoc, wallId: Id, D: VanityD): void {
 }
 
 /** Put a new vanity on a wall, centered, and start its settings. */
+/**
+ * A vanity just placed on a wall that has no other vanity kept: the layout starts over, setup questions and all
+ * (owner, Dec 13: a wall set up before "doesn't show" the vanity setup). Old answers stayed with the wall.
+ */
+export function freshVanityWall(doc: JobDoc, wall: Wall, placed: Item): void {
+  const other = doc.items.some((i) => i.wallId === wall.id && i.type === 'vanity' && i.id !== placed.id && i.status !== 'remove');
+  if (!other) wall.vanity = null;
+}
+
 export function addVanity(doc: JobDoc, wall: Wall): Item {
+  wall.vanity = doc.items.some((i) => i.wallId === wall.id && i.type === 'vanity' && i.status !== 'remove') ? wall.vanity : null;
   const D = readVanity(doc, wall.id);
   const it = newPlanItem('vanity', wall.id, 'new');
   it.width = num(D.vw) ?? 36;
