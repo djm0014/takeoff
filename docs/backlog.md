@@ -201,6 +201,17 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Vanity setup, Dec 13, 2026
+
+- [x] Owner: "in the vanity wall builder, when I tap on items to include, there is no
+  indication of what I tap. all the buttons stay the same." Pick-many chips had no picked
+  look at all (only pick-one chips did). Now soft orange with a ✓. Also fixes a switch's
+  Turns on and the wall views' What it is, which had the same problem.
+- [ ] Owner: "when I skipped to layout after tapping just vanity, an outlet and mirror showed
+  up in the design." A new vanity wall starts with Mirror, Lights and Vanity outlet picked
+  (the old vanity tool's starting answers); they were picked but didn't look it. Now they
+  show. Ask: keep those three on to start, or start with the vanity only?
+
 ## Small build, Dec 12, 2026
 
 - [x] Owner: "the number input keypad blocks the input field" (landscape, Build, a point's
