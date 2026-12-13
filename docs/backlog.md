@@ -212,6 +212,16 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   (the old vanity tool's starting answers); they were picked but didn't look it. Now they
   show. Owner: "it should just be mirror and lights." Done: a wall's first vanity starts
   without the vanity outlet (`FIRST_TIME` in `vanity/bind.ts`).
+- [x] Owner: "the mirror and lights place with the vanity. but the vanity builder doesn't show
+  up." The wall kept its old vanity answers (setup done) after the old vanity came out. A vanity
+  placed on a wall with no other vanity kept now starts the setup over (`freshVanityWall`).
+- [x] Owner: "the mirror doesn't appear in the quick reference elevation ... though it is on
+  the actual elevation." The job home's small Design elevation of a vanity wall is now the
+  vanity layout's own drawing (mirror, lights, outlets).
+- [x] Owner: "the user should have the option to place items manually aside from the default
+  mirror and light, but also they should have the option to go through the builder." The
+  vanity screen has a Vanity setup card just under the checks: Setup questions any time, or
+  Build and + by hand. (Redo setup questions was there, at the bottom of the screen.)
 
 ## Small build, Dec 12, 2026
 

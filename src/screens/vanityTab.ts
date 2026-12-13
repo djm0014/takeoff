@@ -901,12 +901,41 @@ export function renderVanityTab(c: WallCtx): void {
   const schedBody = h('div', {});
   const formBody = h('div', { class: 'stack build-hide' });
   checksCard.append(h('div', { class: 'row' }, h('h2', {}, 'Checks'), h('span', { class: 'spacer' }), undoBtn), checksList);
+  // Two ways to fill the wall (owner, Dec 13: "the option to place items manually ... but also ... the option to go
+  // through the builder"): the setup questions, any time, or Build and + by hand.
+  const setupCard = h(
+    'section',
+    { class: 'card stack build-hide setup-card' },
+    h(
+      'div',
+      { class: 'row' },
+      h('h2', {}, 'Vanity setup'),
+      h('span', { class: 'spacer' }),
+      h(
+        'button',
+        {
+          class: 'btn small-btn',
+          type: 'button',
+          onclick: () => {
+            D.qdone = '';
+            qi = 0;
+            save();
+            render();
+            window.scrollTo(0, 0);
+          },
+        },
+        'Setup questions',
+      ),
+    ),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Go through the questions again: what’s on the wall, sizes and heights. Or tap Build, then + to add things yourself.'),
+  );
   const side = h(
     'div',
     { class: 'plan-side stack' },
     sideRail.el,
     vh.head,
     vh.menu,
+    setupCard,
     checksCard,
     h(
       'section',
@@ -1041,24 +1070,6 @@ export function renderVanityTab(c: WallCtx): void {
 
   function renderForm() {
     formBody.replaceChildren(
-      h(
-        'div',
-        { class: 'row' },
-        h(
-          'button',
-          {
-            class: 'btn small-btn',
-            type: 'button',
-            onclick: () => {
-              D.qdone = '';
-              qi = 0;
-              save();
-              render();
-            },
-          },
-          'Redo setup questions',
-        ),
-      ),
       ...SECTIONS.map((s, i) => {
         const fields = s.fields.map(fieldEl).filter((x): x is HTMLElement => !!x);
         if (s.title === 'Toilet' && D.wc === 'none') return null;

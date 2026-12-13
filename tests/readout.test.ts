@@ -3,7 +3,7 @@ import { createJob } from '../src/data/model';
 import { newPlanItem } from '../src/plan/items';
 import { newPoint } from '../src/plan/points';
 import { mepGroups, sizeOf, tally, thingRows, wallLength, wallRows } from '../src/plan/readout';
-import { addVanity, keepVanityOutlet, readVanity, vanityOutletPoint, writeVanity } from '../src/vanity/bind';
+import { addVanity, freshVanityWall, keepVanityOutlet, readVanity, vanityOutletPoint, writeVanity } from '../src/vanity/bind';
 import { setDetail, setDetailed } from '../src/plan/pointDetail';
 import { addPartition, ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 
@@ -61,6 +61,17 @@ describe('floor plan readout (owner, Dec 9)', () => {
     addVanity(doc, w1);
     const D = readVanity(doc, w1.id);
     expect([D.mir, D.lt, D.rec, D.cab, D.bid, D.wo]).toEqual(['mirror', 'bar', 'none', 'none', 'none', 'none']);
+  });
+  it('a vanity placed where the old one came out starts its setup over (owner, Dec 13)', () => {
+    const { doc, w1 } = job();
+    const old = addVanity(doc, w1);
+    writeVanity(doc, w1.id, { ...readVanity(doc, w1.id), qdone: '1', rec: 'R', mir: 'rec' });
+    old.status = 'remove';
+    const it = newPlanItem('vanity', w1.id, 'new');
+    doc.items.push(it);
+    freshVanityWall(doc, w1, it);
+    const D = readVanity(doc, w1.id);
+    expect([D.qdone, D.mir, D.rec]).toEqual(['', 'mirror', 'none']);
   });
   it('MEP: the vanity outlet is just an outlet, "by the vanity" only to find it (owner, Dec 9, Dec 11)', () => {
     const { doc, r, w1 } = job();
