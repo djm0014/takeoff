@@ -207,12 +207,9 @@ export function renderVanityTab(c: WallCtx): void {
       else D.qdone = '1';
       save();
       render();
-      window.scrollTo(0, 0);
     };
-    main.replaceChildren(
-      h(
-        'section',
-        { class: 'card stack' },
+    // Under the live drawing (owner, Dec 13): each answer shows on the wall as it's given.
+    const kids: (HTMLElement | null)[] = [
         h('p', { class: 'small muted', style: 'margin:0' }, `Vanity setup · step ${qi + 1} of ${vs.length}`),
         h('h2', {}, st.t),
         st.p ? h('p', { class: 'muted', style: 'margin:0' }, txt(st.p, D)) : null,
@@ -222,12 +219,13 @@ export function renderVanityTab(c: WallCtx): void {
           { class: 'row' },
           h('button', { class: 'btn', type: 'button', disabled: qi === 0, onclick: go('back') }, 'Back'),
           h('span', { class: 'spacer' }),
-          h('button', { class: 'btn primary', type: 'button', onclick: go(last ? 'done' : 'next') }, last ? 'See the layout' : 'Next'),
+          h('button', { class: 'btn primary', type: 'button', onclick: go(last ? 'done' : 'next') }, last ? 'Finish setup' : 'Next'),
         ),
-        h('button', { class: 'btn', type: 'button', onclick: go('done') }, 'Skip to the layout'),
-      ),
-    );
+        last ? null : h('button', { class: 'btn', type: 'button', onclick: go('done') }, 'Skip the rest'),
+    ];
+    wizardCard.replaceChildren(...kids.filter((x): x is HTMLElement => !!x));
   }
+  const wizardCard = h('section', { class: 'card stack wizard-card build-hide' });
 
   /* ---------- results ---------- */
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Drawing' });
@@ -936,6 +934,7 @@ export function renderVanityTab(c: WallCtx): void {
     sideRail.el,
     vh.head,
     vh.menu,
+    wizardCard,
     setupCard,
     checksCard,
     h(
@@ -1084,11 +1083,11 @@ export function renderVanityTab(c: WallCtx): void {
   /** Something changed: save, and redraw (re-render the fields if what's shown may change). */
   function changed(structural: boolean) {
     save();
+    refresh();
     if (D.qdone !== '1') {
       if (structural) renderWizard();
       return;
     }
-    refresh();
     if (structural) {
       if (sheetObj) renderSheet();
       else renderForm();
@@ -1113,6 +1112,8 @@ export function renderVanityTab(c: WallCtx): void {
     }
     rootStyle.removeProperty('--keypad-left');
     let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
+    // Setup questions under it: the drawing stays in view but leaves them the room.
+    if (D.qdone !== '1' && !build) h0 = Math.min(h0, window.innerHeight * 0.34);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
     svgWrap.style.height = `${Math.round(Math.max(small() ? 100 : 140, h0))}px`;
     rootStyle.scrollPaddingTop = `${topH + pinned.offsetHeight + 8}px`;
@@ -1143,11 +1144,12 @@ export function renderVanityTab(c: WallCtx): void {
   );
 
   function render() {
-    if (D.qdone !== '1') {
-      renderWizard();
-      return;
-    }
+    // Setup questions: under the drawing, in place of the checks, schedule and form.
+    const setup = D.qdone !== '1';
+    layout.classList.toggle('in-setup', setup);
+    if (setup) renderWizard();
     main.replaceChildren(layout, sheet);
+    layoutPinned();
     paintBuild();
     renderTabs();
     refresh();

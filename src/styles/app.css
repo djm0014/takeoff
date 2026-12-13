@@ -2313,3 +2313,12 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .to-tile .tt-note { margin: 0; font: 600 14px var(--font-text); color: var(--accent); }
 .sketch-tile { margin: 6px var(--gutter) 0; }
 .sketch-tile[hidden] { display: none; }
+
+/* Vanity setup under the live drawing (owner, Dec 13): the checks, schedule and form step aside. */
+.wizard-card { display: none; }
+.in-setup .wizard-card { display: block; }
+.in-setup .plan-side > :not(.wizard-card):not(.side-rail):not(.view-head):not(.view-menu) { display: none; }
+
+/* Build shows on the drawing (owner, Dec 13: "sometimes I wonder if I am in build mode or just an
+   enlarged screen"): an orange outline around the drawing card. Outline, so nothing moves. */
+.build-mode .plan-card { outline: 2px solid var(--accent); outline-offset: -1px; }
