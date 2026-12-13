@@ -97,12 +97,16 @@ describe('floor plan readout (owner, Dec 9)', () => {
 
   it('MEP: the bidet and wall outlets are outlets too, each with its own details (owner, Dec 11)', () => {
     const { doc, r, w1 } = job();
+    // The bidet outlet goes with a toilet on the wall (owner, Dec 13).
+    const t = newPlanItem('toilet', w1.id, 'existing');
+    t.position = 90;
+    doc.items.push(t);
     addVanity(doc, w1);
     writeVanity(doc, w1.id, { ...readVanity(doc, w1.id), rec: 'R', bid: 'yes', bidx: '20', bidh: '14', wo: 'yes', wox: '50', woh: '16' });
     const rows = mepGroups(doc, r.id, 'design')[0]!.rows;
     expect(rows.map((x) => x.title)).toEqual(['Outlet (new)', 'Outlet (new)', 'Outlet (new)']);
     expect(rows.map((x) => x.sub.split(' · ')[1])).toEqual(expect.arrayContaining(['by the toilet (bidet)', 'by the vanity', '50″ from the left']));
-    expect(wallRows(doc, r.id, 'design')[0]!.sub).toBe('Vanity · 3 outlets');
+    expect(wallRows(doc, r.id, 'design')[0]!.sub).toBe('Vanity, toilet · 3 outlets');
     const D = readVanity(doc, w1.id);
     const pt = vanityOutletPoint(D, w1.id, 'bid')!;
     setDetailed(pt, true);
@@ -111,6 +115,13 @@ describe('floor plan readout (owner, Dec 9)', () => {
     writeVanity(doc, w1.id, D);
     expect(mepGroups(doc, r.id, 'design')[0]!.rows.map((x) => x.title)).toContain('GFCI outlet (new)');
     expect(vanityOutletPoint(readVanity(doc, w1.id), w1.id, 'rec')!.props.detailed).toBeFalsy();
+  });
+
+  it('no bidet outlet without a toilet on the wall (owner, Dec 13)', () => {
+    const { doc, w1 } = job();
+    addVanity(doc, w1);
+    writeVanity(doc, w1.id, { ...readVanity(doc, w1.id), bid: 'yes' });
+    expect(vanityOutletPoint(readVanity(doc, w1.id), w1.id, 'bid')).toBeNull();
   });
 
   it('plain words', () => {

@@ -234,7 +234,8 @@ export function solve(D: VanityD): VanityResult {
     const x = opt('recx') ?? (D.rec === 'R' ? Math.max(x1 - 4, ...objs.map((o) => o[1] + 4)) : Math.min(x0 + 4, ...objs.map((o) => o[0] - 4)));
     R.rec = { x, aff };
   }
-  if (D.bid === 'yes') {
+  // A bidet outlet goes with a toilet on this wall (owner, Dec 13).
+  if (D.bid === 'yes' && R.tc !== null) {
     let x = opt('bidx');
     if (x === null) x = R.tc !== null ? R.tc + 12 : 12;
     R.outs.push({ key: 'bid', name: 'Bidet outlet', x, aff: v('bidh') });

@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **Bidet outlet only with a toilet on the wall.** Owner: "that should only show up if a toilet
+  is also being placed on the same wall." Offered in the setup and the form only then; drawn
+  only then (12″ right of the toilet centerline to start).
+- **What the vanity builder is for.** Owner: "a tool to help get a layout design in quickly by
+  answering questions rather than placing objects and adjusting by hand."
+
 - **The vanity setup can be run any time.** Owner: "the user should have the option to place
   items manually aside from the default mirror and light, but also they should have the option
   to go through the builder." A Vanity setup card under the checks; Build and + stay for adding

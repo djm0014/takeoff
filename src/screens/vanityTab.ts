@@ -130,7 +130,8 @@ export function renderVanityTab(c: WallCtx): void {
           { class: 'chips', role: 'group', 'aria-label': f.label },
           h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, 'Vanity or sink'),
           h('button', { type: 'button', 'aria-pressed': String(D.wc !== 'none'), disabled: true, title: 'Add or remove the toilet in the floor plan' }, D.wc !== 'none' ? 'Toilet (from floor plan)' : 'No toilet in the floor plan'),
-          HAS.map(([k, l, on, set]) =>
+          // The bidet outlet only with a toilet on this wall (owner, Dec 13).
+          HAS.filter(([k]) => k !== 'bid' || D.wc !== 'none').map(([k, l, on, set]) =>
             h(
               'button',
               {

@@ -208,9 +208,10 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       C('rec', 'Vanity outlet', [['L', 'Left of mirror'], ['R', 'Right of mirror'], ['none', 'None']]),
       N('rech', 'Vanity outlet height', '', (D) => D.rec !== 'none'),
       N('recx', 'Vanity outlet from left wall', 'Blank puts it beside the mirror and lights', (D) => D.rec !== 'none' && D.recx !== '' && D.recx !== undefined),
-      C('bid', 'Bidet outlet', [['none', 'None'], ['yes', 'Add one']]),
-      N('bidx', 'Bidet outlet from left wall', (D) => (D.wc !== 'none' ? 'Blank puts it 12″ right of the toilet centerline' : 'Distance to the outlet center'), (D) => D.bid === 'yes'),
-      N('bidh', 'Bidet outlet height', '', (D) => D.bid === 'yes'),
+      // Only with a toilet on this wall (owner, Dec 13: "that should only show up if a toilet is also being placed on the same wall").
+      C('bid', 'Bidet outlet', [['none', 'None'], ['yes', 'Add one']], (D) => D.wc !== 'none'),
+      N('bidx', 'Bidet outlet from left wall', 'Blank puts it 12″ right of the toilet centerline', (D) => D.wc !== 'none' && D.bid === 'yes'),
+      N('bidh', 'Bidet outlet height', '', (D) => D.wc !== 'none' && D.bid === 'yes'),
       C('wo', 'Wall outlet', [['none', 'None'], ['yes', 'Add one']]),
       N('wox', 'Wall outlet from left wall', 'Distance to the outlet center', (D) => D.wo === 'yes'),
       N('woh', 'Wall outlet height', '', (D) => D.wo === 'yes'),
@@ -250,7 +251,7 @@ export const STEPS: Step[] = [
   { t: 'Vanity or sink', f: ['sink', 'vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'prim', 'ctr', 'bs', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff'] },
   { t: 'Faucet', f: ['fau', 'fh', 'spout', 'freach'] },
   { t: 'Mirror or medicine cabinet', show: (D) => D.mir !== 'none', f: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'mcd', 'mrd', 'place', 'mc', 'mt', 'fgap'] },
-  { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || D.bid === 'yes' || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },
+  { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || (D.bid === 'yes' && D.wc !== 'none') || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },
   { t: 'Storage cabinet', show: (D) => D.cab === 'yes', f: ['cab', 'cabsnap', 'cabx', 'cabw', 'cabface', 'cabd', 'cabh', 'cabb', 'cabn'] },
 ];
 
