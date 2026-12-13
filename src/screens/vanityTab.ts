@@ -130,7 +130,8 @@ export function renderVanityTab(c: WallCtx): void {
           { class: 'chips', role: 'group', 'aria-label': f.label },
           h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, 'Vanity or sink'),
           h('button', { type: 'button', 'aria-pressed': String(D.wc !== 'none'), disabled: true, title: 'Add or remove the toilet in the floor plan' }, D.wc !== 'none' ? 'Toilet (from floor plan)' : 'No toilet in the floor plan'),
-          HAS.map(([k, l, on, set]) =>
+          // The bidet outlet only with a toilet on this wall (owner, Dec 13).
+          HAS.filter(([k]) => k !== 'bid' || D.wc !== 'none').map(([k, l, on, set]) =>
             h(
               'button',
               {
@@ -214,8 +215,8 @@ export function renderVanityTab(c: WallCtx): void {
         { class: 'card stack' },
         h('p', { class: 'small muted', style: 'margin:0' }, `Vanity setup · step ${qi + 1} of ${vs.length}`),
         h('h2', {}, st.t),
-        st.p ? h('p', { class: 'muted', style: 'margin:0' }, st.p) : null,
-        h('div', { class: 'form-grid' }, st.f.map((id) => fieldEl(FIELDS[id]!)).filter((x): x is HTMLElement => !!x)),
+        st.p ? h('p', { class: 'muted', style: 'margin:0' }, txt(st.p, D)) : null,
+        h('div', { class: 'form-grid' }, st.f.filter((id) => !st.when?.[id] || st.when[id]!(D)).map((id) => fieldEl(FIELDS[id]!)).filter((x): x is HTMLElement => !!x)),
         h(
           'div',
           { class: 'row' },

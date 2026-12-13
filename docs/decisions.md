@@ -11,6 +11,19 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **Vanity setup trimmed to the quick layout.** Owner: "yes. start with trimming the
+  questions." Steps: what's on the wall (with what came from the floor plan), vanity and faucet,
+  mirror, lights and outlets, cabinet when picked. Not asked any more: the wall, the toilet,
+  drain and supply heights, fixture sizes and depths (all still in the full form). The form's
+  Presentation section is now Eye height (it only sets the eye mark). Next, in this order:
+  questions under the live drawing, then "Lay out the vanity wall" in the plan's vanity sheet.
+
+- **Bidet outlet only with a toilet on the wall.** Owner: "that should only show up if a toilet
+  is also being placed on the same wall." Offered in the setup and the form only then; drawn
+  only then (12″ right of the toilet centerline to start).
+- **What the vanity builder is for.** Owner: "a tool to help get a layout design in quickly by
+  answering questions rather than placing objects and adjusting by hand."
+
 - **The vanity setup can be run any time.** Owner: "the user should have the option to place
   items manually aside from the default mirror and light, but also they should have the option
   to go through the builder." A Vanity setup card under the checks; Build and + stay for adding

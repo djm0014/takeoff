@@ -222,6 +222,18 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   mirror and light, but also they should have the option to go through the builder." The
   vanity screen has a Vanity setup card just under the checks: Setup questions any time, or
   Build and + by hand. (Redo setup questions was there, at the bottom of the screen.)
+- [x] Owner: "the option for a bidet outlet ... should only show up if a toilet is also being
+  placed on the same wall. if a user has already placed a toilet before doing the vanity
+  builder, it should be able to recognize that ... and a bidet outlet then becomes an option to
+  place at its default location near the toilet." Bidet outlet only with a toilet on the wall
+  (12″ right of the toilet centerline to start).
+- [x] Owner: "we should review the questions ... the vanity builder is a tool to help get a
+  layout design in quickly by answering questions rather than placing objects and adjusting by
+  hand." Trimmed (Dec 13): 4 short steps (what's on the wall, vanity and faucet, mirror, lights
+  and outlets; the cabinet when picked). The wall and toilet steps are gone (the floor plan and
+  Framing know them); keep-the-drain and the light box are asked only when Existing has one on
+  the wall. A line at the top says what came from the floor plan. Everything is still in the
+  full form. Next: questions under the live drawing; a button in the plan's vanity sheet.
 
 ## Small build, Dec 12, 2026
 
