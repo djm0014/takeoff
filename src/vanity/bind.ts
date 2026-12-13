@@ -42,10 +42,15 @@ function wallAndRoom(doc: JobDoc, wallId: Id) {
 }
 
 /** The vanity settings for a wall, with everything shared filled in from the record. */
+/** Starting answers for a wall's first vanity, where they differ from the old tool's. */
+export const FIRST_TIME: VanityD = { rec: 'none' };
+
 export function readVanity(doc: JobDoc, wallId: Id): VanityD {
   const { wall, ceiling } = wallAndRoom(doc, wallId);
   const stored = wall.vanity ?? null;
-  const D: VanityD = { ...DEF, ...(stored ?? {}) };
+  // A wall set up for the first time starts with the mirror and lights only (owner, Dec 13:
+  // "it should just be mirror and lights"); the old tool's DEF also had the vanity outlet.
+  const D: VanityD = { ...DEF, ...(stored ? {} : FIRST_TIME), ...(stored ?? {}) };
   const jobKey = PRESET_KEYS[doc.job.preset] ?? 'std';
 
   D.wall = fmtN(wall.length);

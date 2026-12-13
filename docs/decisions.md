@@ -9,6 +9,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 13, 2026
+
+- **A new vanity wall starts with the mirror and lights.** Owner: "it should just be mirror
+  and lights." The vanity outlet starts off (the old tool had it on). `FIRST_TIME` in
+  `src/vanity/bind.ts`; the old tool's starting answers (`DEF`) are unchanged.
+- **Picked choices look picked.** Pick one = solid orange; pick many = soft orange with a ✓
+  (design rules 12).
+
 ## Dec 12, 2026
 
 - **Bath settings; the tile thickness lives there.** Owner: "let's add this to a 'bath

@@ -207,10 +207,11 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   indication of what I tap. all the buttons stay the same." Pick-many chips had no picked
   look at all (only pick-one chips did). Now soft orange with a ✓. Also fixes a switch's
   Turns on and the wall views' What it is, which had the same problem.
-- [ ] Owner: "when I skipped to layout after tapping just vanity, an outlet and mirror showed
+- [x] Owner: "when I skipped to layout after tapping just vanity, an outlet and mirror showed
   up in the design." A new vanity wall starts with Mirror, Lights and Vanity outlet picked
   (the old vanity tool's starting answers); they were picked but didn't look it. Now they
-  show. Ask: keep those three on to start, or start with the vanity only?
+  show. Owner: "it should just be mirror and lights." Done: a wall's first vanity starts
+  without the vanity outlet (`FIRST_TIME` in `vanity/bind.ts`).
 
 ## Small build, Dec 12, 2026
 
