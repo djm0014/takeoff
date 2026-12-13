@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadMyNumbers, planRules, PLAN_CHECKS, ruleSource, saveMyNumbers } from '../src/settings/myNumbers';
+import { hasMine, loadMyNumbers, planRules, PLAN_CHECKS, ruleSource, saveMyNumbers, setName, usingMine } from '../src/settings/myNumbers';
 import { PLAN_RULES } from '../src/plan/rules';
 
 const mem = new Map<string, string>();
@@ -27,6 +27,19 @@ describe('my numbers', () => {
     expect(R.toiletFront.value).toBe(24);
     expect(R.sinkFront.value).toBe(21);
     expect(R.off('tubFront')).toBe(true);
+  });
+
+  it('Default can be picked without losing yours', () => {
+    saveMyNumbers({ values: { toiletFront: 24 }, off: ['tubFront'], name: 'Moore standard', use: 'default' });
+    const m = loadMyNumbers();
+    expect(hasMine(m)).toBe(true);
+    expect(usingMine(m)).toBe(false);
+    expect(planRules().toiletFront.value).toBe(21);
+    expect(planRules().off('tubFront')).toBe(false);
+    saveMyNumbers({ ...m, use: undefined });
+    expect(planRules().toiletFront.value).toBe(24);
+    expect(setName(loadMyNumbers())).toBe('Moore standard');
+    expect(setName({ values: {}, off: [] })).toBe('My numbers');
   });
 
   it('drops anything it does not know', () => {

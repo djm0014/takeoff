@@ -1602,8 +1602,17 @@ nice."
   into the vanity, tile and survey code over to the rules table.
   - [x] Step 1 (Dec 13): the floor plan's six clearance checks in Bath settings → My numbers:
     your number or Off, standard and source shown, Back to standard. Kept on the phone, in the backup.
-  - [ ] Starting numbers (outlet, vanity, mirror heights): decide how they sit with the vanity's
-    presets (Tight / Standard / Comfort / Aging in place), which set some of the same heights.
+  - [x] Default and My numbers (Dec 13): the app loads Default; a change makes your own set, which
+    you can name; "Using: Default | yours" picks between them and Default never loses yours.
+  - [ ] Starting numbers (outlet, vanity, mirror heights) in both sets: a new thing starts at the
+    set in use; a job already laid out keeps its numbers. Owner, Dec 13: "let's have the app load
+    the defaults and when a user overrides the default ... that becomes 'my numbers'".
+  - [ ] A change on one job stays on that job. Later maybe "Use this as my number" in a sheet.
+- [ ] **Styles** (owner, Dec 13): "I haven't yet found myself using the vanity presets. perhaps that
+  gets built in to some kind of 'style' where the user could set tight dimensions or checks like add
+  a grab bar for aging in place. they could load a style that would help them remember what all goes
+  in or is left out." The presets (Tight / Standard / Comfort / Aging in place) become loadable sets
+  like My numbers, each with a short list of what goes in.
   - [ ] The vanity's own checks (toilet side room, sink to wall) still use their built-in numbers.
   - [ ] Your own added rules with a note on where they come from.
 

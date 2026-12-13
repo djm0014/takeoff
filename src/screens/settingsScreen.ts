@@ -35,7 +35,7 @@ import { buildLabel } from './jobs';
 import { topbar } from './shell';
 
 import { BATH_STANDARD, loadBath, saveBath } from '../settings/bath';
-import { loadMyNumbers, PLAN_CHECKS, ruleSource, saveMyNumbers, type CheckDef } from '../settings/myNumbers';
+import { hasMine, loadMyNumbers, MY_NUMBERS_NAME, PLAN_CHECKS, ruleSource, saveMyNumbers, setName, usingMine, type CheckDef } from '../settings/myNumbers';
 import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
@@ -330,17 +330,20 @@ export function renderWeights(root: HTMLElement): void {
  * at each end. "My numbers" (checks and starting numbers) comes here later.
  */
 /** One floor plan check in My numbers (Dec 13): its numbers, where they come from, on or off. */
-function checkCard(c: CheckDef): HTMLElement {
+function checkCard(c: CheckDef, onChange: () => void): { el: HTMLElement; paint: () => void } {
   const card = h('section', { class: 'card stack my-check' });
   const paint = () => {
     const m = loadMyNumbers();
-    const off = m.off.includes(c.id);
-    const changed = c.numbers.some((n) => m.values[n.rule] !== undefined);
+    // Default picked: its numbers, read only (owner, Dec 13: "default is always default").
+    const ro = hasMine(m) && m.use === 'default';
+    const off = !ro && m.off.includes(c.id);
+    const changed = !ro && c.numbers.some((n) => m.values[n.rule] !== undefined);
     const setOff = (v: boolean) => {
       const now = loadMyNumbers();
       now.off = now.off.filter((x) => x !== c.id).concat(v ? [c.id] : []);
       saveMyNumbers(now);
       paint();
+      onChange();
     };
     const rows = c.numbers.map((n) => {
       const std = PLAN_RULES[n.rule].value;
@@ -349,12 +352,13 @@ function checkCard(c: CheckDef): HTMLElement {
       const input = h('input', {
         type: 'text',
         autocomplete: 'off',
-        value: n.unit ? String(m.values[n.rule] ?? std) : formatInches(m.values[n.rule] ?? std, { mark: false }),
+        value: n.unit ? String((ro ? undefined : m.values[n.rule]) ?? std) : formatInches((ro ? undefined : m.values[n.rule]) ?? std, { mark: false }),
+        disabled: ro ? '' : null,
         'aria-label': `${c.name}: ${n.label}`,
         ...keypadAttrs({ nudge: !n.unit }),
       });
       const tell = (v: number | null) => {
-        read.textContent = v === null ? 'Type a number above 0' : v === std ? `Standard: ${show(std)} · ${ruleSource(n.rule)}` : `Yours. Standard is ${show(std)} · ${ruleSource(n.rule)}`;
+        read.textContent = v === null ? 'Type a number above 0' : v === std ? `Default: ${show(std)} · ${ruleSource(n.rule)}` : `Yours. Default is ${show(std)} · ${ruleSource(n.rule)}`;
         read.classList.toggle('mine', v !== null && v !== std);
       };
       input.addEventListener('input', () => {
@@ -368,8 +372,9 @@ function checkCard(c: CheckDef): HTMLElement {
         else now.values[n.rule] = v!;
         saveMyNumbers(now);
         back.hidden = !c.numbers.some((x) => now.values[x.rule] !== undefined);
+        onChange();
       });
-      tell(m.values[n.rule] ?? std);
+      tell((ro ? undefined : m.values[n.rule]) ?? std);
       return h('label', { class: 'field len-field' }, h('span', {}, n.label), input, read);
     });
     const back = h(
@@ -382,9 +387,10 @@ function checkCard(c: CheckDef): HTMLElement {
           for (const n of c.numbers) delete now.values[n.rule];
           saveMyNumbers(now);
           paint();
+          onChange();
         },
       },
-      'Back to standard',
+      'Back to default',
     );
     back.hidden = !changed;
     card.classList.toggle('is-off', off);
@@ -396,8 +402,8 @@ function checkCard(c: CheckDef): HTMLElement {
         h(
           'div',
           { class: 'seg', role: 'group', 'aria-label': `${c.name}: check` },
-          h('button', { type: 'button', 'aria-pressed': String(!off), onclick: () => setOff(false) }, 'On'),
-          h('button', { type: 'button', 'aria-pressed': String(off), onclick: () => setOff(true) }, 'Off'),
+          h('button', { type: 'button', 'aria-pressed': String(!off), disabled: ro ? '' : null, onclick: () => setOff(false) }, 'On'),
+          h('button', { type: 'button', 'aria-pressed': String(off), disabled: ro ? '' : null, onclick: () => setOff(true) }, 'Off'),
         ),
       ),
       ...(off ? [h('p', { class: 'small muted', style: 'margin:0' }, 'Off: the floor plan won’t check this or shade its clear floor.')] : rows),
@@ -405,8 +411,64 @@ function checkCard(c: CheckDef): HTMLElement {
     );
   };
   paint();
-  return card;
+  return { el: card, paint };
 }
+
+/**
+ * My numbers (owner, Dec 13): the app loads Default; changing a number makes your own set, which
+ * you can name. "default is always default and can be loaded whenever": picking Default keeps
+ * yours, and picking yours again brings it back.
+ */
+function myNumbersSection(): HTMLElement {
+  const head = h('div', { class: 'stack my-head' });
+  const cards = PLAN_CHECKS.map((c) => checkCard(c, () => paintHead()));
+  const pick = (use: 'default' | 'mine') => {
+    const m = loadMyNumbers();
+    if (use === 'default') m.use = 'default';
+    else delete m.use;
+    saveMyNumbers(m);
+    paintHead();
+    cards.forEach((c) => c.paint());
+  };
+  function paintHead() {
+    const m = loadMyNumbers();
+    if (!hasMine(m)) {
+      head.replaceChildren(
+        h('p', { class: 'my-using' }, h('b', {}, 'Using: Default')),
+        h('p', { class: 'small muted', style: 'margin:0' }, 'Change any number below, or turn a check off, and it becomes your own set. Default stays here to go back to.'),
+      );
+      return;
+    }
+    const mine = usingMine(m);
+    const name = h('input', { type: 'text', value: m.name ?? '', placeholder: MY_NUMBERS_NAME, maxlength: '60', 'aria-label': 'Name of your numbers', autocomplete: 'off' });
+    name.addEventListener('input', () => {
+      const now = loadMyNumbers();
+      now.name = name.value;
+      saveMyNumbers(now);
+      mineBtn.textContent = setName(now);
+    });
+    const mineBtn = h('button', { type: 'button', 'aria-pressed': String(mine), onclick: () => pick('mine') }, setName(m));
+    head.replaceChildren(
+      h(
+        'div',
+        { class: 'row my-using' },
+        h('b', {}, 'Using'),
+        h(
+          'div',
+          { class: 'seg', role: 'group', 'aria-label': 'Which numbers the app uses' },
+          h('button', { type: 'button', 'aria-pressed': String(!mine), onclick: () => pick('default') }, 'Default'),
+          mineBtn,
+        ),
+      ),
+      mine
+        ? h('label', { class: 'field' }, h('span', {}, 'Name'), name)
+        : h('p', { class: 'small muted', style: 'margin:0' }, `Default numbers shown. Yours are kept: tap ${setName(m)} to use them again or change them.`),
+    );
+  }
+  paintHead();
+  return h('div', { class: 'stack' }, head, ...cards.map((c) => c.el));
+}
+
 
 export function renderBath(root: HTMLElement): void {
   let bs = loadBath();
@@ -441,7 +503,7 @@ export function renderBath(root: HTMLElement): void {
       { class: 'small muted', style: 'margin:0' },
       'The floor plan’s clearance checks. Change a number to your own (local code, your inspector, your rule of thumb) or turn a check off. Kept on this phone for every job. Starting heights (outlets, vanity, mirror) come next.',
     ),
-    ...PLAN_CHECKS.map(checkCard),
+    myNumbersSection(),
   );
   root.replaceChildren(topbar('Bath settings', { back: href({ name: 'settings' }) }), main);
 }

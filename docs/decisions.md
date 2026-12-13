@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **Default and My numbers.** Owner: "let's have the app load the defaults and when a user overrides
+  the default say for clearance in front of a toilet, that becomes 'my numbers' and they can edit the
+  name. default is always default and can be loaded whenever." Bath settings shows "Using: Default"
+  until a number changes; then "Using: Default | My numbers" (renamable). Default shows its numbers
+  locked and keeps yours for later. Changes on one job stay on that job. The vanity presets are left
+  for "styles" later.
 - **My numbers, step 1: the floor plan's checks.** Owner: "then 'my numbers' in settings." Bath
   settings lists the floor plan's six clearance checks (toilet side room, toilet / sink / tub /
   shower clear floor, shower smallest size). Each takes your number or can be turned off; the
