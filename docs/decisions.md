@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 12, 2026
 
+- **Bath settings; the tile thickness lives there.** Owner: "let's add this to a 'bath
+  settings' tab in settings. eventually 'kitchen settings' will also be there ... that way,
+  tapping a thickness for tile is gone. if tile to tile is tapped, the app automatically
+  applies your setting of tile thickness ... there isn't a way to truly know the thickness
+  unless you remove the tile so people probably just use a standard number." Settings has a
+  Rooms group: Bath settings (`#/settings/bath`, `settings/bath.ts`, existing tile ½″ at each
+  end to start) and Kitchen settings (greyed, later). A wall keeps the thickness it was
+  measured with. Replaces the thickness buttons under the wall's length from earlier today.
+
 - **Measured to tile.** Owner: "I keep coming up about an inch to an inch and a half short
   when closing a wall after measuring tile to tile ... tile is usually proud of the drywall."
   Picked the first option: "we can try it and I'll test for ease of use." Under a wall's

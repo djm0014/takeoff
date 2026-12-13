@@ -34,12 +34,16 @@ import { roomLine } from './jobSummary';
 import { buildLabel } from './jobs';
 import { topbar } from './shell';
 
+import { BATH_STANDARD, loadBath, saveBath } from '../settings/bath';
+import { formatInches, parseInches } from '../lib/inches';
+import { keypadAttrs } from '../lib/keypad';
+
 const UP = 'M6 15l6-6 6 6';
 const DOWN = 'M6 9l6 6 6-6';
 const CLOSE = 'M6 6l12 12M18 6L6 18';
 
-function card(title: string, sub: string, to: string | null): HTMLElement {
-  const body = [h('span', { class: 'st-body' }, h('b', {}, title), h('span', { class: 'small muted' }, sub)), to ? icon(ICONS.chevron) : h('span', { class: 'st-soon small' }, 'Coming next')];
+function card(title: string, sub: string, to: string | null, soon = 'Coming next'): HTMLElement {
+  const body = [h('span', { class: 'st-body' }, h('b', {}, title), h('span', { class: 'small muted' }, sub)), to ? icon(ICONS.chevron) : h('span', { class: 'st-soon small' }, soon)];
   return to ? h('a', { class: 'st-card', href: to }, ...body) : h('div', { class: 'st-card soon', 'aria-disabled': 'true' }, ...body);
 }
 
@@ -66,6 +70,10 @@ export function renderSettings(root: HTMLElement): void {
   const main = h(
     'main',
     { class: 'settings stack' },
+    // Bath and kitchen settings (owner, Dec 12): numbers you use on every job of that kind.
+    h('h2', { class: 'parts-head' }, 'Rooms'),
+    card('Bath settings', `Existing tile ${formatInches(loadBath().tileEach)} thick at each end. Numbers you use on every bath.`, href({ name: 'settings', page: 'bath' })),
+    card('Kitchen settings', 'For kitchens, when the app does them.', null, 'Later'),
     h('h2', { class: 'parts-head' }, 'Drawings'),
     card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
     card('Paper and scale', `${paperOf(paper.paper).label}, ${SCALE_MODES.find((m) => m.key === paper.mode)!.label.toLowerCase()}. Bigger paper, or the drawing to fit the page.`, href({ name: 'settings', page: 'paper' })),
@@ -313,4 +321,41 @@ export function renderWeights(root: HTMLElement): void {
     h('p', { class: 'small muted' }, 'A phone can’t show a thin line true to size, so the bars above only compare the three. Print the test sheet to see them on paper.'),
   );
   root.replaceChildren(topbar('Line weights', { back: href({ name: 'settings' }) }), main, bar);
+}
+
+/**
+ * Bath settings (owner, Dec 12): the tile thickness a wall measured to tile adds
+ * at each end. "My numbers" (checks and starting numbers) comes here later.
+ */
+export function renderBath(root: HTMLElement): void {
+  let bs = loadBath();
+  const read = h('span', { class: 'len-read small muted' });
+  const input = h('input', { type: 'text', autocomplete: 'off', value: formatInches(bs.tileEach, { mark: false }), 'aria-label': 'Existing tile thickness at each end', ...keypadAttrs({ nudge: true }) });
+  const update = () => {
+    const v = parseInches(input.value);
+    const ok = v !== null && v > 0 && v <= 3;
+    input.setAttribute('aria-invalid', String(!ok && input.value.trim() !== ''));
+    read.textContent = ok ? `${formatInches(v!)} at each end; ${formatInches(v! * 2)} on a wall tiled at both ends` : 'Between 1/16″ and 3″';
+    if (ok) {
+      bs = { ...bs, tileEach: v! };
+      saveBath(bs);
+    }
+  };
+  input.addEventListener('input', update);
+  update();
+  const main = h(
+    'main',
+    { class: 'settings stack' },
+    h('h2', { class: 'parts-head' }, 'Existing tile'),
+    h('label', { class: 'field len-field' }, h('span', {}, 'Tile thickness at each end'), input, read),
+    h(
+      'p',
+      { class: 'small muted', style: 'margin:0' },
+      'Tile face to the drywall: tile, thinset and anything behind it. When you measure a wall to tile (To tile under its length), the plan adds this at each tiled end. Walls already measured keep the number they were measured with.',
+    ),
+    h('button', { class: 'btn', type: 'button', onclick: () => { input.value = formatInches(BATH_STANDARD.tileEach, { mark: false }); update(); } }, `Back to ${formatInches(BATH_STANDARD.tileEach)}`),
+    h('h2', { class: 'parts-head' }, 'My numbers'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Coming later: your own clearances and checks, and the heights things start at (outlets, vanity, mirror).'),
+  );
+  root.replaceChildren(topbar('Bath settings', { back: href({ name: 'settings' }) }), main);
 }
