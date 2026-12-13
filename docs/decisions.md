@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **Vanity setup under the live drawing.** Owner: "we can move to step 2." The questions sit
+  under the wall's drawing (smaller while they're up), and each answer shows on it as it's
+  given. Finish setup or Skip the rest brings back the checks, schedule and form.
+- **Build shows: an orange outline on the drawing card.** Owner: "sometimes I wonder if I am in
+  build mode or just an enlarged screen ... maybe the card's outline is orange." Floor plan
+  and all wall views (design rules 3).
+
 - **Vanity setup trimmed to the quick layout.** Owner: "yes. start with trimming the
   questions." Steps: what's on the wall (with what came from the floor plan), vanity and faucet,
   mirror, lights and outlets, cabinet when picked. Not asked any more: the wall, the toilet,

@@ -53,6 +53,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   double tap to zoom; tap anything to see its numbers, read only.
 - **Build** is needed to change anything: drags, +, snaps, Demo marks,
   typing numbers.
+- **In Build the drawing card has an orange outline** (owner, Dec 13:
+  "sometimes I wonder if I am in build mode or just an enlarged screen").
+  An outline, so nothing on the screen moves.
 - **Dragging on the elevations** (owner, Dec 6; built on Existing, Design
   next): things hung on the wall drag up, down and sideways, in ½″ steps,
   snapping to the middle of the wall; the numbers show while you drag.
