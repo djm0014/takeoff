@@ -3,12 +3,14 @@
  * running list, then the jobs, most recent first, each on its own card with a small plan, its punch
  * list and its parts. New, open, rename, duplicate, export, import, delete.
  */
-import { fromJobFile, jobFileName, toJobFile, withFreshJobId } from '../data/jobfile';
-import { JobFormatError, type JobDoc } from '../data/model';
+import { jobFileName, toJobFile } from '../data/jobfile';
+import { backupDue, lastBackup } from '../data/backup';
+import { backUpNow, backupLine, restoreFromFile } from './backup';
+import type { JobDoc } from '../data/model';
 import { homeEntries } from '../data/projects';
 import { jobs, type JobSummary } from '../data/storage';
 import { openProjectSheet, openRenameProject } from './projectSheet';
-import { downloadText, h, icon, ICONS, menuButton, pickTextFile, toast } from '../lib/dom';
+import { downloadText, h, icon, ICONS, menuButton, toast } from '../lib/dom';
 import { groupParts, listLine, type Part } from '../parts/parts';
 import { groupPunch } from '../parts/punch';
 import { drawPlan } from '../plan/draw';
@@ -89,28 +91,6 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
   const main = h('main', {});
 
   const newJob = () => openNewJob();
-
-  async function importJob() {
-    const text = await pickTextFile();
-    if (text === null) return;
-    try {
-      let doc = fromJobFile(text);
-      if (await store.get(doc.job.id)) {
-        const replace = confirm(
-          `"${doc.job.name}" is already saved on this phone.\n\nOK replaces it with the file. Cancel keeps both.`,
-        );
-        if (!replace) {
-          doc = withFreshJobId(doc);
-          doc.job.name = `${doc.job.name} (imported)`;
-        }
-      }
-      await store.save(doc);
-      toast(`Imported "${doc.job.name}"`);
-      await refresh();
-    } catch (err) {
-      toast(err instanceof JobFormatError ? err.message : 'Could not import that file.', 'error');
-    }
-  }
 
   function jobRow(job: JobSummary, doc: JobDoc | null, first: boolean): HTMLElement {
     const meta = [job.client, job.address].filter(Boolean).join(' · ');
@@ -202,11 +182,13 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
     }
     if (list.length === 0) {
       listEl.replaceChildren(
-        h('li', { class: 'empty' }, h('p', {}, 'No jobs yet.'), h('p', { class: 'small' }, 'Start a new job, or import a job file.')),
+        h('li', { class: 'empty' }, h('p', {}, 'No jobs yet.'), h('p', { class: 'small' }, 'Start a new job, or restore from a backup.')),
       );
       return;
     }
     const docs = await Promise.all(list.map((j) => store.get(j.id).catch(() => null)));
+    allDocs = docs.filter((d): d is JobDoc => !!d);
+    paintBackup();
     const today = [
       ...groupParts(loadRunning()).today.map((part) => ({ part, from: 'Running list', to: href({ name: 'parts' }) })),
       ...list.flatMap((j, i) => groupParts(docs[i]?.parts ?? []).today.map((part) => ({ part, from: j.name || 'Untitled job', to: href({ name: 'parts', jobId: j.id }) }))),
@@ -239,18 +221,39 @@ export async function renderJobs(root: HTMLElement): Promise<void> {
   }
 
   const todaySlot = h('div');
+  // Back up (owner, Dec 13): a reminder above the jobs when the last backup is over a week old.
+  let allDocs: JobDoc[] = [];
+  const backupSlot = h('div');
+  const backupNote = h('p', { class: 'small muted', style: 'margin:10px 0 0' });
+  const backUp = () => backUpNow(allDocs, paintBackup);
+  function paintBackup() {
+    backupNote.textContent = `${backupLine()}. Jobs are saved only on this phone and work with no signal. A backup is one file with every job, your settings and the running list: save it to Files or iCloud Drive.`;
+    backupSlot.replaceChildren(
+      backupDue(allDocs.length, lastBackup())
+        ? h(
+            'section',
+            { class: 'card backup-due' },
+            h('h2', {}, 'Back up your jobs'),
+            h('p', {}, `${backupLine()}. Jobs live only on this phone: deleting the app's icon deletes them.`),
+            h('button', { class: 'btn primary', type: 'button', onclick: backUp }, 'Back up now'),
+          )
+        : '',
+    );
+  }
   main.append(
     h('button', { class: 'btn primary block', type: 'button', onclick: newJob, style: 'margin-bottom:14px' }, icon(ICONS.plus), 'New job'),
     todaySlot,
+    backupSlot,
     runningCard(),
     h('h2', { class: 'home-h' }, 'Jobs'),
     listEl,
-    h('div', { class: 'row', style: 'margin-top:24px' }, h('button', { class: 'btn', type: 'button', onclick: importJob }, 'Import job file')),
     h(
-      'p',
-      { class: 'small muted', style: 'margin-top:12px' },
-      'Jobs are saved on this phone and work with no signal. Export a job file to back it up or move it to another device.',
+      'div',
+      { class: 'row wrap', style: 'margin-top:24px; gap:8px' },
+      h('button', { class: 'btn', type: 'button', onclick: backUp }, 'Back up all jobs'),
+      h('button', { class: 'btn', type: 'button', onclick: () => void restoreFromFile(() => void refresh()) }, 'Restore from a file'),
     ),
+    backupNote,
   );
 
   main.append(h('p', { class: 'small muted', 'data-build': '' }, `Version: ${buildLabel()}`));

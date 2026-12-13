@@ -45,6 +45,7 @@ Read first: `docs/focus.md` (what we're working on now: the basic app first, add
   items). All lengths are inches. `SCHEMA_VERSION` + `MIGRATIONS` for shape
   changes (optional new fields need no migration).
 - `src/data/projects.ts` — projects (owner, Dec 12): jobs in the same house; `Job.project` {id, name} kept on each job; `homeEntries` groups Home; sheet `screens/projectSheet.ts` (add, move, take out, rename).
+- `src/data/backup.ts` — Back up all jobs (owner, Dec 13): one file, every job + phone settings (`BACKUP_KEYS`), restore (newer copy wins), reminder after 7 days; screen part `screens/backup.ts` (☰ menu row, Home card and buttons).
 - `src/data/storage.ts` — the only place that touches IndexedDB (Stage 2 sync
   swaps this). Reads wait for saves in progress. `jobfile.ts` export/import.
 - `src/lib/` — `buildHistory.ts` (going into Build adds a history step: the phone's swipe back leaves Build and stays, owner Dec 12), `undo.ts` (Undo/Redo in Build: every save noted, restored in place), `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),

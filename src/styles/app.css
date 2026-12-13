@@ -2251,6 +2251,11 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .nav-row.on { background: var(--accent-soft); }
 .nav-row.on b { color: var(--accent); }
 .nav-row.off { opacity: 0.5; }
+button.nav-row { width: 100%; align-items: flex-start; text-align: left; background: none; border: 0; font: inherit; cursor: pointer; }
+/* Back up reminder on Home (Dec 13). */
+.backup-due { margin-bottom: 14px; padding: 12px 14px; border-color: var(--accent); background: var(--accent-soft); }
+.backup-due h2 { font: 700 19px var(--font-head); margin: 0; }
+.backup-due p { margin: 4px 0 10px; color: var(--ink); }
 .nav-theme { margin: 6px 8px 4px; display: flex; }
 .nav-theme button { flex: 1; }
 .nav-theme button { font-size: 14px; white-space: nowrap; }

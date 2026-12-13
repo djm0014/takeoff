@@ -238,6 +238,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Owner: "sometimes I wonder if I am in build mode or just an enlarged screen. what can we
   do? I was thinking maybe the card's outline is orange or something." Orange outline in Build.
 - [x] "Lay out the vanity wall" in the plan's vanity sheet (step 3, Dec 13).
+- [ ] Landscape (owner's screenshot, Dec 13): the questions show fine, but the next-wall arrow sits
+  on top of the "Lights" chip at the right edge.
 
 ## Small build, Dec 12, 2026
 
@@ -272,9 +274,10 @@ Owner: "I deleted the bookmark on my homepage for the new name and icon. now the
 
 - [ ] Why: jobs live only on the phone, inside the home-screen app. iPhone throws that
   storage away when the icon is deleted. Nothing was on a server to bring back.
-- [ ] Back up all jobs: one file with every job, from the ☰ menu (share sheet → Files / iCloud Drive),
-  and Import puts them all back.
-- [ ] A reminder on Home when the last backup is more than a week old.
+- [x] Back up all jobs: one file with every job, from the ☰ menu (share sheet → Files / iCloud Drive),
+  and Import puts them all back. (Dec 13: also on Home; Restore from a file takes a backup or one
+  job file; the newer copy of a job wins; settings and the running list ride along.)
+- [x] A reminder on Home when the last backup is more than a week old (Dec 13).
 - [ ] The real fix is sync (Milestone 8): jobs kept on a server too.
 
 ## App name, Dec 12, 2026
