@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **A vanity on the plan opens its wall's layout.** Owner: "I can imagine someone placing a vanity
+  as a place holder and then opening the vanity builder to work out details." Tapping a vanity on
+  the floor plan shows "Lay out the vanity wall · N questions" (opens the vanity tab at the first
+  question) until the setup is done, then "Open the vanity layout". It works while viewing too.
+  Placing a vanity doesn't open the builder by itself. Links in a viewing sheet are no longer dimmed.
 - **Vanity setup under the live drawing.** Owner: "we can move to step 2." The questions sit
   under the wall's drawing (smaller while they're up), and each answer shows on it as it's
   given. Finish setup or Skip the rest brings back the checks, schedule and form.

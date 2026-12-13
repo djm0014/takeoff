@@ -45,7 +45,8 @@ import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
-import { freshVanityWall } from '../vanity/bind';
+import { freshVanityWall, readVanity } from '../vanity/bind';
+import { STEPS } from '../vanity/settings';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
@@ -657,6 +658,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderItems();
     renderPlan();
   }
+  /** "Lay out the vanity wall" (setup not done: the questions) or "Open the vanity layout". */
+  function vanityLayoutLink(it: Item): HTMLElement | null {
+    const w = walls().find((x) => x.id === it.wallId);
+    if (!w) return null;
+    const D = readVanity(doc, w.id);
+    const done = D.qdone === '1';
+    const n = STEPS.filter((st) => !st.show || st.show(D)).length;
+    return h(
+      'a',
+      { class: `btn ${done ? '' : 'primary '}open-elev vanity-go`, href: href({ name: 'wall', jobId, wallId: w.id, tab: 'vanity' }) },
+      done ? 'Open the vanity layout' : `Lay out the vanity wall · ${n} questions`,
+    );
+  }
+
   function renderSheet() {
     if (!sheetFor) return closeSheet();
     const ws = walls();
@@ -696,6 +711,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         iconSvg = itemIcon(it);
       } else if (it && isPlanItem(it)) {
         body = openItemCard(it as Item & { type: PlanItemType }, ws, true);
+        // A vanity: on to its wall's layout (owner, Dec 13: place a placeholder, then work out the details there).
+        const lay = it.type === 'vanity' && it.status !== 'remove' ? vanityLayoutLink(it) : null;
+        if (lay) body = h('div', { class: 'stack' }, lay, body);
         title = ITEM_NAMES[(it as Item & { type: PlanItemType }).type];
         iconSvg = itemIcon(it);
       }
