@@ -420,6 +420,10 @@ main {
   cursor: pointer;
 }
 .chips button[aria-checked='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* Pick-many chips (owner, Dec 13: "there is no indication of what I tap"): picked = soft orange with a ✓. */
+.chips button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chips button[aria-pressed='true']::before { content: '✓ '; }
+.chips button[aria-pressed='true']:disabled { opacity: 0.75; cursor: default; }
 
 .subcard {
   border: 1px solid var(--line);

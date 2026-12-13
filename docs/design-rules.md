@@ -256,6 +256,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   - No text-only buttons.
 - The job home: Draw the room is the orange until the room is closed; then
   Drawings is.
+- Choices (owner, Dec 13): pick one = solid orange; pick many = soft orange with
+  a ✓. Every picked choice must look picked.
 
 ## How these are checked
 
