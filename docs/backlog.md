@@ -237,7 +237,7 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Questions under the live drawing (Dec 13).
 - [x] Owner: "sometimes I wonder if I am in build mode or just an enlarged screen. what can we
   do? I was thinking maybe the card's outline is orange or something." Orange outline in Build.
-- [ ] "Lay out the vanity wall" in the plan's vanity sheet (step 3).
+- [x] "Lay out the vanity wall" in the plan's vanity sheet (step 3, Dec 13).
 
 ## Small build, Dec 12, 2026
 

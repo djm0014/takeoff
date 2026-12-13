@@ -1732,7 +1732,10 @@ main.plan-main.walking { padding-bottom: 24px; }
 
 /* ---------- Viewing vs Build (Dec 3: "Build is building. the other is for viewing") ---------- */
 .viewing .plan-svg svg { touch-action: none; }
-.edit-sheet.viewing .sheet-body { pointer-events: none; opacity: 0.75; }
+.edit-sheet.viewing .sheet-body { pointer-events: none; }
+/* Dim what can't be changed, not the links that still work (open the wall, lay out the vanity). */
+.edit-sheet.viewing .sheet-body > :not(:has(.open-elev)):not(.open-elev),
+.edit-sheet.viewing .sheet-body > :has(.open-elev) > :not(:has(.open-elev)):not(.open-elev) { opacity: 0.75; }
 .edit-sheet.viewing .sheet-head .mini-select { pointer-events: none; opacity: 0.6; }
 .view-note { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; }
 .view-note span { flex: 1; }
