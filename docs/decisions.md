@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **My numbers, step 1: the floor plan's checks.** Owner: "then 'my numbers' in settings." Bath
+  settings lists the floor plan's six clearance checks (toilet side room, toilet / sink / tub /
+  shower clear floor, shower smallest size). Each takes your number or can be turned off; the
+  standard number and where it comes from (Code · IRC P2705.1) stay shown, with Back to standard.
+  Kept on this phone for every job and carried in the backup. Starting heights come next.
 - **Back up all jobs.** Owner: "let's do the backup." One file with every job, plus the phone's
   settings (title block, paper, line weights, Bath settings, prices) and the running list, saved
   through the share sheet (Files / iCloud Drive). From the ☰ menu and the bottom of Home. Home shows

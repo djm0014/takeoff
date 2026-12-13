@@ -1600,6 +1600,12 @@ nice."
   later. Two lists: checks (warn below/above) and starting numbers (outlet
   height, vanity height...). Step 1 before it: move the numbers still written
   into the vanity, tile and survey code over to the rules table.
+  - [x] Step 1 (Dec 13): the floor plan's six clearance checks in Bath settings → My numbers:
+    your number or Off, standard and source shown, Back to standard. Kept on the phone, in the backup.
+  - [ ] Starting numbers (outlet, vanity, mirror heights): decide how they sit with the vanity's
+    presets (Tight / Standard / Comfort / Aging in place), which set some of the same heights.
+  - [ ] The vanity's own checks (toilet side room, sink to wall) still use their built-in numbers.
+  - [ ] Your own added rules with a note on where they come from.
 
 ## App
 

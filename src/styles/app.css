@@ -2252,6 +2252,12 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .nav-row.on b { color: var(--accent); }
 .nav-row.off { opacity: 0.5; }
 button.nav-row { width: 100%; align-items: flex-start; text-align: left; background: none; border: 0; font: inherit; cursor: pointer; }
+/* My numbers (Dec 13). */
+.my-check > .row { flex-wrap: nowrap; align-items: center; }
+.my-check h3 { font: 700 17px/1.2 var(--font-head); margin: 0; min-width: 0; flex: 1; }
+.my-check .seg { flex: none; }
+.my-check .len-read.mine { color: var(--accent); }
+.my-check.is-off h3 { color: var(--ink-2); }
 /* Back up reminder on Home (Dec 13). */
 .backup-due { margin-bottom: 14px; padding: 12px 14px; border-color: var(--accent); background: var(--accent-soft); }
 .backup-due h2 { font: 700 19px var(--font-head); margin: 0; }
