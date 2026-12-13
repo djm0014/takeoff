@@ -131,10 +131,11 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
     ],
   },
   {
-    title: 'Presentation',
+    // The eye height mark on the heights (the Presentation view is gone, owner Dec 5).
+    title: 'Eye height',
     fields: [
-      C('fig', 'Scale figure', [['sink', 'At the sink'], ['side', 'Beside the vanity'], ['none', 'None']]),
-      N('figh', 'Figure height', "In inches: 5'4″ = 64, 5'9″ = 69, 6'0″ = 72", (D) => D.fig !== 'none'),
+      C('fig', 'Show the eye height', [['sink', 'Show'], ['none', 'Hide']]),
+      N('figh', 'Person’s height', "In inches: 5'4″ = 64, 5'9″ = 69, 6'0″ = 72", (D) => D.fig !== 'none'),
     ],
   },
   {
@@ -236,22 +237,54 @@ export const HAS: [string, string, (D: VanityD) => boolean, (D: VanityD, on: boo
 
 export interface Step {
   t: string;
-  p?: string;
+  p?: Txt;
   show?: Show;
   f: string[];
+  /** Asked in this step only when true (the field still shows in the full form). */
+  when?: Record<string, Show>;
 }
 
+const inPlan = (D: VanityD, k: string) => (D._plan ?? '').split(',').includes(k);
+const inches = (s: string | undefined) => `${s ?? ''}″`;
+
+/** What the setup already knows from the floor plan and Existing, said once at the top (owner, Dec 13). */
+export function fromPlanLine(D: VanityD): string {
+  const bits = [`Wall ${inches(D.wall)}`];
+  if (D.wc !== 'none') bits.push(`toilet at ${inches(D.wcx)} from the left, ${D.wcmove === 'move' ? 'moving' : 'staying'}`);
+  if (inPlan(D, 'exdx')) bits.push(`existing drain at ${inches(D.exdx)}`);
+  if (inPlan(D, 'lbx')) bits.push(`existing light box at ${inches(D.lbx)}`);
+  return `From the floor plan: ${bits.join(' · ')}.`;
+}
+
+/**
+ * The setup questions, trimmed (owner, Dec 13: "a tool to help get a layout design in quickly by answering
+ * questions rather than placing objects and adjusting by hand"). What the floor plan, Framing and Existing
+ * already know isn't asked: the wall, the toilet, and the drain or light box unless Existing has one here.
+ * Every number is still in the full form under the drawing.
+ */
 export const STEPS: Step[] = [
   // Asked once, on the job (Details), not again on every vanity wall (UX review, Dec 2). Still in the form.
   { t: 'Who is this bathroom for?', show: () => false, p: 'This sets starting heights and what the checks aim for. Any number can still be changed later.', f: ['preset'] },
-  { t: 'What’s on this wall?', p: 'The vanity or sink is always included, and a toilet on this wall comes from the floor plan. Pick everything else that goes on this wall.', f: ['has'] },
-  { t: 'The wall', p: 'Width and ceiling come from the floor plan. Studs and finish are shared with the floor plan’s framing.', f: ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud'] },
-  { t: 'Toilet', show: (D) => D.wc !== 'none', p: 'The flange usually decides where everything else on this wall goes. Its place comes from the floor plan.', f: ['wcmove', 'wcx', 'wcri', 'wcseat', 'wct', 'wch', 'wcs'] },
-  { t: 'Sink plumbing', p: 'If the drain is staying, its location may set the sink centerline.', f: ['plumb', 'exdx', 'drain', 'sup', 'spread'] },
-  { t: 'Vanity or sink', f: ['sink', 'vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'prim', 'ctr', 'bs', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff'] },
-  { t: 'Faucet', f: ['fau', 'fh', 'spout', 'freach'] },
-  { t: 'Mirror or medicine cabinet', show: (D) => D.mir !== 'none', f: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'mcd', 'mrd', 'place', 'mc', 'mt', 'fgap'] },
-  { t: 'Lights and outlets', show: (D) => D.lt !== 'none' || D.rec !== 'none' || (D.bid === 'yes' && D.wc !== 'none') || D.wo === 'yes', f: ['lt', 'lbkeep', 'lbx', 'lbh', 'lw', 'lh', 'lset', 'lgap', 'laff', 'ldp', 'sw', 'sh', 'sgap', 'saff', 'sdp', 'rec', 'rech', 'bid', 'bidx', 'bidh', 'wo', 'wox', 'woh'] },
+  { t: 'What’s on this wall?', p: (D) => `${fromPlanLine(D)} Pick what goes on this wall besides the vanity.`, f: ['has'] },
+  {
+    t: 'Vanity or sink',
+    f: ['sink', 'vw', 'pw', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff', 'ctr', 'fau', 'plumb'],
+    // Keep the drain or start new: only when Existing has a sink drain on this wall.
+    when: { plumb: (D) => inPlan(D, 'exdx') },
+  },
+  {
+    t: 'Mirror or medicine cabinet',
+    show: (D) => D.mir !== 'none',
+    f: ['mir', 'mm', 'mw', 'mh', 'mro', 'mroh', 'place', 'mb', 'mc', 'mt', 'fgap'],
+    when: { fgap: (D) => D.place === 'low' },
+  },
+  {
+    t: 'Lights and outlets',
+    show: (D) => D.lt !== 'none' || D.rec !== 'none' || (D.bid === 'yes' && D.wc !== 'none') || D.wo === 'yes',
+    f: ['lt', 'lbkeep', 'lw', 'lset', 'lgap', 'laff', 'sw', 'sgap', 'saff', 'rec', 'rech', 'bid', 'bidh', 'wo', 'wox', 'woh'],
+    // The light box: only when Existing has one on this wall.
+    when: { lbkeep: (D) => inPlan(D, 'lbx') },
+  },
   { t: 'Storage cabinet', show: (D) => D.cab === 'yes', f: ['cab', 'cabsnap', 'cabx', 'cabw', 'cabface', 'cabd', 'cabh', 'cabb', 'cabn'] },
 ];
 

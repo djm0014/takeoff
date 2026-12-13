@@ -227,9 +227,13 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   builder, it should be able to recognize that ... and a bidet outlet then becomes an option to
   place at its default location near the toilet." Bidet outlet only with a toilet on the wall
   (12″ right of the toilet centerline to start).
-- [ ] Owner: "we should review the questions ... the vanity builder is a tool to help get a
+- [x] Owner: "we should review the questions ... the vanity builder is a tool to help get a
   layout design in quickly by answering questions rather than placing objects and adjusting by
-  hand." Review sent Dec 13; waiting on the owner's picks.
+  hand." Trimmed (Dec 13): 4 short steps (what's on the wall, vanity and faucet, mirror, lights
+  and outlets; the cabinet when picked). The wall and toilet steps are gone (the floor plan and
+  Framing know them); keep-the-drain and the light box are asked only when Existing has one on
+  the wall. A line at the top says what came from the floor plan. Everything is still in the
+  full form. Next: questions under the live drawing; a button in the plan's vanity sheet.
 
 ## Small build, Dec 12, 2026
 

@@ -215,8 +215,8 @@ export function renderVanityTab(c: WallCtx): void {
         { class: 'card stack' },
         h('p', { class: 'small muted', style: 'margin:0' }, `Vanity setup · step ${qi + 1} of ${vs.length}`),
         h('h2', {}, st.t),
-        st.p ? h('p', { class: 'muted', style: 'margin:0' }, st.p) : null,
-        h('div', { class: 'form-grid' }, st.f.map((id) => fieldEl(FIELDS[id]!)).filter((x): x is HTMLElement => !!x)),
+        st.p ? h('p', { class: 'muted', style: 'margin:0' }, txt(st.p, D)) : null,
+        h('div', { class: 'form-grid' }, st.f.filter((id) => !st.when?.[id] || st.when[id]!(D)).map((id) => fieldEl(FIELDS[id]!)).filter((x): x is HTMLElement => !!x)),
         h(
           'div',
           { class: 'row' },
