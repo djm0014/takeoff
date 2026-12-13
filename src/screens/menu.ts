@@ -5,7 +5,9 @@
  * from the left edge: that's the phone's own back ("left-edge would compete"). The bolt stays for
  * the lists.
  */
+import type { JobDoc } from '../data/model';
 import { jobs, type JobSummary } from '../data/storage';
+import { backUpNow, backupLine, loadAllJobs } from './backup';
 import { h, icon } from '../lib/dom';
 import { applyTheme, loadTheme, type ThemeChoice } from '../lib/theme';
 import { href, parseRoute, type Route } from '../router';
@@ -123,12 +125,31 @@ function openMenu(btn: HTMLElement) {
     );
   paintSeg();
 
+  // Back up all jobs (owner, Dec 13): the jobs are read now so the tap can open the share sheet.
+  let all: JobDoc[] | null = null;
+  void loadAllJobs().then((d) => (all = d), () => (all = []));
+  const backupRow = h(
+    'button',
+    {
+      class: 'nav-row',
+      type: 'button',
+      onclick: () => {
+        if (!all) return;
+        backUpNow(all);
+        close();
+      },
+    },
+    h('b', {}, 'Back up all jobs'),
+    h('span', {}, `${backupLine()} · save it to Files or iCloud Drive`),
+  );
+
   panel.append(
     h('div', { class: 'nav-head' }, h('b', {}, 'Menu'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close menu', onclick: () => close() }, icon(CLOSE))),
     group(null, row('home', 'Home', href({ name: 'jobs' }), 'All jobs')),
     jobGroup,
     recent,
     group(null, row('running', 'Running list', href({ name: 'parts' }), 'Not tied to a job')),
+    group(null, backupRow),
     group(null, row('settings', 'Settings', href({ name: 'settings' }), 'Title block, paper and scale, line weights')),
     h('div', { class: 'nav-group' }, h('div', { class: 'nav-label' }, 'Light or dark'), seg),
     h('div', { class: 'nav-group' }, h('div', { class: 'nav-row off', 'aria-disabled': 'true' }, h('b', {}, 'Account and profile'), h('span', {}, 'Comes with sync'))),

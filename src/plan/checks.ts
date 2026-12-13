@@ -11,7 +11,7 @@ import type { Id, Item, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { toLocal, toPlan, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import { doorSize, isFixture, itemName, outline, span, toiletCenter } from './items';
-import { PLAN_RULES as R } from './rules';
+import { planRules } from '../settings/myNumbers';
 
 export type Level = 'ok' | 'warn' | 'bad';
 
@@ -178,6 +178,8 @@ export interface CheckResult {
 /** Run the checks on the design: everything except items marked for removal. */
 export function runChecks(ctx: PlanContext): CheckResult {
   const { room, walls } = ctx;
+  // Yours where set in Bath settings → My numbers, else the standard; a check can be off (Dec 13).
+  const R = planRules();
   const out: Check[] = [];
   const zones: Zone[] = [];
   if (room.problems.length) {
@@ -312,20 +314,20 @@ export function runChecks(ctx: PlanContext): CheckResult {
       const left = c - lo;
       const right = hi - c;
       const side = R.toiletSide.value;
-      push(
+      if (!R.off('toiletSide')) push(
         Math.min(left, right) < side - 1e-6 ? 'bad' : 'ok',
         `Toilet side room: ${fmt(left)} left and ${fmt(right)} right of center (${fmt(side)} minimum each side).`,
         it,
       );
       const half = R.fixtureClearWidth.value / 2;
-      zone(it, c - half, c + half, R.toiletFront.value, null, 'Toilet', `${fmt(R.toiletFront.value)} clear in front`);
+      if (!R.off('toiletFront')) zone(it, c - half, c + half, R.toiletFront.value, null, 'Toilet', `${fmt(R.toiletFront.value)} clear in front`);
     }
     if (it.type === 'vanity') {
       const c = (s[0] + s[1]) / 2;
       const half = R.fixtureClearWidth.value / 2;
-      zone(it, c - half, c + half, R.sinkFront.value, null, 'Vanity', `${fmt(R.sinkFront.value)} clear in front of the sink`);
+      if (!R.off('sinkFront')) zone(it, c - half, c + half, R.sinkFront.value, null, 'Vanity', `${fmt(R.sinkFront.value)} clear in front of the sink`);
     }
-    if (it.type === 'tub') {
+    if (it.type === 'tub' && !R.off('tubFront')) {
       zone(
         it,
         s[0],
@@ -339,8 +341,8 @@ export function runChecks(ctx: PlanContext): CheckResult {
     if (it.type === 'shower') {
       const wd = s[1] - s[0];
       const dp = s[3] - s[2];
-      zone(it, s[0], s[1], R.showerFront.value, Math.min(wd, R.showerFront.value), 'Shower', `${fmt(R.showerFront.value)} clear in front of the opening`);
-      if (Math.min(wd, dp) < R.showerMinSide.value || wd * dp < R.showerMinArea.value) {
+      if (!R.off('showerFront')) zone(it, s[0], s[1], R.showerFront.value, Math.min(wd, R.showerFront.value), 'Shower', `${fmt(R.showerFront.value)} clear in front of the opening`);
+      if (!R.off('showerMin') && Math.min(wd, dp) < R.showerMinSide.value || wd * dp < R.showerMinArea.value) {
         push(
           'bad',
           `Shower is ${fmt(wd)} × ${fmt(dp)}: code minimum is ${fmt(R.showerMinSide.value)} × ${fmt(R.showerMinSide.value)} and ${R.showerMinArea.value} sq in.`,

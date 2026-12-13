@@ -35,6 +35,8 @@ import { buildLabel } from './jobs';
 import { topbar } from './shell';
 
 import { BATH_STANDARD, loadBath, saveBath } from '../settings/bath';
+import { loadMyNumbers, PLAN_CHECKS, ruleSource, saveMyNumbers, type CheckDef } from '../settings/myNumbers';
+import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
 
@@ -327,6 +329,85 @@ export function renderWeights(root: HTMLElement): void {
  * Bath settings (owner, Dec 12): the tile thickness a wall measured to tile adds
  * at each end. "My numbers" (checks and starting numbers) comes here later.
  */
+/** One floor plan check in My numbers (Dec 13): its numbers, where they come from, on or off. */
+function checkCard(c: CheckDef): HTMLElement {
+  const card = h('section', { class: 'card stack my-check' });
+  const paint = () => {
+    const m = loadMyNumbers();
+    const off = m.off.includes(c.id);
+    const changed = c.numbers.some((n) => m.values[n.rule] !== undefined);
+    const setOff = (v: boolean) => {
+      const now = loadMyNumbers();
+      now.off = now.off.filter((x) => x !== c.id).concat(v ? [c.id] : []);
+      saveMyNumbers(now);
+      paint();
+    };
+    const rows = c.numbers.map((n) => {
+      const std = PLAN_RULES[n.rule].value;
+      const show = (v: number) => (n.unit ? `${v} ${n.unit}` : formatInches(v));
+      const read = h('span', { class: 'len-read small muted' });
+      const input = h('input', {
+        type: 'text',
+        autocomplete: 'off',
+        value: n.unit ? String(m.values[n.rule] ?? std) : formatInches(m.values[n.rule] ?? std, { mark: false }),
+        'aria-label': `${c.name}: ${n.label}`,
+        ...keypadAttrs({ nudge: !n.unit }),
+      });
+      const tell = (v: number | null) => {
+        read.textContent = v === null ? 'Type a number above 0' : v === std ? `Standard: ${show(std)} · ${ruleSource(n.rule)}` : `Yours. Standard is ${show(std)} · ${ruleSource(n.rule)}`;
+        read.classList.toggle('mine', v !== null && v !== std);
+      };
+      input.addEventListener('input', () => {
+        const v = n.unit ? Number(input.value) || null : parseInches(input.value);
+        const ok = v !== null && v > 0;
+        input.setAttribute('aria-invalid', String(!ok && input.value.trim() !== ''));
+        tell(ok ? v : null);
+        if (!ok) return;
+        const now = loadMyNumbers();
+        if (v === std) delete now.values[n.rule];
+        else now.values[n.rule] = v!;
+        saveMyNumbers(now);
+        back.hidden = !c.numbers.some((x) => now.values[x.rule] !== undefined);
+      });
+      tell(m.values[n.rule] ?? std);
+      return h('label', { class: 'field len-field' }, h('span', {}, n.label), input, read);
+    });
+    const back = h(
+      'button',
+      {
+        class: 'btn small-btn',
+        type: 'button',
+        onclick: () => {
+          const now = loadMyNumbers();
+          for (const n of c.numbers) delete now.values[n.rule];
+          saveMyNumbers(now);
+          paint();
+        },
+      },
+      'Back to standard',
+    );
+    back.hidden = !changed;
+    card.classList.toggle('is-off', off);
+    card.replaceChildren(
+      h(
+        'div',
+        { class: 'row' },
+        h('h3', {}, c.name),
+        h(
+          'div',
+          { class: 'seg', role: 'group', 'aria-label': `${c.name}: check` },
+          h('button', { type: 'button', 'aria-pressed': String(!off), onclick: () => setOff(false) }, 'On'),
+          h('button', { type: 'button', 'aria-pressed': String(off), onclick: () => setOff(true) }, 'Off'),
+        ),
+      ),
+      ...(off ? [h('p', { class: 'small muted', style: 'margin:0' }, 'Off: the floor plan won’t check this or shade its clear floor.')] : rows),
+      back,
+    );
+  };
+  paint();
+  return card;
+}
+
 export function renderBath(root: HTMLElement): void {
   let bs = loadBath();
   const read = h('span', { class: 'len-read small muted' });
@@ -355,7 +436,12 @@ export function renderBath(root: HTMLElement): void {
     ),
     h('button', { class: 'btn', type: 'button', onclick: () => { input.value = formatInches(BATH_STANDARD.tileEach, { mark: false }); update(); } }, `Back to ${formatInches(BATH_STANDARD.tileEach)}`),
     h('h2', { class: 'parts-head' }, 'My numbers'),
-    h('p', { class: 'small muted', style: 'margin:0' }, 'Coming later: your own clearances and checks, and the heights things start at (outlets, vanity, mirror).'),
+    h(
+      'p',
+      { class: 'small muted', style: 'margin:0' },
+      'The floor plan’s clearance checks. Change a number to your own (local code, your inspector, your rule of thumb) or turn a check off. Kept on this phone for every job. Starting heights (outlets, vanity, mirror) come next.',
+    ),
+    ...PLAN_CHECKS.map(checkCard),
   );
   root.replaceChildren(topbar('Bath settings', { back: href({ name: 'settings' }) }), main);
 }

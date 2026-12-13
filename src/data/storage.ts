@@ -19,7 +19,8 @@ export interface JobSummary {
 export interface JobStore {
   list(): Promise<JobSummary[]>;
   get(id: Id): Promise<JobDoc | null>;
-  save(doc: JobDoc): Promise<JobDoc>;
+  /** keepDate: a restored job keeps its own last-changed date (backup, Dec 13). */
+  save(doc: JobDoc, opts?: { keepDate?: boolean }): Promise<JobDoc>;
   remove(id: Id): Promise<void>;
   duplicate(id: Id): Promise<JobDoc>;
 }
@@ -92,9 +93,9 @@ export function createIdbStore(factory: IDBFactory = indexedDB): JobStore {
       return raw ? migrate(raw) : null;
     },
 
-    async save(doc) {
+    async save(doc, opts) {
       const toSave: JobDoc = structuredClone(doc);
-      toSave.job.updatedAt = new Date().toISOString();
+      if (!opts?.keepDate || !toSave.job.updatedAt) toSave.job.updatedAt = new Date().toISOString();
       const p = (async () => request((await store('readwrite')).put(toSave)))();
       pending.add(p);
       try {

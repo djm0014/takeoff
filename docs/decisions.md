@@ -11,6 +11,17 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **My numbers, step 1: the floor plan's checks.** Owner: "then 'my numbers' in settings." Bath
+  settings lists the floor plan's six clearance checks (toilet side room, toilet / sink / tub /
+  shower clear floor, shower smallest size). Each takes your number or can be turned off; the
+  standard number and where it comes from (Code · IRC P2705.1) stay shown, with Back to standard.
+  Kept on this phone for every job and carried in the backup. Starting heights come next.
+- **Back up all jobs.** Owner: "let's do the backup." One file with every job, plus the phone's
+  settings (title block, paper, line weights, Bath settings, prices) and the running list, saved
+  through the share sheet (Files / iCloud Drive). From the ☰ menu and the bottom of Home. Home shows
+  "Back up your jobs" when there are jobs and no backup in a week. Restore from a file takes a backup
+  or one job file: new jobs are added, a job already on the phone keeps whichever copy is newer, and
+  settings go back only where the phone has none. Sync stays the real fix.
 - **A vanity on the plan opens its wall's layout.** Owner: "I can imagine someone placing a vanity
   as a place holder and then opening the vanity builder to work out details." Tapping a vanity on
   the floor plan shows "Lay out the vanity wall · N questions" (opens the vanity tab at the first
