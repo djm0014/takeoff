@@ -2258,6 +2258,9 @@ button.nav-row { width: 100%; align-items: flex-start; text-align: left; backgro
 .my-check .seg { flex: none; }
 .my-check .len-read.mine { color: var(--accent); }
 .my-check.is-off h3 { color: var(--ink-2); }
+.my-head { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+.my-using { margin: 0; align-items: center; gap: 12px; }
+.my-using b { font: 700 17px var(--font-head); }
 /* Back up reminder on Home (Dec 13). */
 .backup-due { margin-bottom: 14px; padding: 12px 14px; border-color: var(--accent); background: var(--accent-soft); }
 .backup-due h2 { font: 700 19px var(--font-head); margin: 0; }
