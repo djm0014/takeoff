@@ -218,6 +218,10 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Owner: "the mirror doesn't appear in the quick reference elevation ... though it is on
   the actual elevation." The job home's small Design elevation of a vanity wall is now the
   vanity layout's own drawing (mirror, lights, outlets).
+- [x] Owner: "the user should have the option to place items manually aside from the default
+  mirror and light, but also they should have the option to go through the builder." The
+  vanity screen has a Vanity setup card just under the checks: Setup questions any time, or
+  Build and + by hand. (Redo setup questions was there, at the bottom of the screen.)
 
 ## Small build, Dec 12, 2026
 

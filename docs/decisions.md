@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 13, 2026
 
+- **The vanity setup can be run any time.** Owner: "the user should have the option to place
+  items manually aside from the default mirror and light, but also they should have the option
+  to go through the builder." A Vanity setup card under the checks; Build and + stay for adding
+  by hand. A new vanity on a wall starts with the questions.
+
 - **A new vanity wall starts with the mirror and lights.** Owner: "it should just be mirror
   and lights." The vanity outlet starts off (the old tool had it on). `FIRST_TIME` in
   `src/vanity/bind.ts`; the old tool's starting answers (`DEF`) are unchanged.
