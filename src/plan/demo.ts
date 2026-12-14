@@ -2,7 +2,7 @@
  * The demolition plan (existing → demo → design, step 2): what comes out,
  * from the marks made in the floor plan's Demo view. Fixtures, mirrors, doors
  * and windows marked Remove come out; plumbing and electrical points stay
- * unless capped; walls are gutted to the studs or come out; the floor comes up
+ * unless capped; walls are gutted to the studs or come out, or only where tile comes out; the floor comes up
  * and the ceiling comes down when marked.
  */
 import type { Item, JobDoc } from '../data/model';
@@ -11,6 +11,7 @@ import { isPlanItem, itemName } from './items';
 import { isPoint, pointName } from './points';
 import { roomWalls } from './room';
 import { wallTitle } from './wallNames';
+import { tileDemoLines } from './wetTile';
 
 export interface DemoList {
   /** Fixtures and other items coming out. */
@@ -47,6 +48,7 @@ export function demoList(doc: JobDoc): DemoList {
   walls.forEach((w) => {
     if (w.demo === 'gut') out.walls.push(`${wallTitle(doc, w)}: gut to the studs (${formatInches(w.length)})`);
     if (w.demo === 'remove') out.walls.push(`${wallTitle(doc, w)}: the wall comes out (${formatInches(w.length)})`);
+    for (const t of tileDemoLines(doc, w, room.ceilingHeight)) out.walls.push(`${wallTitle(doc, w)}: ${t[0]!.toLowerCase()}${t.slice(1)}`);
   });
   if (room.demoFloor) out.room.push('Floor comes up to the subfloor');
   if (room.demoCeiling) out.room.push('Ceiling comes down');

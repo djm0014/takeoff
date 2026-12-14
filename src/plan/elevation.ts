@@ -184,7 +184,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       for (let x = t.a + g; x < t.b - 0.25; x += g) d += `M${r2(x)} ${r2(t.lo)}V${r2(t.hi)}`;
       for (let y = t.lo + g; y < t.hi - 0.25; y += g) d += `M${r2(t.a)} ${r2(y)}H${r2(t.b)}`;
       const gone = demo && t.out;
-      const lbl = T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile comes out' : 'Tile', 'ex-tilel', 'middle', fs * 0.6);
+      const lbl = T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile out, gut to studs' : 'Tile', 'ex-tilel', 'middle', fs * 0.6);
       s += `<g class="ex-wet" data-wet="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${gone ? R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-hatch') : ''}${lbl}</g>`;
       heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
     }

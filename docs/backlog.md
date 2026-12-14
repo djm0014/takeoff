@@ -213,6 +213,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   deleting the project. I wanted to restart with drawing the room by hand." Start over was hidden in
   the Room card's ⋯ menu. Now a "Start the room over" button on the Room card; then Length and Width,
   or draw by hand.
+- [x] "if one side of the shower is on a wall the runs the length of the room but only the tiled
+  portion of the shower is getting demo'd, how can we make that notation? right now marking the tile in
+  elevation for demo doesn't show up in the demo list." Tile out now means the tile and the board
+  behind it come out to the studs over the tiled area only: on the wall's Demo card and the plan's
+  Demolition list, with its size and place ("36″ wide × 96″ tall, 60″ to 96″ from the left corner,
+  floor to 96″ AFF"). Left off when the whole wall is gutted. Drawing label "Tile out, gut to studs".
 - [ ] "there were some other quirks that I noticed when inputting measurements but we can review
   those later."
 

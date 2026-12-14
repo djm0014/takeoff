@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 14, 2026
 
+- **Tile out = gut to the studs over the tiled area.** Owner: "the tiled wall around a shower is going
+  to be gut to the studs if tile is being removed ... only the tiled portion of the shower is getting
+  demo'd." Tapping the tile in a wall's Demo view (Build) marks it; the demo lists say "Tile out, gut
+  to the studs behind it" with the size and where. A whole-wall gut covers it.
 - **Field notes:** the floor is tapped to demo it in Build (Demo view); tile as found around a tub or
   shower goes to the ceiling unless a height is typed; "Start the room over" is a button on the Room
   card, not in a menu.

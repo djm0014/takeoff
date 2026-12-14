@@ -28,7 +28,7 @@ import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, 
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
 import { startOf } from '../settings/myNumbers';
-import { tileOut, tileTop } from '../plan/wetTile';
+import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
@@ -349,7 +349,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       if (isDemo) {
         if (!build) return toast('Tap Build to mark the tile');
         fx.props.exTileOut = !tileOut(fx);
-        toast(fx.props.exTileOut ? 'Tile comes out' : 'Tile stays');
+        toast(fx.props.exTileOut ? 'Tile out, gut to the studs behind it' : 'Tile stays');
         saver.schedule();
         refresh();
         return;
@@ -887,8 +887,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const rows: string[] = [];
     if (wall.demo === 'gut') rows.push('Gut the wall to the studs');
     if (wall.demo === 'remove') rows.push('The wall itself comes out');
+    rows.push(...tileDemoLines(doc, wall, room.ceilingHeight));
     for (const it of out) rows.push(isPoint(it) ? `Cap the ${nameOf(it).toLowerCase()}` : `${nameOf(it)} comes out`);
-    help.textContent = 'Build, then tap a fixture or box to mark it coming out; tap the wall itself for gut or comes out. Turn MEP on to cap points.';
+    help.textContent = 'Build, then tap a fixture or box to mark it coming out; tap the tile to take out just the tiled part, to the studs; tap the wall itself for gut or comes out. Turn MEP on to cap points.';
     const wallWord = WALL_DEMO.find(([k]) => k === (wall.demo ?? ''))?.[1] ?? 'Stays';
     changesCard.replaceChildren(
       h('div', { class: 'row' }, h('h2', {}, 'Comes out on this wall'), h('span', { class: 'spacer' }), h('span', { class: 'small muted' }, `Wall ${number}: ${wallWord.toLowerCase()}`)),

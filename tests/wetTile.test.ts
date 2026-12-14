@@ -3,7 +3,8 @@ import { createJob } from '../src/data/model';
 import { newPlanItem } from '../src/plan/items';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { drawExisting } from '../src/plan/elevation';
-import { wetTileOn } from '../src/plan/wetTile';
+import { tileDemoLines, wetTileOn } from '../src/plan/wetTile';
+import { demoList } from '../src/plan/demo';
 
 /** 5′ × 8′ bath: a 60″ tub across wall 1, corner to corner. */
 function bath() {
@@ -50,5 +51,18 @@ describe('tile around a tub or shower as found (owner, Dec 11)', () => {
     expect(drawExisting(doc, w[0]!, 96).svg).toContain('data-wet');
     tub.status = 'new';
     expect(drawExisting(doc, w[0]!, 96).svg).not.toContain('data-wet');
+  });
+
+  it('tile coming out is a gut to the studs over the tiled area, on the demo lists (owner, Dec 14)', () => {
+    const { doc, w, tub } = bath();
+    doc.rooms[0]!.ceilingHeight = 96;
+    expect(tileDemoLines(doc, w[0]!, 96)).toEqual([]);
+    tub.props.exTileOut = true;
+    expect(tileDemoLines(doc, w[0]!, 96)).toEqual(['Tile out, gut to the studs behind it: 60″ wide × 81″ tall (0″ to 60″ from the left corner, 15″ to 96″ AFF)']);
+    expect(tileDemoLines(doc, w[1]!, 96)).toHaveLength(1);
+    expect(demoList(doc).walls.filter((x) => /tile out/.test(x))).toHaveLength(3);
+    // The whole wall gutted covers its tile.
+    w[0]!.demo = 'gut';
+    expect(tileDemoLines(doc, w[0]!, 96)).toEqual([]);
   });
 });

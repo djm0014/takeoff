@@ -12,6 +12,7 @@
  * fixture.
  */
 import type { Item, JobDoc, Wall } from '../data/model';
+import { formatInches } from '../lib/inches';
 import { endWall } from './points';
 
 /** A tub's rim when not measured (as `EXISTING.tubRim` in elevation.ts). */
@@ -53,4 +54,22 @@ export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number): WetTile[] {
     }
   }
   return out;
+}
+
+/**
+ * The tile coming out on a wall, for the demo lists (owner, Dec 14: "the tiled wall around a shower is
+ * going to be gut to the studs if tile is being removed ... only the tiled portion of the shower is getting
+ * demo'd"): the tile and the board behind it, to the studs, over the tiled area only. Left out when the
+ * whole wall is gutted or comes out (that covers it).
+ */
+export function tileDemoLines(doc: JobDoc, wall: Wall, ceiling: number): string[] {
+  if (wall.demo === 'gut' || wall.demo === 'remove') return [];
+  const f = (v: number) => formatInches(v);
+  return wetTileOn(doc, wall, ceiling)
+    .filter((t) => t.out)
+    .map(
+      (t) =>
+        `Tile out, gut to the studs behind it: ${f(t.b - t.a)} wide × ${f(t.hi - t.lo)} tall ` +
+        `(${f(t.a)} to ${f(t.b)} from the left corner, ${t.lo ? `${f(t.lo)}` : 'floor'} to ${f(t.hi)} AFF)`,
+    );
 }
