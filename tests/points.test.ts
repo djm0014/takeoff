@@ -37,9 +37,9 @@ describe('plumbing and electrical points', () => {
   it('a vanity brings its drain and supplies, 4″ each side of center', () => {
     const { doc, vanity } = bath();
     expect(defaultPoints(doc, vanity, 'existing').map((p) => [p.props.kind, p.position, p.elevation])).toEqual([
-      ['sinkDrain', 75, 18],
-      ['sinkHot', 71, 21],
-      ['sinkCold', 79, 21],
+      ['sinkDrain', 75, 19],
+      ['sinkHot', 71, 22],
+      ['sinkCold', 79, 22],
     ]);
   });
 

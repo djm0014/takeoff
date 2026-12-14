@@ -27,6 +27,7 @@ import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
+import { startOf } from '../settings/myNumbers';
 import { tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
@@ -725,8 +726,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       { class: 'stack' },
       ...group('Openings', [tile('Door', namedIcon('door'), add(opening('door'))), tile('Window', namedIcon('window'), add(opening('window')))]),
       ...group('Electrical', [
-        tile('Outlet', namedIcon('outlet'), add(pt('outlet', L / 2, 42))),
-        tile('Switch', namedIcon('switch'), add(pt('switch', L / 2, 48))),
+        tile('Outlet', namedIcon('outlet'), add(pt('outlet', L / 2, startOf('outlet')))),
+        tile('Switch', namedIcon('switch'), add(pt('switch', L / 2, startOf('switch')))),
         tile('Light box', namedIcon('lightBar'), add(pt('light', L / 2, 80))),
       ]),
       ...group('Plumbing', [

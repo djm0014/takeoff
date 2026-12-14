@@ -35,7 +35,7 @@ import { buildLabel } from './jobs';
 import { topbar } from './shell';
 
 import { BATH_STANDARD, loadBath, saveBath } from '../settings/bath';
-import { hasMine, loadMyNumbers, MY_NUMBERS_NAME, PLAN_CHECKS, ruleSource, saveMyNumbers, setName, usingMine, type CheckDef } from '../settings/myNumbers';
+import { hasMine, loadMyNumbers, MY_NUMBERS_NAME, PLAN_CHECKS, ruleSource, saveMyNumbers, setName, START_HEIGHTS, usingMine, type CheckDef, type StartDef } from '../settings/myNumbers';
 import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
@@ -414,6 +414,52 @@ function checkCard(c: CheckDef, onChange: () => void): { el: HTMLElement; paint:
   return { el: card, paint };
 }
 
+/** One group of starting heights (Dec 13): each a number AFF, Default beside it. */
+function startsCard(group: StartDef['group'], onChange: () => void): { el: HTMLElement; paint: () => void } {
+  const defs = START_HEIGHTS.filter((d) => d.group === group);
+  const card = h('section', { class: 'card stack my-check' });
+  const paint = () => {
+    const m = loadMyNumbers();
+    const ro = hasMine(m) && m.use === 'default';
+    const rows = defs.map((d) => {
+      const mine = ro ? undefined : m.starts?.[d.id];
+      const read = h('span', { class: 'len-read small muted' });
+      const input = h('input', {
+        type: 'text',
+        autocomplete: 'off',
+        value: formatInches(mine ?? d.std, { mark: false }),
+        'aria-label': `${d.name} height`,
+        disabled: ro ? '' : null,
+        ...keypadAttrs({ nudge: true }),
+      });
+      const tell = (v: number | null) => {
+        read.textContent = v === null ? 'Between 1″ and 9′' : v === d.std ? `Default: ${formatInches(d.std)} AFF · ${d.to}` : `Yours. Default is ${formatInches(d.std)} · ${d.to}`;
+        read.classList.toggle('mine', v !== null && v !== d.std);
+      };
+      input.addEventListener('input', () => {
+        const v = parseInches(input.value);
+        const ok = v !== null && v >= 1 && v < 108;
+        input.setAttribute('aria-invalid', String(!ok && input.value.trim() !== ''));
+        tell(ok ? v : null);
+        if (!ok) return;
+        const now = loadMyNumbers();
+        const starts = { ...(now.starts ?? {}) };
+        if (Math.abs(v! - d.std) < 1 / 64) delete starts[d.id];
+        else starts[d.id] = v!;
+        now.starts = starts;
+        if (!Object.keys(starts).length) delete now.starts;
+        saveMyNumbers(now);
+        onChange();
+      });
+      tell(mine ?? d.std);
+      return h('label', { class: 'field len-field' }, h('span', {}, d.name), input, read);
+    });
+    card.replaceChildren(h('h3', {}, group), ...rows);
+  };
+  paint();
+  return { el: card, paint };
+}
+
 /**
  * My numbers (owner, Dec 13): the app loads Default; changing a number makes your own set, which
  * you can name. "default is always default and can be loaded whenever": picking Default keeps
@@ -421,7 +467,11 @@ function checkCard(c: CheckDef, onChange: () => void): { el: HTMLElement; paint:
  */
 function myNumbersSection(): HTMLElement {
   const head = h('div', { class: 'stack my-head' });
-  const cards = PLAN_CHECKS.map((c) => checkCard(c, () => paintHead()));
+  const cards = [
+    ...PLAN_CHECKS.map((c) => checkCard(c, () => paintHead())),
+    ...(['Electrical', 'Plumbing', 'Vanity wall'] as const).map((g) => startsCard(g, () => paintHead())),
+  ];
+  const nChecks = PLAN_CHECKS.length;
   const pick = (use: 'default' | 'mine') => {
     const m = loadMyNumbers();
     if (use === 'default') m.use = 'default';
@@ -466,7 +516,16 @@ function myNumbersSection(): HTMLElement {
     );
   }
   paintHead();
-  return h('div', { class: 'stack' }, head, ...cards.map((c) => c.el));
+  return h(
+    'div',
+    { class: 'stack' },
+    head,
+    h('h3', { class: 'my-sub' }, 'Checks'),
+    ...cards.slice(0, nChecks).map((c) => c.el),
+    h('h3', { class: 'my-sub' }, 'Starting heights'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Where a new thing starts when you place it. Things already placed keep their numbers, and a change on one job stays on that job.'),
+    ...cards.slice(nChecks).map((c) => c.el),
+  );
 }
 
 
@@ -501,7 +560,7 @@ export function renderBath(root: HTMLElement): void {
     h(
       'p',
       { class: 'small muted', style: 'margin:0' },
-      'The floor plan’s clearance checks. Change a number to your own (local code, your inspector, your rule of thumb) or turn a check off. Kept on this phone for every job. Starting heights (outlets, vanity, mirror) come next.',
+      'The floor plan’s clearance checks and the heights new things start at. Change a number to your own (local code, your inspector, your rule of thumb) or turn a check off. Kept on this phone for every job.',
     ),
     myNumbersSection(),
   );

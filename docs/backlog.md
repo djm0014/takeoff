@@ -1604,9 +1604,14 @@ nice."
     your number or Off, standard and source shown, Back to standard. Kept on the phone, in the backup.
   - [x] Default and My numbers (Dec 13): the app loads Default; a change makes your own set, which
     you can name; "Using: Default | yours" picks between them and Default never loses yours.
-  - [ ] Starting numbers (outlet, vanity, mirror heights) in both sets: a new thing starts at the
-    set in use; a job already laid out keeps its numbers. Owner, Dec 13: "let's have the app load
+  - [x] Starting heights (Dec 14): outlet, low wall outlet, bidet outlet, switch, wall light, sink
+    drain and supplies, toilet supply, tub and shower valve, shower head, counter. A new thing starts
+    at the set in use; a job already laid out keeps its numbers. Owner, Dec 13: "let's have the app load
     the defaults and when a user overrides the default ... that becomes 'my numbers'".
+  - [ ] Toilet seat height and the mirror (both set by the vanity presets today) as starting numbers.
+  - [ ] Code check list (Dec 13, owner verifying on the code sites): update the numbers, add the
+    edition to each ("IRC 2021 R307.1"), and a "reminders, not a code review" line at the top of My
+    numbers. Sheet: https://claude.ai/artifact/Vb6SvTY415zDx1rURXZpyu
   - [ ] A change on one job stays on that job. Later maybe "Use this as my number" in a sheet.
 - [ ] **Styles** (owner, Dec 13): "I haven't yet found myself using the vanity presets. perhaps that
   gets built in to some kind of 'style' where the user could set tight dimensions or checks like add

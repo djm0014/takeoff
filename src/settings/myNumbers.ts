@@ -47,7 +47,42 @@ export const PLAN_CHECKS: CheckDef[] = [
   },
 ];
 
+/**
+ * Starting heights (owner, Dec 13): where a new thing starts, AFF. A thing already placed keeps its
+ * number; a change on one job stays on that job. One number feeds both the floor plan's points
+ * and the vanity wall, so the two always start alike.
+ */
+export interface StartDef {
+  id: string;
+  name: string;
+  group: 'Electrical' | 'Plumbing' | 'Vanity wall';
+  std: number;
+  /** Plain words on what it is measured to. */
+  to: string;
+}
+
+export const START_HEIGHTS = [
+  { id: 'outlet', name: 'Outlet', group: 'Electrical', std: 42, to: 'Center of the box, AFF. Outlets on the plan and the vanity outlet.' },
+  { id: 'lowOutlet', name: 'Low wall outlet', group: 'Electrical', std: 16, to: 'Center of the box, AFF. The vanity wall’s outlet near the floor.' },
+  { id: 'bidet', name: 'Bidet outlet', group: 'Electrical', std: 20, to: 'Center of the box, AFF, beside the toilet.' },
+  { id: 'switch', name: 'Switch', group: 'Electrical', std: 48, to: 'Center of the box, AFF.' },
+  { id: 'wallLight', name: 'Wall light', group: 'Electrical', std: 80, to: 'Center of the box, AFF.' },
+  { id: 'sinkDrain', name: 'Sink drain', group: 'Plumbing', std: 19, to: 'Center of the drain at the wall, AFF.' },
+  { id: 'sinkSupply', name: 'Sink supplies', group: 'Plumbing', std: 22, to: 'Center of the stub-outs, AFF.' },
+  { id: 'toiletSupply', name: 'Toilet supply', group: 'Plumbing', std: 8, to: 'Center of the stub-out, AFF.' },
+  { id: 'tubValve', name: 'Tub valve', group: 'Plumbing', std: 28, to: 'Center of the valve, AFF.' },
+  { id: 'showerValve', name: 'Shower valve', group: 'Plumbing', std: 48, to: 'Center of the valve, AFF.' },
+  { id: 'head', name: 'Shower head', group: 'Plumbing', std: 80, to: 'Shower arm outlet, AFF.' },
+  // The job's Standard preset sets this on a new vanity wall (32″); yours wins.
+  { id: 'counter', name: 'Counter height', group: 'Vanity wall', std: 32, to: 'Top of the counter, AFF.' },
+] as const satisfies readonly StartDef[];
+
+export type StartId = (typeof START_HEIGHTS)[number]['id'];
+const START_IDS = new Set<string>(START_HEIGHTS.map((d) => d.id));
+
 export interface MyNumbers {
+  /** Your starting heights, where they differ from Default. */
+  starts?: Partial<Record<StartId, number>>;
   /** Your number for a rule, where it differs from the standard. */
   values: Partial<Record<RuleName, number>>;
   /** Checks turned off, by CheckDef id. */
@@ -62,7 +97,7 @@ export const MY_NUMBERS_NAME = 'My numbers';
 
 /** True once anything differs from Default: only then is there a set of your own. */
 export function hasMine(m: MyNumbers): boolean {
-  return Object.keys(m.values).length > 0 || m.off.length > 0;
+  return Object.keys(m.values).length > 0 || m.off.length > 0 || Object.keys(m.starts ?? {}).length > 0;
 }
 
 export function setName(m: MyNumbers): string {
@@ -86,6 +121,11 @@ export function loadMyNumbers(): MyNumbers {
     }
     const off = Array.isArray(v?.off) ? v!.off.filter((x): x is string => PLAN_CHECKS.some((c) => c.id === x)) : [];
     const out: MyNumbers = { values, off };
+    const starts: MyNumbers['starts'] = {};
+    for (const [k, n] of Object.entries(v?.starts ?? {})) {
+      if (START_IDS.has(k) && typeof n === 'number' && n > 0 && n < 120) starts[k as StartId] = n;
+    }
+    if (Object.keys(starts).length) out.starts = starts;
     if (typeof v?.name === 'string' && v.name.trim()) out.name = v.name.slice(0, 60);
     if (v?.use === 'default') out.use = 'default';
     return out;
@@ -116,6 +156,12 @@ export function planRules(saved: MyNumbers = loadMyNumbers()): PlanRules {
   return out;
 }
 
+/** Where a new thing starts: yours when your numbers are in use, else Default. */
+export function startOf(id: StartId, saved: MyNumbers = loadMyNumbers()): number {
+  const mine = usingMine(saved) ? saved.starts?.[id] : undefined;
+  return mine ?? START_HEIGHTS.find((d) => d.id === id)!.std;
+}
+
 /** "Code · IRC P2705.1", "Carried over from the old tool". */
 export function ruleSource(rule: RuleName): string {
   const key = PLAN_RULES[rule].key;
@@ -125,3 +171,8 @@ export function ruleSource(rule: RuleName): string {
 }
 
 export { EMPTY as MY_NUMBERS_EMPTY };
+
+/** Your starting heights, only where yours differ and are in use (for a new vanity wall). */
+export function myStarts(saved: MyNumbers = loadMyNumbers()): Partial<Record<StartId, number>> {
+  return usingMine(saved) ? { ...(saved.starts ?? {}) } : {};
+}

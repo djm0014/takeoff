@@ -9,6 +9,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 14, 2026
+
+- **Starting heights in My numbers.** Owner: "we'll move to starting heights next." Bath settings →
+  My numbers has Electrical (outlet 42″, low wall outlet 16″, bidet 20″, switch 48″, wall light 80″),
+  Plumbing (sink drain 19″, supplies 22″, toilet supply 8″, tub valve 28″, shower valve 48″, head 80″)
+  and Vanity wall (counter 32″, what the job's Standard preset sets). One number feeds both the floor
+  plan's points and the vanity wall: the plan's sink drain and supplies used to start at 18″ and 21″
+  while the vanity wall used 19″ and 22″; both now start at 19″ and 22″. A new thing starts at the set
+  in use; a wall already laid out keeps its own. Toilet seat and mirror wait (the presets set them).
+
 ## Dec 13, 2026
 
 - **Default and My numbers.** Owner: "let's have the app load the defaults and when a user overrides
