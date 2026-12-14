@@ -1069,6 +1069,29 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   /* ----- room: walls ----- */
+  /**
+   * Start the room over (owner, Dec 14: "I built a 10'x10' room quickly ... didn't have a way to restart
+   * without deleting the project. I wanted to restart with drawing the room by hand"). Out in the open
+   * on the Room card, not in a menu; an empty room asks less. Then the room's start shows again:
+   * Length and Width, or draw it by hand.
+   */
+  function startRoomOver() {
+    const ids = new Set(walls().map((w) => w.id));
+    const on = doc.items.filter((it) => ids.has(it.wallId)).length;
+    const ask = on
+      ? `Take off every wall and the ${on} thing${on === 1 ? '' : 's'} on them, and start the room over?`
+      : 'Take off the walls and start the room over?';
+    if (!confirm(ask)) return;
+    for (const w of walls()) deleteWall(doc, w.id);
+    delete room.startHeading;
+    changed(true);
+    setTimeout(() => roomBody.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
+  }
+
+  function startOverButton(): HTMLElement {
+    return h('button', { class: 'btn danger', type: 'button', onclick: () => startRoomOver() }, 'Start the room over');
+  }
+
   function quickStart(): HTMLElement {
     let a = 0;
     let b = 0;
@@ -1375,17 +1398,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           { class: 'row' },
           h('button', { class: 'btn', type: 'button', onclick: () => focusNewWall(insertWall(doc, room.id)) }, 'Add wall'),
           h('button', { class: 'btn', type: 'button', 'aria-label': 'Rotate the plan 90°', onclick: () => rotatePlan() }, icon(ICONS.rotate), ' Rotate 90°'),
-          menuButton('More room actions', [
-            {
-              label: 'Start over',
-              danger: true,
-              run: () => {
-                if (!confirm('Delete all the walls, and the doors, windows and fixtures on them?')) return;
-                for (const w of walls()) deleteWall(doc, w.id);
-                changed(true);
-              },
-            },
-          ]),
+          startOverButton(),
         ),
         h(
           'div',
@@ -1419,17 +1432,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         closed ? h('button', { class: 'btn', type: 'button', 'aria-label': 'Rotate the plan 90°', onclick: () => rotatePlan() }, icon(ICONS.rotate), ' Rotate 90°') : null,
         // "Fill in last two walls" is gone (owner, Dec 3: it guessed; the gap card closes it by one wall, or redraw).
         null,
-        menuButton('More room actions', [
-          {
-            label: 'Start over',
-            danger: true,
-            run: () => {
-              if (!confirm('Delete all the walls, and the doors, windows and fixtures on them?')) return;
-              for (const w of walls()) deleteWall(doc, w.id);
-              changed(true);
-            },
-          },
-        ]),
+        startOverButton(),
       ),
       h(
         'div',
@@ -2420,12 +2423,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         h('button', {
           class: 'btn small-btn danger',
           type: 'button',
-          onclick: () => {
-            if (!confirm('Take off every wall and start the room over?')) return;
-            for (const w of walls()) deleteWall(doc, w.id);
-            delete room.startHeading;
-            changed(true);
-          },
+          onclick: () => startRoomOver(),
         }, 'Start over'),
       ),
     );
@@ -2507,6 +2505,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
 
   /** A wall tapped in the drawing (no dragging walls). */
   let wallTap: { id: string; x: number; y: number } | null = null;
+  /** The floor tapped in the Demo view: comes up, or stays. */
+  let floorTap: { x: number; y: number } | null = null;
 
   /** A tap while placing: the wall under the finger, or the nearest one. */
   let placeTap: { wall: number; u: number; x: number; y: number } | null = null;
@@ -2536,6 +2536,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       const wEl = (e.target as Element).closest('[data-wall-index]');
       const w = wEl ? walls()[Number(wEl.getAttribute('data-wall-index'))] : undefined;
       wallTap = w ? { id: w.id, x: e.clientX, y: e.clientY } : null;
+      // Demo (owner, Dec 14: "the option to demo the floor doesn't seem to be working"): the floor is tapped too.
+      floorTap = !w && view === 'demo' && (e.target as Element).matches('polygon.floor') ? { x: e.clientX, y: e.clientY } : null;
       return;
     }
     const p = local(e, itemWall(it));
@@ -2609,6 +2611,21 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       if (Math.hypot(e.clientX - t.x, e.clientY - t.y) >= TAP_SLOP) return;
       swallowUntil = Date.now() + 400;
       setTimeout(() => finishPlacing(t.wall, t.u), 0);
+      return;
+    }
+    if (floorTap) {
+      const f = floorTap;
+      floorTap = null;
+      if (Math.hypot(e.clientX - f.x, e.clientY - f.y) >= TAP_SLOP) return;
+      swallowUntil = Date.now() + 400;
+      if (!build) {
+        toast('Tap Build to mark what comes out.');
+        return;
+      }
+      room.demoFloor = !room.demoFloor;
+      toast(room.demoFloor ? 'Floor comes up to the subfloor' : 'Floor stays');
+      changed(true);
+      setTimeout(() => renderPlan(), 0);
       return;
     }
     if (!wallTap) return;

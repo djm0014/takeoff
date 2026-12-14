@@ -201,6 +201,21 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Field notes, Dec 14, 2026
+
+- [x] "the option to demo the floor doesn't seem to be working." The Floor choice only showed under
+  the drawing outside Build; in Build a tap on the floor did nothing. Now in Build on the Demo view,
+  tap the floor: comes up / stays (like walls). Floor and Ceiling chips still under the drawing.
+- [x] "when building an existing shower/tub, the auto tile in the drawings should just automatically
+  go to the ceiling rather than the 72″ default." Tile up to AFF starts at the ceiling; a number typed
+  in its sheet still wins.
+- [x] "I built a 10'x10' room quickly to name a project but didn't have a way to restart without
+  deleting the project. I wanted to restart with drawing the room by hand." Start over was hidden in
+  the Room card's ⋯ menu. Now a "Start the room over" button on the Room card; then Length and Width,
+  or draw by hand.
+- [ ] "there were some other quirks that I noticed when inputting measurements but we can review
+  those later."
+
 ## Vanity setup, Dec 13, 2026
 
 - [x] Owner: "in the vanity wall builder, when I tap on items to include, there is no

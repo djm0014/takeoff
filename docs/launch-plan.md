@@ -36,6 +36,8 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 - [ ] Install Xcode from the Mac App Store (large download).
 - [ ] Settle the name: "Plumb" looked registered for software, and the store name must be unique.
   Have a backup ready (e.g. "Plumb Layout").
+- [ ] Once the name is settled: buy the app's own domain if it's free (about $12–20/year; optional,
+  can point at the LLC site for now).
 - [ ] Code check list, ongoing: https://claude.ai/artifact/Vb6SvTY415zDx1rURXZpyu
 
 **Claude**
@@ -59,7 +61,9 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 - [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
   (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
 - [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting.
-- [ ] Draft the privacy policy and a support page.
+- [ ] Draft the privacy policy and a support page. They go on the LLC's website (owner, Dec 14:
+  "I have one already but it isn't built. it is under my LLC's name"), e.g. `<llc site>/plumb/privacy`
+  and `/plumb/support`. Apple only needs the two links; the App Store lists the LLC as the seller.
 
 ## Week 3 · Dec 28 – Jan 3 · TestFlight
 

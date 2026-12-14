@@ -602,11 +602,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
           break;
         case 'tub':
           boxes.push(numBox('Rim AFF', null, () => it.height ?? EXISTING.tubRim, (v) => (it.height = v)));
-          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it), (v) => (it.props.exTileTop = v)));
+          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it, room.ceilingHeight), (v) => (it.props.exTileTop = v)));
           plan = fromPlan(`${f(it.width)} long, ${f(it.position)} from the left corner`);
           break;
         case 'shower':
-          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it), (v) => (it.props.exTileTop = v)));
+          boxes.push(numBox('Tile up to AFF', null, () => tileTop(it, room.ceilingHeight), (v) => (it.props.exTileTop = v)));
           plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
           break;
         case 'toilet':
