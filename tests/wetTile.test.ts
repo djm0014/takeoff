@@ -18,9 +18,9 @@ function bath() {
 }
 
 describe('tile around a tub or shower as found (owner, Dec 11)', () => {
-  it('covers the back wall from the rim to 72″, and each end wall over the tub depth', () => {
+  it('covers the back wall from the rim to the ceiling, and each end wall over the tub depth', () => {
     const { doc, w, tub } = bath();
-    expect(wetTileOn(doc, w[0]!, 96).map((t) => [t.a, t.b, t.lo, t.hi])).toEqual([[0, 60, 15, 72]]);
+    expect(wetTileOn(doc, w[0]!, 96).map((t) => [t.a, t.b, t.lo, t.hi])).toEqual([[0, 60, 15, 96]]);
     const ends = [w[1]!, w[3]!].flatMap((x) => wetTileOn(doc, x, 96).map((t) => [x.number, t.b - t.a]));
     expect(ends).toEqual([
       [2, tub.depth],

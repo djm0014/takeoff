@@ -6,14 +6,14 @@
  *
  * On the fixture's own wall, over its length; on an end wall it runs into at an
  * inside corner, over its depth. From the tub's rim (a shower: the floor) up to
- * `props.exTileTop` (72″ to start, never past the ceiling). Comes out in the
+ * `props.exTileTop` (to the ceiling to start, owner Dec 14: "should just automatically go to the
+ * ceiling rather than the 72″ default"; never past it). Comes out in the
  * demo when `props.exTileOut` is set; with nothing set, it comes out with the
  * fixture.
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { endWall } from './points';
 
-export const WET_TILE_TOP = 72;
 /** A tub's rim when not measured (as `EXISTING.tubRim` in elevation.ts). */
 const TUB_RIM = 15;
 export const WET_TILE_GRID = 4;
@@ -29,7 +29,8 @@ export interface WetTile {
   out: boolean;
 }
 
-export const tileTop = (fx: Item): number => (typeof fx.props.exTileTop === 'number' ? (fx.props.exTileTop as number) : WET_TILE_TOP);
+/** Where the tile stops: the number typed in, else the ceiling. */
+export const tileTop = (fx: Item, ceiling: number): number => Math.min(typeof fx.props.exTileTop === 'number' ? (fx.props.exTileTop as number) : ceiling, ceiling);
 export const tileOut = (fx: Item): boolean => (typeof fx.props.exTileOut === 'boolean' ? (fx.props.exTileOut as boolean) : fx.status === 'remove');
 
 /** The tile on this wall as found, one run per tub or shower it belongs to. */
@@ -38,7 +39,7 @@ export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number): WetTile[] {
   for (const fx of doc.items) {
     if ((fx.type !== 'tub' && fx.type !== 'shower') || fx.status === 'new') continue;
     const lo = fx.type === 'tub' ? (fx.height ?? TUB_RIM) : 0;
-    const hi = Math.min(tileTop(fx), ceiling);
+    const hi = tileTop(fx, ceiling);
     if (hi <= lo) continue;
     const add = (a: number, b: number) => {
       const a2 = Math.max(0, a);

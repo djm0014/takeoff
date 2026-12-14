@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 14, 2026
 
+- **Field notes:** the floor is tapped to demo it in Build (Demo view); tile as found around a tub or
+  shower goes to the ceiling unless a height is typed; "Start the room over" is a button on the Room
+  card, not in a menu.
 - **Launch plan: the App Store with bathrooms only, by about Jan 10** (`docs/launch-plan.md`).
   Owner: "I'm wondering if I should launch with just bathrooms so it can at least be on the app store
   and doing its thing while we work on kitchens." Accounts and sync come after launch, as the first
