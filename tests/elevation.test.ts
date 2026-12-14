@@ -25,11 +25,11 @@ describe('wall as found', () => {
     const { doc, room, w } = bath();
     const d = drawExisting(doc, w[1]!, room.ceilingHeight);
     expect(d.svg).toContain('℄ drain 75″');
-    // The drain's centerline runs from the floor to the drain only (18″ AFF), not up the wall.
+    // The drain's centerline runs from the floor to the drain only (19″ AFF), not up the wall.
     expect((d.svg.match(/class="ex-cl"/g) ?? []).length).toBe(2);
     expect(d.svg).toContain('℄ mirror 75″');
     expect((d.svg.match(/class="ex-pt /g) ?? []).length).toBe(3);
-    expect(d.svg).toContain('>18″<');
+    expect(d.svg).toContain('>19″<');
   });
 
   it('the vanity tab reads the existing drain and light box from the floor plan', () => {
@@ -45,7 +45,7 @@ describe('wall as found', () => {
     vanity.status = 'remove';
     const nv = addVanity(doc, w[1]!); // new, centered on the 96″ wall: sink at 48″
     const D = readVanity(doc, w[1]!.id);
-    D.drain = '20';
+    D.drain = '21'; // the existing drain starts at 19″
     writeVanity(doc, w[1]!.id, D);
     const drain = planChanges(doc).list.find((c) => /sink drain/.test(c.text))!;
     expect(drain.action).toBe('move');

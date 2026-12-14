@@ -97,16 +97,19 @@ export function newPoint(kind: PointKind, wallId: Id, status: ItemStatus, at: nu
   };
 }
 
+import { startOf } from '../settings/myNumbers';
+
 /** Typical heights (Key Dimensions rows), where a new point starts. */
+// Heights come from Bath settings → My numbers (starting heights, Dec 13), read when a point is made.
 export const TYPICAL = {
-  toiletSupply: 8, // about 8″ AFF, up to 6″ left of centerline
+  get toiletSupply() { return startOf('toiletSupply'); }, // about 8″ AFF, up to 6″ left of centerline
   toiletSupplyLeft: 6,
-  sinkDrain: 18, // 18–20″ AFF
-  sinkSupply: 21, // 20–22″ AFF, 4″ each side of centerline
+  get sinkDrain() { return startOf('sinkDrain'); }, // 18–20″ AFF; 19″ as the vanity wall has it
+  get sinkSupply() { return startOf('sinkSupply'); }, // 20–22″ AFF, 4″ each side of centerline
   sinkSupplySide: 4,
-  tubValve: 28, // about 28″ AFF
-  showerValve: 48, // 48″ AFF typical
-  head: 80, // about 80″ AFF
+  get tubValve() { return startOf('tubValve'); }, // about 28″ AFF
+  get showerValve() { return startOf('showerValve'); }, // 48″ AFF typical
+  get head() { return startOf('head'); }, // about 80″ AFF
   spoutOverRim: 4, // about 4″ above the tub rim
   tubDrainFromEnd: 7,
 };

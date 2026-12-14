@@ -11,6 +11,7 @@
  * Moving the vanity in the floor plan makes the vanity screen use that spot
  * ("Set from left"); centering it on the vanity screen moves it in the plan.
  */
+import { myStarts } from '../settings/myNumbers';
 import type { Id, Item, JobDoc, Preset, StudSize, Wall } from '../data/model';
 import { formatInches, parseInches } from '../lib/inches';
 import { TOILET_REACH, newPlanItem, topOverhang } from '../plan/items';
@@ -94,6 +95,18 @@ export function readVanity(doc: JobDoc, wallId: Id): VanityD {
   if (!stored || stored.preset !== jobKey) {
     Object.assign(D, PRESETS[jobKey]);
     D.preset = jobKey;
+  }
+  // A new vanity wall starts at your heights (Bath settings → My numbers, Dec 13); a wall already
+  // laid out keeps its own.
+  if (!stored) {
+    const my = myStarts();
+    const set = (k: string, v: number | undefined) => v !== undefined && (D[k] = fmtN(v));
+    set('rech', my.outlet);
+    set('woh', my.lowOutlet);
+    set('bidh', my.bidet);
+    set('drain', my.sinkDrain);
+    set('sup', my.sinkSupply);
+    set('ctr', my.counter);
   }
 
   const v = vanityItemOf(doc, wallId);

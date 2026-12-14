@@ -10,6 +10,7 @@
  * its center height AFF in `elevation`; `props.kind` says what it is.
  * A point keeps its center in `position` and its height in `elevation`.
  */
+import { startOf } from '../settings/myNumbers';
 import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { isPoint, kindOf, newPoint, pointInfo, POINTS } from '../plan/points';
@@ -46,7 +47,11 @@ export const accessoryKind = (it: Item): AccessoryKind => (typeof it.props.kind 
 /** The kinds of point the elevation adds. */
 export const WALL_POINTS = ['outlet', 'switch'] as const;
 export type WallPointKind = (typeof WALL_POINTS)[number];
-export const POINT_AFF: Record<WallPointKind, number> = { outlet: 42, switch: 48 };
+/** Where a new outlet or switch starts: My numbers (Dec 13). */
+export const POINT_AFF: Record<WallPointKind, number> = {
+  get outlet() { return startOf('outlet'); },
+  get switch() { return startOf('switch'); },
+};
 
 /** The items drawn on a wall's elevation: its outlets and switches, and its accessories. Capped points are left off. */
 export function wallItemsOn(doc: JobDoc, wallId: Id): Item[] {

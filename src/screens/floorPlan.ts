@@ -47,6 +47,7 @@ import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
 import { freshVanityWall, readVanity } from '../vanity/bind';
 import { STEPS } from '../vanity/settings';
+import { startOf } from '../settings/myNumbers';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
@@ -1849,7 +1850,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // A handheld goes 6″ off the shower head's line, so its hose and mount clear the handle.
     const head = doc.items.find((i) => isPoint(i) && i.wallId === wallId && i.props.kind === 'head' && i.status !== 'remove');
     const at = kind === 'handheld' && head ? head.position + HANDHELD_OFFSET : wall.length / 2;
-    const height = { light: 80, outlet: 42, switch: 48, valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60, register: 6, fan: 36 }[kind as 'light'] ?? 36;
+    const height = { light: startOf('wallLight'), outlet: startOf('outlet'), switch: startOf('switch'), valve: TYPICAL.showerValve, head: TYPICAL.head, handheld: 60, register: 6, fan: 36 }[kind as 'light'] ?? 36;
     // An overhead light starts in the middle of the room (Dec 11); slide it or set its numbers.
     const mid = POINTS[kind].place === 'ceiling' && kind !== 'fan' ? clearSpot(roomMiddle(wallId)) : null;
     const pt = mid ? newPoint(kind, mid.wallId, status, mid.u, mid.v) : newPoint(kind, wallId, status, at, height);
