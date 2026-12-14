@@ -1,5 +1,7 @@
 # Focus: the basic app first (Dec 7, 2026)
 
+**Now (Dec 14): the App Store launch, bathrooms only. The week-by-week plan is `docs/launch-plan.md`.**
+
 Owner, Dec 7: "I want to pause major new features here and start to refine the
 app more. ... the tile builder is an excellent tool and will need more testing.
 but it may be best served as an add-on feature outside of basic floor plan and

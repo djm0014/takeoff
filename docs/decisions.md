@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 14, 2026
 
+- **Launch plan: the App Store with bathrooms only, by about Jan 10** (`docs/launch-plan.md`).
+  Owner: "I'm wondering if I should launch with just bathrooms so it can at least be on the app store
+  and doing its thing while we work on kitchens." Accounts and sync come after launch, as the first
+  big update. The store app opens Home Depot, Lowe's and Amazon (their apps when installed) with a
+  preferred store setting.
 - **Starting heights in My numbers.** Owner: "we'll move to starting heights next." Bath settings →
   My numbers has Electrical (outlet 42″, low wall outlet 16″, bidet 20″, switch 48″, wall light 80″),
   Plumbing (sink drain 19″, supplies 22″, toilet supply 8″, tub valve 28″, shower valve 48″, head 80″)

@@ -1,0 +1,103 @@
+# Launch plan: the App Store, bathrooms only (Dec 14, 2026 – Jan 10, 2027)
+
+Owner, Dec 14: "I think a solid 4 week plan would be good to work on. that would help me stay on
+track." And: "I'm wondering if I should launch with just bathrooms so it can at least be on the app
+store and doing its thing while we work on kitchens."
+
+**Goal:** a build sent to Apple for review by about **Jan 10**. The rest of January is room for
+fixes if Apple sends it back, so the February goal holds with time to spare.
+
+**Decided (Dec 14):**
+
+- **Bathrooms only at launch.** Kitchens come after, as an update. The store version hides anything
+  that says "later" or "coming soon" (Add-ons, the account row, Kitchen settings) instead of greying
+  it out: Apple flags placeholders.
+- **Accounts and sync come after launch,** as the first big update. No logins means a simpler review
+  (no in-app account deletion, no Sign in with Apple). Backup and restore covers the gap. Sync is
+  also the natural thing to charge for.
+- **The store app opens Home Depot, Lowe's and Amazon** (owner, Dec 14: "we want our app to be able
+  to open other apps like amazon, home depot or lowe's ... for adding parts to the user's preferred
+  outlet via an existing app"). A part's store link opens that store's app when it's installed, on
+  the search for the part, else Safari. A **preferred store** setting puts one tap on the parts list.
+  Not possible: adding to a Home Depot or Lowe's cart from outside their apps (they don't offer it).
+  Amazon can take a part straight to its cart when the part has Amazon's product number (ASIN).
+  Affiliate programs (all three have one) are for after launch.
+- **Free or paid:** decide in week 4. Leaning free (or a long free trial) at launch; the backlog
+  says to get 5–10 remodelers on it first.
+
+**Already in hand:** the Mac and the LLC.
+
+## Week 1 · Dec 14–20 · Set up
+
+**Owner**
+
+- [ ] Apple Developer Program, enrolled as the LLC ($99/year). Look up or request the D-U-N-S
+  number first (free from Dun & Bradstreet; can take days to two weeks).
+- [ ] Install Xcode from the Mac App Store (large download).
+- [ ] Settle the name: "Plumb" looked registered for software, and the store name must be unique.
+  Have a backup ready (e.g. "Plumb Layout").
+- [ ] Code check list, ongoing: https://claude.ai/artifact/Vb6SvTY415zDx1rURXZpyu
+
+**Claude**
+
+- [ ] The iPhone project (Capacitor) in the repo, one-step build script.
+- [ ] "Make a phone build" guide for the owner (`docs/phone-build.md`).
+- [ ] App icon and splash screen at Apple's sizes.
+- [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
+- [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
+
+## Week 2 · Dec 21–27 · First build on the phone (light week, holiday)
+
+**Owner**
+
+- [ ] First build on your own phone from Xcode.
+- [ ] Restore your jobs from a backup into it (the app and the web version keep separate storage).
+- [ ] Use it on a real job; send notes.
+
+**Claude**
+
+- [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
+  (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
+- [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting.
+- [ ] Draft the privacy policy and a support page.
+
+## Week 3 · Dec 28 – Jan 3 · TestFlight
+
+**Owner**
+
+- [ ] Set up the app in App Store Connect (name, bundle id, age rating).
+- [ ] Upload the first TestFlight build; invite 3–5 remodelers.
+
+**Claude**
+
+- [ ] Fix what testers find.
+- [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
+- [ ] Draft the store description and keywords; screenshots of the main screens.
+
+## Week 4 · Jan 4–10 · Ready for the store
+
+**Owner**
+
+- [ ] Tester feedback: ready or not.
+- [ ] Free or paid.
+- [ ] Submit for review.
+
+**Claude**
+
+- [ ] Last fixes and a final pass on every screen; release checklist.
+- [ ] Update the code numbers from the rows of the check list that are done (edition on each).
+
+## After launch, in order
+
+1. Whatever Apple sends back.
+2. Accounts and sync (Milestone 8): jobs on every device, the real fix for lost jobs.
+3. Kitchens.
+4. Store affiliate programs; automatic builds (Xcode Cloud) or live updates (e.g. Capgo).
+
+## How a release works (for reference)
+
+Work stays the same: Claude develops on the branch, a PR, the owner merges, the web version deploys
+to djm0014.github.io/takeoff. A phone build is made on the Mac: pull, run the build script, open
+Xcode, Run (own phone) or Archive → Upload (TestFlight, about 15–30 minutes to process). Every change
+needs a new build to reach installed apps; TestFlight builds weekly or after a batch of fixes. A
+store release goes through Apple's review (usually about a day).
