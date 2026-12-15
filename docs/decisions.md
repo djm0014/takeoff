@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 15, 2026
 
+- **Door casings.** Owner: "show or hide door casings ... helpful when designing in tight spaces ...
+  set a default width for placing doors that can be adjusted in the door object itself." Settings →
+  Doors (Show / Hide, width 2 1/4″ to start, kept on the phone and in the backup); each door's sheet has
+  Casing width. Shown: drawn on plan, elevations and sheets, and "runs into the door casing" warnings.
 - **Measure on the floor plan.** Owner: "say I want to know how long from point A to point B so I can
   decide on a shower pan size." A Measure button after Dims: tap two spots; they snap to corners, wall
   faces and fixture edges; started on a wall face, the line holds square off it. The bar under the
