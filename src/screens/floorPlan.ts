@@ -10,7 +10,7 @@ import { onLeaveBuild } from '../lib/buildHistory';
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
-import { colBtn, mepTool, rail, undoTools, viewHead } from './buildRail';
+import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools, viewHead } from './buildRail';
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints, isPoint, kindOf, moveValve, newPoint, valveSpotOf, valveSpots, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
@@ -85,7 +85,8 @@ const SIZE_KEY = 'bathroom-tools:plan-size';
 function loadPlanSize(): PlanSize {
   try {
     const v = localStorage.getItem(SIZE_KEY);
-    if (v === 'large' || v === 'hidden' || v === 'small') return v;
+    // 'small' (the arrows, gone Dec 15) opens at half.
+    if (v === 'large' || v === 'hidden') return v;
   } catch {
     /* storage blocked */
   }
@@ -359,9 +360,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const colRotate = colBtn(ICONS.rotate, 'Rotate', rotatePlan);
   const rotateRow = h('button', { type: 'button', class: 'tool-btn undo-btn', 'aria-label': 'Rotate the plan 90°', onclick: rotatePlan }, icon(ICONS.rotate)) as HTMLButtonElement;
   colRotate.b.setAttribute('aria-label', 'Rotate the plan 90°');
-  const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
+  const colExit = colBtn(ICONS.eye, 'Exit', () => buildBtn.click());
+  colExit.b.classList.add('col-exit');
+  // More (owner, Dec 15: "rotate is used rarely"; Measure goes in More): now-and-then tools, in Build.
+  const more = moreMenu(() => [
+    ...(geom().closed ? [{ label: 'Rotate the plan 90°', run: () => rotatePlan() }] : []),
+    { label: labels ? 'Labels: hide them' : 'Labels: show them', run: () => colLabels.b.click() },
+    { label: measuring ? 'Stop measuring' : 'Measure', current: measuring, run: () => setMeasuring(!measuring) },
+  ]);
   // The + at the bottom of the column (owner, Dec 4).
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  const sideRail = rail([colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, colPts.b, more.col.b, colSize.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  // Upright Build: the bar along the bottom (owner, Dec 15), by the thumb.
+  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), mep.bar, more.bar], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
   const railAdd = sideRail.add;
   const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
@@ -386,6 +396,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
     railAdd.hidden = !canAdd();
     addBtn.hidden = !canAdd();
+    if (bbar.add) bbar.add.hidden = !canAdd();
     colRotate.b.hidden = !geom().closed;
     rotateRow.hidden = !build || !geom().closed;
     paintUndo();
@@ -480,7 +491,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
   const bar = topbar('Floor plan', { back: href({ name: 'job', jobId }), job: doc.job.name, actions: [savedNote] });
-  root.replaceChildren(bar, main, sheet, tabs);
+  root.replaceChildren(bar, main, sheet, tabs, bbar.el);
 
 
   /** Keep fields that get focus from scrolling up under the pinned drawing. */
@@ -856,7 +867,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const addPoint = (kind: PointKind) => () => {
       const pt = placePoint(kind, wallId, status);
       // Show the trade of what was just added, so it doesn't land hidden.
-      if (mep.show !== POINTS[kind].trade) mep.set(POINTS[kind].trade);
+      if (!mepShows(mep.show, POINTS[kind].trade)) mep.set(POINTS[kind].trade);
       lastWallId = wallId;
       changed(true);
       openSheet(pt.id);
@@ -934,7 +945,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.
           points: size === 'small' && !build ? 'none' : mep.show, // too small to use (owner, Dec 10)
           demoFloor: !!room.demoFloor,
-          moves: view === 'design' && mep.show !== 'none' ? planChanges(doc).list.filter((c) => c.trade === mep.show && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
+          moves: view === 'design' && mep.show !== 'none' ? planChanges(doc).list.filter((c) => mepShows(mep.show, c.trade) && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
         }))
       : '';
@@ -2277,7 +2288,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               onclick: () => {
                 for (const it of without) doc.items.push(...defaultPoints(doc, it, it.status === 'new' ? 'new' : 'existing'));
                 // They're plumbing: show the plumbing plan so they can be seen and slid into place.
-                if (mep.show !== 'plumbing') mep.set('plumbing');
+                if (!mepShows(mep.show, 'plumbing')) mep.set('plumbing');
                 toast(`Plumbing points placed for ${without.length} fixture${without.length === 1 ? '' : 's'}: measure and correct each one.`);
                 changed(true);
               },
@@ -2617,7 +2628,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const it = el && doc.items.find((x) => x.id === el.getAttribute('data-id'));
     // MEP on (owner, Dec 4): only that trade's points can be tapped or moved; fixtures, doors, windows and walls are
     // just there to see.
-    if (mep.show !== 'none' && !(it && isPoint(it) && pointInfo(it).trade === mep.show)) {
+    if (mep.show !== 'none' && !(it && isPoint(it) && mepShows(mep.show, pointInfo(it).trade))) {
       wallTap = null;
       return;
     }

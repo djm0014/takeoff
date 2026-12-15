@@ -210,7 +210,17 @@ viewing and Build: https://claude.ai/artifact/4g5zYNwaZfZTpWvzNurT9H
 - [x] Sideways floor plan Build: the tools pushed Size and View (the way out) off the column on an
   iPhone 13 (it was already one too many before Measure). Stopgap Dec 15: Measure out of Build, View
   first in the column, the rest scrolls inside its box.
-- [ ] Owner's reactions to the page; then one plan for every drawing screen. Found: upright Build rows
+- [x] Owner's reactions (Dec 15): "in build mode, redo and undo are nice to have at all times ... rotate
+  is used rarely ... dims on/off is important. MEP is the only way to view other trades ... we flip to
+  different trades with a menu"; "a row along the bottom in build is a good idea"; "words are clear";
+  "keep exit. with an orange border"; "drop the arrows in view mode"; "same MEP picker in view yes. but
+  in both build and view, add an option for 'All'"; "put measure in more". Built Dec 15: Build bar,
+  MEP picker with All, More, Exit with an orange border, arrows gone.
+- [ ] A fresh idea for sizing the drawing while viewing (owner, Dec 15: "the top button is hard to
+  reach, and we've tried the minimize or swipe up feature ... I like the arrows at the bottom, but I
+  think there is a better way").
+- [ ] The tile screen's Build (an add-on): its own row still; bring it to the bar when it's worked on.
+- [ ] (Was the first look:) one plan for every drawing screen. Found: upright Build rows
   full (view name squeezed to an icon; Redo, Labels, Measure only sideways); words and icons mixed;
   "Exit" upright vs "View" sideways; Size twice while viewing; the views bar covers the lower third
   sideways; each screen adds its own extra.

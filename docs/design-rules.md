@@ -37,16 +37,24 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 
 ## 2. The tool row
 
-- Same buttons, same order, every view: **MEP · Dims · Build · Size**
-  (+ Undo while building). A view that doesn't use a tool shows it greyed
-  out rather than dropping it, so nothing shifts. *(Approved Dec 5)*
-- **Measure** (owner, Dec 15) sits after Dims on the floor plan: **MEP · Dims · Measure · Build ·
-  Size**. It's a looking tool: tap two spots, read the length in the bar under the drawing. Build
-  leaves it out (the rows and the landscape column are full; going into Build ends measuring).
-  Elevations get it next.
+- **Viewing**, on the drawing: **MEP · Dims · Build · Size** (the plan adds **Measure** after Dims).
+  A view that doesn't use a tool shows it greyed out rather than dropping it, so nothing shifts.
+  *(Approved Dec 5)* No minimize arrows at the bottom right (owner, Dec 15: "drop the arrows ... I
+  think there is a better way"); a fresh idea for sizing the drawing is on the backlog.
 - A view may add **one** link at the end of the row for a tool of its own
   (Design's **Tile**). It sits after Build, before Size.
-- Landscape: the same tools in a column at the side, + at the bottom of it.
+- **MEP is a picker** (owner, Dec 15): tap it for **Off · All · Mechanical · Electrical · Plumbing**,
+  the one showing marked. Same in viewing and Build, the plan and the walls.
+- **Build, phone upright** (owner, Dec 15: "a row along the bottom in build is a good idea"):
+  - top of the drawing: the view's name (a menu to switch views), **Size**, **Exit** (orange border:
+    "let's keep exit. with an orange border for now that is clear");
+  - a bar along the bottom, by the thumb, in words: **Undo · Redo · Dims · MEP ▾ · More · +**
+    ("redo and undo are nice to have at all times"; "words are clear");
+  - **More** holds what's used now and then: the plan's Rotate 90°, Labels and Measure; the vanity's
+    Lines. Greyed where a screen has nothing in it.
+- **Build, phone sideways**: the same tools in a column at the side, **Exit** first: **Exit · Undo ·
+  Redo · Dims · MEP · More · Size**, + at the bottom. The column scrolls inside its box on a short
+  phone, so nothing hides under the +.
 
 ## 3. Viewing and Build
 
