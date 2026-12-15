@@ -21,6 +21,7 @@ import { h, icon, ICONS, menuButton, toast, doneButton } from '../lib/dom';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks, type Check } from '../plan/checks';
+import { distance, measureTargets, secondPoint, snapPoint, studToStud, type Snap } from '../plan/measure';
 import { mepGroups, thingRows, wallRows, type ReadRow } from '../plan/readout';
 import { pointDetailBox } from './pointDetails';
 import { drawPlan, visibleIn, type PlanView } from '../plan/draw';
@@ -116,6 +117,8 @@ function saveDims(on: boolean): void {
 
 /** Extra touch area around each item in the drawing, in screen pixels. */
 const TOUCH_PAD_PX = 12;
+/** How close a measuring tap has to land to a corner, wall face or edge to snap to it: a fingertip. */
+const MEASURE_SNAP_PX = 24;
 
 /* ---------- small input pieces ---------- */
 
@@ -325,7 +328,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const ptsBtn = mep.row;
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
-  const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, buildBtn, sizeBtn);
+  // Measure (owner, Dec 15): tap two spots on the plan; works viewing or in Build.
+  const measureBtn = h('button', { type: 'button', class: 'tool-btn measure-tool', 'aria-pressed': 'false', 'aria-label': 'Measure: tap two spots' }, h('span', { class: 'tb-icon' }, icon(ICONS.measure)), h('span', { class: 'tb-word' }, 'Measure'));
+  const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, measureBtn, buildBtn, sizeBtn);
   // Landscape Build: the same tools as a column at the far right, shared with the wall screens (src/screens/buildRail.ts).
   // Each one presses its twin above.
   const ut = undoTools(hist, (redo) => doUndo(redo));
@@ -341,6 +346,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const colPts = mep.col;
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
+  const colMeasure = colBtn(ICONS.measure, 'Measure', () => measureBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   /** Rotate 90° (owner, Dec 7): turns the plan for every view, the job home and the sheets. */
   function rotatePlan() {
@@ -356,7 +362,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   colRotate.b.setAttribute('aria-label', 'Rotate the plan 90°');
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
   // The + at the bottom of the column (owner, Dec 4).
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colMeasure.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
   const railAdd = sideRail.add;
   const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
@@ -374,6 +380,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const paintCol = () => {
     colDims.b.setAttribute('aria-pressed', String(dims));
     colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+    colMeasure.b.setAttribute('aria-pressed', String(measuring));
     colLabels.b.setAttribute('aria-pressed', String(labels));
     colLabels.b.setAttribute('aria-label', labels ? 'Hide the labels on the drawing' : 'Show the labels on the drawing');
     colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);
@@ -401,6 +408,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn small-btn', type: 'button', onclick: () => stopPlacing() }, 'Cancel'),
   );
+  /** Measure (owner, Dec 15): what to tap next, then the length. */
+  const measureWord = h('b', {});
+  const measureBar = h(
+    'div',
+    { class: 'place-bar measure-bar', hidden: true, role: 'status' },
+    measureWord,
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn small-btn', type: 'button', onclick: () => setMeasuring(false) }, 'Done'),
+  );
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
   const minBtn = h('button', { class: 'min-btn', type: 'button' });
@@ -422,7 +438,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     },
     'Show the drawing',
   );
-  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar);
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar, measureBar);
   const setSize = (v: PlanSize) => {
     if (v === size) return layoutPinned();
     size = v;
@@ -528,11 +544,80 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     layoutPinned();
     renderPlan();
   });
+  measureBtn.addEventListener('click', () => setMeasuring(!measuring));
+  let measuring = false;
+  let mA: Snap | null = null;
+  let mB: Snap | null = null;
+  let mDown: { x: number; y: number } | null = null;
+  function setMeasuring(on: boolean) {
+    measuring = on;
+    mA = mB = null;
+    if (on && placing) stopPlacing();
+    measureBtn.setAttribute('aria-pressed', String(on));
+    svgWrap.classList.toggle('measuring', on);
+    paintMeasureBar();
+    paintCol();
+    layoutPinned();
+    renderPlan();
+  }
+  function paintMeasureBar() {
+    measureBar.hidden = !measuring;
+    if (!measuring) return;
+    if (!mA) {
+      measureWord.textContent = 'Measure: tap the first spot';
+      return;
+    }
+    if (!mB) {
+      measureWord.textContent = mA.kind === 'face' ? 'Now the second spot (square off the wall)' : 'Now the second spot';
+      return;
+    }
+    const d = distance(mA, mB);
+    const studs = studToStud(mA, mB, walls());
+    measureWord.textContent = `${formatInches(d)}${d >= 24 ? ` (${formatInches(d, { feet: true })})` : ''}${studs !== null ? ` · stud to stud ${formatInches(studs)}` : ''}`;
+  }
+  /** A tap while measuring: the first spot, the second, then a new first. */
+  function measureTap(e: PointerEvent) {
+    const svg = svgWrap.querySelector('svg');
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const tol = MEASURE_SNAP_PX / (m.a || 1);
+    const t = measureTargets(geom(), walls(), doc.items, view);
+    if (!mA || mB) {
+      mA = snapPoint(t, { x: p.x, y: p.y }, tol);
+      mB = null;
+    } else mB = secondPoint(t, mA, { x: p.x, y: p.y }, tol);
+    paintMeasureBar();
+    paintMeasure();
+  }
+  /** The measuring marks on the drawing: a dot at each spot, the line and its length. */
+  function paintMeasure() {
+    const svg = svgWrap.querySelector('svg');
+    svg?.querySelector('.measure')?.remove();
+    if (!svg || !measuring || !mA) return;
+    const b = geom().bounds;
+    const fs = Math.max(b.maxX - b.minX, b.maxY - b.minY, 48) / 24;
+    const r = fs * 0.28;
+    const dot = (q: Snap) => `<circle cx="${q.p.x}" cy="${q.p.y}" r="${r}"/>`;
+    let s = dot(mA);
+    if (mB) {
+      const mx = (mA.p.x + mB.p.x) / 2;
+      const my = (mA.p.y + mB.p.y) / 2;
+      let ang = (Math.atan2(mB.p.y - mA.p.y, mB.p.x - mA.p.x) * 180) / Math.PI;
+      if (ang > 90) ang -= 180;
+      if (ang < -90) ang += 180;
+      s += `<line x1="${mA.p.x}" y1="${mA.p.y}" x2="${mB.p.x}" y2="${mB.p.y}"/>${dot(mB)}`;
+      s += `<text x="${mx}" y="${my - fs * 0.35}" font-size="${fs * 0.9}" text-anchor="middle" transform="rotate(${ang} ${mx} ${my})">${formatInches(distance(mA, mB))}</text>`;
+    }
+    svg.insertAdjacentHTML('beforeend', `<g class="measure">${s}</g>`);
+  }
   buildBtn.addEventListener('click', () => setBuild(!build));
   onLeaveBuild(() => setBuild(false)); // the phone's swipe back leaves Build (owner, Dec 12)
   /** Build is building; the rest is viewing. Building starts from the whole drawing. */
   function setBuild(on: boolean) {
     build = on;
+    // Measuring is for looking; going into Build (or back) starts clean.
+    if (measuring) setMeasuring(false);
     if (!on && placing) {
       placing = null;
       placeBar.hidden = true;
@@ -867,6 +952,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         sv.insertAdjacentHTML('beforeend', `<g class="plan-guide"><line x1="${vb[0]}" y1="${s0.y}" x2="${vb[0]! + vb[2]!}" y2="${s0.y}"/><line x1="${s0.x}" y1="${vb[1]}" x2="${s0.x}" y2="${vb[1]! + vb[3]!}"/></g>`);
       }
     }
+    paintMeasure();
     // Viewing (not Build): one finger pans, pinch zooms, double tap zooms; the zoom is kept across redraws (owner, Dec 3:
     // "Build is building. the other is for viewing").
     planPz?.destroy();
@@ -2511,6 +2597,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** A tap while placing: the wall under the finger, or the nearest one. */
   let placeTap: { wall: number; u: number; x: number; y: number } | null = null;
   svgWrap.addEventListener('pointerdown', (e) => {
+    if (measuring) {
+      mDown = { x: e.clientX, y: e.clientY };
+      wallTap = floorTap = null;
+      return;
+    }
     if (placing) {
       const svg = svgWrap.querySelector('svg');
       const m = svg?.getScreenCTM();
@@ -2604,6 +2695,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
+    if (measuring) {
+      const d = mDown;
+      mDown = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= TAP_SLOP) return;
+      swallowUntil = Date.now() + 400;
+      measureTap(e);
+      return;
+    }
     if (placeTap) {
       const t = placeTap;
       placeTap = null;

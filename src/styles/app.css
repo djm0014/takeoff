@@ -1051,6 +1051,14 @@ details.points .point-card { background: var(--bg); }
 .plan-svg .wall.gut { fill: var(--bad); opacity: 0.55; }
 .plan-svg .wall.demo-wall { fill: var(--demofill); stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .plan-svg .floor.demo-floor { fill: var(--demofill); }
+/* Measure (Dec 15): orange line, dots and length over everything. */
+.plan-svg .measure { pointer-events: none; }
+.plan-svg .measure line { stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.plan-svg .measure circle { fill: var(--accent); }
+.plan-svg .measure text { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.measuring .plan-svg, .plan-svg.measuring { cursor: crosshair; }
+/* Portrait Build: no room in the row (the view badge needs it); Measure is in the landscape column. */
+.build-mode .plan-tools .measure-tool { display: none; }
 :root { --demofill: #f7dcd8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
 :root[data-theme='dark'] { --demofill: #4a2622; }
