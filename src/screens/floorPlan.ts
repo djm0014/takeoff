@@ -328,7 +328,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const ptsBtn = mep.row;
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
-  // Measure (owner, Dec 15): tap two spots on the plan; works viewing or in Build.
+  // Measure (owner, Dec 15): tap two spots on the plan, while viewing (Build is for changing things; its rows are full).
   const measureBtn = h('button', { type: 'button', class: 'tool-btn measure-tool', 'aria-pressed': 'false', 'aria-label': 'Measure: tap two spots' }, h('span', { class: 'tb-icon' }, icon(ICONS.measure)), h('span', { class: 'tb-word' }, 'Measure'));
   const tools = h('div', { class: 'plan-tools' }, buildSaved, ptsBtn, dimsBtn, measureBtn, buildBtn, sizeBtn);
   // Landscape Build: the same tools as a column at the far right, shared with the wall screens (src/screens/buildRail.ts).
@@ -346,7 +346,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   const colPts = mep.col;
   const colDims = colBtn(ICONS.tape, 'Dims', () => dimsBtn.click());
-  const colMeasure = colBtn(ICONS.measure, 'Measure', () => measureBtn.click());
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   /** Rotate 90° (owner, Dec 7): turns the plan for every view, the job home and the sheets. */
   function rotatePlan() {
@@ -362,7 +361,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   colRotate.b.setAttribute('aria-label', 'Rotate the plan 90°');
   const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
   // The + at the bottom of the column (owner, Dec 4).
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colMeasure.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
+  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, colLabels.b, colRotate.b, colPts.b, colDims.b, colSize.b, colExit.b], { label: 'Add a door, window, fixture or plumbing point', run: () => openAdd() });
   const railAdd = sideRail.add;
   const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
@@ -380,7 +379,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const paintCol = () => {
     colDims.b.setAttribute('aria-pressed', String(dims));
     colDims.b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
-    colMeasure.b.setAttribute('aria-pressed', String(measuring));
     colLabels.b.setAttribute('aria-pressed', String(labels));
     colLabels.b.setAttribute('aria-label', labels ? 'Hide the labels on the drawing' : 'Show the labels on the drawing');
     colSize.b.replaceChildren(icon(size === 'large' ? ICONS.collapse : ICONS.expand), colSize.word);

@@ -1058,7 +1058,7 @@ details.points .point-card { background: var(--bg); }
 .plan-svg .measure circle { fill: var(--accent); }
 .plan-svg .measure text { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .measuring .plan-svg, .plan-svg.measuring { cursor: crosshair; }
-/* Portrait Build: no room in the row (the view badge needs it); Measure is in the landscape column. */
+/* Build: no room in the row or the landscape column; Measure is a viewing tool. */
 .build-mode .plan-tools .measure-tool { display: none; }
 :root { --demofill: #f7dcd8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
@@ -1792,6 +1792,10 @@ main.plan-main.walking { padding-bottom: 24px; }
   .side-tools { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
   .col-btn:disabled { opacity: 0.35; }
   .side-tools .col-btn { flex: 1 1 0; min-height: 34px; max-height: 64px; }
+  /* A short phone sideways (Dec 15): the column scrolls inside its box, and the way out of Build is first, always in sight. */
+  .side-tools { overflow-y: auto; overscroll-behavior: contain; }
+  .side-tools .col-btn { flex-shrink: 0; }
+  .side-tools .col-btn[aria-label^='Leave Build'] { order: -1; }
   .side-tools .col-btn svg { width: 22px; height: 22px; }
   .side-rail .rail-add { flex: none; }
   /* No + here (Demo, Tile): keep its spot so the column is the same height on every screen. */

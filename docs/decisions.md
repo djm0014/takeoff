@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 15, 2026
 
+- **Button layout review started** (comparison page in the backlog). Stopgap for the sideways Build
+  column: the way out (View) first, the rest scrolls; Measure is a viewing tool only. The real layout
+  waits for the owner's reactions.
 - **Door casings.** Owner: "show or hide door casings ... helpful when designing in tight spaces ...
   set a default width for placing doors that can be adjusted in the door object itself." Settings →
   Doors (Show / Hide, width 2 1/4″ to start, kept on the phone and in the backup); each door's sheet has

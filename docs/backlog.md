@@ -201,6 +201,20 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Button layout review, Dec 15, 2026
+
+Owner: "is there anything on our backlog to address the button layout or how best to lay out the key
+buttons in view mode and build mode?" Comparison page of every drawing screen, upright and sideways,
+viewing and Build: https://claude.ai/artifact/4g5zYNwaZfZTpWvzNurT9H
+
+- [x] Sideways floor plan Build: the tools pushed Size and View (the way out) off the column on an
+  iPhone 13 (it was already one too many before Measure). Stopgap Dec 15: Measure out of Build, View
+  first in the column, the rest scrolls inside its box.
+- [ ] Owner's reactions to the page; then one plan for every drawing screen. Found: upright Build rows
+  full (view name squeezed to an icon; Redo, Labels, Measure only sideways); words and icons mixed;
+  "Exit" upright vs "View" sideways; Size twice while viewing; the views bar covers the lower third
+  sideways; each screen adds its own extra.
+
 ## Door casings, Dec 15, 2026
 
 Owner: "show or hide door casings. that can be a helpful feature when designing in tight spaces. so the
