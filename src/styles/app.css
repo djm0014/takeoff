@@ -1058,7 +1058,7 @@ details.points .point-card { background: var(--bg); }
 .plan-svg .measure circle { fill: var(--accent); }
 .plan-svg .measure text { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .measuring .plan-svg, .plan-svg.measuring { cursor: crosshair; }
-/* Portrait Build: no room in the row (the view badge needs it); Measure is in the landscape column. */
+/* Build: no room in the row or the landscape column; Measure is a viewing tool. */
 .build-mode .plan-tools .measure-tool { display: none; }
 :root { --demofill: #f7dcd8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
@@ -1286,6 +1286,38 @@ main.plan-main { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-
   cursor: pointer;
 }
 .add-fab[hidden] { display: none; }
+
+/* Build bar (owner, Dec 15: "a row along the bottom in build ... words are clear"): Undo, Redo, Dims, MEP, More, +
+   by the thumb, upright only (sideways the column has them). Sheets and the pad open over it. */
+.build-bar { display: none; }
+.build-mode .build-bar {
+  display: flex; align-items: center; gap: 6px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom)); background: var(--surface);
+  border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgb(0 0 0 / 10%);
+}
+.build-mode main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+.bar-btn { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 4px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font: 600 15px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bar-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.bar-btn:disabled { opacity: 0.38; }
+.build-bar .bar-add { position: static; flex: none; width: 52px; height: 52px; border-radius: 26px; box-shadow: none; }
+/* Upright Build: the top of the drawing keeps the view name, Size and Exit; the rest is in the bar. */
+.build-mode .plan-tools > :not(.size-btn):not([aria-label='Exit build mode']) { display: none !important; }
+.build-mode .plan-card > .add-fab { display: none !important; }
+/* Exit (owner, Dec 15: "let's keep exit. with an orange border for now that is clear"). */
+.build-mode .plan-tools [aria-label='Exit build mode'] { border: 2px solid var(--accent); color: var(--accent); background: var(--surface); }
+.col-btn.col-exit { border: 2px solid var(--accent); color: var(--accent); }
+.col-btn.col-exit .col-word { color: var(--accent); }
+
+/* Menus from a tool (MEP, More; Dec 15). */
+.pop-menu { position: fixed; z-index: 75; min-width: 170px; max-width: calc(100vw - 16px); display: grid; gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px rgb(0 0 0 / 22%); }
+.pop-menu .pm-title { font: 600 12px var(--font-text); color: var(--ink-2); padding: 4px 10px 2px; }
+.pop-menu button { text-align: left; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: 600 16px var(--font-text); cursor: pointer; }
+.pop-menu button.cur { background: var(--accent-soft); color: var(--accent); }
+.pop-menu button.cur::after { content: ' ✓'; }
+.pop-menu button:disabled { opacity: 0.4; }
+
+/* The drawing's minimize arrows are gone for now (owner, Dec 15: "drop the arrows in view mode ... I think there is a better way"). */
+.min-btn { display: none !important; }
 
 .edit-sheet {
   position: fixed;
@@ -1782,6 +1814,8 @@ main.plan-main.walking { padding-bottom: 24px; }
 .undo-btn[hidden] { display: none; }
 @media (orientation: landscape) and (min-width: 600px) {
   .build-mode .plan-tools, .build-mode .plan-card .add-fab { display: none !important; }
+  .build-mode .build-bar { display: none; }
+  .build-mode main { padding-bottom: 0; }
   .build-mode .plan-side { display: grid; grid-template-columns: minmax(0, 1fr) 62px; column-gap: 10px; align-content: start; }
   .build-mode .plan-side > * { grid-column: 1; }
   .build-mode .plan-side > .side-rail {
@@ -1792,6 +1826,9 @@ main.plan-main.walking { padding-bottom: 24px; }
   .side-tools { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
   .col-btn:disabled { opacity: 0.35; }
   .side-tools .col-btn { flex: 1 1 0; min-height: 34px; max-height: 64px; }
+  /* A short phone sideways (Dec 15): the column scrolls inside its box, and the way out of Build is first, always in sight. */
+  .side-tools { overflow-y: auto; overscroll-behavior: contain; }
+  .side-tools .col-btn { flex-shrink: 0; }
   .side-tools .col-btn svg { width: 22px; height: 22px; }
   .side-rail .rail-add { flex: none; }
   /* No + here (Demo, Tile): keep its spot so the column is the same height on every screen. */
@@ -1946,7 +1983,6 @@ main.plan-main.walking { padding-bottom: 24px; }
 .plan-card.has-head .plan-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-height: 40px; }
 .plan-head .plan-tools { position: static; margin-left: auto; }
 .build-mode .plan-head .build-view { position: static; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
-@media (max-width: 400px) { .build-mode .plan-head .build-view .bv-word { display: none; } }
 @media (orientation: landscape) and (min-width: 600px) {
   /* The card is a flex row here (the drawing fills its height): stack the strip above the drawing (owner, Dec 7 screenshot). */
   .pinned .plan-card.has-head { flex-direction: column; }

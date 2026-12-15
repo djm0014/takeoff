@@ -32,7 +32,7 @@ import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
-import { colBtn, mepTool, rail, undoTools } from './buildRail';
+import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
 import { boxHead, CHECK, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
@@ -134,7 +134,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   };
   const colSize = colBtn(ICONS.expand, 'Size', () => sizeBtn.click());
   const buildBtn = h('button', { type: 'button', class: 'tool-btn' });
-  const colExit = colBtn(ICONS.eye, 'View', () => buildBtn.click());
+  const colExit = colBtn(ICONS.eye, 'Exit', () => buildBtn.click());
+  colExit.b.classList.add('col-exit');
+  // Nothing in More on the wall views yet: greyed, so the bar matches the plan's.
+  const more = moreMenu(() => [], true);
   function setSize(v: 'half' | 'large') {
     size = v;
     paintSize();
@@ -187,7 +190,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   dimsBtn.classList.add('min-hide');
   const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const sideRail = rail([ut.colUndo.b, ut.colRedo.b, mep.col.b, colDims.b, colSize.b, colExit.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
+  const sideRail = rail([colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
+  // Upright Build: the bar along the bottom (owner, Dec 15). Demo has no + (marks are taps), as the column.
+  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), mep.bar, more.bar], { label: 'Add what is on this wall', run: () => openSheet('add') });
   /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
   const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
   const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, dragRead, buildBadge, tools, addFab, minB.el));
@@ -239,6 +244,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     // Demo and Framing have no + (Dec 4: Demo "is only to mark items for removal").
     addFab.hidden = !build || (view !== 'existing' && !isDesign);
     sideRail.add.hidden = !build || (view !== 'existing' && !isDesign);
+    if (bbar.add) bbar.add.hidden = !build || (view !== 'existing' && !isDesign);
     ut.paint(build);
     buildBtn.textContent = build ? 'Exit' : 'Build';
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
@@ -259,7 +265,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   /** Things the floor plan owns that were unlocked here (owner, Dec 6): they drag side to side and show their place and width. */
   const unlocked = new Set<string>();
   /** What MEP lets you touch: with a trade on, only its points; off, everything drawn (as taps). */
-  const touchable = (it: Item) => mep.show === 'none' || (isPoint(it) && pointInfo(it).trade === mep.show);
+  const touchable = (it: Item) => mep.show === 'none' || (isPoint(it) && mepShows(mep.show, pointInfo(it).trade));
 
   // Drag in Build (owner, Dec 6): touch and slide. Caught before the drawing's own pinch and pan, on the wrapper, so
   // the drawing can redraw under the moving finger without losing it. Nothing redraws on touch-down.
@@ -368,7 +374,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       return;
     }
     if (!it) return;
-    if (mep.show !== 'none' && !(isPoint(it) && pointInfo(it).trade === mep.show)) return;
+    if (mep.show !== 'none' && !(isPoint(it) && mepShows(mep.show, pointInfo(it).trade))) return;
     if (isDemo && build) {
       // Demo marks (Build): comes out, or capped for a point; tap again to keep it.
       if (it.status === 'new') return;
@@ -702,7 +708,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       const it = markDefaults(make());
       doc.items.push(it);
       // Show its trade, so it doesn't land hidden.
-      if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+      if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && !mepShows(mep.show, pointInfo(it).trade)) mep.set(pointInfo(it).trade);
       if (!isPoint(it) && mep.show !== 'none') mep.set('none');
       saver.schedule();
       openSheet(it.id);
@@ -802,7 +808,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
                   class: 'ex-row',
                   onclick: () => {
                     // Outlets, switches and light boxes show with MEP off; other points need their trade on.
-                    if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && mep.show !== pointInfo(it).trade) mep.set(pointInfo(it).trade);
+                    if (isPoint(it) && !(isDevice(it) && mep.show === 'none') && !mepShows(mep.show, pointInfo(it).trade)) mep.set(pointInfo(it).trade);
                     if (!isPoint(it) && mep.show !== 'none') mep.set('none');
                     openSheet(it.id);
                   },
@@ -972,7 +978,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     { once: true },
   );
 
-  main.replaceChildren(layout, sheet);
+  main.replaceChildren(layout, sheet, bbar.el);
   paintSize();
   paintDims();
   // Came from another view's Build through the view header: keep building (Framing has no Build).

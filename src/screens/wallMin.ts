@@ -10,11 +10,8 @@ import { h, icon, ICONS } from '../lib/dom';
 const KEY = 'bathroom-tools:wall-small';
 
 export function wallSmall(): boolean {
-  try {
-    return sessionStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
+  // The arrows are gone for now (owner, Dec 15: "drop the arrows in view mode"): never small.
+  return false;
 }
 function setWallSmall(v: boolean): void {
   try {

@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 15, 2026
 
+- **Build gets a bar along the bottom; MEP is a picker with All.** Owner's answers to the button
+  review: Undo · Redo · Dims · MEP ▾ · More · + by the thumb, in words; Exit (orange border), Size and
+  the view's name at the top of the drawing; Rotate, Labels and Measure in More (the vanity's Lines
+  too); sideways, the same in the column, Exit first. MEP: Off · All · Mechanical · Electrical ·
+  Plumbing, viewing and Build. The minimize arrows are gone while a better way to size the drawing is
+  found.
+- **Button layout review started** (comparison page in the backlog). Stopgap for the sideways Build
+  column: the way out (View) first, the rest scrolls; Measure is a viewing tool only. The real layout
+  waits for the owner's reactions.
 - **Door casings.** Owner: "show or hide door casings ... helpful when designing in tight spaces ...
   set a default width for placing doors that can be adjusted in the door object itself." Settings →
   Doors (Show / Hide, width 2 1/4″ to start, kept on the phone and in the backup); each door's sheet has
