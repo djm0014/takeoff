@@ -69,6 +69,8 @@ export const ICONS = {
   send: 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8',
   // Landscape Build's tool column (Dec 3): a tape measure for dims, a point ring, an eye for back to viewing.
   tape: 'M3 7h11a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H3zM10.5 12a1.5 1.5 0 1 0 0 .01M18 15h3v2h-3M6 7v3M9 7v2',
+  // Measure on the plan (Dec 15): a dimension line with its end ticks.
+  measure: 'M4 12h16M4 8v8M20 8v8M8 10l-4 2 4 2M16 10l4 2-4 2',
   pointRing: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   // More Build tools (Dec 4): undo, redo, labels on the drawing, a down arrow for the view picker.

@@ -35,6 +35,7 @@ import { buildLabel } from './jobs';
 import { topbar } from './shell';
 
 import { BATH_STANDARD, loadBath, saveBath } from '../settings/bath';
+import { loadDoors, saveDoors } from '../settings/doors';
 import { hasMine, loadMyNumbers, MY_NUMBERS_NAME, PLAN_CHECKS, ruleSource, saveMyNumbers, setName, START_HEIGHTS, usingMine, type CheckDef, type StartDef } from '../settings/myNumbers';
 import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
@@ -76,6 +77,9 @@ export function renderSettings(root: HTMLElement): void {
     h('h2', { class: 'parts-head' }, 'Rooms'),
     card('Bath settings', `Existing tile ${formatInches(loadBath().tileEach)} thick at each end. Numbers you use on every bath.`, href({ name: 'settings', page: 'bath' })),
     card('Kitchen settings', 'For kitchens, when the app does them.', null, 'Later'),
+    // Doors (owner, Dec 15): casings shown or hidden everywhere, and the width a new door starts with.
+    h('h2', { class: 'parts-head' }, 'Doors'),
+    doorsSection(),
     h('h2', { class: 'parts-head' }, 'Drawings'),
     card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
     card('Paper and scale', `${paperOf(paper.paper).label}, ${SCALE_MODES.find((m) => m.key === paper.mode)!.label.toLowerCase()}. Bigger paper, or the drawing to fit the page.`, href({ name: 'settings', page: 'paper' })),
@@ -528,6 +532,42 @@ function myNumbersSection(): HTMLElement {
   );
 }
 
+
+/** Settings → Doors: casings on or off, and a new door's casing width (each door can change its own). */
+function doorsSection(): HTMLElement {
+  let ds = loadDoors();
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Door casings' });
+  const read = h('span', { class: 'len-read small muted' });
+  const input = h('input', { type: 'text', autocomplete: 'off', value: formatInches(ds.width, { mark: false }), 'aria-label': 'Casing width for new doors', ...keypadAttrs({ nudge: true }) });
+  const paintSeg = () =>
+    seg.replaceChildren(
+      ...([
+        [true, 'Show'],
+        [false, 'Hide'],
+      ] as [boolean, string][]).map(([v, label]) =>
+        h('button', { type: 'button', 'aria-pressed': String(ds.casing === v), onclick: () => { ds = { ...ds, casing: v }; saveDoors(ds); paintSeg(); } }, label),
+      ),
+    );
+  input.addEventListener('input', () => {
+    const v = parseInches(input.value);
+    const ok = v !== null && v >= 0 && v <= 12;
+    input.setAttribute('aria-invalid', String(!ok && input.value.trim() !== ''));
+    read.textContent = ok ? `New doors start with ${formatInches(v!)} casing. Change one door in its sheet.` : 'Between 0″ and 12″';
+    if (ok) {
+      ds = { ...ds, width: v! };
+      saveDoors(ds);
+    }
+  });
+  read.textContent = `New doors start with ${formatInches(ds.width)} casing. Change one door in its sheet.`;
+  paintSeg();
+  return h(
+    'div',
+    { class: 'stack' },
+    h('div', { class: 'row', style: 'align-items:center; gap:12px' }, h('span', {}, 'Casings on the drawings'), h('span', { class: 'spacer' }), seg),
+    h('label', { class: 'field len-field' }, h('span', {}, 'Casing width'), input, read),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Hidden: the drawings show bare openings, and the checks don’t count casings. Each door keeps its own width either way.'),
+  );
+}
 
 export function renderBath(root: HTMLElement): void {
   let bs = loadBath();

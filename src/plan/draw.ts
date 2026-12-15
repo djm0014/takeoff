@@ -10,7 +10,7 @@ import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
-import { doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
+import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
 
@@ -85,6 +85,13 @@ function openingSymbol(it: Item, t: number, removed: boolean, pad: number): stri
     `<rect class="hit" x="${r2(u0 - pad)}" y="${r2(-t - pad)}" width="${r2(u1 - u0 + 2 * pad)}" height="${r2(t + 2 * pad)}"/>` +
     `<path class="ln" d="M${u0} ${-t}V0M${u1} ${-t}V0"/>`;
   if (it.type === 'window') return s + `<path class="ln" d="M${u0} ${-t}H${u1}M${u0} ${-t / 2}H${u1}M${u0} 0H${u1}"/>`;
+  // Casing (owner, Dec 15): on both faces of the wall, each side of the opening.
+  const c = casingShown(it);
+  if (c > 0) {
+    const T = CASING_THICK;
+    const r = (x: number, y: number) => `<rect class="casing" x="${r2(x)}" y="${r2(y)}" width="${r2(c)}" height="${T}"/>`;
+    s += r(u0 - c, 0) + r(u1, 0) + r(u0 - c, -t - T) + r(u1, -t - T);
+  }
   const sz = doorSize(it);
   const left = it.props.hinge !== 'right';
   const hu = left ? u0 + 0.75 : u1 - 0.75;

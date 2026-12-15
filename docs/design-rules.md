@@ -40,6 +40,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Same buttons, same order, every view: **MEP · Dims · Build · Size**
   (+ Undo while building). A view that doesn't use a tool shows it greyed
   out rather than dropping it, so nothing shifts. *(Approved Dec 5)*
+- **Measure** (owner, Dec 15) sits after Dims on the floor plan: **MEP · Dims · Measure · Build ·
+  Size**. It's a looking tool: tap two spots, read the length in the bar under the drawing. Portrait
+  Build leaves it out of the row (no room beside the view badge); the landscape column has it.
+  Elevations get it next.
 - A view may add **one** link at the end of the row for a tool of its own
   (Design's **Tile**). It sits after Build, before Size.
 - Landscape: the same tools in a column at the side, + at the bottom of it.

@@ -1051,6 +1051,15 @@ details.points .point-card { background: var(--bg); }
 .plan-svg .wall.gut { fill: var(--bad); opacity: 0.55; }
 .plan-svg .wall.demo-wall { fill: var(--demofill); stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .plan-svg .floor.demo-floor { fill: var(--demofill); }
+.plan-svg .casing { fill: var(--surface); stroke: var(--ink); stroke-width: 0.8; }
+/* Measure (Dec 15): orange line, dots and length over everything. */
+.plan-svg .measure { pointer-events: none; }
+.plan-svg .measure line { stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.plan-svg .measure circle { fill: var(--accent); }
+.plan-svg .measure text { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.measuring .plan-svg, .plan-svg.measuring { cursor: crosshair; }
+/* Portrait Build: no room in the row (the view badge needs it); Measure is in the landscape column. */
+.build-mode .plan-tools .measure-tool { display: none; }
 :root { --demofill: #f7dcd8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --demofill: #4a2622; } }
 :root[data-theme='dark'] { --demofill: #4a2622; }
@@ -1084,6 +1093,9 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-wall { fill: var(--surface); stroke: var(--ink); stroke-width: 0.8; }
 .ex-svg .ex-fx { fill: var(--bg); stroke: var(--ink); stroke-width: 0.7; }
 .ex-svg .ex-open { fill: none; stroke: var(--ink-2); stroke-width: 0.6; }
+/* Door casing (Dec 15): the outer edge around the opening. */
+.ex-svg .ex-casing { fill: none; stroke: var(--ink-2); stroke-width: 0.6; }
+.ex-svg .ex-casing.ex-out { stroke: var(--bad); stroke-dasharray: 2 1.5; }
 .ex-svg .ex-mir { fill: none; stroke: var(--ink); stroke-width: 0.7; }
 .ex-svg .ex-out { stroke: var(--bad); stroke-dasharray: 2 1.5; }
 .ex-svg .ex-pt { fill: var(--surface); stroke-width: 0.6; }
@@ -2209,7 +2221,7 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 .ppage .ex-svg .ob, .ppage .ex-svg .glass, .ppage .ex-svg .wi, .ppage .ex-svg .mk,
 .ppage .tile-svg .tub, .ppage .tile-svg .wood, .ppage .tile-svg .block, .ppage .tile-svg .marble { stroke-width: var(--lw-m); }
 /* Light: dimensions, hidden and dashed lines, studs, leaders, swings, grout. */
-.ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr,
+.ppage .plan-svg .casing, .ppage .ex-svg .ex-casing, .ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr,
 .ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx, .ppage .plan-svg .leg,
 .ppage .elev-svg .dim, .ppage .elev-svg .ob2, .ppage .elev-svg .hid, .ppage .elev-svg .stud, .ppage .elev-svg .lead,
 .ppage .elev-svg .cl, .ppage .elev-svg .ro, .ppage .elev-svg .eye,

@@ -8,7 +8,7 @@
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
-import { doorSize, roughIn, toiletCenter, topOverhang } from './items';
+import { casingShown, doorSize, roughIn, toiletCenter, topOverhang } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 import { WET_TILE_GRID, wetTileOn } from './wetTile';
 
@@ -241,6 +241,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         break;
       case 'door': {
         const head = doorHead(it);
+        // Casing (owner, Dec 15): legs each side and the head across, outside the opening.
+        const c = casingShown(it);
+        if (c > 0) s += P(`M${r2(x0 - c)} 0V${r2(head + c)}H${r2(x0 + w + c)}V0`, 'ex-casing' + out(it));
         s += R(x0, 0, w, head, 'ex-open' + out(it)) + T(x0 + w / 2, head / 2, `Door ${formatInches(doorSize(it))}`);
         heights.push({ at: head, x: x0, label: 'Door head' });
         break;

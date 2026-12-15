@@ -201,6 +201,30 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Door casings, Dec 15, 2026
+
+Owner: "show or hide door casings. that can be a helpful feature when designing in tight spaces. so the
+settings would show and hide and set a default width for placing doors that can be adjusted in the
+door object itself."
+
+- [x] Settings → Doors: casings Show / Hide, and the casing width a new door starts with (2 1/4″).
+  Each door has Casing width in its sheet (0 = none). Drawn on the plan (both faces of the wall) and
+  the elevations (legs and head), on the sheets too; the checks warn when something tight to the wall
+  runs into a casing.
+- [ ] Windows: casing or stool and apron, the same way, if wanted.
+
+## Measure, Dec 15, 2026
+
+Owner: "I meant measuring in the app. say I want to know how long from point A to point B so I can
+decide on a shower pan size." And: "I think we should definitely do it. when placing objects you can
+already see measurements in real time which is helpful."
+
+- [x] Measure on the floor plan (Dec 15): tap two spots; corners, wall faces and fixture edges snap;
+  from a wall face the line holds square and stops on the facing wall or edge; the bar reads the length
+  and, wall face to wall face, stud to stud (each wall's finish added back).
+- [ ] Measure on the elevations (tap two spots, across or up).
+- [ ] "Keep it on the drawing": a measurement kept as a dimension on the sheets.
+
 ## Field notes, Dec 14, 2026
 
 - [x] "the option to demo the floor doesn't seem to be working." The Floor choice only showed under

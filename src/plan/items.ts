@@ -7,6 +7,7 @@
  * toilet's centerline or a door's leaf size.
  */
 import { newId, type Id, type Item, type ItemStatus } from '../data/model';
+import { loadDoors } from '../settings/doors';
 
 export const PLAN_ITEM_TYPES = ['door', 'window', 'tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet'] as const;
 export type PlanItemType = (typeof PLAN_ITEM_TYPES)[number];
@@ -83,6 +84,12 @@ const wallHungFields: NumberField[] = [
 ];
 
 export const doorSize = (it: Item) => num(it.props.size, it.width - DOOR_JAMBS);
+/** A door's casing width (owner, Dec 15): its own, else the Settings width. 0 = none. */
+export const casingOf = (it: Item) => (typeof it.props.casing === 'number' ? (it.props.casing as number) : loadDoors().width);
+/** The casing drawn on this door: Settings → Doors has casings showing, and it has one. */
+export const casingShown = (it: Item) => (it.type === 'door' && loadDoors().casing ? casingOf(it) : 0);
+/** How far a casing stands off the wall face. */
+export const CASING_THICK = 0.75;
 export const roughIn = (it: Item) => num(it.props.roughIn, 12);
 export const toiletCenter = (it: Item) => it.position + it.width / 2;
 
@@ -98,6 +105,7 @@ export const NUMBER_FIELDS: Record<PlanItemType, NumberField[]> = {
         it.width = v + DOOR_JAMBS;
       },
     },
+    { key: 'casing', label: 'Casing width', get: casingOf, set: (it, v) => (it.props.casing = v) },
   ],
   window: [{ ...position, label: 'Opening from left corner' }, width('Opening width')],
   tub: [position, width('Length'), depth],
@@ -183,7 +191,7 @@ export function newPlanItem(type: PlanItemType, wallId: Id, status: ItemStatus):
   };
   switch (type) {
     case 'door':
-      return { ...base, position: 6, width: 30 + DOOR_JAMBS, props: { size: 30, hinge: 'left', swing: 'in' } };
+      return { ...base, position: 6, width: 30 + DOOR_JAMBS, props: { size: 30, hinge: 'left', swing: 'in', casing: loadDoors().width } };
     case 'window':
       return { ...base, position: 12, width: 30 };
     case 'tub':

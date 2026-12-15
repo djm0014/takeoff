@@ -10,7 +10,7 @@
 import type { Id, Item, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { toLocal, toPlan, type Pt, type RoomGeom, type WallGeom } from './geometry';
-import { doorSize, isFixture, itemName, outline, span, toiletCenter } from './items';
+import { casingShown, doorSize, isFixture, itemName, outline, span, toiletCenter } from './items';
 import { planRules } from '../settings/myNumbers';
 
 export type Level = 'ok' | 'warn' | 'bad';
@@ -370,6 +370,13 @@ export function runChecks(ctx: PlanContext): CheckResult {
       const vs = local.map((p) => p.y);
       if (Math.min(...vs) < 1 && Math.max(...vs) > -TOL && Math.min(...us) < u1 - TOL && Math.max(...us) > u0 + TOL) {
         push('bad', `The ${o.name} blocks the door on wall ${k + 1}.`, it, o.item);
+        hit = true;
+        continue;
+      }
+      // Casing (owner, Dec 15: "helpful when designing in tight spaces"): something tight to the wall beside the door.
+      const c = casingShown(it);
+      if (c > 0 && Math.min(...vs) < 1 && Math.max(...vs) > -TOL && Math.min(...us) < u1 + c - TOL && Math.max(...us) > u0 - c + TOL) {
+        push('warn', `The ${o.name} runs into the door casing on wall ${k + 1}.`, it, o.item);
         hit = true;
         continue;
       }
