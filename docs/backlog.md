@@ -226,10 +226,12 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
   the drawing ("1 thing on this wall", the vanity's first check). The vanity's setup questions keep the old
   layout while they're up. One shared piece (`screens/pullPanel.ts`) for the plan and the walls.
 - [ ] The tile screen (an add-on) the same way, when it's worked on.
-- [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
+- [x] **Plan / Elevation from the title** (owner, Dec 16; built Dec 17): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be
-  an option."
+  an option." Tap the title on the floor plan or a wall: Show · Plan / Elevations. From the plan, the wall
+  last tapped (else wall 1) in the same view; from a wall, the plan in the same view. The wall screen's key
+  plan button sits beside the title.
 - [x] **Rotate while viewing** (owner, Dec 16): "I think a rotate button is actually key here with the new
   layout. to maximize space, rotating for max space while shrunk might be desirable." Then: "that button
   goes on the bottom right and slides up with the plan ... I only want it to rotate 90 once. tapping again

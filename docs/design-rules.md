@@ -260,6 +260,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   that's the phone's back. The bolt stays, lists only: "pen and paper with
   pre-filled mental questions at the ready."
 
+- **The title is a menu on the plan and the walls** (owner, Dec 16): tap it for Plan / Elevations, in the
+  same view. Other drawings (perspective, section) join it when they exist, never as greyed placeholders.
+
 ## 12. Buttons (owner, Dec 12)
 
 - **Every sheet closes with the same Done, at the right end of its top row**

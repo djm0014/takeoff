@@ -11,6 +11,7 @@ import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
 import { pullPanel } from './pullPanel';
+import { popMenu } from './buildRail';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools, viewHead } from './buildRail';
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
@@ -555,7 +556,23 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   );
   const layout = h('div', { class: 'plan-layout' }, pinned, side);
   const main = h('main', { class: 'plan-main' }, layout);
-  const bar = topbar('Floor plan', { back: href({ name: 'job', jobId }), job: doc.job.name, actions: [savedNote] });
+  // Plan or elevations from the title (owner, Dec 16: "tapping pops up a menu like 'more' and shows Plan and Elevation").
+  const goElevation = () => {
+    const ws = walls();
+    const w = ws.find((x) => x.id === focusWallId) ?? ws[0];
+    if (!w) return;
+    location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: view === 'design' ? designPart(doc, w) : view });
+  };
+  const bar = topbar('Floor plan', {
+    back: href({ name: 'job', jobId }),
+    job: doc.job.name,
+    actions: [savedNote],
+    onTitle: (a) =>
+      popMenu(a, 'Show', [
+        { label: 'Plan', current: true, run: () => {} },
+        { label: 'Elevations', disabled: !walls().length, run: goElevation },
+      ]),
+  });
   root.replaceChildren(bar, main, sheet, tabs, bbar.el);
 
 
