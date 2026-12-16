@@ -38,6 +38,8 @@ export interface DrawInput {
   nextWall?: boolean;
   /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
   labels?: boolean;
+  /** Wall numbers in their circles (owner, Dec 16: hide them on the phone; the sheets keep them). Default on. */
+  wallNumbers?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
 }
@@ -173,7 +175,6 @@ export function drawPlan(input: DrawInput): string {
   const hitPad = input.hitPad ?? fs * 0.6;
   const dims = input.showDims !== false;
   const maxT = Math.max(0, ...room.walls.map((w) => w.thickness));
-  const M = maxT + fs * 8.4;
   const wallIdx = new Map(walls.map((w, i) => [w.id, i]));
   const vis = items.filter((it) => wallIdx.has(it.wallId) && visibleIn(view, it));
   const geomOf = (it: Item) => room.walls[wallIdx.get(it.wallId)!]!;
@@ -446,27 +447,45 @@ export function drawPlan(input: DrawInput): string {
     const showItems = dims && new Set(us.map(r2)).size > 2;
     const row = fs * 1.75;
     let best = '';
+    const numbers = input.wallNumbers !== false;
+    // Smaller circles (owner, Dec 16: "the circle and number are too big"; they set the page's edge in the PDF).
+    const tr = fs * 0.55;
     for (let step = 0; step < 4; step++) {
       const off = step * row;
       const mine: Box[] = [];
       let g = '';
-      let tagV: number;
+      let tag: Pt | null = null;
+      let overallD: number | null = null;
       if (dims) {
         if (showItems) g += chain(w, us, t + row + off, fs, ext, mine);
-        const overallD = t + (showItems ? 2 : 1) * row + off;
-        if (!side?.second) g += chain(w, overall, overallD, fs, ext, mine);
-        tagV = overallD + fs * 2;
-      } else {
-        // On the wall itself, so the room can fill the window.
-        tagV = t / 2 + off;
+        if (!side?.second) {
+          overallD = t + (showItems ? 2 : 1) * row + off;
+          g += chain(w, overall, overallD, fs, ext, mine);
+        }
       }
-      const tr = fs * 0.75;
-      // A partition side: past the tip, on the room side of this face.
-      const tag = side ? toPlan(w, side.tipLeft ? -tr * 1.3 : w.length + tr * 1.3, tr * 1.15 + off) : toPlan(w, w.length / 2, -tagV);
-      mine.push({ x0: tag.x - tr, y0: tag.y - tr, x1: tag.x + tr, y1: tag.y + tr });
-      g +=
-        `<circle class="tagc${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" cx="${r2(tag.x)}" cy="${r2(tag.y)}" r="${r2(tr)}"/>` +
-        `<text class="dt" font-size="${r2(fs * 0.85)}" text-anchor="middle" dominant-baseline="central" x="${r2(tag.x)}" y="${r2(tag.y)}">${w.index + 1}</text>`;
+      if (numbers) {
+        if (side) {
+          // A partition side: past the tip, on the room side of this face.
+          tag = toPlan(w, side.tipLeft ? -tr * 1.4 : w.length + tr * 1.4, tr * 1.2 + off);
+        } else if (overallD !== null) {
+          // On the overall dimension line, beside its length: no margin of its own.
+          const half = (dimText(overall[1] - overall[0]).length * fs * 0.82 * 0.55) / 2;
+          const gap = fs * 0.3 + tr;
+          const mid = (overall[0] + overall[1]) / 2;
+          const right = mid + half + gap;
+          const left = mid - half - gap;
+          if (right + tr < overall[1] - fs * 0.15) tag = toPlan(w, right, -overallD);
+          else if (left - tr > overall[0] + fs * 0.15) tag = toPlan(w, left, -overallD);
+          else tag = toPlan(w, mid, -(overallD + fs * 1.55));
+        } else {
+          // Dims off: just outside the wall, so the wall band and its corners stay clear.
+          tag = toPlan(w, w.length / 2, -(t + tr * 1.35 + off));
+        }
+        mine.push({ x0: tag.x - tr, y0: tag.y - tr, x1: tag.x + tr, y1: tag.y + tr });
+        g +=
+          `<circle class="tagc${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" cx="${r2(tag.x)}" cy="${r2(tag.y)}" r="${r2(tr)}"/>` +
+          `<text class="dt" font-size="${r2(fs * 0.68)}" text-anchor="middle" dominant-baseline="central" x="${r2(tag.x)}" y="${r2(tag.y)}">${w.index + 1}</text>`;
+      }
       best = g;
       if (!mine.some((m) => boxes.some((b2) => hits(m, b2))) || step === 3) {
         boxes.push(...mine);
@@ -486,7 +505,7 @@ export function drawPlan(input: DrawInput): string {
         x1: Math.max(b.maxX, ...boxes.map((q) => q.x1)) + pad,
         y1: Math.max(b.maxY, ...boxes.map((q) => q.y1)) + pad,
       }
-    : { x0: b.minX - M, y0: b.minY - M, x1: b.maxX + M, y1: b.maxY + M };
+    : { x0: b.minX - maxT - pad, y0: b.minY - maxT - pad, x1: b.maxX + maxT + pad, y1: b.maxY + maxT + pad };
   const vb = [fit.x0, fit.y0, fit.x1 - fit.x0, fit.y1 - fit.y0].map(r2).join(' ');
   const label = view === 'existing' ? 'Existing conditions plan' : view === 'demo' ? 'Demolition plan' : view === 'framing' ? 'Framing plan' : 'Design plan';
   return `<svg id="plan" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${s}</svg>`;

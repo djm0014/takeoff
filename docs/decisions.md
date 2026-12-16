@@ -9,6 +9,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 16, 2026
+
+- **Wall numbers: smaller, out of the way, and optional on the phone.** Owner: "do you think there is
+  any utility in the wall numbers label? should we add that as a hide/unhide?" They key the plan to the
+  elevations, checks, demo list and sheets, so the sheets always keep them; on the phone, More → Wall
+  numbers hides them. They sit on the overall dimension line (Dims on) or just outside the wall (Dims
+  off), so they no longer cover corners or push the PDF's edge out.
+
 ## Dec 15, 2026
 
 - **Build gets a bar along the bottom; MEP is a picker with All.** Owner's answers to the button

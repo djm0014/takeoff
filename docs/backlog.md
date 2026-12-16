@@ -201,6 +201,18 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Wall numbers, Dec 16, 2026
+
+Owner: "the wall labels take up space when dims is turned on. and sometimes they appear in spots that
+hide what is underneath ... should we add that as a hide/unhide? because we continue to run into issues
+with partitions or corners where the circle and number are too big." And: "the circles seem to limit the
+size of the drawing in PDF ... that is where is seems like an invisible boundary sits."
+
+- [x] Smaller circles; with Dims on, on the overall dimension line beside its length (no margin of their
+  own); with Dims off, just outside the wall, off the wall band and corners. The PDF plan fits a scale
+  bigger on letter (3/4″ = 1′-0″ for a 5′ × 8′ bath, was 1/2″).
+- [x] Wall numbers show / hide in the plan's More (Build), kept on the phone; the sheets always keep them.
+
 ## Button layout review, Dec 15, 2026
 
 Owner: "is there anything on our backlog to address the button layout or how best to lay out the key
