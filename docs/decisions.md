@@ -11,6 +11,8 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 16, 2026
 
+- **Build gets the same pull-up panel** (owner: "just the sliding card resizer we did for view mode"),
+  above the Build bar. Turn stays a viewing tool until the owner tries it.
 - **Turn while viewing.** A Turn button at the drawing's bottom right turns the plan 90° on screen; tap
   again to turn it back. Only how it's shown: the job, the sheets and Build keep the plan's own turn
   (Rotate in Build's More is still the one that changes it).

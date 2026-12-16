@@ -526,7 +526,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   let stop: Stop = 'low';
   const peekWord = h('span', { class: 'pk-line' });
   const peek = h('button', { class: 'panel-peek', type: 'button', 'aria-label': 'Show more under the plan' }, h('span', { class: 'pk-grab', 'aria-hidden': 'true' }), peekWord);
-  const panelOn = () => readoutOn() && !landscape.matches;
+  // Build too (owner, Dec 16: "can we apply the same UI for build mode as well? just the sliding card resizer").
+  const panelOn = () => !landscape.matches && !walking() && walls().length > 0 && geom().closed;
   const stopHeight = (st: Stop): number => {
     const vv = window.visualViewport;
     const vhh = vv ? vv.height : window.innerHeight;
@@ -537,13 +538,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   };
   /** The views bar and its gap at the bottom of the screen. */
   const navRoom = () => {
-    const nav = tabs.getBoundingClientRect();
+    // Viewing: the views bar; Build: the bar along the bottom.
+    const nav = (build ? bbar.el : tabs).getBoundingClientRect();
     return nav.height ? window.innerHeight - nav.top + 6 : 80;
   };
   /** The plan's height for a given panel height: whatever is left above the panel. */
   const planRoomFor = (ph: number): number => {
     const head = planCard.querySelector<HTMLElement>('.plan-head')?.offsetHeight ?? 52;
-    return Math.round(Math.max(70, window.innerHeight - bar.offsetHeight - navRoom() - ph - head - 40));
+    // The lines under the drawing while placing or measuring take their room from the plan.
+    const under = [placeBar, measureBar].reduce((n, el) => n + (el.hidden ? 0 : el.offsetHeight + 8), 0);
+    return Math.round(Math.max(70, window.innerHeight - bar.offsetHeight - navRoom() - ph - head - under - 40));
   };
   /** Panel and plan heights together, so the plan grows and shrinks with the panel (it scales; no redraw). */
   const applyPanel = (ph: number) => {
@@ -1162,6 +1166,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const problems = checks.filter((c) => c.level !== 'ok');
     // In the panel the checks are part of what you pull up (owner, Dec 16 mock-up): always there above the walls.
     checksCard.hidden = on && !checksOpen && !problems.length && !panelOn();
+    // The panel's top line, in Build as well as viewing.
+    const worst0 = problems.some((c) => c.level === 'bad') ? 'bad' : problems.length ? 'warn' : 'ok';
+    peekWord.replaceChildren(
+      h('b', { class: problems.length ? `pk-${worst0}` : '' }, !checks.length ? 'No checks yet' : problems.length ? `${problems.length} to look at` : 'Checks ✓'),
+      h('span', {}, ` · ${(g.area / 144).toFixed(1)} sq ft · ${formatInches(room.ceilingHeight)} ceiling`),
+    );
     if (!on) return;
     const ws = walls();
     const vis = doc.items.filter((it) => ws.some((w) => w.id === it.wallId) && visibleIn(view, it));
@@ -1169,11 +1179,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const tile = (label: string, value: string, cls: string, onclick?: () => void) =>
       h(onclick ? 'button' : 'div', { class: `rd-tile ${cls}`, ...(onclick ? { type: 'button', onclick } : {}) }, h('span', { class: 'rd-label' }, label), h('span', { class: 'rd-value' }, value));
     const worst = problems.some((c) => c.level === 'bad') ? 'bad' : problems.length ? 'warn' : 'ok';
-    // The panel's top line: what you'd look at first, readable with the panel low.
-    peekWord.replaceChildren(
-      h('b', { class: problems.length ? `pk-${worst}` : '' }, !checks.length ? 'No checks yet' : problems.length ? `${problems.length} to look at` : 'Checks ✓'),
-      h('span', {}, ` · ${(g.area / 144).toFixed(1)} sq ft · ${formatInches(room.ceilingHeight)} ceiling`),
-    );
+
     const toggleChecks = () => {
       checksOpen = !checksOpen;
       renderPlan();
@@ -2478,12 +2484,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     placeBar.hidden = false;
     svgWrap.classList.add('placing');
     if (!build) setBuild(true);
-    else renderPlan();
+    else {
+      layoutPinned();
+      renderPlan();
+    }
   }
   function stopPlacing() {
     placing = null;
     placeBar.hidden = true;
     svgWrap.classList.remove('placing');
+    layoutPinned();
     renderPlan();
   }
   /** The wall was tapped: it goes there, where it was tapped, and opens ready to change. */
