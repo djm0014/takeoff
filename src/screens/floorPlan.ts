@@ -515,35 +515,75 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const nav = tabs.getBoundingClientRect();
     return nav.height ? window.innerHeight - nav.top + 6 : 80;
   };
+  /** The plan's height for a given panel height: whatever is left above the panel. */
+  const planRoomFor = (ph: number): number => {
+    const head = planCard.querySelector<HTMLElement>('.plan-head')?.offsetHeight ?? 52;
+    return Math.round(Math.max(70, window.innerHeight - bar.offsetHeight - navRoom() - ph - head - 40));
+  };
+  /** Panel and plan heights together, so the plan grows and shrinks with the panel (it scales; no redraw). */
+  const applyPanel = (ph: number) => {
+    document.documentElement.style.setProperty('--panel-h', `${Math.round(ph)}px`);
+    svgWrap.style.height = `${planRoomFor(ph)}px`;
+  };
+  let lowTimer = 0;
   function setStop(st: Stop) {
     stop = st;
-    layoutPinned();
-    renderPlan();
-    side.scrollTop = 0;
+    const html = document.documentElement;
+    html.classList.remove('panel-dragging');
+    clearTimeout(lowTimer);
+    // Going low: keep the contents while it glides down, then trim to the one line.
+    if (st === 'low') lowTimer = window.setTimeout(() => (html.dataset.panel = stop), 230);
+    else html.dataset.panel = st;
+    applyPanel(stopHeight(st));
+    if (st !== 'low') side.scrollTop = 0;
   }
-  // Drag the panel by its top line; a tap steps it up (low → half → full → low).
-  let pdrag: { y: number; h: number; moved: boolean } | null = null;
+  // Drag the panel by its top line (owner, Dec 16: "apple maps shows the movement as I am dragging"): the panel and the
+  // plan follow the thumb every frame, then glide to the nearest stop; a flick goes one stop that way; a tap steps up.
+  let pdrag: { y: number; h: number; moved: boolean; last: { y: number; t: number }[] } | null = null;
+  let frame = 0;
   peek.addEventListener('pointerdown', (e) => {
-    pdrag = { y: e.clientY, h: side.getBoundingClientRect().height, moved: false };
+    pdrag = { y: e.clientY, h: side.getBoundingClientRect().height, moved: false, last: [{ y: e.clientY, t: e.timeStamp }] };
     peek.setPointerCapture(e.pointerId);
   });
   peek.addEventListener('pointermove', (e) => {
     if (!pdrag) return;
     const dy = pdrag.y - e.clientY;
-    if (Math.abs(dy) > 6) pdrag.moved = true;
-    if (pdrag.moved) document.documentElement.style.setProperty('--panel-h', `${Math.max(stopHeight('low'), Math.min(stopHeight('full'), pdrag.h + dy))}px`);
+    if (!pdrag.moved && Math.abs(dy) > 4) {
+      pdrag.moved = true;
+      const html = document.documentElement;
+      html.classList.add('panel-dragging');
+      clearTimeout(lowTimer);
+      if (html.dataset.panel === 'low') html.dataset.panel = 'half'; // show what's coming up under the line
+    }
+    if (!pdrag.moved) return;
+    pdrag.last.push({ y: e.clientY, t: e.timeStamp });
+    if (pdrag.last.length > 5) pdrag.last.shift();
+    const want = Math.max(stopHeight('low'), Math.min(stopHeight('full'), pdrag.h + dy));
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => applyPanel(want));
   });
   const endPanelDrag = (e: PointerEvent) => {
     if (!pdrag) return;
     const d = pdrag;
     pdrag = null;
+    cancelAnimationFrame(frame);
+    const stops: Stop[] = ['low', 'half', 'full'];
     if (!d.moved) {
       setStop(stop === 'low' ? 'half' : stop === 'half' ? 'full' : 'low');
       return;
     }
-    const hNow = d.h + (d.y - e.clientY);
-    const stops: Stop[] = ['low', 'half', 'full'];
-    setStop(stops.reduce((a, b) => (Math.abs(stopHeight(b) - hNow) < Math.abs(stopHeight(a) - hNow) ? b : a)));
+    const hNow = Math.max(stopHeight('low'), Math.min(stopHeight('full'), d.h + (d.y - e.clientY)));
+    // Speed over the last few moves, in px per ms; up is positive.
+    const a = d.last[0]!;
+    const b = d.last[d.last.length - 1]!;
+    const v = b.t > a.t ? (a.y - b.y) / (b.t - a.t) : 0;
+    let target: Stop;
+    if (Math.abs(v) > 0.45) {
+      // A flick: the next stop that way from where the panel is now.
+      const hs = stops.map(stopHeight);
+      target = v > 0 ? stops[hs.findIndex((x) => x > hNow + 8)] ?? 'full' : [...stops].reverse()[[...hs].reverse().findIndex((x) => x < hNow - 8)] ?? 'low';
+    } else target = stops.reduce((p, q) => (Math.abs(stopHeight(q) - hNow) < Math.abs(stopHeight(p) - hNow) ? q : p));
+    setStop(target);
   };
   peek.addEventListener('pointerup', endPanelDrag);
   peek.addEventListener('pointercancel', endPanelDrag);
@@ -614,12 +654,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     document.documentElement.classList.toggle('plan-panel', panel);
     document.documentElement.dataset.panel = stop;
     if (panel && !kp) {
-      const ph = stopHeight(stop);
-      root.setProperty('--panel-h', `${ph}px`);
       root.setProperty('--panel-bottom', `${navRoom()}px`);
-      const head = planCard.querySelector<HTMLElement>('.plan-head')?.offsetHeight ?? 52;
-      const room0 = window.innerHeight - topH - navRoom() - ph - head - 40;
-      svgWrap.style.height = `${Math.round(Math.max(70, room0))}px`;
+      applyPanel(stopHeight(stop));
       root.scrollPaddingTop = '';
       return;
     }

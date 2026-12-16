@@ -2403,8 +2403,11 @@ html.plan-panel .plan-side {
   padding: 0 var(--gutter) 14px; background: var(--surface);
   border: 1px solid var(--line); border-radius: 18px; margin: 0 8px;
   box-shadow: 0 -6px 22px rgb(0 0 0 / 18%);
-  transition: height 0.18s ease;
+  transition: height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* The plan glides with the panel; while the thumb is on it, both follow it exactly. */
+html.plan-panel .plan-svg { transition: height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.plan-panel.panel-dragging .plan-side, html.plan-panel.panel-dragging .plan-svg { transition: none; }
 html.plan-panel .plan-side > * { margin: 0; }
 html.plan-panel .panel-peek {
   display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: sticky; top: 0; z-index: 2; order: -2;
