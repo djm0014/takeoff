@@ -9,6 +9,7 @@ import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast, doneButton } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
+import { mirrorLine, pullPanel } from './pullPanel';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
@@ -961,6 +962,16 @@ export function renderVanityTab(c: WallCtx): void {
   );
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
   side.insertBefore(tapHint, vh.menu.nextSibling);
+  // The panel along the bottom, as the floor plan's (owner, Dec 17). Off while the setup questions are up: they need the room.
+  const pp = pullPanel({
+    side: () => side,
+    svgWrap,
+    card: pinned.querySelector<HTMLElement>('.plan-card')!,
+    bottom: () => (build ? bbar.el : document.querySelector<HTMLElement>('nav.plan-nav')),
+    on: () => !landscape.matches && (D.qdone === '1' || build),
+  });
+  side.insertBefore(pp.peek, side.firstChild);
+  mirrorLine(pp, tapHint);
   paintSize();
 
   undoBtn.addEventListener('click', () => {
@@ -1117,6 +1128,7 @@ export function renderVanityTab(c: WallCtx): void {
       return;
     }
     rootStyle.removeProperty('--keypad-left');
+    if (!kp && pp.layout()) return;
     let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     // Setup questions under it: the drawing stays in view but leaves them the room.
     if (D.qdone !== '1' && !build) h0 = Math.min(h0, window.innerHeight * 0.34);

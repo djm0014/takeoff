@@ -9,6 +9,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 17, 2026
+
+- **The wall screens get the pull-up panel too** (owner: "can we apply this configuration to elevation view
+  and build?"). Its top line is the screen's own status line. Off while the vanity's setup questions are up.
+
 ## Dec 16, 2026
 
 - **Build gets the same pull-up panel** (owner: "just the sliding card resizer we did for view mode"),

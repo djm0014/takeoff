@@ -221,7 +221,11 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
 - [x] Owner, Dec 16: "the orange frame should be above the checks card" (the card ran under the panel)
   and "I don't think we need the smallest plan size. so we can limit the checks card to the mid level":
   two stops, low and half; the card ends just above the panel.
-- [ ] The wall screens (Existing, Demo, Framing, vanity) the same way.
+- [x] The wall screens the same way (owner, Dec 17: "can we apply this configuration to elevation view and
+  build?"): Existing, Demo, Framing and the vanity, viewing and Build; the top line is the line that sat under
+  the drawing ("1 thing on this wall", the vanity's first check). The vanity's setup questions keep the old
+  layout while they're up. One shared piece (`screens/pullPanel.ts`) for the plan and the walls.
+- [ ] The tile screen (an add-on) the same way, when it's worked on.
 - [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be

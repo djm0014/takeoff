@@ -10,6 +10,7 @@ import { onLeaveBuild } from '../lib/buildHistory';
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
 import { noteSaves, undoStack } from '../lib/undo';
+import { pullPanel } from './pullPanel';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools, viewHead } from './buildRail';
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
@@ -522,106 +523,17 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * and other items"): the plan fills the screen and what's read about it sits in a panel along the bottom, like a
    * map app. Three stops; it starts low ("panel starts low"). Tapping a row only lights the thing up.
    */
-  // Two stops (owner, Dec 16: "I don't think we need the smallest plan size ... limit the checks card to the mid level").
-  type Stop = 'low' | 'half';
-  let stop: Stop = 'low';
-  const peekWord = h('span', { class: 'pk-line' });
-  const peek = h('button', { class: 'panel-peek', type: 'button', 'aria-label': 'Show more under the plan' }, h('span', { class: 'pk-grab', 'aria-hidden': 'true' }), peekWord);
   // Build too (owner, Dec 16: "can we apply the same UI for build mode as well? just the sliding card resizer").
   const panelOn = () => !landscape.matches && !walking() && walls().length > 0 && geom().closed;
-  const stopHeight = (st: Stop): number => {
-    const vv = window.visualViewport;
-    const vhh = vv ? vv.height : window.innerHeight;
-    const topH = bar.offsetHeight;
-    void topH;
-    if (st === 'low') return 58;
-    return Math.round(vhh * 0.46);
-  };
-  /** The views bar and its gap at the bottom of the screen. */
-  const navRoom = () => {
-    // Viewing: the views bar; Build: the bar along the bottom.
-    const nav = (build ? bbar.el : tabs).getBoundingClientRect();
-    return nav.height ? window.innerHeight - nav.top + 6 : 80;
-  };
-  /** The plan's height for a given panel height: whatever is left above the panel. */
-  const planRoomFor = (ph: number): number => {
-    // Measured from where things sit, so the card (and Build's orange frame) ends just above the panel (owner,
-    // Dec 16: "the orange frame should be above the checks card").
-    const svgTop = svgWrap.getBoundingClientRect().top;
-    const cardBelow = planCard.getBoundingClientRect().bottom - svgWrap.getBoundingClientRect().bottom;
-    // The lines under the drawing while placing or measuring take their room from the plan.
-    const under = [placeBar, measureBar].reduce((n, el) => n + (el.hidden ? 0 : el.offsetHeight + 8), 0);
-    const panelTop = window.innerHeight - navRoom() - ph;
-    return Math.round(Math.max(70, panelTop - 10 - svgTop - cardBelow - under));
-  };
-  /** Panel and plan heights together, so the plan grows and shrinks with the panel (it scales; no redraw). */
-  const applyPanel = (ph: number) => {
-    document.documentElement.style.setProperty('--panel-h', `${Math.round(ph)}px`);
-    svgWrap.style.height = `${planRoomFor(ph)}px`;
-  };
-  let lowTimer = 0;
-  function setStop(st: Stop) {
-    stop = st;
-    const html = document.documentElement;
-    html.classList.remove('panel-dragging');
-    clearTimeout(lowTimer);
-    // Going low: keep the contents while it glides down, then trim to the one line.
-    if (st === 'low') lowTimer = window.setTimeout(() => (html.dataset.panel = stop), 230);
-    else html.dataset.panel = st;
-    applyPanel(stopHeight(st));
-    if (st !== 'low') side.scrollTop = 0;
-  }
-  // Drag the panel by its top line (owner, Dec 16: "apple maps shows the movement as I am dragging"): the panel and the
-  // plan follow the thumb every frame, then glide to the nearest stop; a flick goes one stop that way; a tap steps up.
-  let pdrag: { y: number; h: number; moved: boolean; last: { y: number; t: number }[] } | null = null;
-  let frame = 0;
-  peek.addEventListener('pointerdown', (e) => {
-    pdrag = { y: e.clientY, h: side.getBoundingClientRect().height, moved: false, last: [{ y: e.clientY, t: e.timeStamp }] };
-    peek.setPointerCapture(e.pointerId);
+  const pp = pullPanel({
+    side: () => side,
+    svgWrap,
+    card: planCard,
+    bottom: () => (build ? bbar.el : tabs),
+    under: () => [placeBar, measureBar],
+    on: panelOn,
   });
-  peek.addEventListener('pointermove', (e) => {
-    if (!pdrag) return;
-    const dy = pdrag.y - e.clientY;
-    if (!pdrag.moved && Math.abs(dy) > 4) {
-      pdrag.moved = true;
-      const html = document.documentElement;
-      html.classList.add('panel-dragging');
-      clearTimeout(lowTimer);
-      if (html.dataset.panel === 'low') html.dataset.panel = 'half'; // show what's coming up under the line
-    }
-    if (!pdrag.moved) return;
-    pdrag.last.push({ y: e.clientY, t: e.timeStamp });
-    if (pdrag.last.length > 5) pdrag.last.shift();
-    const want = Math.max(stopHeight('low'), Math.min(stopHeight('half'), pdrag.h + dy));
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => applyPanel(want));
-  });
-  const endPanelDrag = (e: PointerEvent) => {
-    if (!pdrag) return;
-    const d = pdrag;
-    pdrag = null;
-    cancelAnimationFrame(frame);
-    const stops: Stop[] = ['low', 'half'];
-    if (!d.moved) {
-      setStop(stop === 'low' ? 'half' : 'low');
-      return;
-    }
-    const hNow = Math.max(stopHeight('low'), Math.min(stopHeight('half'), d.h + (d.y - e.clientY)));
-    // Speed over the last few moves, in px per ms; up is positive.
-    const a = d.last[0]!;
-    const b = d.last[d.last.length - 1]!;
-    const v = b.t > a.t ? (a.y - b.y) / (b.t - a.t) : 0;
-    let target: Stop;
-    if (Math.abs(v) > 0.45) {
-      // A flick: the next stop that way from where the panel is now.
-      const hs = stops.map(stopHeight);
-      target = v > 0 ? stops[hs.findIndex((x) => x > hNow + 8)] ?? 'half' : [...stops].reverse()[[...hs].reverse().findIndex((x) => x < hNow - 8)] ?? 'low';
-    } else target = stops.reduce((p, q) => (Math.abs(stopHeight(q) - hNow) < Math.abs(stopHeight(p) - hNow) ? q : p));
-    setStop(target);
-  };
-  peek.addEventListener('pointerup', endPanelDrag);
-  peek.addEventListener('pointercancel', endPanelDrag);
-  window.addEventListener('hashchange', () => document.documentElement.classList.remove('plan-panel'), { once: true });
+
 
   const vh = viewHead<PlanView>((['existing', 'demo', 'framing', 'design'] as PlanView[]).map((v) => ({ key: v, name: VIEW_NAMES[v], icon: VIEW_ICONS[v] })), (v) => setView(v), 'Floor plan');
   const sideHead = vh.head;
@@ -629,7 +541,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const side = h(
     'div',
     { class: 'plan-side stack' },
-    peek,
+    pp.peek,
     sideTools,
     sideHead,
     viewMenu,
@@ -684,15 +596,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return;
     }
     root.removeProperty('--keypad-left');
-    const panel = panelOn();
-    document.documentElement.classList.toggle('plan-panel', panel);
-    document.documentElement.dataset.panel = stop;
-    if (panel && !kp) {
-      root.setProperty('--panel-bottom', `${navRoom()}px`);
-      applyPanel(stopHeight(stop));
-      root.scrollPaddingTop = '';
-      return;
-    }
+    if (!kp && pp.layout()) return;
+    if (!panelOn()) document.documentElement.classList.remove('plan-panel');
     const vv = window.visualViewport;
     const vh = vv ? vv.height : window.innerHeight;
     let h0 = vh * (build ? (size === 'large' ? 0.7 : 0.52) : size === 'large' ? 0.62 : size === 'small' ? 0.17 : 0.42);
@@ -1173,7 +1078,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     checksCard.hidden = on && !checksOpen && !problems.length && !panelOn();
     // The panel's top line, in Build as well as viewing.
     const worst0 = problems.some((c) => c.level === 'bad') ? 'bad' : problems.length ? 'warn' : 'ok';
-    peekWord.replaceChildren(
+    pp.setLine(
       h('b', { class: problems.length ? `pk-${worst0}` : '' }, !checks.length ? 'No checks yet' : problems.length ? `${problems.length} to look at` : 'Checks ✓'),
       h('span', {}, ` · ${(g.area / 144).toFixed(1)} sq ft · ${formatInches(room.ceilingHeight)} ceiling`),
     );

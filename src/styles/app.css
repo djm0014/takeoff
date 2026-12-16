@@ -2432,3 +2432,5 @@ html.plan-panel .plan-side > :is(.side-rail, .side-head, .view-menu, .note:empty
 .turn-btn svg { width: 20px; height: 20px; }
 .turn-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .turn-btn[hidden], .build-mode .turn-btn { display: none; }
+/* The wall screens: the status line under the drawing is the panel's top line now. */
+html.plan-panel .plan-side > .check-line { display: none !important; }
