@@ -212,6 +212,9 @@ size of the drawing in PDF ... that is where is seems like an invisible boundary
   own); with Dims off, just outside the wall, off the wall band and corners. The PDF plan fits a scale
   bigger on letter (3/4″ = 1′-0″ for a 5′ × 8′ bath, was 1/2″).
 - [x] Wall numbers show / hide in the plan's More (Build), kept on the phone; the sheets always keep them.
+- [x] Hidden to start on the phone, viewing and Build (owner, Dec 16: "hiding the wall number in build
+  mode and view mode is our best bet to beat clutter"); More → Wall numbers shows them.
+- [x] A short jog's number (7 1/2″ in Loretta's Basement) sat on its own length on the sheet: now beyond it.
 
 ## Button layout review, Dec 15, 2026
 

@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 16, 2026
 
+- **Wall numbers hidden on the phone to start.** Owner: "I don't suppose it will ever be perfect. but I
+  think hiding the wall number in build mode and view mode is our best bet to beat clutter." More shows
+  them; the sheets always keep them.
 - **Wall numbers: smaller, out of the way, and optional on the phone.** Owner: "do you think there is
   any utility in the wall numbers label? should we add that as a hide/unhide?" They key the plan to the
   elevations, checks, demo list and sheets, so the sheets always keep them; on the phone, More → Wall
