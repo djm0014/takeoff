@@ -2426,3 +2426,9 @@ html.plan-panel .plan-side .checks-card { order: -1; }
 html.plan-panel:not([data-panel='full']) .plan-side .rd-tiles { display: none; }
 /* Pieces for sideways Build only: none of the panel's space. */
 html.plan-panel .plan-side > :is(.side-rail, .side-head, .view-menu, .note:empty, [hidden]) { display: none !important; }
+
+/* Turn 90° while viewing (owner, Dec 16): bottom right of the drawing; tap again to turn it back. */
+.turn-btn { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); font: 600 15px var(--font-text); box-shadow: 0 2px 8px rgb(0 0 0 / 15%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.turn-btn svg { width: 20px; height: 20px; }
+.turn-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.turn-btn[hidden], .build-mode .turn-btn { display: none; }

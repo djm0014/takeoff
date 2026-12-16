@@ -219,9 +219,11 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be
   an option."
-- [ ] **Rotate while viewing** (owner, Dec 16): "I think a rotate button is actually key here with the new
-  layout. to maximize space, rotating for max space while shrunk might be desirable." (Today Rotate is
-  in Build's More and turns the plan for good; this may want a viewing-only turn to fit the space.)
+- [x] **Rotate while viewing** (owner, Dec 16): "I think a rotate button is actually key here with the new
+  layout. to maximize space, rotating for max space while shrunk might be desirable." Then: "that button
+  goes on the bottom right and slides up with the plan ... I only want it to rotate 90 once. tapping again
+  undoes the rotation." Built Dec 16: Turn, at the drawing's bottom right, viewing only; on screen only
+  (the job, sheets and Build keep the plan's own turn; Rotate in Build's More still turns it for good).
 
 ## Wall numbers, Dec 16, 2026
 

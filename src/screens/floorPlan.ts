@@ -308,7 +308,23 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   })();
 
   const walls = (): Wall[] => roomWalls(doc, room.id);
-  const geom = (): RoomGeom => geometry(doc, room.id);
+  /**
+   * Turn 90° while viewing (owner, Dec 16: "rotate 90 for a bigger plan even when it is on half the page ... I only
+   * want it to rotate 90 once. tapping again undoes the rotation"). Only how it's shown: the job, its sheets and Build
+   * keep the plan's own turn. Drawn, and taps read, from a copy turned 90°.
+   */
+  let viewTurn = false;
+  const turned = () => viewTurn && !build;
+  const viewDoc = (): JobDoc => {
+    if (!turned()) return doc;
+    const h0 = ((room.startHeading ?? 0) + 90) % 360;
+    return {
+      ...doc,
+      rooms: doc.rooms.map((r) => (r.id === room.id ? { ...r, startHeading: h0 } : r)),
+      drawNotes: (doc.drawNotes ?? []).map((n) => (n.anchor.on === 'plan' ? { ...n, anchor: { on: 'plan' as const, x: n.anchor.y === 0 ? 0 : -n.anchor.y, y: n.anchor.x } } : n)),
+    };
+  };
+  const geom = (): RoomGeom => geometry(viewDoc(), room.id);
 
   /* ----- layout ----- */
   // The views, at the bottom where a thumb reaches (UI pass, Nov 30).
@@ -453,7 +469,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // Small: MEP and Dims are hidden and off (owner, Dec 10: "the drawing is too small to be of any use with them").
   mep.row.classList.add('min-hide');
   dimsBtn.classList.add('min-hide');
-  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn, minBtn);
+  // Turn 90° while viewing: bottom right of the drawing, so it rides up with the plan as the panel comes up.
+  const turnBtn = h('button', { class: 'turn-btn', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Turn the plan 90° to see it bigger (only on screen)' }, icon(ICONS.rotate), h('span', {}, 'Turn')) as HTMLButtonElement;
+  turnBtn.addEventListener('click', () => {
+    viewTurn = !viewTurn;
+    turnBtn.setAttribute('aria-pressed', String(viewTurn));
+    turnBtn.setAttribute('aria-label', viewTurn ? 'Turn the plan back' : 'Turn the plan 90° to see it bigger (only on screen)');
+    planVb = null;
+    renderPlan();
+  });
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn, minBtn, turnBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -1044,6 +1069,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function renderPlan() {
     mep.paint();
     paintCol();
+    turnBtn.hidden = build || walking() || !walls().length || !geometry(doc, room.id).closed;
     const g = geom();
     const ws = walls();
     // Walking the room: plain lines and the turn arrows (owner, Dec 2).
@@ -1057,7 +1083,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // MEP on: everything else goes light, no fill or clearance shading, so the points read first (owner, Dec 4).
     svgWrap.classList.toggle('mep-on', mep.show !== 'none');
     svgWrap.innerHTML = ws.length
-      ? planNotes(doc, drawPlan({
+      ? planNotes(viewDoc(), drawPlan({
           room: g,
           walls: ws,
           items: doc.items,
