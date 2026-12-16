@@ -214,6 +214,10 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
 - [x] Smooth drag (owner, Dec 16, with a screen recording: "it seems delayed. not smooth with the dragging.
   apple maps shows the movement as I am dragging"): the panel and the plan follow the thumb every frame,
   glide to the nearest stop on release; a quick flick goes one stop that way.
+- [x] Build too (owner, Dec 16: "can we apply the same UI for build mode as well? just the sliding card
+  resizer we did for view mode"): the panel sits above the Build bar; same stops and drag. Size gone in
+  Build upright too. ("we already have rotate and I'll see if it is worth doing in build mode like view
+  mode": Turn stays viewing only for now.)
 - [ ] The wall screens (Existing, Demo, Framing, vanity) the same way.
 - [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
