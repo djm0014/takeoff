@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 16, 2026
 
+- **Viewing the plan: a panel you pull up.** Owner's answers to the mockup: the panel starts low, a tap
+  in it only lights things up (no zoom), Size goes. Upright only; sideways stays side by side. Wall
+  screens next.
 - **Wall numbers hidden on the phone to start.** Owner: "I don't suppose it will ever be perfect. but I
   think hiding the wall number in build mode and view mode is our best bet to beat clutter." More shows
   them; the sheets always keep them.

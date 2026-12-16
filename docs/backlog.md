@@ -208,8 +208,10 @@ degree when reviewing checks and other items." Mockup on the review page
 (https://claude.ai/artifact/4g5zYNwaZfZTpWvzNurT9H): a panel you pull up (low / half / full, like Apple
 Maps) and the plan zooming to a check, wall or thing tapped in it.
 
-- [ ] Owner's answers (coming Dec 17): where the panel starts, zoom or just light up on a tap, Size gone.
-- [ ] Build the panel and tap-to-zoom.
+- [x] Owner's answers: "1. panel starts low 2. only light it up 3. confirmed" (Size gone while viewing).
+- [x] Floor plan, phone upright: the panel (low / half / full; drag or tap its top line), the plan filling
+  the space above it, Size gone. Rows light things up as before (no zoom). Sideways unchanged.
+- [ ] The wall screens (Existing, Demo, Framing, vanity) the same way.
 - [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be

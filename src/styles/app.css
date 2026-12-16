@@ -2388,3 +2388,38 @@ button.nav-row { width: 100%; align-items: flex-start; text-align: left; backgro
 /* Build shows on the drawing (owner, Dec 13: "sometimes I wonder if I am in build mode or just an
    enlarged screen"): an orange outline around the drawing card. Outline, so nothing moves. */
 .build-mode .plan-card { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+
+/* ---------- Viewing, phone upright: the panel along the bottom (owner, Dec 16; like a map app) ---------- */
+.panel-peek { display: none; }
+html.plan-panel body { overflow: hidden; }
+html.plan-panel main.plan-main { padding-bottom: 0; }
+html.plan-panel .pinned { position: static; border-bottom: 0; box-shadow: none; }
+html.plan-panel .plan-tools .size-btn { display: none; }
+html.plan-panel .plan-side {
+  position: fixed; left: 0; right: 0; bottom: var(--panel-bottom, 84px); z-index: 20;
+  height: var(--panel-h, 58px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 0 var(--gutter) 14px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; margin: 0 8px;
+  box-shadow: 0 -6px 22px rgb(0 0 0 / 18%);
+  transition: height 0.18s ease;
+}
+html.plan-panel .plan-side > * { margin: 0; }
+html.plan-panel .panel-peek {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: sticky; top: 0; z-index: 2; order: -2;
+  margin: 0 calc(-1 * var(--gutter)); padding: 7px var(--gutter) 8px; min-height: 56px; border: 0; background: var(--surface);
+  color: var(--ink); font: 600 15px var(--font-text); text-align: left; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.panel-peek .pk-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); align-self: center; }
+.panel-peek .pk-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-peek .pk-line span { color: var(--ink-2); font-weight: 500; }
+.panel-peek .pk-bad { color: var(--bad); }
+.panel-peek .pk-warn { color: var(--warn, #b7791f); }
+/* Low: just the line. Half: checks, then Walls / In the room / MEP. Full: everything, the tiles too. */
+html.plan-panel[data-panel='low'] .plan-side > :not(.panel-peek) { display: none !important; }
+html.plan-panel[data-panel='low'] .plan-side { overflow: hidden; }
+html.plan-panel .plan-side .checks-card { order: -1; }
+html.plan-panel:not([data-panel='full']) .plan-side .rd-tiles { display: none; }
+/* Pieces for sideways Build only: none of the panel's space. */
+html.plan-panel .plan-side > :is(.side-rail, .side-head, .view-menu, .note:empty, [hidden]) { display: none !important; }
