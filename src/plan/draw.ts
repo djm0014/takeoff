@@ -476,7 +476,8 @@ export function drawPlan(input: DrawInput): string {
           const left = mid - half - gap;
           if (right + tr < overall[1] - fs * 0.15) tag = toPlan(w, right, -overallD);
           else if (left - tr > overall[0] + fs * 0.15) tag = toPlan(w, left, -overallD);
-          else tag = toPlan(w, mid, -(overallD + fs * 1.55));
+          // A short wall (a jog): its length is pushed out past the line; the number goes beyond that.
+          else tag = toPlan(w, mid, -(overallD + fs * 3));
         } else {
           // Dims off: just outside the wall, so the wall band and its corners stay clear.
           tag = toPlan(w, w.length / 2, -(t + tr * 1.35 + off));

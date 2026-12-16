@@ -280,11 +280,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // Labels on the drawing ("Toilet (new)") on or off, to see the fixtures without words on them (Dec 4).
   const LABELS_KEY = `planLabels:${jobId}`;
   // Wall numbers (owner, Dec 16: "do you think there is any utility in the wall numbers label? should we add that as a
-  // hide/unhide?"): on to start, kept on this phone. The sheets always keep them.
+  // hide/unhide?"); Dec 16: "hiding the wall number in build mode and view mode is our best bet to beat clutter").
+  // Hidden to start on the phone, More shows them; kept on this phone. The sheets always keep them.
   const NUMS_KEY = 'planWallNumbers';
   let wallNums = (() => {
     try {
-      return localStorage.getItem(NUMS_KEY) !== 'off';
+      return localStorage.getItem(NUMS_KEY) === 'on';
     } catch {
       return true;
     }
