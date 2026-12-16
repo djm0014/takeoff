@@ -32,6 +32,7 @@ import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
+import { mirrorLine, pullPanel } from './pullPanel';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
 import { boxHead, CHECK, defaultChip } from './defaultMark';
@@ -210,7 +211,17 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   /** Where the line under the drawing leads, when not the usual card. */
   let lineTo: HTMLElement | null = null;
   const listCard = h('section', { class: 'card stack build-hide' });
-  const side = h('div', { class: 'plan-side stack' }, sideRail.el, c.viewHead.head, c.viewHead.menu, statusLine, help, listCard, changesCard);
+  // The panel along the bottom, as the floor plan's (owner, Dec 17: "can we apply this configuration to elevation view
+  // and build?"). Its top line is the status line under the drawing.
+  const pp = pullPanel({
+    side: () => side,
+    svgWrap,
+    card: pinned.firstElementChild as HTMLElement,
+    bottom: () => (build ? bbar.el : document.querySelector<HTMLElement>('nav.plan-nav')),
+    on: () => !landscape.matches,
+  });
+  const side = h('div', { class: 'plan-side stack' }, pp.peek, sideRail.el, c.viewHead.head, c.viewHead.menu, statusLine, help, listCard, changesCard);
+  mirrorLine(pp, statusLine);
   const layout = h('div', { class: 'plan-layout vanity-layout' }, pinned, side);
 
   function showCard(card: HTMLElement) {
@@ -947,6 +958,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       return;
     }
     rootStyle.removeProperty('--keypad-left');
+    if (!kp && pp.layout()) return;
     let h0 = small() ? smallHeight() : window.innerHeight * (build ? (size === 'large' ? 0.72 : 0.62) : size === 'large' ? 0.6 : 0.45);
     if (kp) h0 = Math.min(h0, window.innerHeight - topH - kp - 52 - 150);
     svgWrap.style.height = `${Math.round(Math.max(small() ? 100 : 140, h0))}px`;

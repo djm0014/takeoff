@@ -2432,3 +2432,15 @@ html.plan-panel .plan-side > :is(.side-rail, .side-head, .view-menu, .note:empty
 .turn-btn svg { width: 20px; height: 20px; }
 .turn-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .turn-btn[hidden], .build-mode .turn-btn { display: none; }
+/* The wall screens: the status line under the drawing is the panel's top line now. */
+html.plan-panel .plan-side > .check-line { display: none !important; }
+/* The title as a menu (owner, Dec 16: Plan / Elevations): looks like the title, with a small caret. */
+.topbar h1:has(> .tb-title) { flex: 1; min-width: 0; display: flex; }
+.tb-title { display: grid; grid-template-columns: minmax(0, auto) auto; grid-template-areas: 'a caret' 'b caret'; align-items: center; column-gap: 6px; min-width: 0; max-width: 100%; padding: 2px 4px; margin: -2px -4px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; line-height: 1.1; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tb-title:active { background: var(--surface-2); }
+.tb-title > :first-child { grid-area: a; min-width: 0; }
+.tb-title > :nth-child(2):not(.tb-caret) { grid-area: b; min-width: 0; }
+.tb-title > small { font: 500 12px var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-title > span:not(.tb-caret) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-title .tb-caret { grid-area: caret; font-size: 13px; color: var(--ink-2); }
+.tb-title .wall-title { grid-row: 1 / span 2; }

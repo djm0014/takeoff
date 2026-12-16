@@ -9,6 +9,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 17, 2026
+
+- **Plan / Elevations from the title.** Owner (Dec 16): "another way to get to elevation view mode should be
+  by tapping the job name ... shows Plan and Elevation as options." A menu from the title on the plan and the
+  walls, staying in the same view. Room for Perspective / Section later; not shown until they exist.
+- **The wall screens get the pull-up panel too** (owner: "can we apply this configuration to elevation view
+  and build?"). Its top line is the screen's own status line. Off while the vanity's setup questions are up.
+
 ## Dec 16, 2026
 
 - **Build gets the same pull-up panel** (owner: "just the sliding card resizer we did for view mode"),

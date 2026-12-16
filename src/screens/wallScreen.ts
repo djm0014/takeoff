@@ -15,7 +15,7 @@ import { roomWalls } from '../plan/room';
 import { href, type WallTab } from '../router';
 import { vanityItemOf } from '../vanity/bind';
 import { partialTile } from '../tile/group';
-import { viewHead, type ViewHead } from './buildRail';
+import { popMenu, viewHead, type ViewHead } from './buildRail';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
@@ -130,8 +130,18 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
     if (w && w.id !== wallId) location.hash = href({ name: 'wall', jobId, wallId: w.id, tab: tabFor(w, view) });
     else if (!(e.target as Element).closest('.key-card')) keyPop.hidden = true;
   });
-  const title = h('div', { class: 'wall-head' }, keyBtn, h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`)));
-  const bar = topbar(title, { back: href({ name: 'job', jobId }), actions: [savedNote] });
+  const title = h('div', { class: 'wall-title' }, h('strong', {}, wallName(doc, wall)), h('small', {}, `Wall ${number} of ${walls.length} · ${formatInches(wall.length)}`));
+  // Plan or elevations from the title (owner, Dec 16): the plan in the same view.
+  const bar = topbar(title, {
+    back: href({ name: 'job', jobId }),
+    actions: [savedNote],
+    lead: keyBtn,
+    onTitle: (a) =>
+      popMenu(a, 'Show', [
+        { label: 'Plan', run: () => (location.hash = href({ name: 'plan', jobId, view })) },
+        { label: 'Elevations', current: true, run: () => {} },
+      ]),
+  });
   const tabs = h(
     'div',
     { class: 'wall-tabs' },
