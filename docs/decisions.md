@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 16, 2026
 
+- **Turn while viewing.** A Turn button at the drawing's bottom right turns the plan 90° on screen; tap
+  again to turn it back. Only how it's shown: the job, the sheets and Build keep the plan's own turn
+  (Rotate in Build's More is still the one that changes it).
 - **Viewing the plan: a panel you pull up.** Owner's answers to the mockup: the panel starts low, a tap
   in it only lights things up (no zoom), Size goes. Upright only; sideways stays side by side. Wall
   screens next.
