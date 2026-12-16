@@ -201,6 +201,25 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Viewing layout, Dec 16, 2026
+
+Owner: "Im still not satisfied with how view mode works. the idea is to be able to see the plan to a
+degree when reviewing checks and other items." Mockup on the review page
+(https://claude.ai/artifact/4g5zYNwaZfZTpWvzNurT9H): a panel you pull up (low / half / full, like Apple
+Maps) and the plan zooming to a check, wall or thing tapped in it.
+
+- [x] Owner's answers: "1. panel starts low 2. only light it up 3. confirmed" (Size gone while viewing).
+- [x] Floor plan, phone upright: the panel (low / half / full; drag or tap its top line), the plan filling
+  the space above it, Size gone. Rows light things up as before (no zoom). Sideways unchanged.
+- [ ] The wall screens (Existing, Demo, Framing, vanity) the same way.
+- [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
+  should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
+  and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be
+  an option."
+- [ ] **Rotate while viewing** (owner, Dec 16): "I think a rotate button is actually key here with the new
+  layout. to maximize space, rotating for max space while shrunk might be desirable." (Today Rotate is
+  in Build's More and turns the plan for good; this may want a viewing-only turn to fit the space.)
+
 ## Wall numbers, Dec 16, 2026
 
 Owner: "the wall labels take up space when dims is turned on. and sometimes they appear in spots that

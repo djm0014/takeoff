@@ -45,6 +45,10 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   (Design's **Tile**). It sits after Build, before Size.
 - **MEP is a picker** (owner, Dec 15): tap it for **Off · All · Mechanical · Electrical · Plumbing**,
   the one showing marked. Same in viewing and Build, the plan and the walls.
+- **Viewing, phone upright, floor plan** (owner, Dec 16): the plan fills the screen above a panel along
+  the bottom, like a map app. Its top line ("1 to look at · 36.3 sq ft · 83 1/2″ ceiling") is always
+  there; drag it or tap it for half (checks, then Walls / In the room / MEP) and full (everything). It
+  starts low each time. No Size button here.
 - **Build, phone upright** (owner, Dec 15: "a row along the bottom in build is a good idea"):
   - top of the drawing: the view's name (a menu to switch views), **Size**, **Exit** (orange border:
     "let's keep exit. with an orange border for now that is clear");

@@ -492,12 +492,70 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   // Fields, checks and schedules: under the drawing in portrait, beside it in landscape.
   // Landscape Build: the view as a clear header above Checks, between the drawing and the tool column (owner, Dec 4).
   // Tap it to switch views (the tabs at the bottom are hidden in Build).
+  /**
+   * Viewing, phone upright (owner, Dec 16: "the idea is to be able to see the plan to a degree when reviewing checks
+   * and other items"): the plan fills the screen and what's read about it sits in a panel along the bottom, like a
+   * map app. Three stops; it starts low ("panel starts low"). Tapping a row only lights the thing up.
+   */
+  type Stop = 'low' | 'half' | 'full';
+  let stop: Stop = 'low';
+  const peekWord = h('span', { class: 'pk-line' });
+  const peek = h('button', { class: 'panel-peek', type: 'button', 'aria-label': 'Show more under the plan' }, h('span', { class: 'pk-grab', 'aria-hidden': 'true' }), peekWord);
+  const panelOn = () => readoutOn() && !landscape.matches;
+  const stopHeight = (st: Stop): number => {
+    const vv = window.visualViewport;
+    const vhh = vv ? vv.height : window.innerHeight;
+    const topH = bar.offsetHeight;
+    if (st === 'low') return 58;
+    if (st === 'half') return Math.round(vhh * 0.46);
+    return Math.round(vhh - topH - navRoom() - 150);
+  };
+  /** The views bar and its gap at the bottom of the screen. */
+  const navRoom = () => {
+    const nav = tabs.getBoundingClientRect();
+    return nav.height ? window.innerHeight - nav.top + 6 : 80;
+  };
+  function setStop(st: Stop) {
+    stop = st;
+    layoutPinned();
+    renderPlan();
+    side.scrollTop = 0;
+  }
+  // Drag the panel by its top line; a tap steps it up (low → half → full → low).
+  let pdrag: { y: number; h: number; moved: boolean } | null = null;
+  peek.addEventListener('pointerdown', (e) => {
+    pdrag = { y: e.clientY, h: side.getBoundingClientRect().height, moved: false };
+    peek.setPointerCapture(e.pointerId);
+  });
+  peek.addEventListener('pointermove', (e) => {
+    if (!pdrag) return;
+    const dy = pdrag.y - e.clientY;
+    if (Math.abs(dy) > 6) pdrag.moved = true;
+    if (pdrag.moved) document.documentElement.style.setProperty('--panel-h', `${Math.max(stopHeight('low'), Math.min(stopHeight('full'), pdrag.h + dy))}px`);
+  });
+  const endPanelDrag = (e: PointerEvent) => {
+    if (!pdrag) return;
+    const d = pdrag;
+    pdrag = null;
+    if (!d.moved) {
+      setStop(stop === 'low' ? 'half' : stop === 'half' ? 'full' : 'low');
+      return;
+    }
+    const hNow = d.h + (d.y - e.clientY);
+    const stops: Stop[] = ['low', 'half', 'full'];
+    setStop(stops.reduce((a, b) => (Math.abs(stopHeight(b) - hNow) < Math.abs(stopHeight(a) - hNow) ? b : a)));
+  };
+  peek.addEventListener('pointerup', endPanelDrag);
+  peek.addEventListener('pointercancel', endPanelDrag);
+  window.addEventListener('hashchange', () => document.documentElement.classList.remove('plan-panel'), { once: true });
+
   const vh = viewHead<PlanView>((['existing', 'demo', 'framing', 'design'] as PlanView[]).map((v) => ({ key: v, name: VIEW_NAMES[v], icon: VIEW_ICONS[v] })), (v) => setView(v), 'Floor plan');
   const sideHead = vh.head;
   const viewMenu = vh.menu;
   const side = h(
     'div',
     { class: 'plan-side stack' },
+    peek,
     sideTools,
     sideHead,
     viewMenu,
@@ -552,6 +610,19 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return;
     }
     root.removeProperty('--keypad-left');
+    const panel = panelOn();
+    document.documentElement.classList.toggle('plan-panel', panel);
+    document.documentElement.dataset.panel = stop;
+    if (panel && !kp) {
+      const ph = stopHeight(stop);
+      root.setProperty('--panel-h', `${ph}px`);
+      root.setProperty('--panel-bottom', `${navRoom()}px`);
+      const head = planCard.querySelector<HTMLElement>('.plan-head')?.offsetHeight ?? 52;
+      const room0 = window.innerHeight - topH - navRoom() - ph - head - 40;
+      svgWrap.style.height = `${Math.round(Math.max(70, room0))}px`;
+      root.scrollPaddingTop = '';
+      return;
+    }
     const vv = window.visualViewport;
     const vh = vv ? vv.height : window.innerHeight;
     let h0 = vh * (build ? (size === 'large' ? 0.7 : 0.52) : size === 'large' ? 0.62 : size === 'small' ? 0.17 : 0.42);
@@ -1027,7 +1098,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     main.classList.toggle('readout-on', on);
     readout.hidden = !on;
     const problems = checks.filter((c) => c.level !== 'ok');
-    checksCard.hidden = on && !checksOpen && !problems.length;
+    // In the panel the checks are part of what you pull up (owner, Dec 16 mock-up): always there above the walls.
+    checksCard.hidden = on && !checksOpen && !problems.length && !panelOn();
     if (!on) return;
     const ws = walls();
     const vis = doc.items.filter((it) => ws.some((w) => w.id === it.wallId) && visibleIn(view, it));
@@ -1035,6 +1107,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const tile = (label: string, value: string, cls: string, onclick?: () => void) =>
       h(onclick ? 'button' : 'div', { class: `rd-tile ${cls}`, ...(onclick ? { type: 'button', onclick } : {}) }, h('span', { class: 'rd-label' }, label), h('span', { class: 'rd-value' }, value));
     const worst = problems.some((c) => c.level === 'bad') ? 'bad' : problems.length ? 'warn' : 'ok';
+    // The panel's top line: what you'd look at first, readable with the panel low.
+    peekWord.replaceChildren(
+      h('b', { class: problems.length ? `pk-${worst}` : '' }, !checks.length ? 'No checks yet' : problems.length ? `${problems.length} to look at` : 'Checks ✓'),
+      h('span', {}, ` · ${(g.area / 144).toFixed(1)} sq ft · ${formatInches(room.ceilingHeight)} ceiling`),
+    );
     const toggleChecks = () => {
       checksOpen = !checksOpen;
       renderPlan();
