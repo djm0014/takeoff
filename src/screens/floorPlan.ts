@@ -279,6 +279,25 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   noteSaves(saver, hist);
   // Labels on the drawing ("Toilet (new)") on or off, to see the fixtures without words on them (Dec 4).
   const LABELS_KEY = `planLabels:${jobId}`;
+  // Wall numbers (owner, Dec 16: "do you think there is any utility in the wall numbers label? should we add that as a
+  // hide/unhide?"): on to start, kept on this phone. The sheets always keep them.
+  const NUMS_KEY = 'planWallNumbers';
+  let wallNums = (() => {
+    try {
+      return localStorage.getItem(NUMS_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  })();
+  const setWallNums = (v: boolean) => {
+    wallNums = v;
+    try {
+      localStorage.setItem(NUMS_KEY, v ? 'on' : 'off');
+    } catch {
+      /* fine without */
+    }
+    renderPlan();
+  };
   let labels = (() => {
     try {
       return localStorage.getItem(LABELS_KEY) !== 'off';
@@ -366,6 +385,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const more = moreMenu(() => [
     ...(geom().closed ? [{ label: 'Rotate the plan 90°', run: () => rotatePlan() }] : []),
     { label: labels ? 'Labels: hide them' : 'Labels: show them', run: () => colLabels.b.click() },
+    { label: wallNums ? 'Wall numbers: hide them' : 'Wall numbers: show them', run: () => setWallNums(!wallNums) },
     { label: measuring ? 'Stop measuring' : 'Measure', current: measuring, run: () => setMeasuring(!measuring) },
   ]);
   // The + at the bottom of the column (owner, Dec 4).
@@ -941,6 +961,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           highlightWall: hl >= 0 && view !== 'demo' ? hl : null,
           showDims: dims && size !== 'small', // too small to read: the numbers come back with the size
           labels,
+          wallNumbers: wallNums,
           nextWall: !room.drawn,
           // MEP in every view (owner, Dec 4); in Demo, turn a trade on to cap its points.
           points: size === 'small' && !build ? 'none' : mep.show, // too small to use (owner, Dec 10)

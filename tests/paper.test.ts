@@ -33,7 +33,8 @@ describe('paper size and scale (owner, Dec 11)', () => {
 
   it('bigger paper gives a bigger scale; the title block keeps its size', () => {
     const at = (paper: PaperSettings['paper']) => fitOf(sheets[0]!, tb, false, { paper, mode: 'scale' }).perFoot;
-    expect(at('letter')).toBe(0.5);
+    // Wall numbers on the dimension line (Dec 16) leave the plan room for 3/4″ = 1′-0″ on letter.
+    expect(at('letter')).toBe(0.75);
     expect(at('tabloid')).toBeGreaterThan(at('letter'));
     expect(at('archD')).toBeGreaterThanOrEqual(at('archC'));
     // Simple's footer line is the same height on any paper.
