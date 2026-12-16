@@ -522,7 +522,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * and other items"): the plan fills the screen and what's read about it sits in a panel along the bottom, like a
    * map app. Three stops; it starts low ("panel starts low"). Tapping a row only lights the thing up.
    */
-  type Stop = 'low' | 'half' | 'full';
+  // Two stops (owner, Dec 16: "I don't think we need the smallest plan size ... limit the checks card to the mid level").
+  type Stop = 'low' | 'half';
   let stop: Stop = 'low';
   const peekWord = h('span', { class: 'pk-line' });
   const peek = h('button', { class: 'panel-peek', type: 'button', 'aria-label': 'Show more under the plan' }, h('span', { class: 'pk-grab', 'aria-hidden': 'true' }), peekWord);
@@ -532,9 +533,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const vv = window.visualViewport;
     const vhh = vv ? vv.height : window.innerHeight;
     const topH = bar.offsetHeight;
+    void topH;
     if (st === 'low') return 58;
-    if (st === 'half') return Math.round(vhh * 0.46);
-    return Math.round(vhh - topH - navRoom() - 150);
+    return Math.round(vhh * 0.46);
   };
   /** The views bar and its gap at the bottom of the screen. */
   const navRoom = () => {
@@ -544,10 +545,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   };
   /** The plan's height for a given panel height: whatever is left above the panel. */
   const planRoomFor = (ph: number): number => {
-    const head = planCard.querySelector<HTMLElement>('.plan-head')?.offsetHeight ?? 52;
+    // Measured from where things sit, so the card (and Build's orange frame) ends just above the panel (owner,
+    // Dec 16: "the orange frame should be above the checks card").
+    const svgTop = svgWrap.getBoundingClientRect().top;
+    const cardBelow = planCard.getBoundingClientRect().bottom - svgWrap.getBoundingClientRect().bottom;
     // The lines under the drawing while placing or measuring take their room from the plan.
     const under = [placeBar, measureBar].reduce((n, el) => n + (el.hidden ? 0 : el.offsetHeight + 8), 0);
-    return Math.round(Math.max(70, window.innerHeight - bar.offsetHeight - navRoom() - ph - head - under - 40));
+    const panelTop = window.innerHeight - navRoom() - ph;
+    return Math.round(Math.max(70, panelTop - 10 - svgTop - cardBelow - under));
   };
   /** Panel and plan heights together, so the plan grows and shrinks with the panel (it scales; no redraw). */
   const applyPanel = (ph: number) => {
@@ -587,7 +592,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (!pdrag.moved) return;
     pdrag.last.push({ y: e.clientY, t: e.timeStamp });
     if (pdrag.last.length > 5) pdrag.last.shift();
-    const want = Math.max(stopHeight('low'), Math.min(stopHeight('full'), pdrag.h + dy));
+    const want = Math.max(stopHeight('low'), Math.min(stopHeight('half'), pdrag.h + dy));
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => applyPanel(want));
   });
@@ -596,12 +601,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const d = pdrag;
     pdrag = null;
     cancelAnimationFrame(frame);
-    const stops: Stop[] = ['low', 'half', 'full'];
+    const stops: Stop[] = ['low', 'half'];
     if (!d.moved) {
-      setStop(stop === 'low' ? 'half' : stop === 'half' ? 'full' : 'low');
+      setStop(stop === 'low' ? 'half' : 'low');
       return;
     }
-    const hNow = Math.max(stopHeight('low'), Math.min(stopHeight('full'), d.h + (d.y - e.clientY)));
+    const hNow = Math.max(stopHeight('low'), Math.min(stopHeight('half'), d.h + (d.y - e.clientY)));
     // Speed over the last few moves, in px per ms; up is positive.
     const a = d.last[0]!;
     const b = d.last[d.last.length - 1]!;
@@ -610,7 +615,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (Math.abs(v) > 0.45) {
       // A flick: the next stop that way from where the panel is now.
       const hs = stops.map(stopHeight);
-      target = v > 0 ? stops[hs.findIndex((x) => x > hNow + 8)] ?? 'full' : [...stops].reverse()[[...hs].reverse().findIndex((x) => x < hNow - 8)] ?? 'low';
+      target = v > 0 ? stops[hs.findIndex((x) => x > hNow + 8)] ?? 'half' : [...stops].reverse()[[...hs].reverse().findIndex((x) => x < hNow - 8)] ?? 'low';
     } else target = stops.reduce((p, q) => (Math.abs(stopHeight(q) - hNow) < Math.abs(stopHeight(p) - hNow) ? q : p));
     setStop(target);
   };

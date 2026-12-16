@@ -47,8 +47,8 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
   the one showing marked. Same in viewing and Build, the plan and the walls.
 - **Viewing, phone upright, floor plan** (owner, Dec 16): the plan fills the screen above a panel along
   the bottom, like a map app. Its top line ("1 to look at · 36.3 sq ft · 83 1/2″ ceiling") is always
-  there; drag it or tap it for half (checks, then Walls / In the room / MEP) and full (everything). It
-  starts low each time. No Size button here.
+  there; drag it or tap it for half (checks, then Walls / In the room / MEP); no higher (owner, Dec 16:
+  "limit the checks card to the mid level"). It starts low each time; the drawing card ends just above it. No Size button here.
   Build uses the same panel (Dec 16), above the Build bar, keeping its stop as you go in and out; no Size
   button in Build upright either. Turn (viewing only) turns the plan 90° on screen.
 - **Build, phone upright** (owner, Dec 15: "a row along the bottom in build is a good idea"):
