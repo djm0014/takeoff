@@ -218,6 +218,9 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
   resizer we did for view mode"): the panel sits above the Build bar; same stops and drag. Size gone in
   Build upright too. ("we already have rotate and I'll see if it is worth doing in build mode like view
   mode": Turn stays viewing only for now.)
+- [x] Owner, Dec 16: "the orange frame should be above the checks card" (the card ran under the panel)
+  and "I don't think we need the smallest plan size. so we can limit the checks card to the mid level":
+  two stops, low and half; the card ends just above the panel.
 - [ ] The wall screens (Existing, Demo, Framing, vanity) the same way.
 - [ ] **Plan / Elevation from the title** (owner, Dec 16): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
