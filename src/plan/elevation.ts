@@ -8,13 +8,15 @@
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
-import { casingShown, doorSize, roughIn, toiletCenter, topOverhang } from './items';
+import { casingShown, doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 import { WET_TILE_GRID, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
+import { libraryOf, restyle } from './library';
 
 /** Default heights for things measured only along the wall so far. */
-export const EXISTING = { vanityTop: 32, doorHead: 80, windowSill: 36, windowHead: 72, tubRim: 15, toiletTank: 30, toiletSeat: 15 };
+export { EXISTING } from './standards';
+import { EXISTING } from './standards';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const ACCESSORY_LABEL = (it: Item): string => {
@@ -144,6 +146,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // Red dashed for what comes out only in Demo (owner, Dec 12): Existing shows the room as it is, like the floor plan.
   const out = (it: Item) => (opts.demo && it.status === 'remove' ? ' ex-out' : '');
   const cls: { x: number; label: string }[] = [];
+  // A thing's front from the object library (owner, Dec 18), set on this wall's floor.
+  const front = (it: Item, o: string, main = 'ex-fx') => {
+    const e = libraryOf(it.type);
+    return e ? `<g transform="translate(0 ${r2(H)})">${restyle(e.front(it, wall.length), { lb: main + o, lb2: 'ex-ln' + o })}</g>` : '';
+  };
 
   const demo = !!opts.demo;
   const tap = demo || !!opts.tap;
@@ -202,23 +209,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const at = s.length;
     switch (it.type) {
       case 'vanity': {
-        // Cabinet in elevation (owner's reference, no bowl): top, doors with pulls, legs, and a short faucet on its centerline.
+        // Cabinet in elevation (owner's reference, no bowl), from the object library (Dec 18).
         const top = it.height ?? EXISTING.vanityTop;
         const o = out(it);
         const leg = 4;
         const c = x0 + w / 2;
-        // The top past the cabinet (the floor plan's overhang), stopping at the wall's ends (owner, Dec 11).
-        const oh = topOverhang(it).side;
-        const t0 = Math.max(Math.min(0, x0), x0 - oh);
-        const t1 = Math.min(Math.max(wall.length, x0 + w), x0 + w + oh);
-        s += R(t0, top - 1.5, t1 - t0, 1.5, 'ex-fx' + o) + R(x0, leg, w, top - 1.5 - leg, 'ex-fx' + o);
-        s += P(`M${x0 + 1.5} ${leg}v${-leg}M${x0 + w - 1.5} ${leg}v${-leg}`, 'ex-ln' + o);
-        const doors = w >= 24 ? 2 : 1;
-        for (let d = 1; d < doors; d++) s += P(`M${x0 + (w * d) / doors} ${leg}V${top - 1.5}`, 'ex-ln' + o);
-        const py = leg + (top - 1.5 - leg) * 0.72;
-        s += doors === 2 ? P(`M${c - 2} ${py}v-2.5M${c + 2} ${py}v-2.5`, 'ex-ln' + o) : P(`M${x0 + w - 3} ${py}v-2.5`, 'ex-ln' + o);
-        // Faucet: base, low handles, a short spout.
-        s += P(`M${c - 4} ${top}h8v1h-8zM${c - 4.5} ${top + 2.5}h3M${c + 1.5} ${top + 2.5}h3M${c - 3} ${top + 1}v1.5M${c + 3} ${top + 1}v1.5M${c} ${top + 1}v4.5a2 2 0 0 0-4 0`, 'ex-ln' + o);
+        s += front(it, o);
         s += T(c, leg + (top - leg) * 0.42, 'Vanity');
         heights.push({ at: top, x: x0, label: 'Vanity top' });
         break;
@@ -227,23 +223,19 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         // From the front (owner's reference): tank with its handle, seat, bowl, base.
         const c = toiletCenter(it);
         const o = out(it);
-        const seat = EXISTING.toiletSeat;
-        const tank = EXISTING.toiletTank;
-        s += R(c - 9.5, seat + 1.8, 19, tank - seat - 1.8, 'ex-fx' + o) + P(`M${c - 7} ${tank - 3.5}h3.5`, 'ex-ln' + o);
-        s += R(c - 8.5, seat, 17, 1.8, 'ex-fx' + o);
-        s += P(`M${c - 7.5} ${seat}C${c - 7.5} ${seat - 7} ${c - 3.5} ${seat - 9} ${c} ${seat - 9}S${c + 7.5} ${seat - 7} ${c + 7.5} ${seat}M${c - 3.5} ${seat - 8.6}V0h7V${seat - 8.6}`, 'ex-fx' + o);
+        s += front(it, o);
         s += T(c, EXISTING.toiletTank + fs * 0.5, `Toilet ${formatInches(roughIn(it))}`);
         cls.push({ x: c, label: '℄ toilet' });
         break;
       }
       case 'tub': {
         const rim = it.height ?? EXISTING.tubRim;
-        s += R(x0, 0, w, rim, 'ex-fx' + out(it)) + T(x0 + w / 2, rim / 2, 'Tub');
+        s += front(it, out(it)) + T(x0 + w / 2, rim / 2, 'Tub');
         heights.push({ at: rim, x: x0, label: 'Tub rim' });
         break;
       }
       case 'shower':
-        s += R(x0, 0, w, 4, 'ex-fx' + out(it)) + T(x0 + w / 2, 6, 'Shower');
+        s += front(it, out(it)) + T(x0 + w / 2, 5, 'Shower');
         break;
       case 'door': {
         const head = doorHead(it);
@@ -269,11 +261,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       case 'medicine-cabinet': {
         const b = it.elevation ?? 40;
         const h = it.height ?? 30;
-        // A frame, then the glass with its glints (owner's reference).
-        const f = Math.min(2, w / 8, h / 8);
-        s += R(x0, b, w, h, 'ex-mir' + out(it)) + R(x0 + f, b + f, w - 2 * f, h - 2 * f, 'ex-mir' + out(it));
-        if (it.type === 'mirror') s += P(`M${x0 + w * 0.3} ${b + h * 0.8}l${-w * 0.08} ${-w * 0.08}M${x0 + w * 0.7} ${b + h * 0.7}l${-w * 0.35} ${-w * 0.35}M${x0 + w * 0.78} ${b + h * 0.18}l${-w * 0.08} ${-w * 0.08}`, 'ex-ln' + out(it));
-        else s += P(`M${x0 + w / 2} ${b + f}V${b + h - f}`, 'ex-ln' + out(it));
+        // A frame, then the glass (owner's reference), from the object library.
+        s += front(it, out(it), 'ex-mir');
         s += T(x0 + w / 2, b + h / 2, it.type === 'mirror' ? 'Mirror' : 'Med. cab.');
         heights.push({ at: b + h, x: x0, label: it.type === 'mirror' ? 'Mirror top' : 'Cabinet top' }, { at: b, x: x0, label: it.type === 'mirror' ? 'Mirror' : 'Cabinet' });
         cls.push({ x: x0 + w / 2, label: it.type === 'mirror' ? '℄ mirror' : '℄ cabinet' });

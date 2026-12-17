@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **Library shapes approved, shower changed, applied everywhere.** Shower pan 1″, curb 4″ deep × 3″ tall (owner:
+  "for illustrative purposes. perhaps later that is adjustable"). The plan, wall elevations and sections draw their
+  fixtures from the library.
 - **An object library, drawn from numbers.** One entry per thing with its standard sizes and its top, front and
   side views, drawn from the job's own numbers (not images, so sizes don't stretch). Started with the Library sheet
   (Settings → Objects) to check the shapes; the views move onto it next. Owner: "yes. let's start there."

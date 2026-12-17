@@ -13,7 +13,7 @@
  */
 import type { Item } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { EXISTING } from './elevation';
+import { EXISTING } from './standards';
 import { DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, roughIn, topOverhang, type PlanItemType } from './items';
 
 export interface LibSize {
@@ -30,8 +30,9 @@ export interface LibEntry {
   sizes: LibSize[];
   /** A standard one, at the left corner, for the Library sheet. */
   sample(): Item;
-  top(it: Item): string;
-  front(it: Item): string;
+  /** `wallLength`: a vanity's top stops at the ends of its wall. */
+  top(it: Item, wallLength?: number): string;
+  front(it: Item, wallLength?: number): string;
   side(it: Item): string;
 }
 
@@ -46,7 +47,10 @@ export const STD = {
   tankOff: 1,
   seatThick: 1.8,
   tubLip: 2.5,
-  showerPan: 4,
+  // Owner, Dec 18: "pan is 1″ (really depends on what each person uses) and the curb is 4″ deep by 3″ tall".
+  showerPan: 1,
+  curbDeep: 4,
+  curbHigh: 3,
   mirrorThick: 1,
   cabinetRecess: 3.5,
   cabinetSurface: 5,
@@ -123,15 +127,19 @@ const vanity: LibEntry = {
     { label: 'Backsplash', value: STD.splash, note: 'high' },
   ],
   sample: () => newPlanItem('vanity', '', 'new'),
-  top(it) {
+  top(it, wallLength = Infinity) {
+    // The top's outline, the cabinet under it dashed when the top runs past it; the top stops at the wall's ends.
     const o = topOverhang(it);
     const x0 = it.position;
     const w = it.width;
     const d = it.depth;
-    return tbox(x0 - o.side, 0, w + 2 * o.side, d + o.front) + tbox(x0, 0, w, d, 'lb2 lb-dash') + `<ellipse class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(d / 2 + 1)}" rx="${r2(Math.max(2, Math.min(w / 2 - 3, 9)))}" ry="${r2(Math.max(2, Math.min(d / 2 - 3, 7)))}"/>`;
+    const t0 = Math.max(Math.min(0, x0), x0 - o.side);
+    const t1 = Math.min(Math.max(wallLength, x0 + w), x0 + w + o.side);
+    const past = t0 < x0 - 1e-6 || t1 > x0 + w + 1e-6 || o.front > 1e-6;
+    return tbox(t0, 0, t1 - t0, d + o.front) + (past ? tbox(x0, 0, w, d, 'lb2 lb-dash') : '') + `<ellipse class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(d / 2 + 1)}" rx="${r2(Math.max(2, Math.min(w / 2 - 3, 9)))}" ry="${r2(Math.max(2, Math.min(d / 2 - 3, 7)))}"/>`;
   },
-  front(it) {
-    // Top past the cabinet, doors with pulls, legs, and a short faucet on its centerline.
+  front(it, wallLength = Infinity) {
+    // Top past the cabinet (stopping at the wall's ends), doors with pulls, legs, and a short faucet on its centerline.
     const x0 = it.position;
     const w = it.width;
     const top = it.height ?? EXISTING.vanityTop;
@@ -139,7 +147,9 @@ const vanity: LibEntry = {
     const leg = STD.toeKickHigh;
     const c = x0 + w / 2;
     const doors = w >= 24 ? 2 : 1;
-    let s = box(x0 - o, w + 2 * o, top - STD.topThick, top) + box(x0, w, leg, top - STD.topThick);
+    const t0 = Math.max(Math.min(0, x0), x0 - o);
+    const t1 = Math.min(Math.max(wallLength, x0 + w), x0 + w + o);
+    let s = box(t0, t1 - t0, top - STD.topThick, top) + box(x0, w, leg, top - STD.topThick);
     s += path(`M${x0 + 1.5} ${-leg}v${leg}M${x0 + w - 1.5} ${-leg}v${leg}`);
     for (let k = 1; k < doors; k++) s += path(`M${x0 + (w * k) / doors} ${-leg}V${-(top - STD.topThick)}`);
     const py = -(leg + (top - STD.topThick - leg) * 0.72);
@@ -198,20 +208,26 @@ const shower: LibEntry = {
   sizes: [
     { label: 'Width', value: 36 },
     { label: 'Depth', value: 36 },
-    { label: 'Pan and curb', value: STD.showerPan, note: 'high' },
+    { label: 'Pan', value: STD.showerPan, note: 'thick' },
+    { label: 'Curb', value: STD.curbDeep, note: `deep, ${formatInches(STD.curbHigh)} tall` },
   ],
   sample: () => newPlanItem('shower', '', 'new'),
   top(it) {
+    // The pan with its drain, the curb along the open side.
     const x0 = it.position;
     const w = it.width;
     const d = it.depth;
-    return tbox(x0, 0, w, d) + path(`M${x0} 0L${x0 + w} ${d}M${x0 + w} 0L${x0} ${d}`) + `<circle class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(d / 2)}" r="1.6"/>`;
+    const p = d - STD.curbDeep;
+    return tbox(x0, 0, w, d) + path(`M${x0} ${p}H${x0 + w}`, 'lb') + path(`M${x0} 0L${x0 + w} ${p}M${x0 + w} 0L${x0} ${p}`) + `<circle class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
   },
   front(it) {
-    return box(it.position, it.width, 0, STD.showerPan);
+    // From the room: the curb across the opening.
+    return box(it.position, it.width, 0, STD.curbHigh);
   },
   side(it) {
-    return box(0, it.depth, 0, STD.showerPan);
+    // The pan from the wall to the curb, the curb at the front.
+    const d = it.depth;
+    return box(0, d - STD.curbDeep, 0, STD.showerPan) + box(d - STD.curbDeep, STD.curbDeep, 0, STD.curbHigh);
   },
 };
 
@@ -345,6 +361,21 @@ const windowE: LibEntry = {
     return box(-t, t, 0, sill, 'lb-wall') + box(-t, t, head, head + 6, 'lb-wall') + box(-t / 2 - 0.75, 1.5, sill, head, 'lb2') + box(-t, t + STD.sillDeep, sill - 0.75, sill);
   },
 };
+
+/** The classes a view is drawn with, for where it's used: `lb` the outline, `lb2` inner lines, `dash` dashed inner lines. */
+export function restyle(svg: string, cls: { lb: string; lb2: string; dash?: string }): string {
+  return svg.replace(/class="lb2 lb-dash"/g, `class="${cls.dash ?? cls.lb2}"`).replace(/class="lb2"/g, `class="${cls.lb2}"`).replace(/class="lb"/g, `class="${cls.lb}"`);
+}
+
+/** How tall a thing stands, for its label: the vanity top, tub rim, toilet tank, shower curb. */
+export function topOf(it: Item): number {
+  if (it.type === 'vanity') return it.height ?? EXISTING.vanityTop;
+  if (it.type === 'tub') return it.height ?? EXISTING.tubRim;
+  if (it.type === 'toilet') return EXISTING.toiletTank;
+  if (it.type === 'shower') return STD.curbHigh;
+  if (it.type === 'mirror' || it.type === 'medicine-cabinet') return (it.elevation ?? 40) + (it.height ?? 30);
+  return 6;
+}
 
 export const LIBRARY: LibEntry[] = [toilet, vanity, tub, shower, mirror, medicine, door, windowE];
 export const libraryOf = (type: string): LibEntry | undefined => LIBRARY.find((e) => e.type === type);

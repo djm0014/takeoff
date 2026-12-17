@@ -11,9 +11,10 @@
 import { newId, type Id, type Item, type JobDoc, type SectionCut, type Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { footprint } from './checks';
-import { doorHead, drawExisting, EXISTING, windowHead, windowSill } from './elevation';
+import { doorHead, drawExisting, windowHead, windowSill } from './elevation';
 import { toLocal, toPlan, type Pt, type RoomGeom } from './geometry';
 import { bulkheadPoly, isBulkhead } from './bulkheads';
+import { libraryOf, restyle, topOf } from './library';
 import { isFixture, itemName } from './items';
 import { geometry, roomWalls, wallThickness } from './room';
 
@@ -156,33 +157,24 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   const cuts: SectionDrawing['cuts'] = [];
   const uid = `${cut.id}${design ? 'd' : 'e'}`.replace(/[^A-Za-z0-9]/g, '');
 
-  /** A fixture from the side over [lo, hi] across the section: vanity and top, tub rim, shower curb, toilet tank and bowl. */
-  const profile = (it: Item, wg: RoomGeom['walls'][number], lo: number, hi: number, cls: string): { svg: string; top: number } => {
-    const uc = it.position + it.width / 2;
-    const xw = xOf(toPlan(wg, uc, 0));
-    const xd = xOf(toPlan(wg, uc, Math.max(it.depth, 1)));
-    if (it.type === 'vanity') {
-      const top = it.height ?? EXISTING.vanityTop;
-      return { svg: rect(lo, hi, 4, top - 1.5, cls) + rect(lo, hi, top - 1.5, top, cls), top };
+  /**
+   * A fixture as seen looking the cut's way, from the object library (owner, Dec 18): its side when the section runs
+   * out from its wall, its front (or back) when it runs along its wall. Placed by where its wall face lands.
+   */
+  const asSeen = (it: Item, wg: RoomGeom['walls'][number], cls: string): { svg: string; top: number } => {
+    const e = libraryOf(it.type);
+    const top = topOf(it);
+    if (!e) return { svg: '', top };
+    const o = xOf(toPlan(wg, 0, 0));
+    const du = xOf(toPlan(wg, 1, 0)) - o;
+    const dv = xOf(toPlan(wg, 0, 1)) - o;
+    const k = { lb: cls, lb2: `${cls} sc-farln` };
+    if (Math.abs(dv) >= Math.abs(du)) {
+      // From the side: out from the wall runs across the section.
+      const x = xOf(toPlan(wg, it.position + it.width / 2, 0));
+      return { svg: `<g transform="matrix(${dv >= 0 ? 1 : -1} 0 0 1 ${r2(x)} ${r2(H)})">${restyle(e.side(it), k)}</g>`, top };
     }
-    if (it.type === 'tub') {
-      const top = it.height ?? EXISTING.tubRim;
-      return { svg: rect(lo, hi, 0, top, cls), top };
-    }
-    if (it.type === 'shower') return { svg: rect(lo, hi, 0, 4, cls), top: 4 };
-    if (it.type === 'toilet') {
-      // The tank against its wall, the bowl and seat out from it.
-      const seat = EXISTING.toiletSeat;
-      let tank = rect(lo, hi, seat + 1.8, EXISTING.toiletTank, cls);
-      if (Math.abs(xd - xw) > 1) {
-        const x9 = xw + ((xd - xw) * 9) / Math.max(it.depth, 1);
-        const a0 = Math.min(Math.max(xw, lo), hi);
-        const a1 = Math.min(Math.max(x9, lo), hi);
-        tank = Math.abs(a1 - a0) > 0.25 ? rect(a0, a1, seat + 1.8, EXISTING.toiletTank, cls) : '';
-      }
-      return { svg: rect(lo, hi, 0, seat, cls) + tank, top: tank ? EXISTING.toiletTank : seat };
-    }
-    return { svg: rect(lo, hi, 0, 6, cls), top: 6 };
+    return { svg: `<g transform="matrix(${du >= 0 ? 1 : -1} 0 0 1 ${r2(o)} ${r2(H)})">${restyle(e.front(it, wg.length), k)}</g>`, top };
   };
 
   // Past the cut, farthest first so what's nearer covers it.
@@ -224,7 +216,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     let svg: string;
     if (fixture) {
       // Seen from the side, cut or not (owner, Dec 18: "it may just be better to show the object's elevation view").
-      const pr = profile(it, wg, lo, hi, 'sc-fx sc-farfx');
+      const pr = asSeen(it, wg, 'sc-fx sc-farfx');
       svg = pr.svg + T((lo + hi) / 2, Y(pr.top) - fs * 0.35, itemName(it), 'sc-farl', 'middle', fs * 0.5);
     } else svg = rect(lo, hi, it.elevation ?? 0, H, 'sc-cover sc-farbh');
     far.push({ depth: Math.max(0, Math.min(...ds)), svg });
@@ -283,9 +275,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   for (const it of items.filter(isFixture)) {
     const wg = g.walls[wallIdx.get(it.wallId)!]!;
     for (const [a, b] of inside(c, footprint(wg, it))) {
-      const x0 = X(a);
-      const x1 = X(b);
-      cuts.push({ name: itemName(it), from: a, to: b, top: profile(it, wg, Math.min(x0, x1), Math.max(x0, x1), '').top });
+      cuts.push({ name: itemName(it), from: a, to: b, top: topOf(it) });
       stops.add(a).add(b);
     }
   }
