@@ -3,7 +3,7 @@
  * each wall's local frame, as in the old tool, so they work on walls at any
  * angle.
  */
-import type { Item, Wall } from '../data/model';
+import type { Item, SectionCut, Wall } from '../data/model';
 import { isPoint, kindOf, pointInfo } from './points';
 import { controlsOf, isSwitch, legChain, legPath } from './switchLegs';
 import { formatInches } from '../lib/inches';
@@ -11,6 +11,7 @@ import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, ty
 import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
 import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
+import { sectionMarks } from './sections';
 import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
@@ -43,6 +44,9 @@ export interface DrawInput {
   wallNumbers?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
+  /** Section cuts (owner, Dec 17): the line, a letter each end, arrows the way it looks. */
+  sections?: SectionCut[];
+  activeSection?: string | null;
 }
 
 const r2 = (v: number) => Math.round(v * 1000) / 1000;
@@ -521,6 +525,14 @@ export function drawPlan(input: DrawInput): string {
       }
     }
     s += best;
+  }
+
+  // Section cuts, over everything.
+  if (input.sections?.length && room.closed) {
+    const ends: Pt[] = [];
+    s += sectionMarks(room, walls, input.sections, fs, input.activeSection, ends);
+    const r = fs * 1.4;
+    for (const p of ends) extra.push({ x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r });
   }
 
   // Fit the view to the walls and every label actually drawn.

@@ -156,7 +156,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
       queueMicrotask(paintToggle);
       const thumb = h('span', { class: `dw-thumb ${s.wrap}` });
       thumb.innerHTML = s.svg;
-      const count = s.kind === 'notes' ? 0 : groupNotes(notes).open.filter((x) => onSpot(x.anchor, s.frame.spot)).length;
+      const count = s.kind === 'notes' || s.kind === 'section' ? 0 : groupNotes(notes).open.filter((x) => onSpot(x.anchor, s.frame.spot)).length;
       const f = fitOf(s, undefined, count > 0, paperFor(jobId));
       return h(
         'a',
@@ -198,9 +198,11 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     return set.includes(s) ? set : [...set, s];
   };
   const isNotesPage = s.kind === 'notes';
+  // A section has no notes of its own yet (they're pinned to the plan or a wall).
+  const isSection = s.kind === 'section';
   const [, , vbw, vbh] = viewBoxOf(s.svg);
   const size = Math.max(vbw, vbh);
-  const mineAll = () => notes.filter((x) => !x.archived && (isNotesPage || onSpot(x.anchor, s.frame.spot)));
+  const mineAll = () => (isSection ? [] : notes.filter((x) => !x.archived && (isNotesPage || onSpot(x.anchor, s.frame.spot))));
 
   let paper = false;
   let placing = false;
@@ -218,7 +220,7 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
   };
   const paintTools = () => {
     tools.replaceChildren(
-      paper || isNotesPage
+      paper || isNotesPage || isSection
         ? h('span', {})
         : h(
             'button',
@@ -301,10 +303,10 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     return h('div', { class: `part-card${done ? ' done' : ''}` }, h('div', { class: 'part-row' }, box, body));
   }
   function paintList() {
-    const g = groupNotes(isNotesPage ? notes : notes.filter((x) => onSpot(x.anchor, s.frame.spot)));
+    const g = groupNotes(isNotesPage ? notes : isSection ? [] : notes.filter((x) => onSpot(x.anchor, s.frame.spot)));
     const out: HTMLElement[] = [];
     const head = (t: string, cls = '') => h('h2', { class: `parts-head ${cls}` }, t);
-    if (!g.open.length && !g.resolved.length && !g.archived.length) out.push(h('p', { class: 'small muted', style: 'margin:0' }, isNotesPage ? 'No open notes.' : 'No notes on this sheet. Tap + Note, then the spot.'));
+    if (!g.open.length && !g.resolved.length && !g.archived.length) out.push(h('p', { class: 'small muted', style: 'margin:0' }, isNotesPage ? 'No open notes.' : isSection ? 'Notes go on the plan or a wall for now.' : 'No notes on this sheet. Tap + Note, then the spot.'));
     if (g.open.length) out.push(head('Notes', 'hot'), ...g.open.map(noteRow));
     if (g.resolved.length)
       out.push(

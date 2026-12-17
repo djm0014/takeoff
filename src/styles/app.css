@@ -2469,3 +2469,26 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-svg .measure path { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
 .outline-bar { flex-wrap: wrap; row-gap: 8px; }
 .outline-bar > b { flex: 1 0 100%; }
+
+/* Sections (owner, Dec 17): what's cut is hatched, fixtures in outline, heights up the left. */
+.sc-svg .sc-cut { fill: url(#scHatch); stroke: var(--ink); stroke-width: 0.8; }
+.sc-svg .sc-hatchln { stroke: var(--ink-2); stroke-width: 0.35; }
+.sc-svg .sc-floor { stroke: var(--ink); stroke-width: 1.6; }
+.sc-svg .sc-ceil { stroke: var(--ink); stroke-width: 1; }
+.sc-svg .sc-fx { fill: var(--surface); stroke: var(--ink); stroke-width: 0.7; }
+.sc-svg .sc-dim { stroke: var(--ink-2); stroke-width: 0.4; }
+.sc-svg .sc-dimt, .sc-svg .sc-lbl, .sc-svg .sc-sm { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
+.sc-svg .sc-sm { font-weight: 500; }
+.ppage .sc-svg .sc-cut, .ppage .sc-svg .sc-floor { stroke: #111; stroke-width: var(--lw-h); }
+.ppage .sc-svg .sc-fx, .ppage .sc-svg .sc-ceil { stroke: #111; stroke-width: var(--lw-m); }
+.ppage .sc-svg .sc-dim, .ppage .sc-svg .sc-hatchln { stroke-width: var(--lw-l); }
+/* The cut on the plan: dash-dot line, a letter in a bubble each end, arrows the way it looks. */
+.plan-svg .sec-line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 9 3 2 3; fill: none; }
+.plan-svg .sec-hit { stroke: transparent; fill: none; pointer-events: stroke; }
+.plan-svg .sec-bub { fill: var(--surface); stroke: var(--ink); stroke-width: 1.1; }
+.plan-svg .sec-arrow { fill: var(--ink); }
+.plan-svg .sec-t { fill: var(--ink); font-family: var(--font-text); font-weight: 700; }
+.plan-svg .sec.on .sec-line, .plan-svg .sec.on .sec-bub { stroke: var(--accent); }
+.plan-svg .sec.on .sec-arrow { fill: var(--accent); }
+.ppage .plan-svg .sec-line { stroke: #111; stroke-width: var(--lw-m); }
+.ppage .plan-svg .sec-bub { stroke: #111; stroke-width: var(--lw-m); fill: #fff; }
