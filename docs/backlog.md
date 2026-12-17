@@ -217,6 +217,14 @@ file with images?" ... "yes. let's start there."
   tub, shower, mirror, medicine cabinet) and the sections' fixtures (side or front, as seen) draw from the library.
   Doors and windows on the plan and walls keep their own drawing (they cut the wall, casings, swings). The vanity
   and tile tabs keep their own drawings for now (matched to the old tools).
+- [x] Owner, Dec 18 (screenshot of the vanity's faucet with a sketch): "let's update the vanity builder objects to
+  the library as well. the vanity builder is the one that I use the most and I'd like for that to be consistent. for
+  the vanity, let's keep the one you already have but make the faucet rectangular so you can show some thickness.
+  something like the screenshot but not as thick." Built Dec 18: the library faucet is square, 1″ thick (base, post,
+  arm, spout down), front and side; the vanity builder's vanity (top, doors, legs, backsplash, a faucet per sink),
+  toilet (at that wall's seat and tank heights) and mirror or medicine cabinet come from the library. A vanity 48″
+  and wider gets four doors everywhere. The sinks (undermount, vessel), pedestal sink, lights, sconces, storage
+  cabinet and outlets keep the builder's own drawing.
 - [ ] Later: the shower's pan and curb adjustable per job (owner: "perhaps later that is adjustable").
 - [ ] Later: new things as library entries (pedestal sink, freestanding tub, wall-hung toilet).
 

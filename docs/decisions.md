@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **The vanity builder draws from the library too.** Consistency over matching the old vanity tool's drawing
+  (owner: "the vanity builder is the one that I use the most and I'd like for that to be consistent"); its numbers
+  and checks are unchanged. The faucet is square with 1″ thickness.
 - **Library shapes approved, shower changed, applied everywhere.** Shower pan 1″, curb 4″ deep × 3″ tall (owner:
   "for illustrative purposes. perhaps later that is adjustable"). The plan, wall elevations and sections draw their
   fixtures from the library.

@@ -2,6 +2,9 @@
  * Vanity wall elevation and presentation drawings, ported from the old
  * Vanity Wall Solver. (The section view is left out for now.)
  */
+import type { Item } from '../data/model';
+import { faucet, libraryOf, restyle } from '../plan/library';
+import { newPlanItem, type PlanItemType } from '../plan/items';
 import { formatInches, parseInches } from '../lib/inches';
 import type { VanityD } from './settings';
 import type { Trade } from '../plan/points';
@@ -172,6 +175,9 @@ function ordSVG(raw: Ht[], hx: number, H: number, fs: number, Y: (a: number) => 
   return s;
 }
 
+/** The library's classes as this drawing names them. */
+const CLS = { lb: 'ob', lb2: 'ob2', dash: 'hid' };
+
 export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, o: ElevOpts = {}): string {
   const v = (k: string) => vOf(D, k);
   const opt = (k: string) => optOf(D, k);
@@ -184,6 +190,13 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   const { Wd, H } = R;
   const fs = Math.max(Wd, H) / 26;
   const Y = (a: number) => r2(H - a);
+  // A thing from the object library (owner, Dec 18), set on this wall's floor.
+  const lib = (type: PlanItemType, part: Partial<Item>, cls = CLS) => {
+    const e = libraryOf(type);
+    if (!e) return '';
+    const it: Item = { ...newPlanItem(type, '', 'new'), ...part, props: { ...newPlanItem(type, '', 'new').props, ...(part.props ?? {}) } };
+    return `<g transform="translate(0 ${H})">${restyle(e.front(it, Wd), cls)}</g>`;
+  };
   // The heights column is on the left (Dec 5); with Dims off the drawing needs no room for dimensions.
   const M = dims ? (o.compact ? fs * 5 : fs * 11) : fs * 2.5;
   const MR = fs * 2.5;
@@ -197,7 +210,6 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   s += `<rect class="face" x="0" y="0" width="${Wd}" height="${H}"/><path class="edge" d="M0 0V${H}H${Wd}V0Z"/>`;
   R.studs.forEach((c) => (s += `<rect class="stud" x="${c - 0.75}" y="0" width="1.5" height="${H}"/>`));
   const { x0, x1, counter } = R;
-  const tk = 4;
   if (R.ped) {
     const c = R.cls[0]!;
     const hw = (x1 - x0) / 2;
@@ -205,39 +217,29 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
     s += `<path class="ob" d="M${c - 4} ${Y(0)}L${c - 3} ${Y(bt - 0.5)}H${c + 3}L${c + 4} ${Y(0)}Z"/><path class="ob" d="M${c - 5} ${Y(0)}H${c + 5}V${Y(1)}H${c - 5}Z"/>`;
     s += `<path class="ob" d="M${x0} ${Y(counter)}H${x1}V${Y(counter - 2)}Q${x1 - 1} ${Y(bt)} ${c + hw * 0.5} ${Y(bt)}H${c - hw * 0.5}Q${x0 + 1} ${Y(bt)} ${x0} ${Y(counter - 2)}Z"/><path class="hid" d="M${c - hw + 3} ${Y(counter - 1)}Q${c} ${Y(bt + 2)} ${c + hw - 3} ${Y(counter - 1)}"/>`;
   } else {
-    s += `<rect class="ob" x="${x0}" y="${Y(counter - 1.5)}" width="${x1 - x0}" height="${counter - 1.5 - tk}"/><rect class="ob" x="${x0 + 3}" y="${Y(tk)}" width="${x1 - x0 - 6}" height="${tk}"/>`;
-    const dt = counter - 1.5 - 6;
-    if (R.vw >= 24) {
-      const n = R.vw >= 48 ? 4 : 2;
-      const w = (x1 - x0 - 2) / n;
-      for (let i = 0; i < n; i++) s += `<rect class="ob2" x="${x0 + 1 + i * w + 0.5}" y="${Y(dt)}" width="${w - 1}" height="${dt - tk - 1}"/>`;
-      s += `<rect class="ob2" x="${x0 + 1.5}" y="${Y(counter - 2.5)}" width="${x1 - x0 - 3}" height="${counter - 2.5 - dt - 0.5}"/>`;
-    }
-    // The top past the cabinet each side (½″ to start; owner, Dec 11).
+    // The vanity from the object library (owner, Dec 18: "the vanity builder is the one that I use the most and I'd like
+    // for that to be consistent"): its top (½″ past each side to start, stopping at a wall), doors, legs, backsplash and
+    // a faucet on each sink.
     const oh = Math.max(0, parseInches(D.ohs ?? '') ?? 0.5);
-    // Tight to a corner, the top stops at the wall.
-    const t0 = Math.max(Math.min(0, x0), x0 - oh);
-    const t1 = Math.min(Math.max(Wd, x1), x1 + oh);
-    s += `<rect class="ob" x="${t0}" y="${Y(counter)}" width="${t1 - t0}" height="1.5"/>`;
-    if (R.bs > 0) s += `<rect class="ob" x="${x0}" y="${Y(R.bsTop)}" width="${x1 - x0}" height="${R.bs}"/>`;
+    s += lib('vanity', { position: x0, width: x1 - x0, height: counter, props: { topSide: oh, splash: R.bs > 0 ? R.bs : 0, faucets: D.fau === 'deck' ? R.cls : [], faucetBase: R.rim, faucetTop: R.fTop } });
   }
   for (const c of R.cls) {
     if (R.ped) {
       /* the pedestal outline already shows the basin */
     } else if (D.sink === 'vessel') s += `<path class="ob" d="M${c - 8} ${Y(R.rim)}H${c + 8}Q${c + 7} ${Y(counter)} ${c} ${Y(counter)}Q${c - 7} ${Y(counter)} ${c - 8} ${Y(R.rim)}Z"/>`;
     else s += `<path class="hid" d="M${c - 8} ${Y(counter - 1.5)}V${Y(counter - 7)}H${c + 8}V${Y(counter - 1.5)}"/>`;
-    if (D.fau === 'deck')
-      s += `<path class="ob" d="M${c - 1} ${Y(R.rim)}V${Y(R.fTop - 1)}Q${c - 1} ${Y(R.fTop)} ${c} ${Y(R.fTop)}H${c + 4}V${Y(R.fTop - 2)}H${c + 1}V${Y(R.rim)}Z"/>`;
-    else
+    if (D.fau === 'deck') {
+      // A pedestal's faucet (a vanity's comes with it from the library).
+      if (R.ped) s += `<g transform="translate(0 ${H})">${restyle(faucet(c, R.rim, R.fTop), CLS)}</g>`;
+    } else
       s += `<rect class="ob" x="${c - 1.5}" y="${Y(R.spoutAFF + 3)}" width="3" height="3"/><circle class="ob" cx="${c - 5}" cy="${Y(R.spoutAFF + 2)}" r="1.4"/><circle class="ob" cx="${c + 5}" cy="${Y(R.spoutAFF + 2)}" r="1.4"/>`;
     const dx = R.drainX !== null && R.n === 1 ? R.drainX : c;
     if (shows('plumbing')) s += `<circle class="mk" cx="${dx}" cy="${Y(v('drain'))}" r="1"/><circle class="mk" cx="${c - v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/><circle class="mk" cx="${c + v('spread') / 2}" cy="${Y(v('sup'))}" r="0.7"/>`;
   }
   for (const m of R.mirs) {
-    s += `<rect class="glass" x="${m.x}" y="${Y(m.t)}" width="${m.w}" height="${m.t - m.b}"/>`;
-    const g = Math.min(m.w, m.t - m.b) * 0.18;
-    s += `<path class="ob2" d="M${m.x + m.w * 0.62} ${Y(m.t - 2)}l${-g} ${g}M${m.x + m.w * 0.72} ${Y(m.t - 2)}l${-g * 1.5} ${g * 1.5}"/>`;
-    if (D.mir === 'surf' || D.mir === 'rec') s += `<path class="ob2" d="M${m.c} ${Y(m.t)}V${Y(m.b)}"/>`;
+    // The mirror or medicine cabinet from the object library.
+    const cab = D.mir === 'surf' || D.mir === 'rec';
+    s += lib(cab ? 'medicine-cabinet' : 'mirror', { position: m.x, width: m.w, elevation: m.b, height: m.t - m.b }, { lb: 'glass', lb2: 'ob2', dash: 'hid' });
     if (m.ro) s += `<rect class="ro" x="${m.ro.x}" y="${Y(m.ro.b + m.ro.h)}" width="${m.ro.w}" height="${m.ro.h}"/>`;
   }
   for (const l of R.lights) {
@@ -261,10 +263,8 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
     const st = v('wcseat');
     const tt = v('wct');
     const tb = st + 1.5;
-    s += `<path class="ob" d="M${c - 4.5} ${Y(0)}Q${c - 8.5} ${Y(st - 7)} ${c - 7.5} ${Y(st - 1.5)}H${c + 7.5}Q${c + 8.5} ${Y(st - 7)} ${c + 4.5} ${Y(0)}Z"/>`;
-    s += `<rect class="ob" x="${c - 8}" y="${Y(st)}" width="16" height="1.5" rx=".6"/>`;
-    if (tt > tb + 2)
-      s += `<rect class="ob" x="${c - 9.5}" y="${Y(tt - 1)}" width="19" height="${tt - 1 - tb}" rx="1"/><rect class="ob" x="${c - 10}" y="${Y(tt)}" width="20" height="1.2" rx=".5"/><path class="ob2" d="M${c - 8} ${Y(tt - 3)}h3"/>`;
+    // The toilet from the object library, at this wall's seat and tank heights.
+    s += lib('toilet', { position: c - 10, width: 20, props: { seat: st, tank: Math.max(tt, tb + 2) } });
     if (shows('plumbing')) s += `<path class="hid mp" d="M${c - v('wcs')} ${Y(v('wch'))}V${Y(tb + 1)}"/><circle class="mk" cx="${c - v('wcs')}" cy="${Y(v('wch'))}" r="0.9"/>`;
     s += `<path class="cl" d="M${c} ${-fs * 0.6}V${H + fs * 0.6}"/><text class="ct" font-size="${fs * 0.8}" text-anchor="middle" x="${c}" y="${-fs * 0.9}">WC</text>`;
   }

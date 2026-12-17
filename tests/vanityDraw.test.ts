@@ -59,3 +59,14 @@ describe('vanity elevation dims and MEP', () => {
     expect(w(on)).toBeLessThan(w(drawElevation(D, R, 'elev', { dims: true, mep: 'none' })));
   });
 });
+
+describe('vanity builder from the object library (owner, Dec 18)', () => {
+  it('the vanity, toilet and mirror come from the library; the faucet is rectangular, 1″ thick', () => {
+    const s = drawElevation(D, R, 'elev', { dims: false, mep: 'none' });
+    // Library shapes, set on the wall's floor.
+    expect(s).toContain(`<g transform="translate(0 ${R.H})">`);
+    // The faucet: a closed outline (post, arm, spout down), not the old curved one.
+    expect(s).toMatch(/<path class="ob" d="M[\d. -]+(L[\d. -]+){7}Z"\/>/);
+    expect(s).not.toContain('Q');
+  });
+});
