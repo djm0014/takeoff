@@ -40,6 +40,7 @@ import { hasMine, loadMyNumbers, MY_NUMBERS_NAME, PLAN_CHECKS, ruleSource, saveM
 import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
+import { LIBRARY, libraryView, type LibEntry } from '../plan/library';
 
 const UP = 'M6 15l6-6 6 6';
 const DOWN = 'M6 9l6 6 6-6';
@@ -81,6 +82,8 @@ export function renderSettings(root: HTMLElement): void {
     h('h2', { class: 'parts-head' }, 'Doors'),
     doorsSection(),
     h('h2', { class: 'parts-head' }, 'Drawings'),
+    // The object library (owner, Dec 18): every thing's standard numbers and how it's drawn, to check the shapes.
+    card('Objects', 'Each thing from above, the front and the side, with its standard sizes.', href({ name: 'settings', page: 'objects' })),
     card('Title block', `${style.label}. What shows on every sheet: your company, the job, the status.`, href({ name: 'settings', page: 'title-block' })),
     card('Paper and scale', `${paperOf(paper.paper).label}, ${SCALE_MODES.find((m) => m.key === paper.mode)!.label.toLowerCase()}. Bigger paper, or the drawing to fit the page.`, href({ name: 'settings', page: 'paper' })),
     card('Line weights', `Heavy ${fmtMm(lw.heavy)}, medium ${fmtMm(lw.medium)}, light ${fmtMm(lw.light)}. Lines on paper.`, href({ name: 'settings', page: 'weights' })),
@@ -605,4 +608,29 @@ export function renderBath(root: HTMLElement): void {
     myNumbersSection(),
   );
   root.replaceChildren(topbar('Bath settings', { back: href({ name: 'settings' }) }), main);
+}
+
+/** The object library (owner, Dec 18: "let's start there"): each thing drawn from above, the front and the side at its standard size, with its standard numbers. */
+export function renderObjects(root: HTMLElement): void {
+  const fig = (e: LibEntry, view: 'top' | 'front' | 'side', word: string) => {
+    const f = h('figure', { class: 'lib-fig' });
+    f.innerHTML = libraryView(e, view);
+    f.append(h('figcaption', { class: 'small muted' }, word));
+    return f;
+  };
+  const main = h(
+    'main',
+    { class: 'settings stack' },
+    h('p', { class: 'small muted', style: 'margin:0' }, 'How each thing is drawn, at its standard size. The plan draws them from above, the walls from the front, sections from the side. What you measure on a job wins over these numbers.'),
+    ...LIBRARY.map((e) =>
+      h(
+        'section',
+        { class: 'lib-card' },
+        h('h2', {}, e.name),
+        h('div', { class: 'lib-views' }, fig(e, 'top', 'From above'), fig(e, 'front', 'Front'), fig(e, 'side', 'Side')),
+        h('ul', { class: 'lib-sizes' }, ...e.sizes.map((z) => h('li', {}, h('span', {}, z.label), h('b', {}, `${formatInches(z.value)}${z.note ? ` ${z.note}` : ''}`)))),
+      ),
+    ),
+  );
+  root.replaceChildren(topbar('Objects', { back: href({ name: 'settings' }) }), main);
 }

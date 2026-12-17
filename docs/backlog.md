@@ -201,6 +201,21 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Object library, Dec 18, 2026
+
+Owner, Dec 18: "do we have or do we need to have an object library with front and side views of our objects for
+reference across all views and drawings? how is that handled?" ... "tell me more about the object library. is it a
+file with images?" ... "yes. let's start there."
+
+- [x] Step 1: `src/plan/library.ts`, one entry per thing (toilet, vanity, tub, shower, mirror, medicine cabinet,
+  door, window): its standard numbers, and its top, front and side views drawn from its own numbers (not pictures).
+  Settings → Objects shows every one at its standard size, with its numbers, to check the shapes.
+- [ ] Owner to review the shapes and numbers on Settings → Objects.
+- [ ] Step 2: the plan, the wall elevations and the sections draw from the library (sections get the real side
+  views: toilet bowl and base, vanity toe kick and top, tub basin). The vanity and tile tabs keep their own drawings
+  for now (matched to the old tools).
+- [ ] Later: new things as library entries (pedestal sink, freestanding tub, wall-hung toilet).
+
 ## Sections, Dec 17, 2026
 
 Owner, Dec 17: "I want to move into a section drawing. the basement bathroom ... has a bulkhead/soffit ... ceiling
