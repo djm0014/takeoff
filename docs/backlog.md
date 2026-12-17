@@ -201,6 +201,24 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Sections, Dec 17, 2026
+
+Owner, Dec 17: "I want to move into a section drawing. the basement bathroom ... has a bulkhead/soffit ... ceiling
+height drops a good bit in front of the vanity"; after bulkheads: "ok let's move to sections. I can keep testing to
+get notes for bulkhead elevations."
+
+- [x] Step 1: + → Drawings → **Section cut**, tap a wall where it starts: square off that wall, straight across to
+  the far wall, named A, B, C… Drawn on the plan (every view but Framing) and P-1: a dash-dot line, a lettered bubble
+  each end, arrows the way it looks. Tap it: its sheet (From left corner, Look the other way ⇄, Open the section,
+  Delete). Kept on its wall, so it follows the room.
+- [x] The section, S-1, S-2… in Drawings (screen, paper, PDF), as the design stands: the two walls it cuts (an
+  opening where it cuts a door or window), floor and ceiling, each bulkhead it runs under (cut, its bottom AFF), each
+  fixture it crosses (vanity with its top, tub rim, shower curb, toilet tank and bowl), heights up the left, the
+  stretches along the cut and the whole under the floor.
+- [ ] Next steps to ask the owner about: what's seen past the cut (the wall you're looking at, light lines); a cut
+  at any angle or with a jog; Existing as well as Design; notes on a section sheet (none yet); wall things on the cut
+  walls (mirror, light, outlets) and points.
+
 ## Bulkheads, Dec 17, 2026
 
 Owner, Dec 17: "the basement bathroom ... has a bulkhead/soffit ... ceiling height drops a good bit in front of the

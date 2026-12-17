@@ -26,6 +26,7 @@ import { readVanity, vanityItemOf } from '../vanity/bind';
 import { drawElevation } from '../vanity/draw';
 import { bulkheadsOn, drawBulkheads } from '../plan/bulkheads';
 import { solve } from '../vanity/solve';
+import { drawSection, sectionsOf } from '../plan/sections';
 import { drawWallItems, wallItemsOn, wallPts } from '../vanity/wallItems';
 
 export interface Sheet {
@@ -41,7 +42,9 @@ export interface Sheet {
   wallId?: Id;
   /** Nothing on it yet (a plumbing plan with no plumbing): starts left out of the set. */
   empty?: boolean;
-  kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'mechanical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'notes';
+  kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'mechanical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'section' | 'notes';
+  /** A section's cut, for its key in the set. */
+  sectionId?: Id;
   /** Where its notes are, and how they map onto the drawing. */
   frame: Frame;
 }
@@ -77,6 +80,8 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       highlightWall: null,
       labels: false,
       points,
+      // Section cuts on the floor plan (owner, Dec 17).
+      sections: view === 'design' && points === 'none' ? sectionsOf(doc) : undefined,
       framing: view === 'framing' && g.closed && !g.problems.length ? framing(g, walls, doc.items) : undefined,
       // The plumbing and electrical plans show what moves (existing → new) and what's new.
       moves: moves
@@ -140,6 +145,14 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       }
     }
   });
+  // Sections (owner, Dec 17): one sheet each, as the design stands.
+  let sn = 0;
+  for (const cut of sectionsOf(doc)) {
+    const d = drawSection(doc, cut, true);
+    if (!d) continue;
+    const svg = `<svg class="sc-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Section ${cut.name}">${d.svg}</svg>`;
+    out.push({ code: `S-${++sn}`, title: `Section ${cut.name}–${cut.name}`, sub: 'Cut across the room: walls, ceiling, bulkheads, fixtures', svg, wrap: 'sc-wrap', kind: 'section', sectionId: cut.id, frame: { spot: { on: 'plan' } } });
+  }
   return out;
 }
 
@@ -204,7 +217,7 @@ export function notesSheet(sheets: Sheet[], openCount: number): Sheet | null {
 }
 
 /** A sheet's lasting name, for leaving it out of the set (its code can change as walls are added). */
-export const sheetKey = (s: Sheet): string => `${s.kind}:${s.wallId ?? ''}`;
+export const sheetKey = (s: Sheet): string => `${s.kind}:${s.sectionId ?? s.wallId ?? ''}`;
 
 /** In the printed set: not left out by hand, and an empty sheet only once put back in by hand. */
 export function inSet(doc: { sheetsOff?: string[]; sheetsOn?: string[] }, s: Sheet): boolean {

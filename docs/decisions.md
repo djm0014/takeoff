@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 17, 2026
 
+- **Sections, step 1.** A cut is set off a wall, square to it, straight across the room, kept on that wall; the
+  section is its own sheet (S-n) in Drawings, as the design stands, showing what the cut passes through. Owner: "ok
+  let's move to sections." Written up in `backlog.md` (Sections, Dec 17), code `src/plan/sections.ts`.
 - **Bulkhead outlines.** A bulkhead can be any square-cornered shape, tapped corner by corner like Measure, one
   bottom AFF for all of it (owner: "a custom rectilinear shape would be nice or a connect points like the measuring
   tool to make one solid block ... it would all have a shared height AFF"). Things under a bulkhead stay visible on

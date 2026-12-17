@@ -16,7 +16,7 @@ import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoToo
 import { designPart } from './wallScreen';
 import { NO_CHANGE, changesText, planChanges, type ChangeAction } from '../plan/changes';
 import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints, isPoint, kindOf, moveValve, newPoint, valveSpotOf, valveSpots, pointInfo, pointName, pointsOf, type PointKind } from '../plan/points';
-import { newId, type Item, type ItemStatus, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
+import { newId, type Item, type ItemStatus, type JobDoc, type Room, type SectionCut, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
 import { h, icon, ICONS, menuButton, toast, doneButton } from '../lib/dom';
@@ -44,6 +44,8 @@ import {
   type PlanItemType,
 } from '../plan/items';
 import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
+import { addSection, cutLine, sectionsOf } from '../plan/sections';
+import { jobSheets } from '../drawings/sheets';
 import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, closeOutline, fitBulkheads, outlineOnWall, shapeOf, squareFrom } from '../plan/bulkheads';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
@@ -448,7 +450,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Build mode hides the view tabs: this badge says which view it's building in (owner, Nov 30). */
   const buildView = h('div', { class: 'build-view', 'aria-live': 'polite' });
   /** Pick the thing, then tap the wall (owner, Dec 7): what's being placed, and the line that asks for the wall. */
-  let placing: { type: PlanItemType | 'partition'; status: 'existing' | 'new' } | null = null;
+  let placing: { type: PlanItemType | 'partition' | 'section'; status: 'existing' | 'new' } | null = null;
   const placeWord = h('b', {});
   const placeBar = h(
     'div',
@@ -1023,6 +1025,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       body = addGrid(ws);
       // Which it adds depends on the view: say so (UX review, Dec 2).
       title = view === 'existing' ? 'Add what’s there now' : 'Add new';
+    } else if (sheetFor.startsWith('sec:')) {
+      const cut = sectionsOf(doc).find((x) => x.id === sheetFor!.slice(4));
+      if (cut) {
+        body = sectionCard(cut);
+        title = `Section ${cut.name}–${cut.name}`;
+        iconSvg = namedIcon('section');
+      }
     } else if (sheetFor.startsWith('wall:')) {
       const id = sheetFor.slice(5);
       const i = ws.findIndex((w) => w.id === id);
@@ -1130,6 +1139,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       // A partition (owner, Dec 9: "I think just trying to find the add button and making it go to the right place"):
       // pick it, tap the wall, it lands there (tight to a tub or shower end), its numbers open.
+      ...group('Drawings', [tile('Section cut', namedIcon('section'), () => startPlacing('section', status))]),
       ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status)), tile('Bulkhead', namedIcon('bulkhead'), addItem('bulkhead')), tile('Bulkhead shape', namedIcon('bulkheadShape'), () => startOutline(status))]),
       ...group(
         'On the wall',
@@ -1197,6 +1207,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           demoFloor: !!room.demoFloor,
           moves: view === 'design' && mep.show !== 'none' ? planChanges(doc).list.filter((c) => mepShows(mep.show, c.trade) && (c.action === 'move' || c.action === 'new')).map((c) => ({ from: c.from, to: c.to, kind: c.action as 'move' | 'new' })) : undefined,
           hitPad: pxPerInch ? TOUCH_PAD_PX / pxPerInch : undefined,
+          // Section cuts (owner, Dec 17), on every view but Framing.
+          sections: view === 'framing' ? undefined : sectionsOf(doc),
+          activeSection: sheetFor?.startsWith('sec:') ? sheetFor.slice(4) : null,
         }))
       : '';
     // A drawn room opened by a change: the gap card (redrawn with the drawing, since a length edit only redraws it).
@@ -2639,10 +2652,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
 
   /** Picked a thing: Build on, the walls light up, "Tub: tap the wall it's on". */
-  function startPlacing(t: PlanItemType | 'partition', status: 'existing' | 'new') {
+  function startPlacing(t: PlanItemType | 'partition' | 'section', status: 'existing' | 'new') {
     closeSheet();
     placing = { type: t, status };
-    placeWord.textContent = t === 'partition' ? 'Partition: tap the wall it comes off, where it goes' : `${ITEM_NAMES[t]}: tap the wall it’s on`;
+    placeWord.textContent = t === 'partition' ? 'Partition: tap the wall it comes off, where it goes' : t === 'section' ? 'Section: tap a wall where the cut starts; it runs straight across' : `${ITEM_NAMES[t]}: tap the wall it’s on`;
     placeBar.hidden = false;
     svgWrap.classList.add('placing');
     if (!build) setBuild(true);
@@ -2665,6 +2678,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     stopPlacing();
     if (!p || !w) return;
     if (p.type === 'partition') return finishPartition(w, u);
+    if (p.type === 'section') return finishSection(w, u);
     const it = newPlanItem(p.type, w.id, p.status);
     doc.items.push(it);
     if (it.type === 'vanity') freshVanityWall(doc, w, it);
@@ -2674,6 +2688,57 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     lastWallId = w.id;
     changed(true);
     openSheet(it.id);
+  }
+
+  /** A section cut (owner, Dec 17): set off the tapped wall where it was tapped, across the room; its sheet opens. */
+  function finishSection(w: Wall, u: number) {
+    if (!geom().closed) return toast('Close the room first.', 'error');
+    const cut = addSection(doc, w.id, Math.min(Math.max(u, 1), w.length - 1));
+    changed(true);
+    openSheet(`sec:${cut.id}`);
+  }
+
+  /** A section cut's sheet: where it is, which way it looks, open it, take it out. */
+  function sectionCard(cut: SectionCut): HTMLElement {
+    const ws = walls();
+    const w = ws.find((x) => x.id === cut.wallId);
+    const c = cutLine(geom(), ws, cut);
+    const code = jobSheets(doc).find((x) => x.sectionId === cut.id)?.code;
+    const at = h('input', { type: 'text', autocomplete: 'off', value: inchText(cut.at), 'aria-label': 'From left corner', ...keypadAttrs({ nudge: true }) }) as HTMLInputElement;
+    at.addEventListener('change', () => {
+      const v = parseInches(at.value);
+      if (v !== null && w && v > 0 && v < w.length) {
+        cut.at = Math.round(v * 16) / 16;
+        changed();
+      } else at.value = inchText(cut.at);
+    });
+    const toward = c ? (cut.look === 'left' ? 'its left corner' : 'its right corner') : '';
+    return h(
+      'div',
+      { class: 'stack' },
+      code ? h('a', { class: 'btn small-btn open-elev', href: href({ name: 'drawings', jobId, sheet: code }) }, `Open the section (${code})`) : h('p', { class: 'small muted', style: 'margin:0' }, 'It doesn’t reach across the room yet.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, w && c ? `Off wall ${w.number}, straight across to wall ${c.far + 1}, ${formatInches(c.length)}. Looking along wall ${w.number} toward ${toward}.` : ''),
+      h('div', { class: 'num-grid' }, h('label', { class: 'field' }, h('span', {}, 'From left corner'), at)),
+      h(
+        'div',
+        { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
+        h('button', { class: 'btn small-btn', type: 'button', onclick: () => { cut.look = cut.look === 'left' ? 'right' : 'left'; changed(true); } }, 'Look the other way ⇄'),
+        h(
+          'button',
+          {
+            class: 'btn small-btn danger',
+            type: 'button',
+            onclick: () => {
+              if (!confirm(`Take out section ${cut.name}?`)) return;
+              doc.sections = sectionsOf(doc).filter((x) => x !== cut);
+              closeSheet();
+              changed(true);
+            },
+          },
+          'Delete',
+        ),
+      ),
+    );
   }
 
   /**
@@ -2938,6 +3003,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** The floor tapped in the Demo view: comes up, or stays. */
   let floorTap: { x: number; y: number } | null = null;
 
+  /** A section cut tapped. */
+  let secTap: { id: string; x: number; y: number } | null = null;
   /** A tap while placing: the wall under the finger, or the nearest one. */
   let placeTap: { wall: number; u: number; x: number; y: number } | null = null;
   svgWrap.addEventListener('pointerdown', (e) => {
@@ -2963,6 +3030,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       const gw = geom().walls[wi];
       if (!gw) return;
       placeTap = { wall: wi, u: toLocal(gw, { x: pt.x, y: pt.y }).x, x: e.clientX, y: e.clientY };
+      return;
+    }
+    // A section cut: its sheet.
+    const secEl = (e.target as Element).closest('[data-sec]');
+    secTap = secEl ? { id: secEl.getAttribute('data-sec')!, x: e.clientX, y: e.clientY } : null;
+    if (secTap) {
+      wallTap = floorTap = null;
       return;
     }
     const el = (e.target as Element).closest('[data-id]');
@@ -3045,6 +3119,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
+    if (secTap) {
+      const t = secTap;
+      secTap = null;
+      if (Math.hypot(e.clientX - t.x, e.clientY - t.y) >= TAP_SLOP) return;
+      swallowUntil = Date.now() + 400;
+      openSheet(`sec:${t.id}`);
+      setTimeout(() => renderPlan(), 0);
+      return;
+    }
     if (outlining) {
       const d = oDown;
       oDown = null;

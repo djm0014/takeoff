@@ -17,6 +17,8 @@ const ICONS: Record<string, string> = {
   bulkhead: S('<path d="M2.5 3.5h19M3.5 3.5v17"/><path d="M3.5 10h9V3.5" stroke-dasharray="2.2 1.6"/>'),
   // An L-shaped outline, dashed, against the ceiling line.
   bulkheadShape: S('<path d="M2.5 3.5h19"/><path d="M3.5 3.5v17h7v-9h10v-8" stroke-dasharray="2.2 1.6"/>'),
+  // A section cut: the dash-dot line with its two bubbles and arrows.
+  section: S('<path d="M5 12h14" stroke-dasharray="3 1.5 1 1.5"/><circle cx="4" cy="12" r="2.2"/><circle cx="20" cy="12" r="2.2"/><path d="M4 9.8V6M20 9.8V6M2.5 7.5 4 5.5 5.5 7.5M18.5 7.5 20 5.5 21.5 7.5"/>'),
   partition: S('<path d="M2.5 4.5h19"/><rect x="10" y="4.5" width="4" height="14"/>'),
   // From the front: tank and its handle, seat, bowl, base.
   toilet: S('<rect x="6" y="2.5" width="12" height="6" rx="1.2"/><path d="M8.5 5.5h2.5"/><rect x="5" y="9.5" width="14" height="2.3" rx="1"/><path d="M6 11.8c0 3.6 2.6 5.7 6 5.7s6-2.1 6-5.7"/><path d="M9.5 17.3v4h5v-4"/>'),

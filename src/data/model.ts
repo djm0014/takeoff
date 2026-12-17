@@ -207,6 +207,18 @@ export interface JobDoc {
   sheetsOff?: string[];
   /** Sheets with nothing on them, put back in the set by hand (they start left out, focus.md step 6, Dec 8). */
   sheetsOn?: string[];
+  /** Section cuts on the plan (owner, Dec 17): see src/plan/sections.ts. */
+  sections?: SectionCut[];
+}
+
+/** A section cut: square off a wall at `at` (from its left corner), straight across the room, looking toward that wall's left or right corner. */
+export interface SectionCut {
+  id: Id;
+  /** A, B, C… */
+  name: string;
+  wallId: Id;
+  at: number;
+  look: 'left' | 'right';
 }
 
 /** Short random id; unique enough for one contractor's jobs and safe to sync later. */
