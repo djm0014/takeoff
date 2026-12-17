@@ -1120,6 +1120,7 @@ export function renderVanityTab(c: WallCtx): void {
     const kp = keypadHeight();
     rootStyle.scrollPaddingBottom = kp ? `${kp + 8}px` : '';
     if (landscape.matches) {
+      pp.layout(); // sideways: no panel; side by side as before (owner, Dec 17)
       svgWrap.style.height = '';
       rootStyle.setProperty('--keypad-left', `${Math.round(side.getBoundingClientRect().left - 8)}px`);
       // Where the right-hand panel starts: sheets open over it, beside the tool column (as the floor plan).

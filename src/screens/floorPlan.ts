@@ -603,6 +603,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     root.scrollPaddingBottom = kp ? `${kp + 8}px` : '';
 
     if (landscape.matches) {
+      pp.layout(); // sideways: no panel; side by side as before (owner, Dec 17)
       // Side by side: the drawing fills its column; the number pad docks under the fields only.
       svgWrap.style.height = '';
       const sideLeft = Math.round(size === 'hidden' ? 0 : side.getBoundingClientRect().left - 8);

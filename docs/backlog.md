@@ -226,6 +226,10 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
   the drawing ("1 thing on this wall", the vanity's first check). The vanity's setup questions keep the old
   layout while they're up. One shared piece (`screens/pullPanel.ts`) for the plan and the walls.
 - [ ] The tile screen (an add-on) the same way, when it's worked on.
+- [x] Owner, Dec 17 (screenshot, sideways): "it looks like this idea was implemented in landscape mode. but it is
+  ineffective there and makes it difficult to navigate. can we revert to how landscape functioned before".
+  Sideways was never meant to have it: turning the phone left the panel on from upright. Fixed: sideways is
+  side by side again on the plan, the walls and the vanity.
 - [x] **Plan / Elevation from the title** (owner, Dec 16; built Dec 17): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be
