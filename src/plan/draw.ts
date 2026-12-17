@@ -10,6 +10,7 @@ import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
+import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
 import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
@@ -367,22 +368,20 @@ export function drawPlan(input: DrawInput): string {
   if (!F) {
     for (const it of vis.filter((x) => x.type === 'bulkhead')) {
       const w = geomOf(it);
+      const shaped = !!shapeOf(it);
       const [u0, u1, , d] = span(it);
-      if (!(u1 > u0) || !(d > 0)) continue;
+      if (!shaped && (!(u1 > u0) || !(d > 0))) continue;
       const cls = ['drag', 'bulk', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
       let label = `Bulkhead ${formatInches(it.elevation ?? 0)}`;
       if (view === 'design' && it.status === 'new') label += ' (new)';
       if (view === 'demo' && it.status === 'remove') label += ' (out)';
-      // Just outside its edge, on the open floor: inside, it lands on the vanity's or the toilet's own label.
-      const c = toPlan(w, (u0 + u1) / 2, it.props.across ? d / 2 : d + fs * 0.6);
-      s += grp(
-        w,
-        `<rect class="hit bh-hit" x="${r2(u0)}" y="0" width="${r2(u1 - u0)}" height="${r2(d)}" stroke-width="${r2(hitPad * 1.4)}"/><rect class="bh-fx" x="${r2(u0)}" y="0" width="${r2(u1 - u0)}" height="${r2(d)}"/>`,
-        cls,
-        it.id,
-      );
-      // Off a side wall the words run out from the line, not across it.
-      const side = !it.props.across && Math.abs(w.dirV.x) > Math.abs(w.dirV.y);
+      const poly = bulkheadPoly(it, w);
+      const path = `M${pts(poly).replace(/ /g, 'L')}Z`;
+      s += `<g class="${cls}" data-id="${esc(it.id)}"><path class="hit bh-hit" d="${path}" stroke-width="${r2(hitPad * 1.4)}"/><path class="bh-fx" d="${path}"/></g>`;
+      // An outline: the label inside it. A rectangle: just outside its edge, on the open floor (inside, it lands on the
+      // vanity's or the toilet's own label); off a side wall the words run out from the line, not across it.
+      const c = shaped ? labelSpot(poly) : toPlan(w, (u0 + u1) / 2, it.props.across ? d / 2 : d + fs * 0.6);
+      const side = !shaped && !it.props.across && Math.abs(w.dirV.x) > Math.abs(w.dirV.y);
       const anchor = side ? (w.dirV.x > 0 ? 'start' : 'end') : 'middle';
       // Its height is a number to build to, like a dimension: on the sheets too, labels or not.
       s += `<text class="lbl bh-lbl" font-size="${r2(fs * 0.6)}" text-anchor="${anchor}" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;

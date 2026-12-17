@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 17, 2026
 
+- **Bulkhead outlines.** A bulkhead can be any square-cornered shape, tapped corner by corner like Measure, one
+  bottom AFF for all of it (owner: "a custom rectilinear shape would be nice or a connect points like the measuring
+  tool to make one solid block ... it would all have a shared height AFF"). Things under a bulkhead stay visible on
+  the plan (owner: "no change to the objects being seen through").
 - **Bulkheads.** A box along the ceiling, always tied to a wall, measured floor to its bottom; full length and out
   to the far wall, like a tub wall to wall; a plain dashed line on the plan, the ceiling stepping down on the
   walls; every view but Framing; checks for what runs into it and headroom. Owner: "a plain dashed line will work

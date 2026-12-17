@@ -15,6 +15,8 @@ const ICONS: Record<string, string> = {
   // Partition in plan: the back wall and a short wall coming off it into the room.
   // A box hanging from the ceiling along a wall: ceiling line, wall, the box dashed.
   bulkhead: S('<path d="M2.5 3.5h19M3.5 3.5v17"/><path d="M3.5 10h9V3.5" stroke-dasharray="2.2 1.6"/>'),
+  // An L-shaped outline, dashed, against the ceiling line.
+  bulkheadShape: S('<path d="M2.5 3.5h19"/><path d="M3.5 3.5v17h7v-9h10v-8" stroke-dasharray="2.2 1.6"/>'),
   partition: S('<path d="M2.5 4.5h19"/><rect x="10" y="4.5" width="4" height="14"/>'),
   // From the front: tank and its handle, seat, bowl, base.
   toilet: S('<rect x="6" y="2.5" width="12" height="6" rx="1.2"/><path d="M8.5 5.5h2.5"/><rect x="5" y="9.5" width="14" height="2.3" rx="1"/><path d="M6 11.8c0 3.6 2.6 5.7 6 5.7s6-2.1 6-5.7"/><path d="M9.5 17.3v4h5v-4"/>'),

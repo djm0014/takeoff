@@ -44,7 +44,7 @@ import {
   type PlanItemType,
 } from '../plan/items';
 import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
-import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, fitBulkheads } from '../plan/bulkheads';
+import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, closeOutline, fitBulkheads, outlineOnWall, shapeOf, squareFrom } from '../plan/bulkheads';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -466,6 +466,19 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn small-btn', type: 'button', onclick: () => setMeasuring(false) }, 'Done'),
   );
+  /** A bulkhead's outline, tapped corner by corner (owner, Dec 17): what to tap next, the last side, Undo, Cancel. */
+  const outlineWord = h('b', {});
+  const outlineLen = h('input', { type: 'text', autocomplete: 'off', class: 'ol-len', 'aria-label': 'Last side length', ...keypadAttrs() }) as HTMLInputElement;
+  const outlineLenBox = h('label', { class: 'ol-lenbox', hidden: true }, h('span', {}, 'Last side'), outlineLen);
+  const outlineBar = h(
+    'div',
+    { class: 'place-bar outline-bar', hidden: true, role: 'status' },
+    outlineWord,
+    outlineLenBox,
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn small-btn', type: 'button', onclick: () => undoCorner() }, 'Undo'),
+    h('button', { class: 'btn small-btn', type: 'button', onclick: () => stopOutline() }, 'Cancel'),
+  );
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
   const minBtn = h('button', { class: 'min-btn', type: 'button' });
@@ -496,7 +509,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     },
     'Show the drawing',
   );
-  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar, measureBar);
+  const pinned = h('div', { class: 'pinned' }, showBar, planCard, placeBar, measureBar, outlineBar);
   const setSize = (v: PlanSize) => {
     if (v === size) return layoutPinned();
     size = v;
@@ -532,7 +545,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     svgWrap,
     card: planCard,
     bottom: () => (build ? bbar.el : tabs),
-    under: () => [placeBar, measureBar],
+    under: () => [placeBar, measureBar, outlineBar],
     on: panelOn,
     relayout: () => layoutPinned(),
   });
@@ -649,6 +662,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     measuring = on;
     mA = mB = null;
     if (on && placing) stopPlacing();
+    if (on && outlining) stopOutline();
     measureBtn.setAttribute('aria-pressed', String(on));
     svgWrap.classList.toggle('measuring', on);
     paintMeasureBar();
@@ -707,6 +721,146 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     svg.insertAdjacentHTML('beforeend', `<g class="measure">${s}</g>`);
   }
+  /* ----- a bulkhead's outline, tapped corner by corner (owner, Dec 17) ----- */
+  let outlining: { status: 'existing' | 'new'; pts: Pt[]; redo?: string } | null = null;
+  let oDown: { x: number; y: number } | null = null;
+  /** The two square directions: along wall 1 and across it. */
+  const axes = () => {
+    const w0 = geom().walls[0]!;
+    return { U: w0.dirU, V: w0.dirV };
+  };
+  function startOutline(status: 'existing' | 'new', redo?: string) {
+    if (!geom().closed) return toast('Close the room first.', 'error');
+    closeSheet();
+    if (placing) stopPlacing();
+    if (measuring) setMeasuring(false);
+    outlining = { status, pts: [], redo };
+    outlineBar.hidden = false;
+    svgWrap.classList.add('outlining');
+    if (!build) setBuild(true);
+    paintOutlineBar();
+    layoutPinned();
+    renderPlan();
+  }
+  function stopOutline() {
+    outlining = null;
+    outlineBar.hidden = true;
+    svgWrap.classList.remove('outlining');
+    layoutPinned();
+    renderPlan();
+  }
+  function undoCorner() {
+    if (!outlining) return;
+    if (!outlining.pts.length) return stopOutline();
+    outlining.pts.pop();
+    paintOutlineBar();
+    paintOutline();
+  }
+  function paintOutlineBar() {
+    if (!outlining) return;
+    const n = outlining.pts.length;
+    outlineWord.textContent = n === 0 ? 'Bulkhead: tap its first corner' : n < 3 ? 'Tap the next corner' : 'Next corner, or the first to close';
+    outlineLenBox.hidden = n < 2;
+    if (n >= 2) {
+      const a = outlining.pts[n - 2]!;
+      const b = outlining.pts[n - 1]!;
+      outlineLen.value = formatInches(Math.hypot(b.x - a.x, b.y - a.y), { mark: false });
+    }
+  }
+  // The last side typed: the last corner moves along that side to the length.
+  outlineLen.addEventListener('change', () => {
+    if (!outlining || outlining.pts.length < 2) return;
+    const v = parseInches(outlineLen.value);
+    const n = outlining.pts.length;
+    const a = outlining.pts[n - 2]!;
+    const b = outlining.pts[n - 1]!;
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (v === null || !(v > 0) || L < 1e-6) return paintOutlineBar();
+    outlining.pts[n - 1] = { x: a.x + ((b.x - a.x) / L) * v, y: a.y + ((b.y - a.y) / L) * v };
+    paintOutlineBar();
+    paintOutline();
+  });
+  function outlineTap(e: PointerEvent) {
+    const o = outlining;
+    const svg = svgWrap.querySelector('svg');
+    const m = svg?.getScreenCTM();
+    if (!o || !svg || !m) return;
+    const raw = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const p = { x: raw.x, y: raw.y };
+    const tol = MEASURE_SNAP_PX / (m.a || 1);
+    const t = measureTargets(geom(), walls(), doc.items.filter((x) => x.id !== o.redo), view);
+    t.corners.push(...o.pts);
+    if (!o.pts.length) {
+      o.pts.push(snapPoint(t, p, tol).p);
+    } else {
+      // Back on the first corner: closed.
+      const f = o.pts[0]!;
+      if (o.pts.length >= 2 && Math.hypot(p.x - f.x, p.y - f.y) <= tol) return finishOutline();
+      const { U, V } = axes();
+      const prev = o.pts[o.pts.length - 1]!;
+      const { q, axis } = squareFrom(prev, p, U, V);
+      // Snap where it stops (a wall face, a fixture's edge, a corner), held on the square line.
+      const sp = snapPoint(t, q, tol).p;
+      const along = (sp.x - prev.x) * axis.x + (sp.y - prev.y) * axis.y;
+      const next = { x: prev.x + axis.x * along, y: prev.y + axis.y * along };
+      if (Math.hypot(next.x - prev.x, next.y - prev.y) < 0.5) return;
+      if (o.pts.length >= 2 && Math.hypot(next.x - f.x, next.y - f.y) < 0.5) return finishOutline();
+      o.pts.push(next);
+    }
+    paintOutlineBar();
+    paintOutline();
+  }
+  function finishOutline() {
+    const o = outlining;
+    if (!o) return;
+    const { U, V } = axes();
+    const shape = closeOutline(o.pts, U, V);
+    if (!shape) return toast('That doesn’t make a shape yet: keep tapping corners.', 'error');
+    const at = outlineOnWall(geom(), shape);
+    const w = walls()[at.wall];
+    stopOutline();
+    if (!w) return;
+    let it = o.redo ? doc.items.find((x) => x.id === o.redo) : undefined;
+    if (!it) {
+      it = newPlanItem('bulkhead', w.id, o.status);
+      it.elevation = Math.max(BULKHEAD_MIN, room.ceilingHeight - BULKHEAD_DROP);
+      doc.items.push(it);
+    }
+    it.wallId = w.id;
+    it.position = at.position;
+    it.width = at.width;
+    it.depth = at.depth;
+    it.props.shape = at.shape;
+    delete it.props.full;
+    delete it.props.across;
+    if (it.defaults) it.defaults = it.defaults.filter((k) => k !== 'depth');
+    lastWallId = w.id;
+    changed(true);
+    openSheet(it.id);
+  }
+  /** The outline so far: its sides, a dot at each corner, the first one ringed to close on. */
+  function paintOutline() {
+    const svg = svgWrap.querySelector('svg');
+    svg?.querySelector('.outline-draw')?.remove();
+    if (!svg || !outlining || !outlining.pts.length) return;
+    const b = geom().bounds;
+    const fs = Math.max(b.maxX - b.minX, b.maxY - b.minY, 48) / 24;
+    const P = outlining.pts;
+    let g = P.length > 1 ? `<path d="M${P.map((q) => `${q.x} ${q.y}`).join('L')}"/>` : '';
+    P.forEach((q, i) => (g += `<circle class="${i === 0 ? 'first' : ''}" cx="${q.x}" cy="${q.y}" r="${fs * (i === 0 ? 0.45 : 0.28)}"/>`));
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1]!;
+      const c = P[i]!;
+      const L = Math.hypot(c.x - a.x, c.y - a.y);
+      let ang = (Math.atan2(c.y - a.y, c.x - a.x) * 180) / Math.PI;
+      if (ang > 90) ang -= 180;
+      if (ang < -90) ang += 180;
+      const mx = (a.x + c.x) / 2;
+      const my = (a.y + c.y) / 2;
+      g += `<text x="${mx}" y="${my - fs * 0.35}" font-size="${fs * 0.75}" text-anchor="middle" transform="rotate(${ang} ${mx} ${my})">${formatInches(L)}</text>`;
+    }
+    svg.insertAdjacentHTML('beforeend', `<g class="measure outline-draw">${g}</g>`);
+  }
   buildBtn.addEventListener('click', () => setBuild(!build));
   onLeaveBuild(() => setBuild(false)); // the phone's swipe back leaves Build (owner, Dec 12)
   /** Build is building; the rest is viewing. Building starts from the whole drawing. */
@@ -714,6 +868,11 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     build = on;
     // Measuring is for looking; going into Build (or back) starts clean.
     if (measuring) setMeasuring(false);
+    if (!on && outlining) {
+      outlining = null;
+      outlineBar.hidden = true;
+      svgWrap.classList.remove('outlining');
+    }
     if (!on && placing) {
       placing = null;
       placeBar.hidden = true;
@@ -971,7 +1130,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       // A partition (owner, Dec 9: "I think just trying to find the add button and making it go to the right place"):
       // pick it, tap the wall, it lands there (tight to a tub or shower end), its numbers open.
-      ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status)), tile('Bulkhead', namedIcon('bulkhead'), addItem('bulkhead'))]),
+      ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status)), tile('Bulkhead', namedIcon('bulkhead'), addItem('bulkhead')), tile('Bulkhead shape', namedIcon('bulkheadShape'), () => startOutline(status))]),
       ...group(
         'On the wall',
         (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
@@ -996,7 +1155,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'Mechanical, electrical, plumbing',
         (['ceilingLight', 'recessed', 'pendant', 'fan', 'light', 'outlet', 'switch', 'register', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture, partition or bulkhead, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture, partition or bulkhead, then tap the wall it’s on (a bulkhead shape: tap its corners). Slide it into place on the drawing, or set its numbers.'),
     );
   }
 
@@ -1053,6 +1212,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       }
     }
     paintMeasure();
+    paintOutline();
     // Viewing (not Build): one finger pans, pinch zooms, double tap zooms; the zoom is kept across redraws (owner, Dec 3:
     // "Build is building. the other is for viewing").
     planPz?.destroy();
@@ -2164,6 +2324,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       boxes.push(numBox(it, key, label, get, set));
     };
     NUMBER_FIELDS[it.type].forEach((f, i) => {
+      // An outline's shape is its corners: no one length or depth to type.
+      if (shapeOf(it) && (f.key === 'width' || f.key === 'depth')) return;
       const short = f.label.replace(/^(Jamb|Opening) from left corner$/, 'From left').replace(/^From left corner$/, 'From left').replace(/^Centerline from left corner$/, '℄ from left').replace(/^Rough-in from wall$/, 'Rough-in').replace(/^Length along the wall$/, 'Length').replace(/^Out from the wall$/, 'Out');
       add(f.key, short, () => f.get(it), (v) => f.set(it, v));
       // Right after the left measurement: the same from the right corner (owner: measure from either end).
@@ -2173,7 +2335,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       }
     });
     const snapRow =
-      it.type === 'door' || it.type === 'window'
+      it.type === 'door' || it.type === 'window' || shapeOf(it)
         ? null
         : h(
             'div',
@@ -2187,8 +2349,34 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               : null,
           );
     // Out to the far wall: a beam bulkhead across the room (owner, Dec 17: "the option to fill wall to wall in either direction").
-    const farRow =
+    // An outline: draw it again, or back to a rectangle along its wall.
+    const outlineRow =
       it.type === 'bulkhead'
+        ? h(
+            'div',
+            { class: 'snap-row two', role: 'group', 'aria-label': `${name}: shape` },
+            h('button', { type: 'button', onclick: () => startOutline(it.status === 'new' ? 'new' : 'existing', it.id) }, shapeOf(it) ? 'Redraw its outline' : 'Draw its outline'),
+            shapeOf(it)
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    onclick: () => {
+                      delete it.props.shape;
+                      it.props.full = true;
+                      it.depth = BULKHEAD_OUT;
+                      fitBulkheads(doc, room.id);
+                      changed(true);
+                      openSheet(it.id);
+                    },
+                  },
+                  'Make it a rectangle',
+                )
+              : null,
+          )
+        : null;
+    const farRow =
+      it.type === 'bulkhead' && !shapeOf(it)
         ? h(
             'div',
             { class: 'snap-row two', 'data-snap-for': it.id, role: 'group', 'aria-label': `${name}: wall to wall` },
@@ -2311,6 +2499,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       snapRow,
       farRow,
+      outlineRow,
       h('div', { class: 'num-grid' }, boxes),
       it.type === 'bulkhead' ? bulkheadNote(it) : null,
       valveWallField(it),
@@ -2752,6 +2941,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** A tap while placing: the wall under the finger, or the nearest one. */
   let placeTap: { wall: number; u: number; x: number; y: number } | null = null;
   svgWrap.addEventListener('pointerdown', (e) => {
+    if (outlining) {
+      oDown = { x: e.clientX, y: e.clientY };
+      wallTap = floorTap = null;
+      placeTap = null;
+      return;
+    }
     if (measuring) {
       mDown = { x: e.clientX, y: e.clientY };
       wallTap = floorTap = null;
@@ -2850,6 +3045,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     setTimeout(() => renderPlan(), 0);
   };
   svgWrap.addEventListener('pointerup', (e) => {
+    if (outlining) {
+      const d = oDown;
+      oDown = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) >= TAP_SLOP) return;
+      swallowUntil = Date.now() + 400;
+      outlineTap(e);
+      return;
+    }
     if (measuring) {
       const d = mDown;
       mDown = null;

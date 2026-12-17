@@ -10,6 +10,7 @@ import { footprint } from './checks';
 import { visibleIn } from './draw';
 import type { Pt, RoomGeom } from './geometry';
 import { isPlanItem } from './items';
+import { bulkheadPoly, isBulkhead } from './bulkheads';
 import type { PlanView } from './draw';
 
 export type SnapKind = 'corner' | 'face' | 'edge' | 'free';
@@ -59,7 +60,7 @@ export function measureTargets(room: RoomGeom, walls: Wall[], items: Item[], vie
     if (!isPlanItem(it) || !idx.has(it.wallId) || !visibleIn(view, it)) continue;
     const g = room.walls[idx.get(it.wallId)!];
     if (!g) continue;
-    const fp = footprint(g, it);
+    const fp = isBulkhead(it) ? bulkheadPoly(it, g) : footprint(g, it);
     corners.push(...fp);
     fp.forEach((a, i) => edges.push({ a, b: fp[(i + 1) % fp.length]! }));
   }

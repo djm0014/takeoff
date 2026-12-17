@@ -214,6 +214,8 @@ export function runChecks(ctx: PlanContext): CheckResult {
     const k = wallOf(it);
     const w = room.walls[k]!;
     const [u0, u1, , d] = span(it);
+    // A bulkhead's own outline can reach past its wall's corner, along the next wall.
+    if (it.type === 'bulkhead' && Array.isArray(it.props.shape)) continue;
     if (u0 < -TOL || u1 > w.length + TOL) {
       push('bad', `${nm(it)} runs past the end of the wall.`, it);
       continue;

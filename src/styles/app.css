@@ -2461,3 +2461,11 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .ppage .bh { fill: #fff; stroke: #111; stroke-width: var(--lw-m); }
 .vanity-svg .bh { fill: none; }
 .bh.bh-open, .ppage .bh.bh-open { fill: none; }
+/* A bulkhead's outline as it's tapped (owner, Dec 17): the first corner ringed, to close on; the last side typed. */
+.plan-svg .outline-draw .first { fill: none; stroke: var(--accent); stroke-width: 2; }
+.ol-lenbox { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.ol-lenbox[hidden] { display: none; }
+.ol-len { width: 84px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.plan-svg .measure path { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.outline-bar { flex-wrap: wrap; row-gap: 8px; }
+.outline-bar > b { flex: 1 0 100%; }
