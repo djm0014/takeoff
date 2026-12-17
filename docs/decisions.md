@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **An object library, drawn from numbers.** One entry per thing with its standard sizes and its top, front and
+  side views, drawn from the job's own numbers (not images, so sizes don't stretch). Started with the Library sheet
+  (Settings → Objects) to check the shapes; the views move onto it next. Owner: "yes. let's start there."
 - **Sections: fixtures as seen, a 4″ ceiling.** Fixtures the cut passes through are drawn as you'd see them (light
   lines), not as cut; the section is for the ceiling and bulkheads (owner: "the section is going to highlight
   bulkhead changes and mainly ceiling conditions"). The ceiling is 4″ thick like the floor.
