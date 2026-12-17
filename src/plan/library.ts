@@ -67,6 +67,48 @@ const tbox = (x: number, y: number, w: number, h: number, cls = 'lb', rx = 0) =>
   `<rect class="${cls}" x="${r2(x)}" y="${r2(y)}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"${rx ? ` rx="${rx}"` : ''}/>`;
 const path = (d: string, cls = 'lb2') => `<path class="${cls}" d="${d}"/>`;
 
+const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+
+/**
+ * The faucet (owner, Dec 18: "make the faucet rectangular so you can show some thickness"): a base on the deck, a
+ * square post up, the arm over the bowl and the spout turned down, all 1″ thick.
+ */
+export const FAUCET = { high: 9, reach: 5, thick: 1, drop: 1.5, base: 3 };
+export function faucet(c: number, deck: number, top: number): string {
+  const t = FAUCET.thick;
+  const h = Math.max(top, deck + 3 * t);
+  const p0 = c + t / 2;
+  const p1 = c - t / 2;
+  const tip = c - FAUCET.reach;
+  const pts: [number, number][] = [
+    [p0, deck + 0.75],
+    [p0, h],
+    [tip, h],
+    [tip, h - t - FAUCET.drop],
+    [tip + t, h - t - FAUCET.drop],
+    [tip + t, h - t],
+    [p1, h - t],
+    [p1, deck + 0.75],
+  ];
+  return box(c - FAUCET.base, 2 * FAUCET.base, deck, deck + 0.75) + `<path class="lb" d="M${pts.map(([x, a]) => `${r2(x)} ${r2(-a)}`).join('L')}Z"/>`;
+}
+/** The same from the side: the post behind the bowl, the arm out over it. */
+function faucetSide(x: number, deck: number, top: number): string {
+  const t = FAUCET.thick;
+  const tip = x + FAUCET.reach;
+  const pts: [number, number][] = [
+    [x, deck + 0.75],
+    [x, top],
+    [tip, top],
+    [tip, top - t - FAUCET.drop],
+    [tip - t, top - t - FAUCET.drop],
+    [tip - t, top - t],
+    [x + t, top - t],
+    [x + t, deck + 0.75],
+  ];
+  return box(x - 1.5, t + 3, deck, deck + 0.75) + `<path class="lb" d="M${pts.map(([px, a]) => `${r2(px)} ${r2(-a)}`).join('L')}Z"/>`;
+}
+
 const toilet: LibEntry = {
   type: 'toilet',
   name: 'Toilet',
@@ -87,8 +129,8 @@ const toilet: LibEntry = {
   front(it) {
     // Tank and its handle, seat, bowl, base (as the wall elevations draw it).
     const c = it.position + it.width / 2;
-    const seat = EXISTING.toiletSeat;
-    const tank = EXISTING.toiletTank;
+    const seat = num(it.props.seat, EXISTING.toiletSeat);
+    const tank = num(it.props.tank, EXISTING.toiletTank);
     return (
       box(c - 9.5, 19, seat + STD.seatThick, tank) +
       path(`M${c - 7} ${-(tank - 3.5)}h3.5`) +
@@ -100,8 +142,8 @@ const toilet: LibEntry = {
     // Tank against the wall, the seat out to the bowl's front, the bowl curving down to the base around the flange.
     const ri = roughIn(it);
     const reach = ri + TOILET_REACH;
-    const seat = EXISTING.toiletSeat;
-    const tank = EXISTING.toiletTank;
+    const seat = num(it.props.seat, EXISTING.toiletSeat);
+    const tank = num(it.props.tank, EXISTING.toiletTank);
     const t0 = STD.tankOff;
     return (
       box(t0, STD.tankDeep, seat + STD.seatThick, tank - 1) +
@@ -139,22 +181,32 @@ const vanity: LibEntry = {
     return tbox(t0, 0, t1 - t0, d + o.front) + (past ? tbox(x0, 0, w, d, 'lb2 lb-dash') : '') + `<ellipse class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(d / 2 + 1)}" rx="${r2(Math.max(2, Math.min(w / 2 - 3, 9)))}" ry="${r2(Math.max(2, Math.min(d / 2 - 3, 7)))}"/>`;
   },
   front(it, wallLength = Infinity) {
-    // Top past the cabinet (stopping at the wall's ends), doors with pulls, legs, and a short faucet on its centerline.
+    // Top past the cabinet (stopping at the wall's ends), doors with pulls, legs, the backsplash when it has one,
+    // and a faucet on each sink's centerline (the vanity builder passes its sinks and faucet heights).
     const x0 = it.position;
     const w = it.width;
     const top = it.height ?? EXISTING.vanityTop;
     const o = topOverhang(it).side;
     const leg = STD.toeKickHigh;
-    const c = x0 + w / 2;
-    const doors = w >= 24 ? 2 : 1;
+    const doors = w >= 48 ? 4 : w >= 24 ? 2 : 1;
     const t0 = Math.max(Math.min(0, x0), x0 - o);
     const t1 = Math.min(Math.max(wallLength, x0 + w), x0 + w + o);
     let s = box(t0, t1 - t0, top - STD.topThick, top) + box(x0, w, leg, top - STD.topThick);
     s += path(`M${x0 + 1.5} ${-leg}v${leg}M${x0 + w - 1.5} ${-leg}v${leg}`);
     for (let k = 1; k < doors; k++) s += path(`M${x0 + (w * k) / doors} ${-leg}V${-(top - STD.topThick)}`);
     const py = -(leg + (top - STD.topThick - leg) * 0.72);
-    s += doors === 2 ? path(`M${c - 2} ${py}v2.5M${c + 2} ${py}v2.5`) : path(`M${x0 + w - 3} ${py}v2.5`);
-    s += path(`M${c - 4} ${-top}h8v-1h-8zM${c} ${-(top + 1)}v-4.5a2 2 0 0 0-4 0`);
+    if (doors === 1) s += path(`M${x0 + w - 3} ${py}v2.5`);
+    // Pulls each side of where a pair of doors meets.
+    for (let k = 0; k < doors / 2; k++) {
+      const m = x0 + (w * (2 * k + 1)) / doors;
+      s += path(`M${m - 2} ${py}v2.5M${m + 2} ${py}v2.5`);
+    }
+    const splash = num(it.props.splash, 0);
+    if (splash > 0) s += box(x0, w, top, top + splash);
+    const base = num(it.props.faucetBase, top);
+    const ftop = num(it.props.faucetTop, base + FAUCET.high);
+    const at = Array.isArray(it.props.faucets) ? (it.props.faucets as number[]) : [x0 + w / 2];
+    for (const c of at) s += faucet(c, base, ftop);
     return s;
   },
   side(it) {
@@ -167,7 +219,7 @@ const vanity: LibEntry = {
     s += box(0, d + o, top - STD.topThick, top);
     s += box(0, 0.75, top, top + STD.splash);
     // The doors' face, and the faucet behind the bowl.
-    s += path(`M${d - 0.75} ${-STD.toeKickHigh}V${-(top - STD.topThick)}M${4} ${-top}v-6h4`);
+    s += path(`M${d - 0.75} ${-STD.toeKickHigh}V${-(top - STD.topThick)}`) + faucetSide(4, top, top + FAUCET.high);
     return s;
   },
 };
