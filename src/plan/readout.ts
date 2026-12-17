@@ -83,6 +83,7 @@ export function wallRows(doc: JobDoc, roomId: string, view: PlanView): ReadRow[]
 
 /** One rule for sizes (owner, Dec 9: "an object gets its length and width. the door gets its width."). */
 export function sizeOf(it: Item): string {
+  if (it.type === 'bulkhead' && Array.isArray(it.props.shape)) return `${inch(it.elevation ?? 0)} AFF`;
   if (it.type === 'door') return inch(typeof it.props.size === 'number' ? it.props.size : it.width);
   if (it.type === 'window' || it.type === 'mirror' || it.type === 'medicine-cabinet') return it.height ? `${inch(it.width)} × ${inch(it.height)}` : inch(it.width);
   if (it.type === 'toilet') return `${inch(typeof it.props.roughIn === 'number' ? it.props.roughIn : 12)} RI`;
@@ -112,7 +113,7 @@ function keyLine(it: Item, w: Wall): string {
       parts.push(`swings ${it.props.swing === 'out' ? 'out' : 'in'}, hinge ${it.props.hinge === 'right' ? 'right' : 'left'}`);
       break;
     case 'bulkhead':
-      parts.push(it.props.full ? 'full length' : fromLeft(it.position), `bottom ${inch(it.elevation ?? 0)} AFF`);
+      parts.push(Array.isArray(it.props.shape) ? `outline, ${(it.props.shape as unknown[]).length} sides` : it.props.full ? 'full length' : fromLeft(it.position), `bottom ${inch(it.elevation ?? 0)} AFF`);
       if (it.props.across) parts.push('to the far wall');
       break;
     case 'window':

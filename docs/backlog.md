@@ -225,6 +225,19 @@ wall' could be ... 'to the far wall'".
   than its bottom; under 6′4″ headroom (warn; confirm on the code check list). The vanity tab: mirror, light bar or
   sconce tops against it.
 - [ ] Next: the section drawing (a cut line across the plan, section A–A on its own sheet).
+- [x] Owner, Dec 17 (screenshot, Loretta's Basement, two bulkheads at 76″ drawn as an L around the vanity, toilet
+  and door): "they are showing up. only thing I noticed was that items can be seen behind it. but we can add that
+  to our list. a custom rectilinear shape would be nice or a connect points like the measuring tool to make one
+  solid block ... it would all have a shared height AFF." Their two labels landed on top of each other. Proposed:
+  draw a bulkhead's outline by tapping corners (Measure's snaps, square turns only), one shape, one bottom AFF,
+  one label; kept on the wall it starts from so it follows that wall. Owner: "no change to the objects being seen through.
+  disregard that. proceed with the outline bulkhead shape change." Built Dec 17: + → Walls → **Bulkhead shape**,
+  tap corner after corner (each snaps like Measure: room corners, wall faces, fixture edges; every side held square to
+  wall 1), each side's length shown, Last side typed on the keypad moves the last corner, Undo, tap the first corner
+  to close (an L closes itself). One outline, one Bottom AFF, one label inside it; kept on the wall it runs along
+  most. Its sheet: From left / From right (moves the whole shape), Bottom AFF, Redraw its outline, Make it a
+  rectangle; a rectangle's sheet has Draw its outline.
+- [ ] Later: drag an outline's corner in Build; type each side of an outline in its sheet.
 - [ ] Later: the tile tab doesn't stop the tile at a bulkhead yet; the wet-wall tile as found still runs to the
   ceiling under one; takeoffs don't add its drywall; its own framing (owner: "it will probably have its own
   framing anyway").

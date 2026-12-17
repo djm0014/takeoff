@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { ensureRoom, geometry, makeRectangle, roomWalls } from '../src/plan/room';
 import { newPlanItem } from '../src/plan/items';
-import { bulkheadChecks, bulkheadsMeeting, bulkheadsOn, farWall, fitBulkheads, vanityBulkheadChecks } from '../src/plan/bulkheads';
+import { bulkheadChecks, bulkheadsMeeting, bulkheadsOn, closeOutline, farWall, fitBulkheads, labelSpot, outlineOnWall, squareFrom, vanityBulkheadChecks } from '../src/plan/bulkheads';
+import { pointInPolygon, toPlan } from '../src/plan/geometry';
 import { runChecks } from '../src/plan/checks';
 import { newPoint } from '../src/plan/points';
 import { placeAt } from '../src/plan/place';
@@ -138,5 +139,49 @@ describe('bulkheads (owner, Dec 17)', () => {
     const e = drawExisting(doc, w[1]!, 96, { tap: true });
     expect(e.svg).toContain('class="bh"');
     expect(e.svg).toContain('Bulkhead 78″ AFF');
+  });
+
+  it('an outline tapped corner by corner (owner, Dec 17): square, closes itself, kept on the wall it runs along', () => {
+    const { doc, room, w } = bath();
+    const g = geometry(doc, room.id);
+    const w2 = g.walls[1]!;
+    const P = (u: number, v: number) => toPlan(w2, u, v);
+    const { U, V } = { U: g.walls[0]!.dirU, V: g.walls[0]!.dirV };
+    // A finger a little off square still lands square.
+    const a = P(96, 0);
+    const off = { x: P(96, 24).x + 1.2, y: P(96, 24).y + 1.2 };
+    const sq = squareFrom(a, off, U, V).q;
+    expect(Math.abs(sq.x - a.x) < 1e-9 || Math.abs(sq.y - a.y) < 1e-9).toBe(true);
+    // An L: tapped five corners, the sixth goes in to close it square.
+    const shape = closeOutline([P(0, 0), P(96, 0), P(96, 24), P(40, 24), P(40, 40)], U, V)!;
+    expect(shape).toHaveLength(6);
+    const at = outlineOnWall(g, shape);
+    expect(at.wall).toBe(1);
+    expect([at.position, at.width, at.depth]).toEqual([0, 96, 40]);
+    const b = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    b.position = at.position;
+    b.width = at.width;
+    b.depth = at.depth;
+    b.props.shape = at.shape;
+    delete b.props.full;
+    b.elevation = 76;
+    doc.items.push(b);
+    // Its own wall all along, wall 1 its 40″ leg, wall 3 its 24″ end; nothing on wall 4.
+    expect(bulkheadsOn(doc, w[1]!, false).map((m) => [m.a, m.b])).toEqual([[0, 96]]);
+    expect(bulkheadsOn(doc, w[0]!, false).map((m) => [m.a, m.b])).toEqual([[20, 60]]);
+    expect(bulkheadsOn(doc, w[2]!, false).map((m) => [m.a, m.b])).toEqual([[0, 24]]);
+    expect(bulkheadsOn(doc, w[3]!, false)).toEqual([]);
+    // Full length doesn't touch it; one label, inside the shape.
+    fitBulkheads(doc, room.id);
+    expect(b.width).toBe(96);
+    const plan = drawPlan({ room: g, walls: w, items: doc.items, view: 'existing', zones: [] });
+    expect(plan.match(/Bulkhead 76″/g)).toHaveLength(1);
+    expect(pointInPolygon(labelSpot(shape), shape)).toBe(true);
+    // No "runs past the end of the wall" for an outline.
+    expect(runChecks({ room: g, walls: w, items: doc.items }).checks.some((c) => c.text.includes('runs past'))).toBe(false);
+  });
+
+  it('an outline that doesn\'t make a shape yet', () => {
+    expect(closeOutline([{ x: 0, y: 0 }, { x: 10, y: 0 }], { x: 1, y: 0 }, { x: 0, y: 1 })).toBeNull();
   });
 });
