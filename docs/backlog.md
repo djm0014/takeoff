@@ -215,9 +215,16 @@ get notes for bulkhead elevations."
   opening where it cuts a door or window), floor and ceiling, each bulkhead it runs under (cut, its bottom AFF), each
   fixture it crosses (vanity with its top, tub rim, shower curb, toilet tank and bowl), heights up the left, the
   stretches along the cut and the whole under the floor.
-- [ ] Next steps to ask the owner about: what's seen past the cut (the wall you're looking at, light lines); a cut
-  at any angle or with a jog; Existing as well as Design; notes on a section sheet (none yet); wall things on the cut
-  walls (mirror, light, outlets) and points.
+- [x] Owner, Dec 18 (screenshot of S-1 on Loretta's Basement): "the view past the cut matters most. angled and
+  jogged I won't need. Existing is also important. anything the section cuts through should be a solid black. no
+  hatching. walls should stop at the ceiling and nothing should go below the floor. let's add a floor thickness of
+  4″ standard for sections." Built Dec 18: past the cut in light lines (the walls you look at, drawn like their
+  elevations with what's on them; fixtures on the side walls from the side; bulkheads), nearest in front; each cut
+  as two sheets, Existing and Design (the cut's sheet on the plan opens the one for the view you're in); walls,
+  floor and bulkheads cut solid; walls floor to ceiling on a 4″ floor; the heights' names beside their numbers (they
+  ran together). Fixtures the cut passes through are outlined heavy, not filled (ask the owner).
+- [ ] Not doing: cuts at an angle or with a jog (owner: "I won't need").
+- [ ] Later: notes on a section sheet; points (MEP) past the cut.
 
 ## Bulkheads, Dec 17, 2026
 
