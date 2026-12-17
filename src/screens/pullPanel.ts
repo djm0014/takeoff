@@ -20,6 +20,8 @@ export interface PullPanelOpts {
   under?: () => HTMLElement[];
   /** Whether the panel is on right now (upright, a drawing to show, nothing else in the way). */
   on: () => boolean;
+  /** The screen's own layout, run again once a turn of the phone has settled. */
+  relayout?: () => void;
 }
 
 export interface PullPanel {
@@ -107,7 +109,29 @@ export function pullPanel(o: PullPanelOpts): PullPanel {
   };
   peek.addEventListener('pointerup', end);
   peek.addEventListener('pointercancel', end);
-  window.addEventListener('hashchange', () => html.classList.remove('plan-panel'), { once: true });
+  // Turning the phone (owner, Dec 17, a screen recording: Build sideways, Exit, turn upright, and nothing answered a
+  // tap until a swipe back): iPhone Safari reports the new size late and keeps the old scroll under a locked page.
+  // Lay out again once the turn has settled; the panel's layout puts the page back at the top.
+  let settle = 0;
+  const onTurn = () => {
+    clearTimeout(settle);
+    settle = window.setTimeout(() => {
+      o.relayout?.();
+      settle = window.setTimeout(() => o.relayout?.(), 350);
+    }, 250);
+  };
+  window.addEventListener('orientationchange', onTurn);
+  window.addEventListener('resize', onTurn);
+  window.addEventListener(
+    'hashchange',
+    () => {
+      html.classList.remove('plan-panel');
+      window.removeEventListener('orientationchange', onTurn);
+      window.removeEventListener('resize', onTurn);
+      clearTimeout(settle);
+    },
+    { once: true },
+  );
 
   return {
     peek,
@@ -119,6 +143,8 @@ export function pullPanel(o: PullPanelOpts): PullPanel {
       const on = o.on();
       html.classList.toggle('plan-panel', on);
       if (!on) return false;
+      // A locked page (the panel's) must sit at the top: anything left scrolled throws taps off on iPhone.
+      if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
       html.dataset.panel = stop;
       html.style.setProperty('--panel-bottom', `${below()}px`);
       apply(heightOf(stop));

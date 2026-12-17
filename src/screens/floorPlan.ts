@@ -533,6 +533,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     bottom: () => (build ? bbar.el : tabs),
     under: () => [placeBar, measureBar],
     on: panelOn,
+    relayout: () => layoutPinned(),
   });
 
 

@@ -230,6 +230,11 @@ Maps) and the plan zooming to a check, wall or thing tapped in it.
   ineffective there and makes it difficult to navigate. can we revert to how landscape functioned before".
   Sideways was never meant to have it: turning the phone left the panel on from upright. Fixed: sideways is
   side by side again on the plan, the walls and the vanity.
+- [ ] Owner, Dec 17 (screen recording): "going from horizontal build - exiting build still in horizontal- then
+  turning upright. the buttons are not reacting to taps or drags. the only way to bring them back is to
+  initiate the back action by slowing swiping to the right". Likely iPhone Safari keeping the page scrolled
+  under the locked panel, and reporting the new size late. Fix Dec 17: the page jumps to the top when the
+  panel turns on, and lays out again once a turn settles. Not reproducible in Chromium; check on the phone.
 - [x] **Plan / Elevation from the title** (owner, Dec 16; built Dec 17): "another way to get to elevation view mode
   should be by tapping the job name 'ABC Floor Plan' at the top left. tapping pops up a menu like 'more'
   and shows Plan and Elevation as options. perhaps one day perspective or section or isometric will be
