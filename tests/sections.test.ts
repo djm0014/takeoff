@@ -76,7 +76,7 @@ describe('sections (owner, Dec 17)', () => {
     v.position = 10;
     doc.items.push(v);
     const cut = addSection(doc, w[0]!.id, 25);
-    const x = (svg: string) => Number(/class="sc-fx" x="([\d.-]+)"/.exec(svg)![1]);
+    const x = (svg: string) => Number(/class="sc-fx sc-cutfx" x="([\d.-]+)"/.exec(svg)![1]);
     const one = x(drawSection(doc, cut)!.svg);
     cut.look = 'right';
     const two = x(drawSection(doc, cut)!.svg);
@@ -92,10 +92,58 @@ describe('sections (owner, Dec 17)', () => {
     const sheets = jobSheets(doc);
     expect(sheets.find((s) => s.code === 'P-1')!.svg).toContain('data-sec=');
     const secs = sheets.filter((s) => s.kind === 'section');
+    // Each cut as found and as designed (owner, Dec 18).
     expect(secs.map((s) => [s.code, s.title])).toEqual([
-      ['S-1', 'Section A–A'],
-      ['S-2', 'Section B–B'],
+      ['S-1', 'A–A · Existing'],
+      ['S-2', 'A–A · Design'],
+      ['S-3', 'B–B · Existing'],
+      ['S-4', 'B–B · Design'],
     ]);
-    expect(new Set(secs.map(sheetKey)).size).toBe(2);
+    expect(new Set(secs.map(sheetKey)).size).toBe(4);
+  });
+
+  it('owner, Dec 18: cut solid, no hatching; walls floor to ceiling on a 4″ floor; nothing under it', () => {
+    const { doc, w } = bath();
+    const cut = addSection(doc, w[0]!.id, 25);
+    const d = drawSection(doc, cut)!;
+    expect(d.svg).not.toContain('Hatch');
+    const rects = [...d.svg.matchAll(/<rect class="sc-cut[^"]*" x="([\d.-]+)" y="([\d.-]+)" width="([\d.-]+)" height="([\d.-]+)"/g)].map((m) => m.slice(1).map(Number));
+    const H = 84.5;
+    // Walls: from the ceiling line (y 0) down to the floor (y H).
+    const walls = rects.filter((r) => Math.abs(r[3]! - H) < 0.01);
+    expect(walls).toHaveLength(2);
+    for (const r of walls) expect(r[1]).toBe(0);
+    // The floor: 4″ under the floor line, wall to wall outside.
+    const slab = rects.find((r) => Math.abs(r[3]! - 4) < 0.01)!;
+    expect(slab[1]).toBe(H);
+    // Nothing cut goes deeper than the floor.
+    for (const r of rects) expect(r[1]! + r[3]!).toBeLessThanOrEqual(H + 4 + 0.01);
+  });
+
+  it("owner, Dec 18: the view past the cut: the wall you look at with what's on it, and fixtures from the side", () => {
+    const { doc, w } = bath();
+    // Looking toward wall 1's left corner is looking at wall 4; a toilet on it, a tub on wall 1 past the cut.
+    const t = newPlanItem('toilet', w[3]!.id, 'existing');
+    t.position = 30;
+    const tub = newPlanItem('tub', w[0]!.id, 'existing');
+    tub.position = 0;
+    tub.width = 20;
+    tub.depth = 30;
+    doc.items.push(t, tub);
+    const cut = addSection(doc, w[0]!.id, 40);
+    const d = drawSection(doc, cut)!;
+    expect(d.svg).toContain('class="ex-svg sc-beyond"');
+    expect(d.svg).toContain('Toilet');
+    expect(d.svg).toContain('sc-farfx');
+    // Looking the other way, at wall 2: that toilet's wall is behind you.
+    cut.look = 'right';
+    const back = drawSection(doc, cut)!;
+    expect(back.svg).not.toContain('Toilet');
+    // As found vs designed: a new vanity on wall 2 shows only in the design.
+    const v = newPlanItem('vanity', w[1]!.id, 'new');
+    v.position = 30;
+    doc.items.push(v);
+    expect(drawSection(doc, cut, false)!.svg).not.toContain('Vanity');
+    expect(drawSection(doc, cut, true)!.svg).toContain('Vanity');
   });
 });

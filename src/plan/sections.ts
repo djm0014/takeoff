@@ -11,7 +11,7 @@
 import { newId, type Id, type Item, type JobDoc, type SectionCut, type Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { footprint } from './checks';
-import { doorHead, EXISTING, windowHead, windowSill } from './elevation';
+import { doorHead, drawExisting, EXISTING, windowHead, windowSill } from './elevation';
 import { toLocal, toPlan, type Pt, type RoomGeom } from './geometry';
 import { bulkheadPoly, isBulkhead } from './bulkheads';
 import { isFixture, itemName } from './items';
@@ -109,7 +109,16 @@ export interface SectionDrawing {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-/** The section, looking the cut's way: x across the cut as you'd see it, y down from the ceiling. */
+/** A floor under the section (owner, Dec 18: "let's add a floor thickness of 4″ standard for sections"). */
+export const FLOOR_THICK = 4;
+
+/**
+ * The section, looking the cut's way: x across the cut as you'd see it, y down from the ceiling. What the cut passes
+ * through is solid (walls, floor, bulkheads; owner, Dec 18: "anything the section cuts through should be a solid
+ * black. no hatching"); walls stop at the ceiling and sit on the 4″ floor. Past the cut, in light lines: the walls
+ * you're looking at with what's on them, fixtures seen from the side and bulkheads (owner: "the view past the cut
+ * matters most"), the nearest in front.
+ */
 export function drawSection(doc: JobDoc, cut: SectionCut, design = true): SectionDrawing | null {
   const room = doc.rooms[0];
   if (!room) return null;
@@ -130,6 +139,9 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   const flip = along.x * right.x + along.y * right.y < 0;
   const X = (s: number) => (flip ? L - s : s);
   const Y = (aff: number) => H - aff;
+  /** Any spot on the plan: across the section, and how far past the cut. */
+  const xOf = (p: Pt) => X((p.x - c.a.x) * along.x + (p.y - c.a.y) * along.y);
+  const depthOf = (p: Pt) => (p.x - c.a.x) * c.look.x + (p.y - c.a.y) * c.look.y;
   const fs = Math.max(L, H) / 26;
   const shown = (it: Item) => (design ? it.status !== 'remove' : it.status !== 'new');
   const wallIdx = new Map(walls.map((w, i) => [w.id, i]));
@@ -138,37 +150,112 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     `<text class="${cls}" x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}">${esc(t)}</text>`;
   const rect = (x0: number, x1: number, a0: number, a1: number, cls: string) =>
     `<rect class="${cls}" x="${r2(Math.min(x0, x1))}" y="${r2(Y(Math.max(a0, a1)))}" width="${r2(Math.abs(x1 - x0))}" height="${r2(Math.abs(a1 - a0))}"/>`;
+  const clamp = (v: number) => Math.min(Math.max(v, 0), L);
   const cuts: SectionDrawing['cuts'] = [];
-  let s = `<defs><pattern id="scHatch" width="${r2(fs * 0.6)}" height="${r2(fs * 0.6)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="sc-hatchln" d="M0 0V${r2(fs * 0.6)}"/></pattern></defs>`;
+  const uid = `${cut.id}${design ? 'd' : 'e'}`.replace(/[^A-Za-z0-9]/g, '');
+
+  /** A fixture from the side over [lo, hi] across the section: vanity and top, tub rim, shower curb, toilet tank and bowl. */
+  const profile = (it: Item, wg: RoomGeom['walls'][number], lo: number, hi: number, cls: string): { svg: string; top: number } => {
+    const uc = it.position + it.width / 2;
+    const xw = xOf(toPlan(wg, uc, 0));
+    const xd = xOf(toPlan(wg, uc, Math.max(it.depth, 1)));
+    if (it.type === 'vanity') {
+      const top = it.height ?? EXISTING.vanityTop;
+      return { svg: rect(lo, hi, 4, top - 1.5, cls) + rect(lo, hi, top - 1.5, top, cls), top };
+    }
+    if (it.type === 'tub') {
+      const top = it.height ?? EXISTING.tubRim;
+      return { svg: rect(lo, hi, 0, top, cls), top };
+    }
+    if (it.type === 'shower') return { svg: rect(lo, hi, 0, 4, cls), top: 4 };
+    if (it.type === 'toilet') {
+      // The tank against its wall, the bowl and seat out from it.
+      const seat = EXISTING.toiletSeat;
+      let tank = rect(lo, hi, seat + 1.8, EXISTING.toiletTank, cls);
+      if (Math.abs(xd - xw) > 1) {
+        const x9 = xw + ((xd - xw) * 9) / Math.max(it.depth, 1);
+        const a0 = Math.min(Math.max(xw, lo), hi);
+        const a1 = Math.min(Math.max(x9, lo), hi);
+        tank = Math.abs(a1 - a0) > 0.25 ? rect(a0, a1, seat + 1.8, EXISTING.toiletTank, cls) : '';
+      }
+      return { svg: rect(lo, hi, 0, seat, cls) + tank, top: tank ? EXISTING.toiletTank : seat };
+    }
+    return { svg: rect(lo, hi, 0, 6, cls), top: 6 };
+  };
+
+  // Past the cut, farthest first so what's nearer covers it.
+  const far: { depth: number; svg: string }[] = [];
+  const facing = new Set<number>();
+  for (const wg of g.walls) {
+    if (wg.length <= 0 || wg.dirV.x * c.look.x + wg.dirV.y * c.look.y > -0.9) continue;
+    const p0 = toPlan(wg, 0, 0);
+    const p1 = toPlan(wg, wg.length, 0);
+    const d = Math.min(depthOf(p0), depthOf(p1));
+    if (d < 0.5) continue;
+    const xa = xOf(p0);
+    const xb = xOf(p1);
+    const lo = clamp(Math.min(xa, xb));
+    const hi = clamp(Math.max(xa, xb));
+    if (hi - lo < 0.25) continue;
+    facing.add(wg.index);
+    const e = drawExisting(doc, walls[wg.index]!, H, { design, plates: true, mep: 'none' });
+    const id = `scc${uid}w${wg.index}`;
+    let w = `<clipPath id="${id}"><rect x="${r2(lo)}" y="0" width="${r2(hi - lo)}" height="${r2(H)}"/></clipPath>`;
+    w += `<g clip-path="url(#${id})">${rect(lo, hi, 0, H, 'sc-cover')}<g class="ex-svg sc-beyond" transform="matrix(${xb >= xa ? 1 : -1} 0 0 1 ${r2(xa)} 0)">${e.svg}</g></g>`;
+    // Its corners, where another wall turns toward you.
+    for (const x of [xa, xb]) if (x > 0.25 && x < L - 0.25) w += `<path class="sc-far" d="M${r2(x)} 0V${r2(H)}"/>`;
+    far.push({ depth: d, svg: w });
+  }
+  for (const it of items) {
+    const k = wallIdx.get(it.wallId)!;
+    const wg = g.walls[k]!;
+    const fixture = isFixture(it);
+    if (!fixture && !isBulkhead(it)) continue;
+    if (fixture && facing.has(k)) continue; // drawn with its wall
+    const poly = fixture ? footprint(wg, it) : bulkheadPoly(it, wg);
+    if (fixture && inside(c, poly).length) continue; // it's cut
+    const ds = poly.map(depthOf);
+    if (Math.max(...ds) <= 0.5) continue;
+    const xs = poly.map(xOf);
+    const lo = clamp(Math.min(...xs));
+    const hi = clamp(Math.max(...xs));
+    if (hi - lo < 0.25) continue;
+    const svg = fixture ? profile(it, wg, lo, hi, 'sc-fx sc-farfx').svg : rect(lo, hi, it.elevation ?? 0, H, 'sc-cover sc-farbh');
+    far.push({ depth: Math.max(0, Math.min(...ds)), svg });
+  }
+  far.sort((p, q) => q.depth - p.depth);
+  let s = `<g class="sc-past">${far.map((f) => f.svg).join('')}</g>`;
 
   // The two walls it cuts, floor to ceiling, with an opening where it cuts a door or window.
   const heights: { at: number; label: string }[] = [{ at: H, label: 'Ceiling' }];
+  const outer: number[] = [];
   const cutWall = (k: number, u: number, sAt: number, outward: number) => {
     const w = walls[k]!;
     const t = wallThickness(w);
     const x0 = X(sAt);
-    const x1 = X(sAt) + (flip ? -outward : outward) * t;
-    const top = H + fs * 0.8;
+    const dir = flip ? -outward : outward;
+    const x1 = x0 + dir * t;
+    outer.push(x1);
     const open = items.find((it) => it.wallId === w.id && (it.type === 'door' || it.type === 'window') && u > it.position && u < it.position + it.width);
     if (!open) {
-      s += rect(x0, x1, -fs * 0.4, top, 'sc-cut');
+      s += rect(x0, x1, 0, H, 'sc-cut');
       return;
     }
-    const head = open.type === 'door' ? doorHead(open) : windowHead(open);
+    const head = Math.min(open.type === 'door' ? doorHead(open) : windowHead(open), H);
     const sill = open.type === 'door' ? 0 : windowSill(open);
-    s += rect(x0, x1, head, top, 'sc-cut');
-    if (sill > 0) s += rect(x0, x1, -fs * 0.4, sill, 'sc-cut');
-    else s += rect(x0, x1, -fs * 0.4, 0, 'sc-cut');
-    s += T((x0 + x1) / 2, Y(head) + fs * 0.9, open.type === 'door' ? 'Door' : 'Window', 'sc-sm', 'middle', fs * 0.6);
+    if (head < H) s += rect(x0, x1, head, H, 'sc-cut');
+    if (sill > 0) s += rect(x0, x1, 0, sill, 'sc-cut');
+    // Its name in the room beside it.
+    s += T(x0 - dir * fs * 0.3, Y(head) + fs * 0.9, open.type === 'door' ? 'Door' : 'Window', 'sc-sm', dir > 0 ? 'end' : 'start', fs * 0.6);
     heights.push({ at: head, label: open.type === 'door' ? 'Door head' : 'Window head' });
     if (sill > 0) heights.push({ at: sill, label: 'Sill' });
   };
   cutWall(c.wall, cut.at, 0, -1);
   cutWall(c.far, c.farAt, L, 1);
 
-  // Floor and ceiling.
-  s += `<path class="sc-floor" d="M${r2(Math.min(X(0), X(L)))} ${r2(Y(0))}H${r2(Math.max(X(0), X(L)))}"/>`;
-  s += `<path class="sc-ceil" d="M${r2(Math.min(X(0), X(L)))} ${r2(Y(H))}H${r2(Math.max(X(0), X(L)))}"/>`;
+  // The floor, 4″, wall face to wall face outside; the ceiling line.
+  s += rect(Math.min(...outer), Math.max(...outer), -FLOOR_THICK, 0, 'sc-cut sc-slab');
+  s += `<path class="sc-ceil" d="M0 ${r2(Y(H))}H${r2(L)}"/>`;
 
   const stops = new Set<number>([0, L]);
   // Bulkheads the cut runs under: cut, ceiling down to their bottom.
@@ -185,66 +272,38 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     }
   }
 
-  // Fixtures it crosses: their side, at their height.
+  // Fixtures it crosses: their side, at their height, outlined heavy.
   for (const it of items.filter(isFixture)) {
     const wg = g.walls[wallIdx.get(it.wallId)!]!;
     for (const [a, b] of inside(c, footprint(wg, it))) {
       const x0 = X(a);
       const x1 = X(b);
       const name = itemName(it);
-      let top = 6;
-      if (it.type === 'vanity') {
-        top = it.height ?? EXISTING.vanityTop;
-        s += rect(x0, x1, 4, top - 1.5, 'sc-fx') + rect(x0, x1, top - 1.5, top, 'sc-fx');
-      } else if (it.type === 'tub') {
-        top = it.height ?? EXISTING.tubRim;
-        s += rect(x0, x1, 0, top, 'sc-fx');
-      } else if (it.type === 'shower') {
-        top = 4;
-        s += rect(x0, x1, 0, top, 'sc-fx');
-      } else if (it.type === 'toilet') {
-        // The tank against its wall, the bowl and seat out from it.
-        const pa = toLocal(wg, { x: c.a.x + (c.b.x - c.a.x) * (a / L), y: c.a.y + (c.b.y - c.a.y) * (a / L) }).y;
-        const pb = toLocal(wg, { x: c.a.x + (c.b.x - c.a.x) * (b / L), y: c.a.y + (c.b.y - c.a.y) * (b / L) }).y;
-        const tankEnd = 9;
-        const sAtV = (v: number) => a + ((b - a) * (v - pa)) / (pb - pa || 1);
-        top = EXISTING.toiletTank;
-        if (Math.abs(pb - pa) > 1 && Math.min(pa, pb) < tankEnd) {
-          const st = X(Math.min(Math.max(sAtV(tankEnd), a), b));
-          const wallSide = pa < pb ? x0 : x1;
-          s += rect(wallSide, st, EXISTING.toiletSeat + 1.8, EXISTING.toiletTank, 'sc-fx');
-          s += rect(x0, x1, 0, EXISTING.toiletSeat, 'sc-fx');
-        } else {
-          s += rect(x0, x1, 0, EXISTING.toiletSeat, 'sc-fx');
-          top = EXISTING.toiletSeat;
-        }
-      }
-      s += T((x0 + x1) / 2, Y(top) - fs * 0.4, name, 'sc-lbl', 'middle', fs * 0.7);
-      cuts.push({ name, from: a, to: b, top });
+      const pr = profile(it, wg, Math.min(x0, x1), Math.max(x0, x1), 'sc-fx sc-cutfx');
+      s += pr.svg + T((x0 + x1) / 2, Y(pr.top) - fs * 0.4, name, 'sc-lbl', 'middle', fs * 0.7);
+      cuts.push({ name, from: a, to: b, top: pr.top });
       stops.add(a).add(b);
     }
   }
 
-  // Heights up the left: a tick, the number, what it is.
-  const col = Math.min(X(0), X(L)) - fs * 2.2;
+  // Heights up the left: a tick, then what it is and the number on one line.
+  const col = Math.min(...outer) - fs * 1.2;
   s += `<line class="sc-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
   let last = -Infinity;
-  const seen = new Set<string>();
+  const seen = new Set<number>();
   for (const hh of heights.sort((p, q) => p.at - q.at)) {
-    const key = `${hh.at}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const ty = Math.max(hh.at, last + fs * 1.4);
+    if (seen.has(hh.at)) continue;
+    seen.add(hh.at);
+    const ty = Math.max(hh.at, last + fs * 1.05);
     last = ty;
     s += `<line class="sc-dim" x1="${r2(col - fs * 0.25)}" y1="${r2(Y(hh.at))}" x2="${r2(col + fs * 0.25)}" y2="${r2(Y(hh.at))}"/>`;
-    s += T(col - fs * 0.45, Y(ty) + fs * 0.2, formatInches(hh.at, { mark: false }), 'sc-dimt', 'end', fs * 0.75);
-    s += T(col - fs * 0.45, Y(ty) + fs * 1.0, hh.label, 'sc-sm', 'end', fs * 0.5);
+    s += `<text class="sc-dimt" x="${r2(col - fs * 0.45)}" y="${r2(Y(ty) + fs * 0.25)}" font-size="${r2(fs * 0.7)}" text-anchor="end"><tspan class="sc-sm" font-size="${r2(fs * 0.5)}">${esc(hh.label)}  </tspan>${esc(formatInches(hh.at, { mark: false }))}</text>`;
   }
   // Along the cut, under the floor: each stretch, then the whole.
   const xs = [...stops].map(X).map((v) => Math.round(v * 16) / 16).sort((p, q) => p - q);
   const uniq = xs.filter((v, i) => i === 0 || v - xs[i - 1]! > 0.05);
-  const y1 = Y(0) + fs * 2;
-  const y2 = Y(0) + fs * 3.6;
+  const y1 = Y(-FLOOR_THICK) + fs * 2;
+  const y2 = Y(-FLOOR_THICK) + fs * 3.6;
   const tick = (x: number, y: number) => `<line class="sc-dim" x1="${r2(x - fs * 0.25)}" y1="${r2(y + fs * 0.25)}" x2="${r2(x + fs * 0.25)}" y2="${r2(y - fs * 0.25)}"/>`;
   if (uniq.length > 2) {
     s += `<line class="sc-dim" x1="${r2(uniq[0]!)}" y1="${r2(y1)}" x2="${r2(uniq[uniq.length - 1]!)}" y2="${r2(y1)}"/>`;
@@ -254,17 +313,18 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
       if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y1 - fs * 0.3, formatInches(nx - x, { mark: false }), 'sc-dimt', 'middle', fs * 0.65);
     });
   }
-  const lx = Math.min(X(0), X(L));
+  const lx = 0;
   s += `<line class="sc-dim" x1="${r2(lx)}" y1="${r2(y2)}" x2="${r2(lx + L)}" y2="${r2(y2)}"/>` + tick(lx, y2) + tick(lx + L, y2);
   s += T(lx + L / 2, y2 - fs * 0.3, formatInches(L, { mark: false }), 'sc-dimt', 'middle', fs * 0.75);
   // Which wall is which.
   const nm = (k: number) => `Wall ${k + 1}`;
-  s += T(X(0) + (flip ? fs * 0.3 : -fs * 0.3), Y(H) - fs * 1.4, nm(c.wall), 'sc-sm', flip ? 'start' : 'end', fs * 0.6);
-  s += T(X(L) + (flip ? -fs * 0.3 : fs * 0.3), Y(H) - fs * 1.4, nm(c.far), 'sc-sm', flip ? 'end' : 'start', fs * 0.6);
+  s += T(X(0), Y(H) - fs * 0.6, nm(c.wall), 'sc-sm', 'middle', fs * 0.6);
+  s += T(X(L), Y(H) - fs * 0.6, nm(c.far), 'sc-sm', 'middle', fs * 0.6);
 
-  const left = fs * 7;
+  const left = fs * 9.5;
   const pad = fs * 2;
-  const vb = `${r2(lx - left)} ${r2(-fs * 2.6)} ${r2(L + left + pad)} ${r2(H + fs * 2.6 + fs * 4.6)}`;
+  const x0 = Math.min(...outer);
+  const vb = `${r2(x0 - left)} ${r2(-fs * 2)} ${r2(Math.max(...outer) - x0 + left + pad)} ${r2(H + FLOOR_THICK + fs * 2 + fs * 4.6)}`;
   return { vb, svg: s, cuts };
 }
 

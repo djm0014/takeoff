@@ -145,13 +145,16 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       }
     }
   });
-  // Sections (owner, Dec 17): one sheet each, as the design stands.
+  // Sections (owner, Dec 17): each cut as found and as designed (owner, Dec 18: "Existing is also important").
   let sn = 0;
   for (const cut of sectionsOf(doc)) {
-    const d = drawSection(doc, cut, true);
-    if (!d) continue;
-    const svg = `<svg class="sc-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Section ${cut.name}">${d.svg}</svg>`;
-    out.push({ code: `S-${++sn}`, title: `Section ${cut.name}–${cut.name}`, sub: 'Cut across the room: walls, ceiling, bulkheads, fixtures', svg, wrap: 'sc-wrap', kind: 'section', sectionId: cut.id, frame: { spot: { on: 'plan' } } });
+    for (const design of [false, true]) {
+      const d = drawSection(doc, cut, design);
+      if (!d) continue;
+      const word = design ? 'Design' : 'Existing';
+      const svg = `<svg class="sc-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Section ${cut.name}, ${word.toLowerCase()}">${d.svg}</svg>`;
+      out.push({ code: `S-${++sn}`, title: `${cut.name}–${cut.name} · ${word}`, sub: design ? 'Section as designed: what it cuts, and past the cut' : 'Section as found: what it cuts, and past the cut', svg, wrap: 'sc-wrap', kind: 'section', sectionId: `${cut.id}:${design ? 'design' : 'existing'}`, frame: { spot: { on: 'plan' } } });
+    }
   }
   return out;
 }

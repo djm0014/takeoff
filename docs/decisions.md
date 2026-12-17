@@ -9,6 +9,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 18, 2026
+
+- **Sections drawn like an architect's.** What the cut passes through is solid black, no hatching; walls stop at
+  the ceiling and stand on a 4″ floor; nothing below the floor; the view past the cut in light lines; each cut as
+  found and as designed. Straight cuts only (owner: "angled and jogged I won't need"). Written up in `backlog.md`
+  (Sections).
+
 ## Dec 17, 2026
 
 - **Sections, step 1.** A cut is set off a wall, square to it, straight across the room, kept on that wall; the

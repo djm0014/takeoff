@@ -2703,7 +2703,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const ws = walls();
     const w = ws.find((x) => x.id === cut.wallId);
     const c = cutLine(geom(), ws, cut);
-    const code = jobSheets(doc).find((x) => x.sectionId === cut.id)?.code;
+    // The one for the view you're in: as found in Existing and Demo, as designed in Design.
+    const code = jobSheets(doc).find((x) => x.sectionId === `${cut.id}:${view === 'design' ? 'design' : 'existing'}`)?.code;
     const at = h('input', { type: 'text', autocomplete: 'off', value: inchText(cut.at), 'aria-label': 'From left corner', ...keypadAttrs({ nudge: true }) }) as HTMLInputElement;
     at.addEventListener('change', () => {
       const v = parseInches(at.value);
