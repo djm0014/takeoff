@@ -111,6 +111,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** A floor under the section (owner, Dec 18: "let's add a floor thickness of 4″ standard for sections"). */
 export const FLOOR_THICK = 4;
+/** The ceiling the same (owner, Dec 18). */
+export const CEILING_THICK = 4;
 
 /**
  * The section, looking the cut's way: x across the cut as you'd see it, y down from the ceiling. What the cut passes
@@ -213,14 +215,18 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     if (!fixture && !isBulkhead(it)) continue;
     if (fixture && facing.has(k)) continue; // drawn with its wall
     const poly = fixture ? footprint(wg, it) : bulkheadPoly(it, wg);
-    if (fixture && inside(c, poly).length) continue; // it's cut
     const ds = poly.map(depthOf);
     if (Math.max(...ds) <= 0.5) continue;
     const xs = poly.map(xOf);
     const lo = clamp(Math.min(...xs));
     const hi = clamp(Math.max(...xs));
     if (hi - lo < 0.25) continue;
-    const svg = fixture ? profile(it, wg, lo, hi, 'sc-fx sc-farfx').svg : rect(lo, hi, it.elevation ?? 0, H, 'sc-cover sc-farbh');
+    let svg: string;
+    if (fixture) {
+      // Seen from the side, cut or not (owner, Dec 18: "it may just be better to show the object's elevation view").
+      const pr = profile(it, wg, lo, hi, 'sc-fx sc-farfx');
+      svg = pr.svg + T((lo + hi) / 2, Y(pr.top) - fs * 0.35, itemName(it), 'sc-farl', 'middle', fs * 0.5);
+    } else svg = rect(lo, hi, it.elevation ?? 0, H, 'sc-cover sc-farbh');
     far.push({ depth: Math.max(0, Math.min(...ds)), svg });
   }
   far.sort((p, q) => q.depth - p.depth);
@@ -253,9 +259,10 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   cutWall(c.wall, cut.at, 0, -1);
   cutWall(c.far, c.farAt, L, 1);
 
-  // The floor, 4″, wall face to wall face outside; the ceiling line.
+  // The floor and the ceiling, 4″ each, wall face to wall face outside (owner, Dec 18: "the ceiling should also have
+  // a 4″ thickness for continuity around the cut").
   s += rect(Math.min(...outer), Math.max(...outer), -FLOOR_THICK, 0, 'sc-cut sc-slab');
-  s += `<path class="sc-ceil" d="M0 ${r2(Y(H))}H${r2(L)}"/>`;
+  s += rect(Math.min(...outer), Math.max(...outer), H, H + CEILING_THICK, 'sc-cut sc-slab');
 
   const stops = new Set<number>([0, L]);
   // Bulkheads the cut runs under: cut, ceiling down to their bottom.
@@ -272,16 +279,13 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     }
   }
 
-  // Fixtures it crosses: their side, at their height, outlined heavy.
+  // Fixtures it crosses: drawn with the view past the cut; their edges go on the string under the floor.
   for (const it of items.filter(isFixture)) {
     const wg = g.walls[wallIdx.get(it.wallId)!]!;
     for (const [a, b] of inside(c, footprint(wg, it))) {
       const x0 = X(a);
       const x1 = X(b);
-      const name = itemName(it);
-      const pr = profile(it, wg, Math.min(x0, x1), Math.max(x0, x1), 'sc-fx sc-cutfx');
-      s += pr.svg + T((x0 + x1) / 2, Y(pr.top) - fs * 0.4, name, 'sc-lbl', 'middle', fs * 0.7);
-      cuts.push({ name, from: a, to: b, top: pr.top });
+      cuts.push({ name: itemName(it), from: a, to: b, top: profile(it, wg, Math.min(x0, x1), Math.max(x0, x1), '').top });
       stops.add(a).add(b);
     }
   }
@@ -318,13 +322,13 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   s += T(lx + L / 2, y2 - fs * 0.3, formatInches(L, { mark: false }), 'sc-dimt', 'middle', fs * 0.75);
   // Which wall is which.
   const nm = (k: number) => `Wall ${k + 1}`;
-  s += T(X(0), Y(H) - fs * 0.6, nm(c.wall), 'sc-sm', 'middle', fs * 0.6);
-  s += T(X(L), Y(H) - fs * 0.6, nm(c.far), 'sc-sm', 'middle', fs * 0.6);
+  s += T(X(0), Y(H + CEILING_THICK) - fs * 0.6, nm(c.wall), 'sc-sm', 'middle', fs * 0.6);
+  s += T(X(L), Y(H + CEILING_THICK) - fs * 0.6, nm(c.far), 'sc-sm', 'middle', fs * 0.6);
 
   const left = fs * 9.5;
   const pad = fs * 2;
   const x0 = Math.min(...outer);
-  const vb = `${r2(x0 - left)} ${r2(-fs * 2)} ${r2(Math.max(...outer) - x0 + left + pad)} ${r2(H + FLOOR_THICK + fs * 2 + fs * 4.6)}`;
+  const vb = `${r2(x0 - left)} ${r2(-CEILING_THICK - fs * 2)} ${r2(Math.max(...outer) - x0 + left + pad)} ${r2(H + FLOOR_THICK + CEILING_THICK + fs * 2 + fs * 4.6)}`;
   return { vb, svg: s, cuts };
 }
 

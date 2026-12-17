@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **Sections: fixtures as seen, a 4″ ceiling.** Fixtures the cut passes through are drawn as you'd see them (light
+  lines), not as cut; the section is for the ceiling and bulkheads (owner: "the section is going to highlight
+  bulkhead changes and mainly ceiling conditions"). The ceiling is 4″ thick like the floor.
 - **Sections drawn like an architect's.** What the cut passes through is solid black, no hatching; walls stop at
   the ceiling and stand on a 4″ floor; nothing below the floor; the view past the cut in light lines; each cut as
   found and as designed. Straight cuts only (owner: "angled and jogged I won't need"). Written up in `backlog.md`
