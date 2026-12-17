@@ -210,10 +210,14 @@ file with images?" ... "yes. let's start there."
 - [x] Step 1: `src/plan/library.ts`, one entry per thing (toilet, vanity, tub, shower, mirror, medicine cabinet,
   door, window): its standard numbers, and its top, front and side views drawn from its own numbers (not pictures).
   Settings → Objects shows every one at its standard size, with its numbers, to check the shapes.
-- [ ] Owner to review the shapes and numbers on Settings → Objects.
-- [ ] Step 2: the plan, the wall elevations and the sections draw from the library (sections get the real side
-  views: toilet bowl and base, vanity toe kick and top, tub basin). The vanity and tile tabs keep their own drawings
-  for now (matched to the old tools).
+- [x] Owner reviewed, Dec 18: "only change for these basic objects is the shower. pan is 1″ (really depends on what
+  each person uses) and the curb is 4″ deep by 3″ tall. for illustrative purposes. perhaps later that is adjustable.
+  but those look good otherwise. we can proceed with applying that." Shower: 1″ pan, 4″ × 3″ curb on its open side.
+- [x] Step 2 (Dec 18): the floor plan's tub, shower, toilet and vanity, the wall elevations' fronts (vanity, toilet,
+  tub, shower, mirror, medicine cabinet) and the sections' fixtures (side or front, as seen) draw from the library.
+  Doors and windows on the plan and walls keep their own drawing (they cut the wall, casings, swings). The vanity
+  and tile tabs keep their own drawings for now (matched to the old tools).
+- [ ] Later: the shower's pan and curb adjustable per job (owner: "perhaps later that is adjustable").
 - [ ] Later: new things as library entries (pedestal sink, freestanding tub, wall-hung toilet).
 
 ## Sections, Dec 17, 2026

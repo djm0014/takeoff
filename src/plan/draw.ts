@@ -12,7 +12,8 @@ import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
 import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
 import { sectionMarks } from './sections';
-import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, outline, span, toiletCenter } from './items';
+import { libraryOf, restyle } from './library';
+import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
 export type PlanView = 'existing' | 'demo' | 'design' | 'framing';
 
@@ -63,24 +64,9 @@ function fixtureSymbol(it: Item, pad: number, wallLength = Infinity): string {
   const [u0, u1, , d] = span(it);
   const w = u1 - u0;
   let s = `<rect class="hit" x="${r2(u0 - pad)}" y="${r2(-pad)}" width="${r2(w + 2 * pad)}" height="${r2(d + 2 * pad)}"/>`;
-  if (it.type === 'tub') {
-    const dx = it.props.drain === 'right' ? u1 - 7 : u0 + 7;
-    s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/><rect class="fx2" x="${u0 + 2.5}" y="2.5" width="${Math.max(0, w - 5)}" height="${Math.max(0, d - 5)}" rx="7"/><circle class="fx2" cx="${dx}" cy="${d / 2}" r="1.3"/>`;
-  } else if (it.type === 'shower') {
-    s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/><path class="fx2" d="M${u0} 0L${u1} ${d}M${u1} 0L${u0} ${d}"/><circle class="fx2" cx="${(u0 + u1) / 2}" cy="${d / 2}" r="1.6"/>`;
-  } else if (it.type === 'toilet') {
-    const c = toiletCenter(it);
-    const top = 9.75;
-    const bot = d;
-    s += `<rect class="fx" x="${c - 10}" y="0.75" width="20" height="8.5" rx="1.2"/><ellipse class="fx" cx="${c}" cy="${(top + bot) / 2}" rx="7.5" ry="${Math.max(1, (bot - top) / 2)}"/><ellipse class="fx2" cx="${c}" cy="${(top + bot) / 2 + 1}" rx="5" ry="${Math.max(1, (bot - top) / 2 - 3)}"/>`;
-  } else {
-    // A vanity: the top's outline, the cabinet under it dashed when the top runs past it (Dec 11).
-    const [t0, t1, , td] = outline(it, wallLength);
-    const past = t0 < u0 - 1e-6 || t1 > u1 + 1e-6 || td > d + 1e-6;
-    if (past) s += `<rect class="fx" x="${r2(t0)}" y="0" width="${r2(t1 - t0)}" height="${r2(td)}"/><rect class="fx2 cab" x="${u0}" y="0" width="${w}" height="${d}"/>`;
-    else s += `<rect class="fx" x="${u0}" y="0" width="${w}" height="${d}"/>`;
-    s += `<ellipse class="fx2" cx="${(u0 + u1) / 2}" cy="${d / 2 + 1}" rx="${Math.max(2, Math.min(w / 2 - 3, 9))}" ry="${Math.max(2, Math.min(d / 2 - 3, 7))}"/>`;
-  }
+  // From the object library (owner, Dec 18): the same shapes every view and sheet draws.
+  const e = libraryOf(it.type);
+  if (e) s += restyle(e.top(it, wallLength), { lb: 'fx', lb2: 'fx2', dash: 'fx2 cab' });
   return s;
 }
 

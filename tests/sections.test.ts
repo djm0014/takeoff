@@ -76,7 +76,8 @@ describe('sections (owner, Dec 17)', () => {
     v.position = 10;
     doc.items.push(v);
     const cut = addSection(doc, w[0]!.id, 25);
-    const x = (svg: string) => Number(/class="sc-fx sc-farfx" x="([\d.-]+)"/.exec(svg)![1]);
+    // Where the vanity's side view is set: mirrored and moved when looking the other way.
+    const x = (svg: string) => /<g transform="matrix\(([^)]*)\)"><rect class="sc-fx sc-farfx"/.exec(svg)![1];
     const one = x(drawSection(doc, cut)!.svg);
     cut.look = 'right';
     const two = x(drawSection(doc, cut)!.svg);
