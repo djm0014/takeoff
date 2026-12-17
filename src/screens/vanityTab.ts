@@ -969,6 +969,7 @@ export function renderVanityTab(c: WallCtx): void {
     card: pinned.querySelector<HTMLElement>('.plan-card')!,
     bottom: () => (build ? bbar.el : document.querySelector<HTMLElement>('nav.plan-nav')),
     on: () => !landscape.matches && (D.qdone === '1' || build),
+    relayout: () => layoutPinned(),
   });
   side.insertBefore(pp.peek, side.firstChild);
   mirrorLine(pp, tapHint);

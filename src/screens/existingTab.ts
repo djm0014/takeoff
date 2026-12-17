@@ -219,6 +219,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     card: pinned.firstElementChild as HTMLElement,
     bottom: () => (build ? bbar.el : document.querySelector<HTMLElement>('nav.plan-nav')),
     on: () => !landscape.matches,
+    relayout: () => layoutPinned(),
   });
   const side = h('div', { class: 'plan-side stack' }, pp.peek, sideRail.el, c.viewHead.head, c.viewHead.menu, statusLine, help, listCard, changesCard);
   mirrorLine(pp, statusLine);
