@@ -27,7 +27,8 @@ import { bubblesSvg, notesOf } from '../drawings/notes';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, defaultBadges, drawWallItems, isDevice, extent, isAccessory, midway, newAccessory, newWallPoint, refsFor, setCenterX, wallItemName, wallItemRows, wallItemsOn, wallPts, type Ref } from '../vanity/wallItems';
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
-import { checks, schedule, solve, vOf, type Fix, type VanityResult } from '../vanity/solve';
+import { checks, schedule, solve, vOf, type Fix, type VanityCheck, type VanityResult } from '../vanity/solve';
+import { bulkheadsOn, drawBulkheads, vanityBulkheadChecks } from '../plan/bulkheads';
 import { boxHead, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
 
@@ -997,19 +998,31 @@ export function renderVanityTab(c: WallCtx): void {
     return drag.item ? dragGuide(drag.item, drag.way, lastR.Wd, lastR.H) : drag.key ? vGuide(D, lastR, drag.key, drag.way) : '';
   }
 
+  /** The vanity's checks, and a mirror, light bar or sconce running into a bulkhead (owner, Dec 17). */
+  function allChecks(R: VanityResult): VanityCheck[] {
+    const meet = bulkheadsOn(doc, wall, true);
+    if (!meet.length) return checks(D, R);
+    const things: [string, number, number, number][] = [
+      ...R.mirs.map((m) => ['Mirror', m.x, m.x + m.w, m.t] as [string, number, number, number]),
+      ...R.lights.map((l) => ['Light bar', l.x, l.x + l.w, l.b + l.h] as [string, number, number, number]),
+      ...R.sconces.map((l) => ['Sconce', l.x, l.x + l.w, l.b + l.h] as [string, number, number, number]),
+    ];
+    return [...vanityBulkheadChecks(meet, things).map((t) => ['bad', t] as VanityCheck), ...checks(D, R)];
+  }
+
   function refresh() {
     const R = solve(D);
     lastR = R;
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : small() ? 'none' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : mepShows(show, pointInfo(i).trade))), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, wall, true), R.H, Math.max(R.Wd, R.H) / 26)}${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : mepShows(show, pointInfo(i).trade))), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
     // Pinch and drag in Build too (Dec 5): nothing on the elevation drags, so a finger is free to zoom in on the rough-in.
     if (svgEl) elevPz = panZoom(svgEl, { start: startView(svgEl as SVGSVGElement, elevVb), onChange: (v) => (elevVb = v) });
-    const ck = checks(D, R);
+    const ck = allChecks(R);
     const open = ck.filter(([level]) => level !== 'good' && level !== 'ans');
     const first = open[0];
     tapHint.replaceChildren(
@@ -1069,7 +1082,7 @@ export function renderVanityTab(c: WallCtx): void {
   async function copySchedule() {
     const R = solve(D);
     const rows = [...schedule(D, R), ...wallItemRows(wallItems())];
-    const ck = checks(D, R);
+    const ck = allChecks(R);
     const text = [
       `VANITY WALL ROUGH-IN — ${doc.job.name}, wall ${number}`,
       `Wall ${formatInches(R.Wd)}, ceiling ${formatInches(R.H)}. From left = from the left end of the wall. AFF = above finished floor.`,

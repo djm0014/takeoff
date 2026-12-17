@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 17, 2026
 
+- **Bulkheads.** A box along the ceiling, always tied to a wall, measured floor to its bottom; full length and out
+  to the far wall, like a tub wall to wall; a plain dashed line on the plan, the ceiling stepping down on the
+  walls; every view but Framing; checks for what runs into it and headroom. Owner: "a plain dashed line will work
+  for bulkheads on the plan. a line can indicate it elsewhere. no need for coloring"; "include in all except
+  framing." Written up in `backlog.md` (Bulkheads, Dec 17), code `src/plan/bulkheads.ts`.
 - **Plan / Elevations from the title.** Owner (Dec 16): "another way to get to elevation view mode should be
   by tapping the job name ... shows Plan and Elevation as options." A menu from the title on the plan and the
   walls, staying in the same view. Room for Perspective / Section later; not shown until they exist.

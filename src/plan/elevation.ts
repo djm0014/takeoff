@@ -11,6 +11,7 @@ import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice
 import { casingShown, doorSize, roughIn, toiletCenter, topOverhang } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
 import { WET_TILE_GRID, wetTileOn } from './wetTile';
+import { bulkheadsOn, drawBulkheads } from './bulkheads';
 
 /** Default heights for things measured only along the wall so far. */
 export const EXISTING = { vanityTop: 32, doorHead: 80, windowSill: 36, windowHead: 72, tubRim: 15, toiletTank: 30, toiletSeat: 15 };
@@ -169,6 +170,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     s += R(0, 0, W, H, 'ex-hatch ex-gut');
     s += T(W / 2, H - fs * 2.2, wall.demo === 'gut' ? 'Gut to the studs' : 'Wall comes out', 'ex-gutl', 'middle', fs * 0.9);
   }
+
+  // Bulkheads where they meet this wall (owner, Dec 17): the ceiling steps down over each.
+  const bks = bulkheadsOn(doc, wall, !!opts.design);
+  s += drawBulkheads(bks, H, fs, demo);
+  for (const bk of bks) heights.push({ at: bk.bottom, x: bk.a, label: 'Bulkhead' });
 
   if (opts.tile) {
     const [t0, t1] = opts.tile;

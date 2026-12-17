@@ -9,7 +9,7 @@
 import { newId, type Id, type Item, type ItemStatus } from '../data/model';
 import { loadDoors } from '../settings/doors';
 
-export const PLAN_ITEM_TYPES = ['door', 'window', 'tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet'] as const;
+export const PLAN_ITEM_TYPES = ['door', 'window', 'tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet', 'bulkhead'] as const;
 export type PlanItemType = (typeof PLAN_ITEM_TYPES)[number];
 
 export const ITEM_NAMES: Record<PlanItemType, string> = {
@@ -21,6 +21,7 @@ export const ITEM_NAMES: Record<PlanItemType, string> = {
   vanity: 'Vanity',
   mirror: 'Mirror',
   'medicine-cabinet': 'Medicine cabinet',
+  bulkhead: 'Bulkhead',
 };
 
 export const isPlanItem = (it: Item): it is Item & { type: PlanItemType } =>
@@ -136,6 +137,13 @@ export const NUMBER_FIELDS: Record<PlanItemType, NumberField[]> = {
   ],
   mirror: wallHungFields,
   'medicine-cabinet': wallHungFields,
+  // Typing a length or a depth turns Full length or To the far wall off (src/plan/bulkheads.ts).
+  bulkhead: [
+    { ...position, set: (it, v) => ((it.position = v), delete it.props.full) },
+    { key: 'width', label: 'Length along the wall', get: (it) => it.width, set: (it, v) => ((it.width = v), delete it.props.full) },
+    { key: 'depth', label: 'Out from the wall', get: (it) => it.depth, set: (it, v) => ((it.depth = v), delete it.props.across) },
+    { key: 'elevation', label: 'Bottom AFF', get: (it) => it.elevation ?? 0, set: (it, v) => (it.elevation = v) },
+  ],
 };
 
 const prop = (key: string, label: string, options: [string, string][], dflt: string): ChoiceField => ({
@@ -157,6 +165,7 @@ export const CHOICE_FIELDS: Record<PlanItemType, ChoiceField[]> = {
   toilet: [],
   vanity: [],
   mirror: [],
+  bulkhead: [],
   'medicine-cabinet': [
     {
       key: 'mount',
@@ -206,6 +215,9 @@ export function newPlanItem(type: PlanItemType, wallId: Id, status: ItemStatus):
       return { ...base, position: 0, width: 30, depth: 0, height: 36, elevation: 40 };
     case 'medicine-cabinet':
       return { ...base, position: 0, width: 16, depth: 0, height: 26, elevation: 44, props: { mount: 'recessed' } };
+    case 'bulkhead':
+      // Full length to start; the floor plan sets the bottom a foot under the ceiling.
+      return { ...base, position: 0, width: 36, depth: 24, elevation: 84, props: { full: true }, defaults: ['depth', 'elevation'] };
   }
 }
 

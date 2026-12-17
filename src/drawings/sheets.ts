@@ -24,6 +24,7 @@ import { drawTile } from '../tile/draw';
 import { layout } from '../tile/solve';
 import { readVanity, vanityItemOf } from '../vanity/bind';
 import { drawElevation } from '../vanity/draw';
+import { bulkheadsOn, drawBulkheads } from '../plan/bulkheads';
 import { solve } from '../vanity/solve';
 import { drawWallItems, wallItemsOn, wallPts } from '../vanity/wallItems';
 
@@ -119,7 +120,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         const D = readVanity(doc, w.id);
         const R = solve(D);
         const wi = wallItemsOn(doc, w.id);
-        const svg = drawElevation(D, R, 'elev', { pts: wallPts(wi) }).replace('</svg>', `${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
+        const svg = drawElevation(D, R, 'elev', { pts: wallPts(wi) }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, w, true), R.H, Math.max(R.Wd, R.H) / 26).replace(/class="bh"/g, 'class="bh bh-open"')}${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
         out.push({ code: `E-${++e}`, title: `${nm} · Vanity layout`, sub: sub('Elevation and rough-in heights'), svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
       } catch {
         /* a vanity wall that can't be drawn yet is left off */

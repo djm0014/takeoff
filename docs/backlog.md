@@ -201,6 +201,34 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Bulkheads, Dec 17, 2026
+
+Owner, Dec 17: "the basement bathroom ... has a bulkhead/soffit ... ceiling height drops a good bit in front of the
+vanity ... I think we first need to figure out how to indicate bulkheads in a plan first." Answers: "they are
+rectangles along the wall. sometimes a rectangular beam bulkhead will run across the ceiling. but they should be
+thought of as an entity that will always be tied to a wall ... let's call them bulkheads ... from the finished floor
+to the bottom of the bulkhead is how it will be measured." On the mockup: "a plain dashed line will work for
+bulkheads on the plan. a line can indicate it elsewhere. no need for coloring"; "include in all except framing. it
+will probably have its own framing anyway"; "include the checks that you mentioned"; "the option to fill wall to
+wall in either direction would be helpful ... 'length along the wall' it could add 'full length' and 'out from the
+wall' could be ... 'to the far wall'".
+
+- [x] Bulkhead in the + grid (Walls), pick it and tap its wall; its sheet: From left / From right, Length, Out,
+  Bottom AFF (a foot under the ceiling to start, marked a default), ⇤ Full length ⇥ (on to start), Out to the far
+  wall ⇥, "Ceiling 96″: drops 12″". Both follow the walls when they change.
+- [x] Plan: dashed outline, "Bulkhead 84″" beside it (on the sheets too). Existing, Demo (tap to mark it coming
+  out), Design; not Framing. Only its outline takes a tap, so the vanity under it still does.
+- [x] Elevations: the ceiling steps down where it meets a wall: its own wall along its length, the end walls and
+  the far wall its profile. Existing, Demo, Design, the vanity tab and the sheets; Dims writes "Bulkhead" up the
+  heights.
+- [x] Checks: a door head (or casing), window, mirror, medicine cabinet, light box, shower head or accessory higher
+  than its bottom; under 6′4″ headroom (warn; confirm on the code check list). The vanity tab: mirror, light bar or
+  sconce tops against it.
+- [ ] Next: the section drawing (a cut line across the plan, section A–A on its own sheet).
+- [ ] Later: the tile tab doesn't stop the tile at a bulkhead yet; the wet-wall tile as found still runs to the
+  ceiling under one; takeoffs don't add its drywall; its own framing (owner: "it will probably have its own
+  framing anyway").
+
 ## Viewing layout, Dec 16, 2026
 
 Owner: "Im still not satisfied with how view mode works. the idea is to be able to see the plan to a
@@ -482,7 +510,7 @@ Later, Dec 12: "Plumb" looks registered for software. Come back to the name.
   cabinet only, no top. Owner: "let's add the overhang for the vanity. tight
   spaces may need that precision from time to time." Built Dec 11: Top past
   sides (½″) and Top past front (1″); clearances measure to the top.
-- [ ] Owner: "I'm not sure how we handle soffitted ceilings say in this
+- [x] (Bulkheads built Dec 17, see "Bulkheads, Dec 17, 2026".) Owner: "I'm not sure how we handle soffitted ceilings say in this
   basement bathroom we are starting soon. but we should probably come up with
   something." Nothing handles them yet (one ceiling height per room). Owner,
   Dec 11, with a sketched wall elevation (84 1/2″ ceiling, a soffit down to

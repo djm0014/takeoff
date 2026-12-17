@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { createJob } from '../src/data/model';
+import { ensureRoom, geometry, makeRectangle, roomWalls } from '../src/plan/room';
+import { newPlanItem } from '../src/plan/items';
+import { bulkheadChecks, bulkheadsMeeting, bulkheadsOn, farWall, fitBulkheads, vanityBulkheadChecks } from '../src/plan/bulkheads';
+import { runChecks } from '../src/plan/checks';
+import { newPoint } from '../src/plan/points';
+import { placeAt } from '../src/plan/place';
+import { drawExisting } from '../src/plan/elevation';
+import { drawPlan } from '../src/plan/draw';
+
+/** 5′ × 8′ bath: wall 1 is 60″, 96″ across to wall 3. */
+function bath() {
+  const doc = createJob();
+  const room = ensureRoom(doc);
+  makeRectangle(doc, room.id, 60, 96);
+  const w = roomWalls(doc, room.id);
+  return { doc, room, w };
+}
+
+describe('bulkheads (owner, Dec 17)', () => {
+  it('to the far wall: straight across the room', () => {
+    const { doc, room } = bath();
+    const g = geometry(doc, room.id);
+    expect(farWall(g, 0, 10, 30)).toBe(96);
+    expect(farWall(g, 1, 0, 96)).toBe(60);
+  });
+
+  it('full length and to the far wall follow the walls', () => {
+    const { doc, room, w } = bath();
+    const b = newPlanItem('bulkhead', w[0]!.id, 'existing');
+    b.props.across = true;
+    doc.items.push(b);
+    expect(fitBulkheads(doc, room.id)).toBe(true);
+    expect([b.position, b.width, b.depth]).toEqual([0, 60, 96]);
+    w[0]!.length = 66;
+    w[2]!.length = 66;
+    fitBulkheads(doc, room.id);
+    expect(b.width).toBe(66);
+    expect(fitBulkheads(doc, room.id)).toBe(false);
+  });
+
+  it('placed: goes where the wall was tapped, nothing on the floor in its way', () => {
+    const { doc, room, w } = bath();
+    const v = newPlanItem('vanity', w[1]!.id, 'existing');
+    v.position = 20;
+    doc.items.push(v);
+    const b = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    delete b.props.full;
+    doc.items.push(b);
+    placeAt(doc, room.id, b, w[1]!.id, 35);
+    expect(b.position).toBe(17);
+    const full = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    doc.items.push(full);
+    placeAt(doc, room.id, full, w[1]!.id, 35);
+    expect([full.position, full.width]).toEqual([0, 96]);
+  });
+
+  it('meets its own wall along it, the end walls with its depth, and the far wall', () => {
+    const { doc, room, w } = bath();
+    // On wall 2 (96″), 24″ out, from 0 to 40: tight to wall 1's end.
+    const b = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    delete b.props.full;
+    b.width = 40;
+    b.elevation = 78;
+    doc.items.push(b);
+    const g = geometry(doc, room.id);
+    const own = bulkheadsMeeting(g, w, doc.items, 1, false);
+    expect(own).toHaveLength(1);
+    expect([own[0]!.a, own[0]!.b, own[0]!.bottom, own[0]!.own]).toEqual([0, 40, 78, true]);
+    // Wall 1 is to its left: the profile at wall 1's right end, 24″ deep.
+    const end = bulkheadsMeeting(g, w, doc.items, 0, false);
+    expect(end.map((m) => [m.a, m.b, m.own])).toEqual([[36, 60, false]]);
+    expect(bulkheadsMeeting(g, w, doc.items, 2, false)).toEqual([]);
+    expect(bulkheadsMeeting(g, w, doc.items, 3, false)).toEqual([]);
+    // Across to wall 4.
+    b.props.across = true;
+    fitBulkheads(doc, room.id);
+    expect(bulkheadsOn(doc, w[3]!, false).map((m) => [m.a, m.b])).toEqual([[56, 96]]);
+  });
+
+  it('new ones show in the design only; what comes out shows as found', () => {
+    const { doc, w } = bath();
+    const b = newPlanItem('bulkhead', w[1]!.id, 'new');
+    doc.items.push(b);
+    expect(bulkheadsOn(doc, w[1]!, false)).toEqual([]);
+    expect(bulkheadsOn(doc, w[1]!, true)).toHaveLength(1);
+    b.status = 'remove';
+    expect(bulkheadsOn(doc, w[1]!, false)).toHaveLength(1);
+    expect(bulkheadsOn(doc, w[1]!, true)).toEqual([]);
+  });
+
+  it('checks: a door head, a light box or a mirror into it; headroom under it', () => {
+    const { doc, room, w } = bath();
+    const b = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    b.elevation = 74;
+    doc.items.push(b);
+    const door = newPlanItem('door', w[1]!.id, 'existing');
+    door.position = 50;
+    const light = newPoint('light', w[1]!.id, 'existing', 20, 80);
+    const outlet = newPoint('outlet', w[1]!.id, 'existing', 30, 42);
+    doc.items.push(door, light, outlet);
+    fitBulkheads(doc, room.id);
+    const g = geometry(doc, room.id);
+    const texts = bulkheadChecks(g, w, doc.items).map((c) => c.text);
+    expect(texts.some((t) => t.startsWith('Bulkhead (wall 2) is') && t.endsWith('headroom.'))).toBe(true);
+    expect(texts.some((t) => /^Door (casing|head) \(wall 2\)/.test(t))).toBe(true);
+    expect(texts.some((t) => /light/i.test(t.split(' (wall')[0]!))).toBe(true);
+    expect(texts.some((t) => /outlet/i.test(t))).toBe(false);
+    // The end walls: the door on wall 1 under the bulkhead's end runs into it too.
+    const d1 = newPlanItem('door', w[0]!.id, 'existing');
+    d1.position = 50 - 1.5;
+    d1.width = 10;
+    doc.items.push(d1);
+    expect(bulkheadChecks(g, w, doc.items).some((c) => c.text.includes('(wall 1)'))).toBe(true);
+    // And they're in the plan's checks.
+    expect(runChecks({ room: g, walls: w, items: doc.items }).checks.some((c) => c.text.includes('runs into the bulkhead'))).toBe(true);
+  });
+
+  it('the vanity wall: mirror and light bar tops against it', () => {
+    const meet = [{ item: newPlanItem('bulkhead', 'x', 'existing'), a: 0, b: 40, bottom: 78, own: true }];
+    expect(vanityBulkheadChecks(meet, [['Mirror', 10, 30, 70], ['Light bar', 10, 34, 80], ['Sconce', 50, 55, 90]])).toEqual([
+      'Light bar top at 80″ runs into the bulkhead: its bottom is 78″ AFF.',
+    ]);
+  });
+
+  it('drawn: dashed on the plan, the ceiling stepping down on the wall', () => {
+    const { doc, room, w } = bath();
+    const b = newPlanItem('bulkhead', w[1]!.id, 'existing');
+    b.elevation = 78;
+    doc.items.push(b);
+    fitBulkheads(doc, room.id);
+    const g = geometry(doc, room.id);
+    const plan = drawPlan({ room: g, walls: w, items: doc.items, view: 'existing', zones: [] });
+    expect(plan).toContain('class="bh-fx"');
+    expect(plan).toContain('Bulkhead 78″');
+    expect(drawPlan({ room: g, walls: w, items: doc.items, view: 'framing', zones: [], framing: undefined } as never)).toBeTruthy();
+    const e = drawExisting(doc, w[1]!, 96, { tap: true });
+    expect(e.svg).toContain('class="bh"');
+    expect(e.svg).toContain('Bulkhead 78″ AFF');
+  });
+});
