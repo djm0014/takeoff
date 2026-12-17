@@ -76,7 +76,7 @@ describe('sections (owner, Dec 17)', () => {
     v.position = 10;
     doc.items.push(v);
     const cut = addSection(doc, w[0]!.id, 25);
-    const x = (svg: string) => Number(/class="sc-fx sc-cutfx" x="([\d.-]+)"/.exec(svg)![1]);
+    const x = (svg: string) => Number(/class="sc-fx sc-farfx" x="([\d.-]+)"/.exec(svg)![1]);
     const one = x(drawSection(doc, cut)!.svg);
     cut.look = 'right';
     const two = x(drawSection(doc, cut)!.svg);
@@ -113,11 +113,14 @@ describe('sections (owner, Dec 17)', () => {
     const walls = rects.filter((r) => Math.abs(r[3]! - H) < 0.01);
     expect(walls).toHaveLength(2);
     for (const r of walls) expect(r[1]).toBe(0);
-    // The floor: 4″ under the floor line, wall to wall outside.
-    const slab = rects.find((r) => Math.abs(r[3]! - 4) < 0.01)!;
-    expect(slab[1]).toBe(H);
+    // The floor: 4″ under the floor line, wall to wall outside; the ceiling 4″ over the ceiling line (Dec 18).
+    const slabs = rects.filter((r) => Math.abs(r[3]! - 4) < 0.01).map((r) => r[1]);
+    expect(slabs.sort((p, q) => p! - q!)).toEqual([-4, H]);
+    // Things it cuts through are drawn like the view past the cut, not heavy (owner, Dec 18).
+    expect(d.svg).not.toContain('sc-cutfx');
     // Nothing cut goes deeper than the floor.
     for (const r of rects) expect(r[1]! + r[3]!).toBeLessThanOrEqual(H + 4 + 0.01);
+    for (const r of rects) expect(r[1]!).toBeGreaterThanOrEqual(-4 - 0.01);
   });
 
   it("owner, Dec 18: the view past the cut: the wall you look at with what's on it, and fixtures from the side", () => {

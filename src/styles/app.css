@@ -2503,3 +2503,4 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .ppage .plan-svg .sec-line { stroke: #111; stroke-width: var(--lw-m); }
 .ppage .plan-svg .sec-bub { stroke: #111; stroke-width: var(--lw-m); fill: #fff; }
 .sc-svg .sc-beyond .ex-cl, .sc-svg .sc-beyond .ex-cll { display: none; }
+.sc-svg .sc-farl { fill: var(--ink-3); font-family: var(--font-text); font-weight: 500; }

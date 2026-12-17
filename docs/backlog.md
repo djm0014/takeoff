@@ -223,6 +223,11 @@ get notes for bulkhead elevations."
   as two sheets, Existing and Design (the cut's sheet on the plan opens the one for the view you're in); walls,
   floor and bulkheads cut solid; walls floor to ceiling on a 4″ floor; the heights' names beside their numbers (they
   ran together). Fixtures the cut passes through are outlined heavy, not filled (ask the owner).
+- [x] Owner, Dec 18 (screenshot of S-2 on paper): "I don't know exactly how to handle the objects that are cut
+  through. the section is going to highlight bulkhead changes and mainly ceiling conditions. so given the scale, it
+  may just be better to show the object's elevation view. it doesn't really change anything. the ceiling should also
+  have a 4″ thickness for continuity around the cut." Built Dec 18: fixtures the cut passes through drawn like the
+  view past the cut (light, from the side, one label); a 4″ ceiling over the walls like the floor.
 - [ ] Not doing: cuts at an angle or with a jog (owner: "I won't need").
 - [ ] Later: notes on a section sheet; points (MEP) past the cut.
 
