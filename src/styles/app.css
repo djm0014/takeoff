@@ -1435,6 +1435,8 @@ html:not(.build-mode) .pinned[data-size='small'] .size-btn { display: none; }
 }
 .snap-row button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .snap-row button[data-snap='fit'] { grid-column: 1 / -1; }
+.snap-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.snap-row.two button[data-snap='fit'] { grid-column: auto; }
 .num-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .num-box { gap: 2px; }
 .num-box > span { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2444,3 +2446,18 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .tb-title > span:not(.tb-caret) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-title .tb-caret { grid-area: caret; font-size: 13px; color: var(--ink-2); }
 .tb-title .wall-title { grid-row: 1 / span 2; }
+
+/* Bulkheads (owner, Dec 17): a plain dashed line on the plan, no color; on a wall, the ceiling stepping down. */
+.plan-svg .bh-fx { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 5 3; }
+.plan-svg .bh-hit { fill: none; stroke: transparent; pointer-events: stroke; }
+.plan-svg .bulk.demo .bh-fx { stroke: var(--bad); }
+.plan-svg .bulk.new .bh-fx { stroke: var(--accent); }
+.plan-svg .bulk.drag.on .bh-fx { stroke: var(--accent); stroke-width: 2.2; }
+.plan-svg .bh-lbl { font-style: italic; }
+.plan-svg .bh, .ex-svg .bh, .ppage .bh { fill: var(--bg); stroke: var(--ink); stroke-width: 0.8; }
+.plan-svg .bh.out, .ex-svg .bh.out { stroke: var(--bad); stroke-dasharray: 2 1.5; }
+.plan-svg .bh-l, .ex-svg .bh-l { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
+.ppage .plan-svg .bh-fx { stroke: #111; stroke-width: var(--lw-l); }
+.ppage .bh { fill: #fff; stroke: #111; stroke-width: var(--lw-m); }
+.vanity-svg .bh { fill: none; }
+.bh.bh-open, .ppage .bh.bh-open { fill: none; }

@@ -44,6 +44,7 @@ import {
   type PlanItemType,
 } from '../plan/items';
 import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
+import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, fitBulkheads } from '../plan/bulkheads';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -970,7 +971,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       ),
       // A partition (owner, Dec 9: "I think just trying to find the add button and making it go to the right place"):
       // pick it, tap the wall, it lands there (tight to a tub or shower end), its numbers open.
-      ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status))]),
+      ...group('Walls', [tile('Partition', namedIcon('partition'), () => startPlacing('partition', status)), tile('Bulkhead', namedIcon('bulkhead'), addItem('bulkhead'))]),
       ...group(
         'On the wall',
         (['door', 'window', 'mirror', 'medicine-cabinet'] as PlanItemType[]).map((t) => tile(t === 'medicine-cabinet' ? 'Med. cabinet' : ITEM_NAMES[t], namedIcon(t), addItem(t))),
@@ -995,11 +996,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'Mechanical, electrical, plumbing',
         (['ceilingLight', 'recessed', 'pendant', 'fan', 'light', 'outlet', 'switch', 'register', 'valve', 'head', 'handheld'] as PointKind[]).map((k) => tile(POINTS[k].name.replace('Handheld shower', 'Handheld'), pointIcon(k), addPoint(k))),
       ),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture or partition, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Pick a door, window, fixture, partition or bulkhead, then tap the wall it’s on. Slide it into place on the drawing, or set its numbers.'),
     );
   }
 
   function renderPlan() {
+    // Bulkheads set Full length or To the far wall follow the walls (owner, Dec 17).
+    fitBulkheads(doc, room.id);
     mep.paint();
     paintCol();
     turnBtn.hidden = build || walking() || !walls().length || !geometry(doc, room.id).closed;
@@ -2131,6 +2134,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       const c = where === 'left' ? TOILET_SIDE : where === 'right' ? L - TOILET_SIDE : L / 2;
       it.position = c - it.width / 2;
     } else it.position = where === 'left' ? 0 : where === 'right' ? L - it.width : (L - it.width) / 2;
+    if (it.type === 'bulkhead') delete it.props.full;
     it.position = Math.round(it.position * 16) / 16;
     syncBoxes(it);
     changed();
@@ -2138,7 +2142,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function snapNow(it: Item): 'left' | 'center' | 'right' | 'fit' | null {
     const L = wallLen(it);
     const near = (a: number, b: number) => Math.abs(a - b) < 1 / 32;
-    if (FIT_RANGE[it.type] && near(it.position, 0) && near(it.width, L)) return 'fit';
+    if ((FIT_RANGE[it.type] || it.props.full) && near(it.position, 0) && near(it.width, L)) return 'fit';
     if (it.type === 'toilet') {
       const c = it.position + it.width / 2;
       return near(c, TOILET_SIDE) ? 'left' : near(c, L - TOILET_SIDE) ? 'right' : near(c, L / 2) ? 'center' : null;
@@ -2147,7 +2151,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
   function paintSnaps(it: Item) {
     const now = snapNow(it);
-    for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-snap-for="${it.id}"] button`)) b.setAttribute('aria-pressed', String(b.dataset.snap === now));
+    for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-snap-for="${it.id}"] button[data-snap]`)) b.setAttribute('aria-pressed', String(b.dataset.snap === now));
   }
 
   function openItemCard(it: Item & { type: PlanItemType }, ws: Wall[], inSheet = false): HTMLElement {
@@ -2160,7 +2164,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       boxes.push(numBox(it, key, label, get, set));
     };
     NUMBER_FIELDS[it.type].forEach((f, i) => {
-      const short = f.label.replace(/^(Jamb|Opening) from left corner$/, 'From left').replace(/^From left corner$/, 'From left').replace(/^Centerline from left corner$/, '℄ from left').replace(/^Rough-in from wall$/, 'Rough-in');
+      const short = f.label.replace(/^(Jamb|Opening) from left corner$/, 'From left').replace(/^From left corner$/, 'From left').replace(/^Centerline from left corner$/, '℄ from left').replace(/^Rough-in from wall$/, 'Rough-in').replace(/^Length along the wall$/, 'Length').replace(/^Out from the wall$/, 'Out');
       add(f.key, short, () => f.get(it), (v) => f.set(it, v));
       // Right after the left measurement: the same from the right corner (owner: measure from either end).
       if (i === 0) {
@@ -2182,6 +2186,37 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               ? h('button', { type: 'button', 'data-snap': 'fit', onclick: () => { fitWallToWall(doc, room.id, it); syncBoxes(it); changed(true); } }, '⇤ Wall to wall ⇥')
               : null,
           );
+    // Out to the far wall: a beam bulkhead across the room (owner, Dec 17: "the option to fill wall to wall in either direction").
+    const farRow =
+      it.type === 'bulkhead'
+        ? h(
+            'div',
+            { class: 'snap-row two', 'data-snap-for': it.id, role: 'group', 'aria-label': `${name}: wall to wall` },
+            // The wall's full length, kept that way when the wall changes (owner, Dec 17).
+            h('button', { type: 'button', 'data-snap': 'fit', onclick: () => { it.props.full = true; fitBulkheads(doc, room.id); syncBoxes(it); changed(true); } }, '⇤ Full length ⇥'),
+            h(
+              'button',
+              {
+                type: 'button',
+                'aria-pressed': String(!!it.props.across),
+                onclick: () => {
+                  // Off again: back to how far out it was before.
+                  if (it.props.across) {
+                    delete it.props.across;
+                    it.depth = typeof it.props.outWas === 'number' ? (it.props.outWas as number) : BULKHEAD_OUT;
+                  } else {
+                    it.props.outWas = it.depth;
+                    it.props.across = true;
+                  }
+                  fitBulkheads(doc, room.id);
+                  syncBoxes(it);
+                  changed(true);
+                },
+              },
+              'Out to the far wall ⇥',
+            ),
+          )
+        : null;
     const choiceFields = CHOICE_FIELDS[it.type].map((f) =>
       h(
         'div',
@@ -2275,13 +2310,22 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         ),
       ),
       snapRow,
+      farRow,
       h('div', { class: 'num-grid' }, boxes),
+      it.type === 'bulkhead' ? bulkheadNote(it) : null,
       valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,
       h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, inSheet ? null : h('button', { class: 'btn small-btn', type: 'button', onclick: () => fold(it.id) }, `Finish ${name.toLowerCase()}`), more),
     );
     setTimeout(() => paintSnaps(it), 0);
     return card;
+  }
+
+  /** Under a bulkhead's numbers: how far it drops from the ceiling. */
+  function bulkheadNote(it: Item): HTMLElement {
+    const c = room.ceilingHeight;
+    const drop = c - (it.elevation ?? 0);
+    return h('p', { class: 'small muted', style: 'margin:0' }, drop > 0 ? `Ceiling ${formatInches(c)}: drops ${formatInches(drop)}.` : `Ceiling ${formatInches(c)}: the bottom is at or above it.`);
   }
 
   /** One line per plumbing point inside a fixture's card: its ring, name, and where it is. Tap the ring for all of it. */
@@ -2435,6 +2479,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const it = newPlanItem(p.type, w.id, p.status);
     doc.items.push(it);
     if (it.type === 'vanity') freshVanityWall(doc, w, it);
+    // A bulkhead's bottom starts a foot under this room's ceiling (marked a default until it's measured).
+    if (it.type === 'bulkhead') it.elevation = Math.max(BULKHEAD_MIN, room.ceilingHeight - BULKHEAD_DROP);
     placeAt(doc, room.id, it, w.id, u);
     lastWallId = w.id;
     changed(true);

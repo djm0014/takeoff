@@ -13,6 +13,7 @@
 import type { Id, Item, JobDoc } from '../data/model';
 import { runChecks } from './checks';
 import { isWallHung } from './items';
+import { fitBulkheads } from './bulkheads';
 import { isPoint } from './points';
 import { geometry, roomWalls } from './room';
 import { toLocal, type Pt, type RoomGeom } from './geometry';
@@ -20,7 +21,7 @@ import { toLocal, type Pt, type RoomGeom } from './geometry';
 const TOILET_SIDE = 15;
 
 export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id, onlyThatWall = false): boolean {
-  if (isWallHung(it) || isPoint(it)) return false;
+  if (isWallHung(it) || isPoint(it) || it.type === 'bulkhead') return false;
   let g;
   try {
     g = geometry(doc, roomId);
@@ -31,7 +32,7 @@ export function placeFree(doc: JobDoc, roomId: Id, it: Item, startWallId?: Id, o
   const walls = roomWalls(doc, roomId);
   const first = Math.max(0, walls.findIndex((w) => w.id === (startWallId ?? it.wallId)));
   const order = onlyThatWall ? [walls[first]!] : [...walls.slice(first), ...walls.slice(0, first)];
-  const others = doc.items.filter((x) => x !== it && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory');
+  const others = doc.items.filter((x) => x !== it && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && x.type !== 'bulkhead');
   const keep = { wallId: it.wallId, position: it.position };
   const bad = /overlap|runs into|runs past/;
   for (const w of order) {
@@ -105,7 +106,7 @@ export function fitsWallToWall(doc: JobDoc, roomId: Id, it: Item, wallId: Id): b
   const wg = g.walls[i];
   if (!g.closed || !wg || wg.leftCorner !== 'inside' || wg.rightCorner !== 'inside') return false;
   // Nothing else standing on the floor along that wall (a door, a vanity).
-  return !doc.items.some((x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && x.type !== 'window');
+  return !doc.items.some((x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && x.type !== 'window' && x.type !== 'bulkhead');
 }
 /** Fill the wall, corner to corner. */
 export function fitWallToWall(doc: JobDoc, roomId: Id, it: Item): void {
@@ -119,6 +120,12 @@ export function placeAt(doc: JobDoc, roomId: Id, it: Item, wallId: Id, u: number
   const wall = roomWalls(doc, roomId).find((w) => w.id === wallId);
   it.wallId = wallId;
   if (!wall) return;
+  // A bulkhead is overhead: nothing on the floor is in its way. Full length runs corner to corner.
+  if (it.type === 'bulkhead') {
+    if (!it.props.full) it.position = Math.round(Math.min(Math.max(u - it.width / 2, 0), Math.max(0, wall.length - it.width)) * 16) / 16;
+    fitBulkheads(doc, roomId);
+    return;
+  }
   if (fitsWallToWall(doc, roomId, it, wallId)) {
     fitWallToWall(doc, roomId, it);
     return;
@@ -132,7 +139,7 @@ export function placeAt(doc: JobDoc, roomId: Id, it: Item, wallId: Id, u: number
   it.position = Math.round(p * 16) / 16;
   if (isWallHung(it) || isPoint(it) || it.type === 'window') return;
   const hit = doc.items.some(
-    (x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && it.position < x.position + x.width && it.position + it.width > x.position,
+    (x) => x !== it && x.wallId === wallId && x.status !== 'remove' && !isPoint(x) && !isWallHung(x) && x.type !== 'accessory' && x.type !== 'bulkhead' && it.position < x.position + x.width && it.position + it.width > x.position,
   );
   if (hit) {
     const keep = it.position;

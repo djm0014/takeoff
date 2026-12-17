@@ -361,6 +361,34 @@ export function drawPlan(input: DrawInput): string {
     s += `<text class="lbl" font-size="${r2(fs * 0.72)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
   }
 
+  // Bulkheads (owner, Dec 17: "a plain dashed line will work for bulkheads on the plan"): overhead, so dashed, over
+  // what's on the floor, with the bottom AFF. Only the outline and the label take a tap, so the fixtures under it
+  // still do. Not in Framing ("it will probably have its own framing anyway").
+  if (!F) {
+    for (const it of vis.filter((x) => x.type === 'bulkhead')) {
+      const w = geomOf(it);
+      const [u0, u1, , d] = span(it);
+      if (!(u1 > u0) || !(d > 0)) continue;
+      const cls = ['drag', 'bulk', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
+      let label = `Bulkhead ${formatInches(it.elevation ?? 0)}`;
+      if (view === 'design' && it.status === 'new') label += ' (new)';
+      if (view === 'demo' && it.status === 'remove') label += ' (out)';
+      // Just outside its edge, on the open floor: inside, it lands on the vanity's or the toilet's own label.
+      const c = toPlan(w, (u0 + u1) / 2, it.props.across ? d / 2 : d + fs * 0.6);
+      s += grp(
+        w,
+        `<rect class="hit bh-hit" x="${r2(u0)}" y="0" width="${r2(u1 - u0)}" height="${r2(d)}" stroke-width="${r2(hitPad * 1.4)}"/><rect class="bh-fx" x="${r2(u0)}" y="0" width="${r2(u1 - u0)}" height="${r2(d)}"/>`,
+        cls,
+        it.id,
+      );
+      // Off a side wall the words run out from the line, not across it.
+      const side = !it.props.across && Math.abs(w.dirV.x) > Math.abs(w.dirV.y);
+      const anchor = side ? (w.dirV.x > 0 ? 'start' : 'end') : 'middle';
+      // Its height is a number to build to, like a dimension: on the sheets too, labels or not.
+      s += `<text class="lbl bh-lbl" font-size="${r2(fs * 0.6)}" text-anchor="${anchor}" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
+    }
+  }
+
   // MEP on: the points of that trade (not capped ones in Design) are what gets dimensioned.
   const mepPts = !F && ptsOn !== 'all' && ptsOn !== 'none' ? vis.filter((x) => isPoint(x) && pointInfo(x).trade === ptsOn && !(view === 'design' && x.status === 'remove')) : null;
   // Floor and ceiling points (flange, drains, fan, register): how far out from the wall, to the center.
@@ -434,7 +462,7 @@ export function drawPlan(input: DrawInput): string {
     } else {
       us = [0, w.length];
       for (const it of vis) {
-        if (geomOf(it) !== w || isPoint(it) || isWallHung(it) || (view === 'design' && it.status === 'remove')) continue;
+        if (geomOf(it) !== w || isPoint(it) || isWallHung(it) || it.type === 'bulkhead' || (view === 'design' && it.status === 'remove')) continue;
         const [u0, u1] = span(it);
         if (it.type === 'toilet') us.push(toiletCenter(it));
         else us.push(u0, u1);

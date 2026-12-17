@@ -111,6 +111,10 @@ function keyLine(it: Item, w: Wall): string {
     case 'door':
       parts.push(`swings ${it.props.swing === 'out' ? 'out' : 'in'}, hinge ${it.props.hinge === 'right' ? 'right' : 'left'}`);
       break;
+    case 'bulkhead':
+      parts.push(it.props.full ? 'full length' : fromLeft(it.position), `bottom ${inch(it.elevation ?? 0)} AFF`);
+      if (it.props.across) parts.push('to the far wall');
+      break;
     case 'window':
     case 'mirror':
     case 'medicine-cabinet':
@@ -122,7 +126,7 @@ function keyLine(it: Item, w: Wall): string {
 
 export function thingRows(doc: JobDoc, roomId: string, view: PlanView): ReadRow[] {
   const ws = roomWalls(doc, roomId);
-  const order = ['tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet', 'door', 'window'];
+  const order = ['tub', 'shower', 'toilet', 'vanity', 'mirror', 'medicine-cabinet', 'door', 'window', 'bulkhead'];
   const out: ReadRow[] = [];
   for (const type of order)
     for (const w of ws)

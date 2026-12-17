@@ -12,6 +12,7 @@ import { formatInches } from '../lib/inches';
 import { toLocal, toPlan, type Pt, type RoomGeom, type WallGeom } from './geometry';
 import { casingShown, doorSize, isFixture, itemName, outline, span, toiletCenter } from './items';
 import { planRules } from '../settings/myNumbers';
+import { bulkheadChecks } from './bulkheads';
 
 export type Level = 'ok' | 'warn' | 'bad';
 
@@ -401,6 +402,9 @@ export function runChecks(ctx: PlanContext): CheckResult {
     }
     if (!hit) push('ok', `Door on wall ${k + 1} ${swingIn ? 'swings clear' : 'swings out'}.`, it);
   }
+
+  // Bulkheads (owner, Dec 17): what runs into one, and the headroom under it.
+  out.push(...bulkheadChecks(room, walls, active));
 
   out.sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1));
   return { checks: out, zones };

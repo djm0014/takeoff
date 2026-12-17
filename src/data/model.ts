@@ -154,6 +154,8 @@ export type ItemType =
   | 'point'
   /** Towel bar, towel ring, TP holder, robe hook, grab bar, added on a wall's elevation: see src/vanity/wallItems.ts. */
   | 'accessory'
+  /** A bulkhead along the ceiling, tied to a wall (owner, Dec 17): see src/plan/bulkheads.ts. */
+  | 'bulkhead'
   | 'other';
 
 export type ItemStatus = 'existing' | 'new' | 'remove';
