@@ -11,6 +11,8 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **Less on the plan.** Clearance zones can be hidden from More (the checks still list them); section cut lines show
+  only through the wall at each end, 6″ into the room; the bulkhead label hides with Labels on screen.
 - **Bulkheads are solid on elevations.** Nothing shows through one; tile stops at its bottom and carries on past it (no tile on its face). This replaces "items can be
   seen behind it" for elevations (the plan still shows what's under a bulkhead, dashed). A doorway from the side is
   just its opening, the wall's thickness, no slab or trim.

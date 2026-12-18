@@ -305,6 +305,25 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     renderPlan();
   };
+  // Clearance zones on or off (owner, Dec 18: "we can see if the clearance works or not in the notes below the drawing.
+  // still nice to be able to turn on and off though"). Shown to start; kept on this phone.
+  const CLEAR_KEY = 'planClearances';
+  let clearances = (() => {
+    try {
+      return localStorage.getItem(CLEAR_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  })();
+  const setClearances = (v: boolean) => {
+    clearances = v;
+    try {
+      localStorage.setItem(CLEAR_KEY, v ? 'on' : 'off');
+    } catch {
+      /* fine without */
+    }
+    renderPlan();
+  };
   let labels = (() => {
     try {
       return localStorage.getItem(LABELS_KEY) !== 'off';
@@ -409,6 +428,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     ...(geom().closed ? [{ label: 'Rotate the plan 90°', run: () => rotatePlan() }] : []),
     { label: labels ? 'Labels: hide them' : 'Labels: show them', run: () => colLabels.b.click() },
     { label: wallNums ? 'Wall numbers: hide them' : 'Wall numbers: show them', run: () => setWallNums(!wallNums) },
+    { label: clearances ? 'Clearances: hide them' : 'Clearances: show them', run: () => setClearances(!clearances) },
     { label: measuring ? 'Stop measuring' : 'Measure', current: measuring, run: () => setMeasuring(!measuring) },
   ]);
   // The + at the bottom of the column (owner, Dec 4).
@@ -1194,7 +1214,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           walls: ws,
           items: doc.items,
           view,
-          zones,
+          zones: clearances ? zones : [],
           activeId: dragId ?? focusItemId,
           framing: F,
           // In Demo the wall colors are the marks; no selection color on top.

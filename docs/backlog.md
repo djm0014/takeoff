@@ -284,6 +284,18 @@ get notes for bulkhead elevations."
 - [ ] Not doing: cuts at an angle or with a jog (owner: "I won't need").
 - [ ] Later: notes on a section sheet; points (MEP) past the cut.
 
+## Plan clutter, Dec 18, 2026
+
+Owner, Dec 18 (screenshot of Loretta's plan in Design Build, two section cuts): "the plan view is getting a little
+crowded. I think we should add an on/off for the code clearance checks visual in the more button. we can see if the
+clearance works or not in the notes below the drawing. still nice to be able to turn on and off though. the section
+cut lines should extend through the wall near the marker but not more than 6" inside the wall. one can infer where it
+goes through. the bulkhead label can join the labels group for an on/off that goes with the fixture labels."
+
+- [x] More → Clearances: hide them / show them (shown to start, kept on this phone); the checks under the plan stay.
+- [x] Section cut lines: only through the wall at each end, 6″ into the room (on the plan and the sheets).
+- [x] The bulkhead label goes with Labels on screen; the sheets keep it.
+
 ## Bulkheads, Dec 17, 2026
 
 Owner, Dec 17: "the basement bathroom ... has a bulkhead/soffit ... ceiling height drops a good bit in front of the

@@ -45,6 +45,8 @@ export interface DrawInput {
   wallNumbers?: boolean;
   /** Extra touch area around each item, in plan inches (so small items are easy to tap). */
   hitPad?: number;
+  /** Bulkhead labels: with the fixture labels on screen (owner, Dec 18); the sheets keep them. */
+  bulkheadLabels?: boolean;
   /** Section cuts (owner, Dec 17): the line, a letter each end, arrows the way it looks. */
   sections?: SectionCut[];
   activeSection?: string | null;
@@ -373,8 +375,8 @@ export function drawPlan(input: DrawInput): string {
       const c = shaped ? labelSpot(poly) : toPlan(w, (u0 + u1) / 2, it.props.across ? d / 2 : d + fs * 0.6);
       const side = !shaped && !it.props.across && Math.abs(w.dirV.x) > Math.abs(w.dirV.y);
       const anchor = side ? (w.dirV.x > 0 ? 'start' : 'end') : 'middle';
-      // Its height is a number to build to, like a dimension: on the sheets too, labels or not.
-      s += `<text class="lbl bh-lbl" font-size="${r2(fs * 0.6)}" text-anchor="${anchor}" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
+      // With the labels on screen (owner, Dec 18: "the bulkhead label can join the labels group"); on the sheets always.
+      if (input.bulkheadLabels ?? input.labels !== false) s += `<text class="lbl bh-lbl" font-size="${r2(fs * 0.6)}" text-anchor="${anchor}" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">${esc(label)}</text>`;
     }
   }
 
