@@ -303,8 +303,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
 
-  // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"),
-  // the tile wrapping their faces where it runs up to them.
+  // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"):
+  // the tile stops at their bottom.
   s += bulkheadLayer(doc, wall, H, fs, !!opts.design, demo);
 
   // Centerlines, labeled above the wall, with their distance from the left corner.
@@ -408,23 +408,11 @@ export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, desig
 }
 
 /**
- * The bulkheads on a wall's elevation, solid, in front of what's behind them (owner, Dec 18: "the tile will go up to
- * and around the bulkhead since it is built out from the wall"): where tile runs up to one, the tile carries on across
- * its face. Shared by the wall views and the vanity builder's drawing (drawn last there too).
+ * The bulkheads on a wall's elevation, solid, in front of what's behind them (owner, Dec 18: "the tile runs up to the
+ * bottom of the bulkhead and physically cannot go higher because of the bulkhead. further to the right, it can
+ * continue"): the tile stops at a bulkhead's bottom, and runs to its own top past it. Shared by the wall views and the
+ * vanity builder's drawing (drawn last there too).
  */
 export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): string {
-  const bks = bulkheadsOn(doc, wall, design);
-  if (!bks.length) return '';
-  const runs = wetTileOn(doc, wall, H, design);
-  const face = (bk: { a: number; b: number; bottom: number }) => {
-    let d = '';
-    for (const t of runs) {
-      const a = Math.max(bk.a, t.a);
-      const b = Math.min(bk.b, t.b);
-      if (b - a < 0.5 || t.hi < bk.bottom - 0.5) continue;
-      d += tileJoints(t.fresh ? tileLook(t.fixture) : { w: WET_TILE_GRID, h: WET_TILE_GRID, bond: false }, a, b, bk.bottom, H);
-    }
-    return d ? `<path class="ex-wetg bh-tile" transform="matrix(1 0 0 -1 0 ${r2(H)})" d="${d}"/>` : '';
-  };
-  return drawBulkheads(bks, H, fs, demo, face);
+  return drawBulkheads(bulkheadsOn(doc, wall, design), H, fs, demo);
 }

@@ -187,7 +187,7 @@ describe('bulkheads (owner, Dec 17)', () => {
 });
 
 describe('bulkheads are solid on elevations (owner, Dec 18)', () => {
-  it('drawn over what is behind them, the tile carrying on across their faces', async () => {
+  it('drawn over what is behind them: the tile stops at their bottom, no tile on their faces', async () => {
     const { drawExisting } = await import('../src/plan/elevation');
     const doc = createJob();
     const room = ensureRoom(doc);
@@ -202,7 +202,7 @@ describe('bulkheads are solid on elevations (owner, Dec 18)', () => {
     const svg = drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg;
     // After the tile, so the tile doesn't show through.
     expect(svg.indexOf('class="bh"')).toBeGreaterThan(svg.indexOf('New tile'));
-    expect(svg).toContain('bh-tile');
+    expect(svg).not.toContain('bh-tile');
   });
 
   it('a door from the side is just the opening, the wall thick', async () => {

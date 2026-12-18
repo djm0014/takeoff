@@ -311,7 +311,9 @@ wall' could be ... 'to the far wall'".
   shouldn't be able to see through the bulkhead. I may have said yes previously but I think it doesn't depict things
   accurately ... the tile will go up to and around the bulkhead since it is built out from the wall." Built Dec 18:
   bulkheads drawn solid, in front of everything on the wall, on every elevation (wall views, vanity builder, sheets,
-  job home, past the cut in sections); where tile runs up to one, the tile carries on across its face.
+  job home, past the cut in sections). Owner, Dec 18 (sketch, orange box over the bulkhead): "the tile runs up to the
+  bottom of the bulkhead and physically cannot go higher because of the bulkhead. further to the right, it can
+  continue." So the tile stops at the bulkhead's bottom (no tile on its face) and runs on to the ceiling past it.
 - [x] Owner, Dec 18 (screenshot of a section through the door): "the door elevation side view should simply portray a
   doorway in side view. so the outline of the door jamb should be the same as the wall thickness ... no need to show
   the slab or trim." Built Dec 18: the library's door from the side and a section cut through a door or window show
