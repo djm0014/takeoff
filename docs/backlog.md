@@ -293,9 +293,12 @@ to bulkheads. in plan, trying to tap a wall to get to the elevation or another s
 also a fan of object placement in elevation mode where the x/y axis appears and shows dimensions. but I don't know if
 we need a bulkhead mode or something else."
 
-- [ ] Proposed (waiting on the owner): taps pick the nearest thing to the finger, and ask "which one?" when two are
-  about as close; drawing a bulkhead outline (or Measure) uses a crosshair held above the finger with the elevation's
-  x/y lines and live distances to the walls, snapping to walls and corners first.
+- [x] Owner: "yes. that sounds good. proceed." Taps on the plan (Dec 18): the thing nearest the middle of the
+  fingertip, not whatever's drawn on top (inside a fixture is that fixture, a bulkhead only by its outline, a wall
+  by its band and a little behind the things against it, a cut by its marks); two about as near → "Which one?" menu
+  where the finger was. With MEP on, only that trade's points, as before. A wall's number circle still opens it.
+- [ ] Next: drawing a bulkhead outline (and Measure) with a crosshair held above the finger, the elevation's x/y lines
+  and live distances to the walls, snapping to walls and corners first.
 
 ## Plan clutter, Dec 18, 2026
 

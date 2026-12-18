@@ -45,6 +45,7 @@ import {
 } from '../plan/items';
 import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
 import { addSection, cutLine, sectionsOf } from '../plan/sections';
+import { pick, type Picked } from '../plan/pick';
 import { jobSheets } from '../drawings/sheets';
 import { tileBuilderOn } from '../settings/tileBuilder';
 import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, closeOutline, fitBulkheads, outlineOnWall, shapeOf, squareFrom } from '../plan/bulkheads';
@@ -126,6 +127,8 @@ function saveDims(on: boolean): void {
 const TOUCH_PAD_PX = 12;
 /** How close a measuring tap has to land to a corner, wall face or edge to snap to it: a fingertip. */
 const MEASURE_SNAP_PX = 24;
+/** How far from the middle of a fingertip a tap reaches for a thing on the plan (Dec 18). */
+const PICK_PX = 22;
 
 /* ---------- small input pieces ---------- */
 
@@ -3025,6 +3028,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** The floor tapped in the Demo view: comes up, or stays. */
   let floorTap: { x: number; y: number } | null = null;
 
+  /** Two or more things about as near a tap: asked when the finger lifts. */
+  let chooseTap: { alts: Picked[]; x: number; y: number } | null = null;
   /** A section cut tapped. */
   let secTap: { id: string; x: number; y: number } | null = null;
   /** A tap while placing: the wall under the finger, or the nearest one. */
@@ -3054,24 +3059,48 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       placeTap = { wall: wi, u: toLocal(gw, { x: pt.x, y: pt.y }).x, x: e.clientX, y: e.clientY };
       return;
     }
+    // What the finger meant (owner, Dec 18: "the snaps and taps tend to hit the wrong object"): the thing nearest the
+    // middle of the fingertip, not whatever's drawn on top; two about as near, and a tap asks which one.
+    const svgEl = svgWrap.querySelector('svg');
+    const ctm = svgEl?.getScreenCTM();
+    let hit: ReturnType<typeof pick> = { best: null, close: [] };
+    if (svgEl && ctm) {
+      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      const bb = geom().bounds;
+      hit = pick(
+        {
+          room: geom(),
+          walls: walls(),
+          items: doc.items,
+          view,
+          pointsOk: mep.show === 'none' ? null : (x) => mepShows(mep.show, pointInfo(x).trade),
+          sections: view === 'framing' ? [] : sectionsOf(doc),
+          fs: Math.max(bb.maxX - bb.minX, bb.maxY - bb.minY, 48) / 24,
+        },
+        { x: q.x, y: q.y },
+        PICK_PX / (ctm.a || 1),
+      );
+    }
+    chooseTap = hit.close.length ? { alts: hit.close, x: e.clientX, y: e.clientY } : null;
     // A section cut: its sheet.
-    const secEl = (e.target as Element).closest('[data-sec]');
-    secTap = secEl ? { id: secEl.getAttribute('data-sec')!, x: e.clientX, y: e.clientY } : null;
+    secTap = hit.best?.kind === 'section' ? { id: hit.best.id, x: e.clientX, y: e.clientY } : null;
     if (secTap) {
       wallTap = floorTap = null;
       return;
     }
-    const el = (e.target as Element).closest('[data-id]');
-    const it = el && doc.items.find((x) => x.id === el.getAttribute('data-id'));
+    const best = hit.best;
+    const it = best?.kind === 'item' ? doc.items.find((x) => x.id === best.id) : undefined;
+    const el = it ? svgWrap.querySelector(`[data-id="${CSS.escape(it.id)}"]`) : null;
     // MEP on (owner, Dec 4): only that trade's points can be tapped or moved; fixtures, doors, windows and walls are
     // just there to see.
-    if (mep.show !== 'none' && !(it && isPoint(it) && mepShows(mep.show, pointInfo(it).trade))) {
+    if (mep.show !== 'none' && !it) {
       wallTap = null;
       return;
     }
     if (!it) {
-      const wEl = (e.target as Element).closest('[data-wall-index]');
-      const w = wEl ? walls()[Number(wEl.getAttribute('data-wall-index'))] : undefined;
+      // A wall's number circle, out past the dimensions, still opens that wall.
+      const tagEl = !best ? (e.target as Element).closest('[data-wall-index]') : null;
+      const w = best?.kind === 'wall' ? walls()[best.index] : tagEl ? walls()[Number(tagEl.getAttribute('data-wall-index'))] : undefined;
       wallTap = w ? { id: w.id, x: e.clientX, y: e.clientY } : null;
       // Demo (owner, Dec 14: "the option to demo the floor doesn't seem to be working"): the floor is tapped too.
       floorTap = !w && view === 'demo' && (e.target as Element).matches('polygon.floor') ? { x: e.clientX, y: e.clientY } : null;
@@ -3095,7 +3124,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     svgWrap.setPointerCapture(e.pointerId);
     e.preventDefault();
     // Don't redraw under the finger (that confuses the tap that follows); just tint the item.
-    el.classList.add('on');
+    el?.classList.add('on');
   });
   svgWrap.addEventListener('pointermove', (e) => {
     if (!dragId || !start || !build) return;
@@ -3133,6 +3162,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     // A tap: show the item's card, name first. Redraw after the browser's own click has gone by.
     swallowUntil = Date.now() + 400;
+    if (askWhich()) return;
     if (it && view === 'demo') {
       // Marking what comes out is a change: Build first.
       if (build) toggleDemo(it);
@@ -3146,6 +3176,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       secTap = null;
       if (Math.hypot(e.clientX - t.x, e.clientY - t.y) >= TAP_SLOP) return;
       swallowUntil = Date.now() + 400;
+      if (askWhich()) return;
       openSheet(`sec:${t.id}`);
       setTimeout(() => renderPlan(), 0);
       return;
@@ -3194,9 +3225,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const t = wallTap;
     wallTap = null;
     if (Math.hypot(e.clientX - t.x, e.clientY - t.y) >= TAP_SLOP) return;
-    focusWallId = t.id;
-    focusItemId = null;
     swallowUntil = Date.now() + 400;
+    if (askWhich()) return;
+    tapWall(t.id);
+  });
+  /** A wall tapped: its sheet; in Demo (Build), gut / comes out. */
+  function tapWall(id: string) {
+    focusWallId = id;
+    focusItemId = null;
+    const t = { id };
     if (view === 'demo') {
       const w = walls().find((x) => x.id === t.id);
       if (w && build) cycleWallDemo(w);
@@ -3206,7 +3243,39 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     openSheet('wall:' + t.id);
     setTimeout(() => renderPlan(), 0);
-  });
+  }
+  /** Two things about as near the finger: a small menu there to pick which (Dec 18). True if it asked. */
+  function askWhich(): boolean {
+    const c = chooseTap;
+    chooseTap = null;
+    if (!c) return false;
+    const anchor = h('div', { style: `position:fixed;left:${c.x - 1}px;top:${c.y - 1}px;width:2px;height:2px;pointer-events:none` });
+    document.body.append(anchor);
+    popMenu(
+      anchor,
+      'Which one?',
+      c.alts.map((a) => ({
+        label: a.name,
+        run: () => {
+          if (a.kind === 'section') openSheet(`sec:${a.id}`);
+          else if (a.kind === 'wall') {
+            const w = walls()[a.index];
+            if (w) tapWall(w.id);
+          } else {
+            const it = doc.items.find((x) => x.id === a.id);
+            if (!it) return;
+            if (view === 'demo') {
+              if (build) toggleDemo(it);
+              else toast('Tap Build to mark what comes out.');
+            } else openSheet(it.id);
+          }
+          setTimeout(() => renderPlan(), 0);
+        },
+      })),
+    );
+    setTimeout(() => anchor.remove(), 0);
+    return true;
+  }
   // The browser's click after a tap on the drawing must not land on a button that scrolled under the finger.
   const onClick = (e: MouseEvent) => {
     if (Date.now() >= swallowUntil) return;
