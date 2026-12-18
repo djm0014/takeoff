@@ -22,6 +22,8 @@ type Ht = [string, number, number | null];
 export type ElevMep = 'all' | 'none' | Trade;
 
 export interface ElevOpts {
+  /** Drawn on the wall's face under everything else: the tile around a shower or tub (Dec 18). */
+  under?: string;
   /** The dimension string along the floor and the heights column at the left (owner, Dec 5: off until Dims is on). Default on. */
   dims?: boolean;
   /** Dashed lines from the heights column over to each thing. Default off. */
@@ -208,6 +210,7 @@ export function drawElevation(D: VanityD, R: VanityResult, view: ElevationView, 
   if (P) s += `<rect class="sheet" x="${r2(vb.x)}" y="${r2(vb.y)}" width="${r2(vb.w)}" height="${r2(vb.h)}"/>`;
   // The wall's ends as single lines, like the floor and ceiling (owner, Dec 11).
   s += `<rect class="face" x="0" y="0" width="${Wd}" height="${H}"/><path class="edge" d="M0 0V${H}H${Wd}V0Z"/>`;
+  if (o.under) s += o.under;
   R.studs.forEach((c) => (s += `<rect class="stud" x="${c - 0.75}" y="0" width="1.5" height="${H}"/>`));
   const { x0, x1, counter } = R;
   if (R.ped) {

@@ -41,6 +41,7 @@ import { PLAN_RULES } from '../plan/rules';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs } from '../lib/keypad';
 import { LIBRARY, libraryView, type LibEntry } from '../plan/library';
+import { setTileBuilder, tileBuilderOn } from '../settings/tileBuilder';
 
 const UP = 'M6 15l6-6 6 6';
 const DOWN = 'M6 9l6 6 6-6';
@@ -89,6 +90,10 @@ export function renderSettings(root: HTMLElement): void {
     card('Line weights', `Heavy ${fmtMm(lw.heavy)}, medium ${fmtMm(lw.medium)}, light ${fmtMm(lw.light)}. Lines on paper.`, href({ name: 'settings', page: 'weights' })),
     h('h2', { class: 'parts-head' }, 'Look'),
     themeSeg,
+    // The tile builder, kept out of the way until it's ready (owner, Dec 18: "keep the tile builder out of the workflow
+    // of the app but still accessible for design and testing").
+    h('h2', { class: 'parts-head' }, 'Testing'),
+    tileBuilderSwitch(),
     h('h2', { class: 'parts-head' }, 'About'),
     h('p', { class: 'small muted', style: 'margin:0' }, `Version: ${buildLabel()}`),
     h('p', { class: 'small muted', style: 'margin:0' }, 'Settings are kept on this phone, for every job. They aren’t in a job file you send.'),
@@ -633,4 +638,24 @@ export function renderObjects(root: HTMLElement): void {
     ),
   );
   root.replaceChildren(topbar('Objects', { back: href({ name: 'settings' }) }), main);
+}
+
+/** Settings → Testing: the tile builder on or off (off: tub and shower walls show placeholder tile). */
+function tileBuilderSwitch(): HTMLElement {
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Tile builder' });
+  const paint = () =>
+    seg.replaceChildren(
+      ...([
+        [false, 'Off'],
+        [true, 'On'],
+      ] as [boolean, string][]).map(([on, label]) => h('button', { type: 'button', 'aria-pressed': String(tileBuilderOn() === on), onclick: () => { setTileBuilder(on); paint(); } }, label)),
+    );
+  paint();
+  return h(
+    'div',
+    { class: 'stack', style: 'gap:6px' },
+    h('b', {}, 'Tile builder (preview)'),
+    h('span', { class: 'small muted' }, 'Off: tub and shower walls show placeholder tile; tap it to set how high it goes and its look. On: the tile builder opens from those walls, as it’s being finished.'),
+    seg,
+  );
 }

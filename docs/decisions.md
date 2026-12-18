@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **Tile builder out of the workflow until it's ready; placeholder tile instead.** Tile around a tub or shower is set
+  in a small sheet (how high, which look); the tile builder is behind Settings → Testing → Tile builder (preview),
+  off to start, for design and testing (owner: "keep the tile builder out of the workflow of the app but still
+  accessible for design and testing").
 - **New tile shows in the design, subway to start.** Around a new tub or shower the design draws 3×6 subway tile
   over the wet area, rim to ceiling, until the tile builder lays it out; a tub or shower wall opens on the wall
   itself until its tile layout is set up. The tile builder ships after launch (owner: "I plan to release the tile

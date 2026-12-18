@@ -99,3 +99,40 @@ describe('new tile in the design (owner, Dec 18)', () => {
     expect(defaultTab(doc, w[0]!)).toBe('design');
   });
 });
+
+describe('placeholder tile (owner, Dec 18)', () => {
+  it('its look and height come from the tub or shower, on every wall it touches', async () => {
+    const { tileJoints, TILE_LOOKS } = await import('../src/plan/wetTile');
+    const { doc, w, tub } = bath();
+    tub.status = 'new';
+    tub.props.newTileTop = 72;
+    tub.props.newTileLook = 'square';
+    expect(wetTileOn(doc, w[0]!, 96, true)[0]!.hi).toBe(72);
+    expect(wetTileOn(doc, w[1]!, 96, true)[0]!.hi).toBe(72);
+    const svg = drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg;
+    expect(svg).toContain(`data-fixture="${tub.id}"`);
+    // 4×4 square: no offset rows.
+    expect(tileJoints(TILE_LOOKS.find((l) => l.key === 'square')!, 0, 8, 0, 8)).toBe('M0 4H8M4 0V4M4 4V8');
+    expect(tileJoints(TILE_LOOKS[0]!, 0, 12, 0, 6)).toBe('M0 3H12M6 0V3M3 3V6M9 3V6');
+  });
+
+  it('the vanity builder draws it under everything on a wall by a shower', async () => {
+    const { drawElevation } = await import('../src/vanity/draw');
+    const { readVanity } = await import('../src/vanity/bind');
+    const { solve } = await import('../src/vanity/solve');
+    const { wetTileSvg } = await import('../src/plan/elevation');
+    const { doc, w, tub } = bath();
+    tub.status = 'new';
+    const D = readVanity(doc, w[1]!.id);
+    const R = solve(D);
+    const svg = drawElevation(D, R, 'elev', { under: wetTileSvg(doc, w[1]!, R.H, 4, true).svg });
+    expect(svg).toContain('New tile');
+  });
+
+  it('the tile builder stays out of the way: tub and shower walls open on the wall itself', async () => {
+    const { defaultTab } = await import('../src/screens/wallTab');
+    const { doc, w } = bath();
+    w[0]!.tileLayout = { tileWidth: 3, tileHeight: 6, grout: 0.125, niche: null, settings: {} };
+    expect(defaultTab(doc, w[0]!)).toBe('design');
+  });
+});

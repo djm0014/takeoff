@@ -4,10 +4,14 @@ import { readTile } from '../tile/bind';
 import { STEPS as TILE_STEPS } from '../tile/fields';
 import { partialTile } from '../tile/group';
 import { vanityItemOf } from '../vanity/bind';
+import { tileBuilderOn } from '../settings/tileBuilder';
 
 /** The tab a wall opens on when the link doesn't say. */
 export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   if (vanityItemOf(doc, wall.id)) return 'vanity';
+  // The tile builder only when it's switched on (Settings → Tile builder (preview), Dec 18): else the wall itself, its
+  // tile drawn in.
+  if (!tileBuilderOn()) return 'design';
   // Tiled only part way (a tub's end wall, Dec 7): the whole wall, with the tile run on it.
   if (partialTile(doc, wall)) return 'design';
   const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'remove');

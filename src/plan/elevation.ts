@@ -10,7 +10,7 @@ import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
-import { SUBWAY, WET_TILE_GRID, wetTileOn } from './wetTile';
+import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle } from './library';
 
@@ -190,34 +190,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   }
 
   // Tile around a tub or shower as found (owner, Dec 11): a 4″ grid, under the fixtures and points. Tap it in Demo
-  // (Build) to mark it coming out; in Existing it opens the fixture, where its height is set.
+  // (Build) to mark it coming out; in Existing it opens the fixture. In the design, the new tile (Dec 18).
   {
-    for (const t of wetTileOn(doc, wall, H, !!opts.design)) {
-      const g = WET_TILE_GRID;
-      let d = '';
-      if (t.fresh) {
-        // New tile in the design: 3×6 subway, running bond, from the rim (or floor) up.
-        const { w: sw, h: sh } = SUBWAY;
-        let row = 0;
-        for (let y = t.lo; y < t.hi - 0.25; y += sh, row++) {
-          const top = Math.min(y + sh, t.hi);
-          if (top < t.hi - 0.25) d += `M${r2(t.a)} ${r2(top)}H${r2(t.b)}`;
-          for (let x = t.a + (row % 2 ? sw / 2 : sw); x < t.b - 0.25; x += sw) d += `M${r2(x)} ${r2(y)}V${r2(top)}`;
-        }
-      } else {
-        for (let x = t.a + g; x < t.b - 0.25; x += g) d += `M${r2(x)} ${r2(t.lo)}V${r2(t.hi)}`;
-        for (let y = t.lo + g; y < t.hi - 0.25; y += g) d += `M${r2(t.a)} ${r2(y)}H${r2(t.b)}`;
-      }
-      if (opts.design) {
-        // Tap it for the tile layout.
-        s += `<g class="ex-wet ex-newtile" data-tile="1">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${T((t.a + t.b) / 2, t.hi - fs * 1.1, t.fresh ? 'New tile' : 'Tile stays', 'ex-tilel', 'middle', fs * 0.6)}</g>`;
-        continue;
-      }
-      const gone = demo && t.out;
-      const lbl = T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile out, gut to studs' : 'Tile', 'ex-tilel', 'middle', fs * 0.6);
-      s += `<g class="ex-wet" data-wet="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${gone ? R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-hatch') : ''}${lbl}</g>`;
-      heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
-    }
+    const wt = wetTileSvg(doc, wall, H, fs, !!opts.design, demo);
+    s += wt.svg;
+    heights.push(...wt.heights);
   }
 
   for (const it of items) {
@@ -395,4 +372,34 @@ export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][
     }
   }
   return rows.sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
+}
+
+/**
+ * The tile around a tub or shower on a wall, in elevation inches (y down from the ceiling at 0, the floor at H): as
+ * found (a 4″ grid; in Demo, hatched when it comes out), or in the design (owner, Dec 18): new tile in its look
+ * (subway to start) to the height set in its sheet, or the old tile staying. A design run is a tap target
+ * (`data-tile`, `data-fixture`). Shared by the wall views and the vanity builder's drawing.
+ */
+export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): { svg: string; heights: { at: number; x: number; label: string }[] } {
+  const Y = (y: number) => H - y;
+  const R = (x: number, y: number, w: number, h: number, cls: string) =>
+    `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
+  const T = (x: number, y: number, t: string, size: number) =>
+    `<text class="ex-tilel" x="${r2(x)}" y="${r2(Y(y))}" font-size="${r2(size)}" text-anchor="middle">${esc(t)}</text>`;
+  const P = (d: string) => `<path class="ex-wetg" transform="matrix(1 0 0 -1 0 ${r2(H)})" d="${d}"/>`;
+  let s = '';
+  const heights: { at: number; x: number; label: string }[] = [];
+  for (const t of wetTileOn(doc, wall, H, design)) {
+    const g = WET_TILE_GRID;
+    const d = t.fresh ? tileJoints(tileLook(t.fixture), t.a, t.b, t.lo, t.hi) : tileJoints({ w: g, h: g, bond: false }, t.a, t.b, t.lo, t.hi);
+    if (design) {
+      s += `<g class="ex-wet ex-newtile" data-tile="1" data-fixture="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d)}${T((t.a + t.b) / 2, t.hi - fs * 1.1, t.fresh ? 'New tile' : 'Tile stays', fs * 0.6)}</g>`;
+      heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
+      continue;
+    }
+    const gone = demo && t.out;
+    s += `<g class="ex-wet" data-wet="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d)}${gone ? R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-hatch') : ''}${T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile out, gut to studs' : 'Tile', fs * 0.6)}</g>`;
+    heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
+  }
+  return { svg: s, heights };
 }
