@@ -201,6 +201,22 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## New tile in the design, Dec 18, 2026
+
+Owner, Dec 18: "the tile builder and vanity builder I believe are behind in terms of UI. I plan to release the tile
+builder after the app has launched but I want to keep it updated as we go. the issue I'm running into is existing
+tile is shown in elevations as simple square patterns. but when I add a shower in design, nothing shows in the shower
+walls. even a representation of tile in a subway style is good enough. but something needs to fill the space."
+
+- [x] Design views draw new tile around a new tub or shower (or one whose old tile comes out): 3×6 subway, running
+  bond, over the same area as existing tile (its wall over its length, the end walls over its depth), from the rim
+  (or floor) to the ceiling, "New tile". An old tub or shower that stays shows its tile as found, "Tile stays".
+  Shows on the wall screens' Design, the job home's elevations and past the cut in sections. Tap it for the tile
+  layout.
+- [x] A tub or shower wall opens on the wall itself (with the tile drawn in) until its tile layout is set up; after
+  that, Design opens the tile layout as before.
+- [ ] Tile builder's UI to bring up to date before its release (after launch).
+
 ## Object library, Dec 18, 2026
 
 Owner, Dec 18: "do we have or do we need to have an object library with front and side views of our objects for

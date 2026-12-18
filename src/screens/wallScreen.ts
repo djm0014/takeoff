@@ -4,6 +4,8 @@
  * Planner). Each tab is its own file; this file loads the wall and shows the
  * tabs.
  */
+import { defaultTab } from './wallTab';
+export { defaultTab } from './wallTab';
 import type { JobDoc, Wall } from '../data/model';
 import { jobs, type JobStore } from '../data/storage';
 import { autosave, type Autosaver } from '../lib/autosave';
@@ -13,8 +15,6 @@ import { VIEW_ICONS } from '../plan/icons';
 import { keyPlanSvg } from '../plan/keyPlan';
 import { roomWalls } from '../plan/room';
 import { href, type WallTab } from '../router';
-import { vanityItemOf } from '../vanity/bind';
-import { partialTile } from '../tile/group';
 import { popMenu, viewHead, type ViewHead } from './buildRail';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
@@ -68,15 +68,6 @@ const WALL_VIEWS: [WallView, string][] = [
  * stays with what's added (owner, Dec 7: "all walls should show up in design with their existing objects"). */
 export function designPart(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
   return defaultTab(doc, wall);
-}
-
-/** The tab a wall opens on when the link doesn't say. */
-export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
-  if (vanityItemOf(doc, wall.id)) return 'vanity';
-  // Tiled only part way (a tub's end wall, Dec 7): the whole wall, with the tile run on it.
-  if (partialTile(doc, wall)) return 'design';
-  const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'remove');
-  return wall.tileLayout || wet ? 'tile' : 'design';
 }
 
 export async function renderWallScreen(root: HTMLElement, jobId: string, wallId: string, tab?: WallTab): Promise<void> {

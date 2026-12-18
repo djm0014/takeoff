@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **New tile shows in the design, subway to start.** Around a new tub or shower the design draws 3×6 subway tile
+  over the wet area, rim to ceiling, until the tile builder lays it out; a tub or shower wall opens on the wall
+  itself until its tile layout is set up. The tile builder ships after launch (owner: "I plan to release the tile
+  builder after the app has launched but I want to keep it updated as we go").
 - **The vanity builder draws from the library too.** Consistency over matching the old vanity tool's drawing
   (owner: "the vanity builder is the one that I use the most and I'd like for that to be consistent"); its numbers
   and checks are unchanged. The faucet is square with 1″ thickness.

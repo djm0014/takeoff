@@ -10,7 +10,7 @@ import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
-import { WET_TILE_GRID, wetTileOn } from './wetTile';
+import { SUBWAY, WET_TILE_GRID, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle } from './library';
 
@@ -183,19 +183,36 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   s += drawBulkheads(bks, H, fs, demo);
   for (const bk of bks) heights.push({ at: bk.bottom, x: bk.a, label: 'Bulkhead' });
 
-  if (opts.tile) {
+  // The tile run's tint, unless the design's tile is drawn there itself (Dec 18).
+  if (opts.tile && !(opts.design && wetTileOn(doc, wall, H, true).length)) {
     const [t0, t1] = opts.tile;
     s += `<g class="ex-tilezone" data-tile="1">${R(t0, 0, t1 - t0, H, 'ex-tilez')}${T((t0 + t1) / 2, H - fs * 1.6, 'Tile', 'ex-tilel', 'middle', fs * 0.85)}${T((t0 + t1) / 2, H - fs * 2.6, 'tap for the layout', 'ex-tilel', 'middle', fs * 0.55)}</g>`;
   }
 
   // Tile around a tub or shower as found (owner, Dec 11): a 4″ grid, under the fixtures and points. Tap it in Demo
   // (Build) to mark it coming out; in Existing it opens the fixture, where its height is set.
-  if (!opts.design) {
-    for (const t of wetTileOn(doc, wall, H)) {
+  {
+    for (const t of wetTileOn(doc, wall, H, !!opts.design)) {
       const g = WET_TILE_GRID;
       let d = '';
-      for (let x = t.a + g; x < t.b - 0.25; x += g) d += `M${r2(x)} ${r2(t.lo)}V${r2(t.hi)}`;
-      for (let y = t.lo + g; y < t.hi - 0.25; y += g) d += `M${r2(t.a)} ${r2(y)}H${r2(t.b)}`;
+      if (t.fresh) {
+        // New tile in the design: 3×6 subway, running bond, from the rim (or floor) up.
+        const { w: sw, h: sh } = SUBWAY;
+        let row = 0;
+        for (let y = t.lo; y < t.hi - 0.25; y += sh, row++) {
+          const top = Math.min(y + sh, t.hi);
+          if (top < t.hi - 0.25) d += `M${r2(t.a)} ${r2(top)}H${r2(t.b)}`;
+          for (let x = t.a + (row % 2 ? sw / 2 : sw); x < t.b - 0.25; x += sw) d += `M${r2(x)} ${r2(y)}V${r2(top)}`;
+        }
+      } else {
+        for (let x = t.a + g; x < t.b - 0.25; x += g) d += `M${r2(x)} ${r2(t.lo)}V${r2(t.hi)}`;
+        for (let y = t.lo + g; y < t.hi - 0.25; y += g) d += `M${r2(t.a)} ${r2(y)}H${r2(t.b)}`;
+      }
+      if (opts.design) {
+        // Tap it for the tile layout.
+        s += `<g class="ex-wet ex-newtile" data-tile="1">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${T((t.a + t.b) / 2, t.hi - fs * 1.1, t.fresh ? 'New tile' : 'Tile stays', 'ex-tilel', 'middle', fs * 0.6)}</g>`;
+        continue;
+      }
       const gone = demo && t.out;
       const lbl = T((t.a + t.b) / 2, t.hi - fs * 1.1, gone ? 'Tile out, gut to studs' : 'Tile', 'ex-tilel', 'middle', fs * 0.6);
       s += `<g class="ex-wet" data-wet="${esc(t.fixture.id)}">${R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-wetz')}${P(d, 'ex-wetg')}${gone ? R(t.a, t.lo, t.b - t.a, t.hi - t.lo, 'ex-hatch') : ''}${lbl}</g>`;

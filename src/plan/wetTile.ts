@@ -28,24 +28,34 @@ export interface WetTile {
   lo: number;
   hi: number;
   out: boolean;
+  /** Design: new tile (a new tub or shower, or the old tile coming out), drawn as subway; else the tile as found. */
+  fresh?: boolean;
 }
+
+/** New tile in the design views (owner, Dec 18: "even a representation of tile in a subway style is good enough"): 3×6 running bond. */
+export const SUBWAY = { w: 6, h: 3 };
 
 /** Where the tile stops: the number typed in, else the ceiling. */
 export const tileTop = (fx: Item, ceiling: number): number => Math.min(typeof fx.props.exTileTop === 'number' ? (fx.props.exTileTop as number) : ceiling, ceiling);
 export const tileOut = (fx: Item): boolean => (typeof fx.props.exTileOut === 'boolean' ? (fx.props.exTileOut as boolean) : fx.status === 'remove');
 
-/** The tile on this wall as found, one run per tub or shower it belongs to. */
-export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number): WetTile[] {
+/**
+ * The tile on this wall, one run per tub or shower it belongs to: as found, or in the design (owner, Dec 18: "when I
+ * add a shower in design, nothing shows in the shower walls ... something needs to fill the space"), where a new tub
+ * or shower, or one whose old tile comes out, gets new tile over the same area.
+ */
+export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number, design = false): WetTile[] {
   const out: WetTile[] = [];
   for (const fx of doc.items) {
-    if ((fx.type !== 'tub' && fx.type !== 'shower') || fx.status === 'new') continue;
+    if ((fx.type !== 'tub' && fx.type !== 'shower') || fx.status === (design ? 'remove' : 'new')) continue;
     const lo = fx.type === 'tub' ? (fx.height ?? TUB_RIM) : 0;
-    const hi = tileTop(fx, ceiling);
+    // New tile goes to the ceiling; the old stops where it was found.
+    const hi = design && (fx.status === 'new' || tileOut(fx)) ? ceiling : tileTop(fx, ceiling);
     if (hi <= lo) continue;
     const add = (a: number, b: number) => {
       const a2 = Math.max(0, a);
       const b2 = Math.min(wall.length, b);
-      if (b2 - a2 > 0.5) out.push({ fixture: fx, a: a2, b: b2, lo, hi, out: tileOut(fx) });
+      if (b2 - a2 > 0.5) out.push({ fixture: fx, a: a2, b: b2, lo, hi, out: tileOut(fx), fresh: design && (fx.status === 'new' || tileOut(fx)) });
     };
     if (fx.wallId === wall.id) add(fx.position, fx.position + fx.width);
     for (const side of ['left', 'right'] as const) {

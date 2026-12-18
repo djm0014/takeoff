@@ -354,8 +354,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     if (Date.now() < swallowUntil) return;
     const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
-    // The tile run on a part-tiled wall: its layout.
-    if (!it && tileRun && (e.target as Element).closest('[data-tile]')) {
+    // The tile run on a part-tiled wall, or the tile around a tub or shower in the design: its layout.
+    if (!it && isDesign && (e.target as Element).closest('[data-tile]')) {
       location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' });
       return;
     }
