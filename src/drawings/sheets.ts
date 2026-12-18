@@ -79,6 +79,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       demoFloor: !!room.demoFloor,
       highlightWall: null,
       labels: false,
+      bulkheadLabels: true,
       points,
       // Section cuts on the floor plan (owner, Dec 17).
       sections: view === 'design' && points === 'none' ? sectionsOf(doc) : undefined,

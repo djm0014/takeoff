@@ -151,3 +151,29 @@ describe('sections (owner, Dec 17)', () => {
     expect(drawSection(doc, cut, true)!.svg).toContain('Vanity');
   });
 });
+
+describe('plan clutter (owner, Dec 18)', () => {
+  it('a cut line shows just through the wall at each end, 6″ into the room', async () => {
+    const { SECTION_STUB } = await import('../src/plan/sections');
+    const { doc, room, w } = bath();
+    addSection(doc, w[1]!.id, 40);
+    const m = sectionMarks(geometry(doc, room.id), w, doc.sections!, 4);
+    const d = /class="sec-line" d="([^"]+)"/.exec(m)![1]!;
+    // Two pieces, not one line across the room.
+    expect(d.match(/M/g)).toHaveLength(2);
+    expect(SECTION_STUB).toBe(6);
+  });
+
+  it('the bulkhead label goes with the labels on screen; the sheets keep it', async () => {
+    const { drawPlan } = await import('../src/plan/draw');
+    const { doc, room, w } = bath();
+    const b = newPlanItem('bulkhead', w[0]!.id, 'existing');
+    b.width = 60;
+    doc.items.push(b);
+    const g = geometry(doc, room.id);
+    const base = { room: g, walls: w, items: doc.items, view: 'existing' as const, zones: [] };
+    expect(drawPlan(base)).toContain('bh-lbl');
+    expect(drawPlan({ ...base, labels: false })).not.toContain('bh-lbl');
+    expect(drawPlan({ ...base, labels: false, bulkheadLabels: true })).toContain('bh-lbl');
+  });
+});

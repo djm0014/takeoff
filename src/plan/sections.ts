@@ -324,7 +324,10 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   return { vb, svg: s, cuts };
 }
 
-/** On the plan: the cut line, and a letter at each end with an arrow the way it looks. */
+/** How far a cut line comes into the room past the wall at each end (owner, Dec 18). */
+export const SECTION_STUB = 6;
+
+/** On the plan: the cut line at each end, and a letter at each end with an arrow the way it looks. */
 export function sectionMarks(room: RoomGeom, walls: Wall[], list: SectionCut[], fs: number, activeId?: string | null, ends?: Pt[]): string {
   let s = '';
   for (const cut of list) {
@@ -343,7 +346,12 @@ export function sectionMarks(room: RoomGeom, walls: Wall[], list: SectionCut[], 
       const base = { x: p.x + c.look.x * r * 0.9, y: p.y + c.look.y * r * 0.9 };
       return `<polygon class="sec-arrow" points="${r2(tip.x)},${r2(tip.y)} ${r2(base.x + side.x)},${r2(base.y + side.y)} ${r2(base.x - side.x)},${r2(base.y - side.y)}"/><circle class="sec-bub" cx="${r2(p.x)}" cy="${r2(p.y)}" r="${r2(r)}"/><text class="sec-t" x="${r2(p.x)}" y="${r2(p.y)}" font-size="${r2(r * 1.15)}" text-anchor="middle" dominant-baseline="central">${esc(cut.name)}</text>`;
     };
-    const line = `M${r2(A.x)} ${r2(A.y)}L${r2(B.x)} ${r2(B.y)}`;
+    // Just through the wall at each end, stopping 6″ inside the room (owner, Dec 18: "one can infer where it goes
+    // through"); a short cut runs all the way.
+    const tip = Math.min(SECTION_STUB, c.length / 2);
+    const a2 = { x: c.a.x + d.x * tip, y: c.a.y + d.y * tip };
+    const b2 = { x: c.b.x - d.x * tip, y: c.b.y - d.y * tip };
+    const line = `M${r2(A.x)} ${r2(A.y)}L${r2(a2.x)} ${r2(a2.y)}M${r2(b2.x)} ${r2(b2.y)}L${r2(B.x)} ${r2(B.y)}`;
     s += `<g class="sec${activeId === cut.id ? ' on' : ''}" data-sec="${esc(cut.id)}"><path class="sec-hit" d="${line}" stroke-width="${r2(fs * 1.2)}"/><path class="sec-line" d="${line}"/>${end(A)}${end(B)}</g>`;
   }
   return s;
