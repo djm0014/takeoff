@@ -66,3 +66,36 @@ describe('tile around a tub or shower as found (owner, Dec 11)', () => {
     expect(tileDemoLines(doc, w[0]!, 96)).toEqual([]);
   });
 });
+
+describe('new tile in the design (owner, Dec 18)', () => {
+  it('a new tub gets subway tile in the design, not as found; to the ceiling, on its wall and the end walls', () => {
+    const { doc, w, tub } = bath();
+    tub.status = 'new';
+    expect(wetTileOn(doc, w[0]!, 96)).toEqual([]);
+    const d = wetTileOn(doc, w[0]!, 96, true);
+    expect(d.map((t) => [t.a, t.b, t.lo, t.hi, t.fresh])).toEqual([[0, 60, 15, 96, true]]);
+    expect(wetTileOn(doc, w[1]!, 96, true)).toHaveLength(1);
+    const svg = drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg;
+    expect(svg).toContain('New tile');
+    expect(svg).toContain('data-tile="1"');
+    // As found: nothing there yet.
+    expect(drawExisting(doc, w[0]!, 96, { tap: true }).svg).not.toContain('New tile');
+  });
+
+  it('an old tub that stays keeps its tile; its tile coming out means new tile', () => {
+    const { doc, w, tub } = bath();
+    expect(drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg).toContain('Tile stays');
+    tub.props.exTileOut = true;
+    expect(drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg).toContain('New tile');
+    // A tub coming out: no tile in the design (the new one brings its own).
+    tub.status = 'remove';
+    expect(wetTileOn(doc, w[0]!, 96, true)).toEqual([]);
+  });
+
+  it('a tub wall opens on the wall itself until its tile layout is set up', async () => {
+    const { defaultTab } = await import('../src/screens/wallTab');
+    const { doc, w, tub } = bath();
+    tub.status = 'new';
+    expect(defaultTab(doc, w[0]!)).toBe('design');
+  });
+});
