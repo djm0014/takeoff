@@ -180,7 +180,6 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
 
   // Bulkheads where they meet this wall (owner, Dec 17): the ceiling steps down over each.
   const bks = bulkheadsOn(doc, wall, !!opts.design);
-  s += drawBulkheads(bks, H, fs, demo);
   for (const bk of bks) heights.push({ at: bk.bottom, x: bk.a, label: 'Bulkhead' });
 
   // The tile run's tint, unless the design's tile is drawn there itself (Dec 18).
@@ -304,6 +303,10 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
 
+  // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"):
+  // the tile stops at their bottom.
+  s += bulkheadLayer(doc, wall, H, fs, !!opts.design, demo);
+
   // Centerlines, labeled above the wall, with their distance from the left corner.
   const seen: number[] = [];
   for (const c of cls.sort((a, b) => a.x - b.x)) {
@@ -402,4 +405,14 @@ export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, desig
     heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
   }
   return { svg: s, heights };
+}
+
+/**
+ * The bulkheads on a wall's elevation, solid, in front of what's behind them (owner, Dec 18: "the tile runs up to the
+ * bottom of the bulkhead and physically cannot go higher because of the bulkhead. further to the right, it can
+ * continue"): the tile stops at a bulkhead's bottom, and runs to its own top past it. Shared by the wall views and the
+ * vanity builder's drawing (drawn last there too).
+ */
+export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): string {
+  return drawBulkheads(bulkheadsOn(doc, wall, design), H, fs, demo);
 }

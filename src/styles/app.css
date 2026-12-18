@@ -2459,8 +2459,11 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-svg .bh-l, .ex-svg .bh-l { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
 .ppage .plan-svg .bh-fx { stroke: #111; stroke-width: var(--lw-l); }
 .ppage .bh { fill: #fff; stroke: #111; stroke-width: var(--lw-m); }
-.vanity-svg .bh { fill: none; }
-.bh.bh-open, .ppage .bh.bh-open { fill: none; }
+/* Bulkheads are solid on every elevation (owner, Dec 18). */
+.elev-svg .bh { fill: var(--bg); stroke: var(--ink); stroke-width: 0.8; }
+.elev-svg .bh-l { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
+.ppage .elev-svg .bh { fill: #fff; }
+.bh-tile { pointer-events: none; }
 /* A bulkhead's outline as it's tapped (owner, Dec 17): the first corner ringed, to close on; the last side typed. */
 .plan-svg .outline-draw .first { fill: none; stroke: var(--accent); stroke-width: 2; }
 .ol-lenbox { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
@@ -2529,3 +2532,5 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-svg .elev-svg .ex-wetg { stroke-width: 0.6; }
 .ppage .elev-svg .ex-wetg { stroke-width: var(--lw-l); }
 .ppage .elev-svg .ex-wetz { stroke-width: var(--lw-m); }
+.sc-svg .sc-jamb { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+.ppage .sc-svg .sc-jamb { stroke: #111; stroke-width: var(--lw-m); }

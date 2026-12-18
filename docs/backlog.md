@@ -307,6 +307,17 @@ wall' could be ... 'to the far wall'".
 - [x] Checks: a door head (or casing), window, mirror, medicine cabinet, light box, shower head or accessory higher
   than its bottom; under 6′4″ headroom (warn; confirm on the code check list). The vanity tab: mirror, light bar or
   sconce tops against it.
+- [x] Owner, Dec 18 (screenshot of the vanity wall, tile showing through the bulkhead): "in an elevation, you
+  shouldn't be able to see through the bulkhead. I may have said yes previously but I think it doesn't depict things
+  accurately ... the tile will go up to and around the bulkhead since it is built out from the wall." Built Dec 18:
+  bulkheads drawn solid, in front of everything on the wall, on every elevation (wall views, vanity builder, sheets,
+  job home, past the cut in sections). Owner, Dec 18 (sketch, orange box over the bulkhead): "the tile runs up to the
+  bottom of the bulkhead and physically cannot go higher because of the bulkhead. further to the right, it can
+  continue." So the tile stops at the bulkhead's bottom (no tile on its face) and runs on to the ceiling past it.
+- [x] Owner, Dec 18 (screenshot of a section through the door): "the door elevation side view should simply portray a
+  doorway in side view. so the outline of the door jamb should be the same as the wall thickness ... no need to show
+  the slab or trim." Built Dec 18: the library's door from the side and a section cut through a door or window show
+  the opening as an outline the wall's thickness.
 - [ ] Next: the section drawing (a cut line across the plan, section A–A on its own sheet).
 - [x] Owner, Dec 17 (screenshot, Loretta's Basement, two bulkheads at 76″ drawn as an L around the vanity, toilet
   and door): "they are showing up. only thing I noticed was that items can be seen behind it. but we can add that

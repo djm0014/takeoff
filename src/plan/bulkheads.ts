@@ -292,7 +292,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
  * On a wall's elevation (y down from the ceiling line at 0, the floor at H): the ceiling stepping down over each
  * bulkhead, its bottom AFF written in it. Coming out (Demo): dashed.
  */
-export function drawBulkheads(list: BulkheadOn[], H: number, fs: number, demo = false): string {
+export function drawBulkheads(list: BulkheadOn[], H: number, fs: number, demo = false, face?: (bk: BulkheadOn) => string): string {
   let s = '';
   for (const bk of list) {
     const top = 0;
@@ -301,6 +301,8 @@ export function drawBulkheads(list: BulkheadOn[], H: number, fs: number, demo = 
     const out = demo && bk.item.status === 'remove' ? ' out' : '';
     const w = bk.b - bk.a;
     s += `<rect class="bh${out}" x="${r2(bk.a)}" y="${r2(top)}" width="${r2(w)}" height="${r2(bot - top)}"/>`;
+    // What's on its face (the tile wrapping it, Dec 18), under its label.
+    if (face) s += face(bk);
     const words = w > fs * 7 ? `Bulkhead ${formatInches(bk.bottom)} AFF` : formatInches(bk.bottom);
     const size = Math.min(fs * 0.6, (bot - top) * 0.6);
     if (w > fs * 1.6 && size > fs * 0.3) s += `<text class="bh-l" x="${r2(bk.a + w / 2)}" y="${r2((top + bot) / 2 + size * 0.35)}" font-size="${r2(size)}" text-anchor="middle">${words}</text>`;

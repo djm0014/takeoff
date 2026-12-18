@@ -243,6 +243,8 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     const sill = open.type === 'door' ? 0 : windowSill(open);
     if (head < H) s += rect(x0, x1, head, H, 'sc-cut');
     if (sill > 0) s += rect(x0, x1, 0, sill, 'sc-cut');
+    // The opening as a doorway from the side (owner, Dec 18): an outline the wall's thickness, no slab or trim.
+    s += rect(x0, x1, sill, head, 'sc-jamb');
     // Its name in the room beside it.
     s += T(x0 - dir * fs * 0.3, Y(head) + fs * 0.9, open.type === 'door' ? 'Door' : 'Window', 'sc-sm', dir > 0 ? 'end' : 'start', fs * 0.6);
     heights.push({ at: head, label: open.type === 'door' ? 'Door head' : 'Window head' });
