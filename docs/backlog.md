@@ -284,6 +284,19 @@ get notes for bulkhead elevations."
 - [ ] Not doing: cuts at an angle or with a jog (owner: "I won't need").
 - [ ] Later: notes on a section sheet; points (MEP) past the cut.
 
+## Taps and placing, Dec 18, 2026
+
+Owner, Dec 18 (screenshot of a towel bar being placed on the vanity wall, with its crosshair and the distance from the
+left corner): "I was having trouble redrawing the bulkhead. I've notice as more items get placed, the snaps and taps
+tend to hit the wrong object and it is difficult to get the bulkhead to go where it needs to. this isn't just specific
+to bulkheads. in plan, trying to tap a wall to get to the elevation or another setting takes a couple of attempts. I am
+also a fan of object placement in elevation mode where the x/y axis appears and shows dimensions. but I don't know if
+we need a bulkhead mode or something else."
+
+- [ ] Proposed (waiting on the owner): taps pick the nearest thing to the finger, and ask "which one?" when two are
+  about as close; drawing a bulkhead outline (or Measure) uses a crosshair held above the finger with the elevation's
+  x/y lines and live distances to the walls, snapping to walls and corners first.
+
 ## Plan clutter, Dec 18, 2026
 
 Owner, Dec 18 (screenshot of Loretta's plan in Design Build, two section cuts): "the plan view is getting a little
