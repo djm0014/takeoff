@@ -180,7 +180,6 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
 
   // Bulkheads where they meet this wall (owner, Dec 17): the ceiling steps down over each.
   const bks = bulkheadsOn(doc, wall, !!opts.design);
-  s += drawBulkheads(bks, H, fs, demo);
   for (const bk of bks) heights.push({ at: bk.bottom, x: bk.a, label: 'Bulkhead' });
 
   // The tile run's tint, unless the design's tile is drawn there itself (Dec 18).
@@ -304,6 +303,10 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
 
+  // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"),
+  // the tile wrapping their faces where it runs up to them.
+  s += bulkheadLayer(doc, wall, H, fs, !!opts.design, demo);
+
   // Centerlines, labeled above the wall, with their distance from the left corner.
   const seen: number[] = [];
   for (const c of cls.sort((a, b) => a.x - b.x)) {
@@ -402,4 +405,26 @@ export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, desig
     heights.push({ at: t.hi, x: t.a, label: 'Tile top' });
   }
   return { svg: s, heights };
+}
+
+/**
+ * The bulkheads on a wall's elevation, solid, in front of what's behind them (owner, Dec 18: "the tile will go up to
+ * and around the bulkhead since it is built out from the wall"): where tile runs up to one, the tile carries on across
+ * its face. Shared by the wall views and the vanity builder's drawing (drawn last there too).
+ */
+export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): string {
+  const bks = bulkheadsOn(doc, wall, design);
+  if (!bks.length) return '';
+  const runs = wetTileOn(doc, wall, H, design);
+  const face = (bk: { a: number; b: number; bottom: number }) => {
+    let d = '';
+    for (const t of runs) {
+      const a = Math.max(bk.a, t.a);
+      const b = Math.min(bk.b, t.b);
+      if (b - a < 0.5 || t.hi < bk.bottom - 0.5) continue;
+      d += tileJoints(t.fresh ? tileLook(t.fixture) : { w: WET_TILE_GRID, h: WET_TILE_GRID, bond: false }, a, b, bk.bottom, H);
+    }
+    return d ? `<path class="ex-wetg bh-tile" transform="matrix(1 0 0 -1 0 ${r2(H)})" d="${d}"/>` : '';
+  };
+  return drawBulkheads(bks, H, fs, demo, face);
 }

@@ -185,3 +185,31 @@ describe('bulkheads (owner, Dec 17)', () => {
     expect(closeOutline([{ x: 0, y: 0 }, { x: 10, y: 0 }], { x: 1, y: 0 }, { x: 0, y: 1 })).toBeNull();
   });
 });
+
+describe('bulkheads are solid on elevations (owner, Dec 18)', () => {
+  it('drawn over what is behind them, the tile carrying on across their faces', async () => {
+    const { drawExisting } = await import('../src/plan/elevation');
+    const doc = createJob();
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 60, 96);
+    const w = roomWalls(doc, room.id);
+    const tub = newPlanItem('tub', w[0]!.id, 'new');
+    tub.width = 60;
+    const b = newPlanItem('bulkhead', w[0]!.id, 'existing');
+    b.elevation = 80;
+    doc.items.push(tub, b);
+    fitBulkheads(doc, room.id);
+    const svg = drawExisting(doc, w[0]!, 96, { tap: true, design: true }).svg;
+    // After the tile, so the tile doesn't show through.
+    expect(svg.indexOf('class="bh"')).toBeGreaterThan(svg.indexOf('New tile'));
+    expect(svg).toContain('bh-tile');
+  });
+
+  it('a door from the side is just the opening, the wall thick', async () => {
+    const { libraryOf, STD } = await import('../src/plan/library');
+    const d = libraryOf('door')!;
+    const side = d.side(d.sample());
+    expect(side).toContain(`<rect class="lb" x="${-STD.wall}" y="-80" width="${STD.wall}" height="80"/>`);
+    expect(side.match(/class="lb"/g)).toHaveLength(1);
+  });
+});

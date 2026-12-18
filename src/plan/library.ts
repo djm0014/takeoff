@@ -377,10 +377,11 @@ const door: LibEntry = {
     return path(`M${x0 - c} 0V${-(head + c)}H${x0 + w + c}V0`, 'lb') + box(x0, w, 0, head, 'lb2') + `<circle class="lb2" cx="${r2(it.props.hinge === 'right' ? x0 + 3 : x0 + w - 3)}" cy="${-36}" r="1"/>`;
   },
   side(it) {
-    // Through the wall at the opening: the jamb the wall's thickness, the door slab against its stop, the head over it.
+    // The doorway from the side (owner, Dec 18: "the outline of the door jamb should be the same as the wall thickness
+    // ... no need to show the slab or trim"): the opening the wall's thickness, floor to head, the wall over it.
     const head = it.height ?? EXISTING.doorHead;
     const t = STD.wall;
-    return box(-t, t, head, head + 6, 'lb-wall') + box(-t, t, head - 0.75, head) + box(-STD.doorSlab - 0.5, STD.doorSlab, 0.5, head - 0.75, 'lb2');
+    return box(-t, t, head, head + 6, 'lb-wall') + box(-t, t, 0, head);
   },
 };
 
