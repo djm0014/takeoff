@@ -46,6 +46,7 @@ import {
 import { fitWallToWall, FIT_RANGE, nearestWall, placeAt } from '../plan/place';
 import { addSection, cutLine, sectionsOf } from '../plan/sections';
 import { jobSheets } from '../drawings/sheets';
+import { tileBuilderOn } from '../settings/tileBuilder';
 import { BULKHEAD_DROP, BULKHEAD_MIN, BULKHEAD_OUT, closeOutline, fitBulkheads, outlineOnWall, shapeOf, squareFrom } from '../plan/bulkheads';
 import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
@@ -2447,7 +2448,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
           it.type === 'vanity'
             ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
-            : it.type === 'tub' || it.type === 'shower'
+            : (it.type === 'tub' || it.type === 'shower') && tileBuilderOn()
               ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile')
               : null,
           it.status === 'existing'

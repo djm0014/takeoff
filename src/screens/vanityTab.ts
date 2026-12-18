@@ -29,6 +29,8 @@ import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, defaultBadges, drawWallItem
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityCheck, type VanityResult } from '../vanity/solve';
 import { bulkheadsOn, drawBulkheads, vanityBulkheadChecks } from '../plan/bulkheads';
+import { wetTileSvg } from '../plan/elevation';
+import { tileBuilderOn } from '../settings/tileBuilder';
 import { boxHead, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
 
@@ -361,6 +363,8 @@ export function renderVanityTab(c: WallCtx): void {
   }
   // Into the tile builder from the drawing (owner, Dec 5: the Vanity / Tile switch confused more than it helped).
   const tileLink = h('a', { class: 'tool-btn tile-link', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }), 'aria-label': 'Tile layout for this wall' }, h('span', { class: 'tb-word' }, 'Tile'));
+  // The tile builder only when it's switched on (Settings → Tile builder (preview), Dec 18).
+  tileLink.hidden = !tileBuilderOn();
   // Minimize, as the floor plan's (owner, Dec 10); while small, no MEP, Dims or Lines.
   const small = () => !build && !landscape.matches && wallSmall();
   const minB = wallMinButton(() => {
@@ -1016,7 +1020,7 @@ export function renderVanityTab(c: WallCtx): void {
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : small() ? 'none' : mep.show;
-    svgWrap.innerHTML = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()) }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, wall, true), R.H, Math.max(R.Wd, R.H) / 26)}${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : mepShows(show, pointInfo(i).trade))), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
+    svgWrap.innerHTML = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()), under: wetTileSvg(doc, wall, R.H, Math.max(R.Wd, R.H) / 26, true).svg }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, wall, true), R.H, Math.max(R.Wd, R.H) / 26)}${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : mepShows(show, pointInfo(i).trade))), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
     elevPz?.destroy();
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');

@@ -22,6 +22,8 @@ import { planChanges } from '../plan/changes';
 import { EXISTING, doorHead, drawExisting, designOn, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { addVanity } from '../vanity/bind';
 import { partialTile } from '../tile/group';
+import { TILE_LOOKS, newTileTop, tileLook } from '../plan/wetTile';
+import { tileBuilderOn } from '../settings/tileBuilder';
 import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
@@ -355,8 +357,12 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
     // The tile run on a part-tiled wall, or the tile around a tub or shower in the design: its layout.
-    if (!it && isDesign && (e.target as Element).closest('[data-tile]')) {
-      location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' });
+    const tileEl = !it && isDesign ? (e.target as Element).closest('[data-tile]') : null;
+    if (tileEl) {
+      // The placeholder tile's sheet (how high, which look); the tile builder only when it's switched on (Dec 18).
+      const fx = tileEl.getAttribute('data-fixture');
+      if (fx && itemById(fx)) openSheet(`tile:${fx}`);
+      else if (tileBuilderOn()) location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' });
       return;
     }
     // The tile around a tub or shower (owner, Dec 11): Demo marks it coming out; Existing opens its fixture.
@@ -454,9 +460,55 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   function renderSheet() {
     if (!sheetKey) return;
     if (sheetKey === 'add') return sheetShell(isDesign ? 'Add to this wall' : 'Add what’s there', '', addGrid());
+    if (sheetKey.startsWith('tile:')) {
+      const fx = itemById(sheetKey.slice(5));
+      return fx ? sheetShell('Tile', '', tileSheet(fx)) : closeSheet();
+    }
     const it = itemById(sheetKey);
     if (!it) return closeSheet();
     itemSheet(it);
+  }
+
+  /**
+   * The placeholder tile around a tub or shower (owner, Dec 18: "we just need a placeholder. but something useable to
+   * illustrate that tile will be going on that wall"): how high it goes and the look, kept on the tub or shower so all
+   * its walls follow. The tile builder, when it's switched on, from here.
+   */
+  function tileSheet(fx: Item): HTMLElement {
+    const ceiling = room.ceilingHeight;
+    const top = newTileTop(fx, ceiling);
+    const high = h('input', { type: 'text', autocomplete: 'off', value: fmtN(top), 'aria-label': 'Tile to, AFF', ...keypadAttrs({ nudge: true }) }) as HTMLInputElement;
+    high.addEventListener('change', () => {
+      const v = parseInches(high.value);
+      if (v === null || v <= 0) return void (high.value = fmtN(newTileTop(fx, ceiling)));
+      if (v >= ceiling) delete fx.props.newTileTop;
+      else fx.props.newTileTop = Math.round(v * 16) / 16;
+      saver.schedule();
+      refresh();
+      renderSheet();
+    });
+    const toCeiling = h(
+      'button',
+      { class: 'btn small-btn', type: 'button', 'aria-pressed': String(typeof fx.props.newTileTop !== 'number'), onclick: () => { delete fx.props.newTileTop; saver.schedule(); refresh(); renderSheet(); } },
+      'To the ceiling',
+    );
+    const looks = h(
+      'div',
+      { class: 'snap-row two', role: 'group', 'aria-label': 'Tile look' },
+      ...TILE_LOOKS.map((l) =>
+        h('button', { type: 'button', 'aria-pressed': String(tileLook(fx).key === l.key), onclick: () => { fx.props.newTileLook = l.key; saver.schedule(); refresh(); renderSheet(); } }, l.label),
+      ),
+    );
+    return h(
+      'div',
+      { class: 'stack' },
+      h('p', { class: 'small muted', style: 'margin:0' }, `Around the ${fx.type === 'tub' ? 'tub' : 'shower'}, on every wall it touches. To show the tile going on; the layout comes later.`),
+      h('div', { class: 'num-grid' }, h('div', { class: 'field num-box' }, h('span', {}, 'Tile to, AFF'), high)),
+      toCeiling,
+      h('h3', { class: 'add-group' }, 'Look'),
+      looks,
+      tileBuilderOn() ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: fx.wallId, tab: 'tile' }) }, 'Tile builder (preview)') : null,
+    );
   }
 
   /** The item the sheet is open on: its defaults show in the boxes. */

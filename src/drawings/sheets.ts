@@ -14,7 +14,8 @@ import type { Frame } from './notes';
 import { cRv } from '../tile/solve';
 import { planChanges } from '../plan/changes';
 import { drawPlan } from '../plan/draw';
-import { drawExisting, existingOn } from '../plan/elevation';
+import { drawExisting, existingOn, wetTileSvg } from '../plan/elevation';
+import { tileBuilderOn } from '../settings/tileBuilder';
 import { framing } from '../plan/framing';
 import { isPoint, pointInfo } from '../plan/points';
 import { geometry, minorWall, roomWalls } from '../plan/room';
@@ -125,13 +126,14 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         const D = readVanity(doc, w.id);
         const R = solve(D);
         const wi = wallItemsOn(doc, w.id);
-        const svg = drawElevation(D, R, 'elev', { pts: wallPts(wi) }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, w, true), R.H, Math.max(R.Wd, R.H) / 26).replace(/class="bh"/g, 'class="bh bh-open"')}${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
+        const svg = drawElevation(D, R, 'elev', { pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg }).replace('</svg>', `${drawBulkheads(bulkheadsOn(doc, w, true), R.H, Math.max(R.Wd, R.H) / 26).replace(/class="bh"/g, 'class="bh bh-open"')}${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}</svg>`);
         out.push({ code: `E-${++e}`, title: `${nm} · Vanity layout`, sub: sub('Elevation and rough-in heights'), svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
       } catch {
         /* a vanity wall that can't be drawn yet is left off */
       }
     }
-    if (w.tileLayout) {
+    // The tile builder's sheets only while it's switched on (Dec 18).
+    if (w.tileLayout && tileBuilderOn()) {
       try {
         const { S, ui } = readTile(doc, w.id);
         if (ui.cur < TILE_STEPS.length - 1) return;

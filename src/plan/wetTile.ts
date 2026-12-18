@@ -35,6 +35,30 @@ export interface WetTile {
 /** New tile in the design views (owner, Dec 18: "even a representation of tile in a subway style is good enough"): 3×6 running bond. */
 export const SUBWAY = { w: 6, h: 3 };
 
+/** The looks the placeholder tile can take (the fixture's `props.newTileLook`), to show what's going on the wall. */
+export const TILE_LOOKS: { key: string; label: string; w: number; h: number; bond: boolean }[] = [
+  { key: 'subway', label: 'Subway 3×6', w: 6, h: 3, bond: true },
+  { key: 'subway12', label: 'Subway 4×12', w: 12, h: 4, bond: true },
+  { key: 'square', label: 'Square 4×4', w: 4, h: 4, bond: false },
+  { key: 'large', label: 'Large 12×24', w: 24, h: 12, bond: true },
+];
+export const tileLook = (fx: Item) => TILE_LOOKS.find((l) => l.key === fx.props.newTileLook) ?? TILE_LOOKS[0]!;
+/** Where the new tile stops: the height set in its sheet, else the ceiling. */
+export const newTileTop = (fx: Item, ceiling: number): number => Math.min(typeof fx.props.newTileTop === 'number' ? (fx.props.newTileTop as number) : ceiling, ceiling);
+
+/** The tile's joints over a run, as a path in wall inches (y up from the floor). */
+export function tileJoints(look: { w: number; h: number; bond: boolean }, a: number, b: number, lo: number, hi: number): string {
+  let d = '';
+  let row = 0;
+  for (let y = lo; y < hi - 0.25; y += look.h, row++) {
+    const top = Math.min(y + look.h, hi);
+    if (top < hi - 0.25) d += `M${r2(a)} ${r2(top)}H${r2(b)}`;
+    for (let x = a + (look.bond && row % 2 ? look.w / 2 : look.w); x < b - 0.25; x += look.w) d += `M${r2(x)} ${r2(y)}V${r2(top)}`;
+  }
+  return d;
+}
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** Where the tile stops: the number typed in, else the ceiling. */
 export const tileTop = (fx: Item, ceiling: number): number => Math.min(typeof fx.props.exTileTop === 'number' ? (fx.props.exTileTop as number) : ceiling, ceiling);
 export const tileOut = (fx: Item): boolean => (typeof fx.props.exTileOut === 'boolean' ? (fx.props.exTileOut as boolean) : fx.status === 'remove');
@@ -50,7 +74,7 @@ export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number, design = fal
     if ((fx.type !== 'tub' && fx.type !== 'shower') || fx.status === (design ? 'remove' : 'new')) continue;
     const lo = fx.type === 'tub' ? (fx.height ?? TUB_RIM) : 0;
     // New tile goes to the ceiling; the old stops where it was found.
-    const hi = design && (fx.status === 'new' || tileOut(fx)) ? ceiling : tileTop(fx, ceiling);
+    const hi = design && (fx.status === 'new' || tileOut(fx)) ? newTileTop(fx, ceiling) : tileTop(fx, ceiling);
     if (hi <= lo) continue;
     const add = (a: number, b: number) => {
       const a2 = Math.max(0, a);

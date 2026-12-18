@@ -16,8 +16,9 @@ import { openProjectSheet } from './projectSheet';
 import { inSet, jobSheets } from '../drawings/sheets';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { drawPlan } from '../plan/draw';
-import { designOn, drawExisting, existingOn } from '../plan/elevation';
+import { designOn, drawExisting, existingOn, wetTileSvg } from '../plan/elevation';
 import { isPlanItem, ITEM_NAMES, type PlanItemType } from '../plan/items';
+import { wetTileOn } from '../plan/wetTile';
 import { namedIcon } from '../plan/icons';
 import { geometry, minorWall, roomWalls } from '../plan/room';
 import { groupParts } from '../parts/parts';
@@ -135,7 +136,7 @@ function vanityThumb(doc: JobDoc, w: Wall): HTMLElement | null {
     const R = solve(D);
     const wi = wallItemsOn(doc, w.id);
     const fs = Math.max(R.Wd, R.H) / 26;
-    const svg = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi) })
+    const svg = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg })
       .replace(/viewBox="[^"]*"/, `viewBox="-3 -3 ${R.Wd + 6} ${R.H + 6}"`)
       .replace('</svg>', `${drawWallItems(wi, R.H, fs, null, 'none')}</svg>`);
     const pic = svgEl(svg);
@@ -148,7 +149,8 @@ function vanityThumb(doc: JobDoc, w: Wall): HTMLElement | null {
 
 /** One wall's small elevation: Design once a design is started, else Existing; "Empty" when nothing's on it. */
 function wallCard(doc: JobDoc, w: Wall, n: number, ceiling: number, design: boolean): HTMLElement {
-  const on = design ? designOn(doc, w) : existingOn(doc, w);
+  // Tile alone counts as something on the wall (Dec 18: a shower's end wall showed "Empty").
+  const on = [...(design ? designOn(doc, w) : existingOn(doc, w)), ...wetTileOn(doc, w, ceiling, design).map((t) => t.fixture)];
   let pic: HTMLElement;
   // A vanity wall in Design: the vanity layout's own drawing, so its mirror and lights show (owner, Dec 13:
   // "the mirror doesn't appear in the quick reference elevation").

@@ -215,6 +215,16 @@ walls. even a representation of tile in a subway style is good enough. but somet
   layout.
 - [x] A tub or shower wall opens on the wall itself (with the tile drawn in) until its tile layout is set up; after
   that, Design opens the tile layout as before.
+- [x] Owner, Dec 18 (screenshot of the job home): "something isn't working. on the home page I can see the shower
+  elevation and tile. but none of the other shower walls show the tile. because the tile builder isn't something
+  that needs to be worked out 100% by the launch we just need a placeholder. but something useable to illustrate
+  that tile will be going on that wall. how can we do that and keep the tile builder out of the workflow of the app
+  but still accessible for design and testing?" Fixed Dec 18: the vanity builder's drawing (the vanity wall's
+  Design, its sheet and the job home) draws the tile too; a wall with only tile on it isn't "Empty" on the job home.
+  Placeholder: tap the tile in Design → Tile sheet: Tile to AFF (or To the ceiling) and a look (Subway 3×6, Subway
+  4×12, Square 4×4, Large 12×24), kept on the tub or shower so all its walls follow. The tile builder sits behind
+  Settings → Testing → Tile builder (preview), off to start: off, tub and shower walls open on the wall itself, the
+  Tile buttons (vanity tools, the plan's tub/shower sheet) and the tile sheets in Drawings are hidden; on, as before.
 - [ ] Tile builder's UI to bring up to date before its release (after launch).
 
 ## Object library, Dec 18, 2026
