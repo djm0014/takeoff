@@ -1138,17 +1138,16 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       svgWrap.classList.remove('fit-above');
       svgWrap.style.removeProperty('--fit-h');
     };
-    off(); // measure at the drawing's own size
-    if (shortOk() && !sheet.hidden && svgWrap.isConnected) {
+    if (!shortOk() || sheet.hidden || !svgWrap.isConnected) off();
+    else {
+      // Always the room above the card (owner, Dec 19: tapping another thing "enlarges the plan and moves it behind
+      // the card"; the drawing's own height read back stale, so don't compare with it).
       const top = window.innerHeight - (parseFloat(getComputedStyle(sheet).bottom) || 0) - sheet.offsetHeight;
       const r = svgWrap.getBoundingClientRect();
       const below = planCard.getBoundingClientRect().bottom - r.bottom; // the card's padding and border under the drawing
       const room = Math.round(top - r.top - below - 6);
-      if (room >= r.height) off();
-      else {
-        svgWrap.style.setProperty('--fit-h', `${Math.max(150, room)}px`);
-        svgWrap.classList.add('fit-above');
-      }
+      svgWrap.style.setProperty('--fit-h', `${Math.max(150, room)}px`);
+      svgWrap.classList.add('fit-above');
     }
     // The touch areas are sized in screen pixels: redraw when the scale moved a lot.
     const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;

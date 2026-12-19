@@ -372,6 +372,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   thing's icon is back at the left of the card's top row, next to the pickers. The blur looks like the iPhone's own
   blur under the clock (the newer iOS does it at the top edge): the plan had moved up to 6px from the top on Dec 19,
   into that strip; now 16px. To check on the phone; if it still blurs, it's something else.
+- [x] Owner, Dec 19 (screen recording): "tapping an object brings up the card in the correct place. tapping the object
+  again or tapping a different object then enlarges the plan and moves it behind the card along with the orange
+  border." Fixed: the plan always fits the room above the card. And on the blur: "the text on the job home page is
+  not blurred in that area." Likely Safari's top-edge blur, which it leaves off when a bar is pinned to the top (the
+  top bar when viewing); in Build nothing was pinned there. The plan's strip is now pinned to the top in Build. To
+  check on the phone; if the blur is gone, the plan can go back up to 6px from the top.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).
