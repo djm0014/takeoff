@@ -2534,3 +2534,9 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .ppage .elev-svg .ex-wetz { stroke-width: var(--lw-m); }
 .sc-svg .sc-jamb { fill: none; stroke: var(--ink); stroke-width: 0.8; }
 .ppage .sc-svg .sc-jamb { stroke: #111; stroke-width: var(--lw-m); }
+/* The crosshair while drawing a bulkhead outline (owner, Dec 18): lines out to the walls, the distance to the nearer one. */
+.plan-svg .outline-aim { pointer-events: none; }
+.plan-svg .aim-line { stroke: var(--accent); stroke-width: 1.2px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; fill: none; }
+.plan-svg .aim-ring { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.plan-svg .aim-ring.closes { stroke-width: 3.5px; }
+.plan-svg .aim-t { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }

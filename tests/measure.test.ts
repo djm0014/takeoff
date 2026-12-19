@@ -62,3 +62,17 @@ describe('measure on the plan (owner, Dec 15)', () => {
     expect(distance(a, b)).toBeCloseTo(36, 6);
   });
 });
+
+describe('the crosshair’s lines out to the walls (owner, Dec 18)', () => {
+  it('from a spot, the distance to the first wall face each way', async () => {
+    const { toFace } = await import('../src/plan/measure');
+    const { doc, w, g } = bath();
+    const t = measureTargets(g, w, doc.items, 'existing');
+    const w0 = g.walls[0]!;
+    // 10″ off wall 1's face, halfway along it.
+    const p = { x: (w0.start.x + w0.end.x) / 2 + w0.dirV.x * 10, y: (w0.start.y + w0.end.y) / 2 + w0.dirV.y * 10 };
+    expect(toFace(t, p, { x: -w0.dirV.x, y: -w0.dirV.y })).toBeCloseTo(10);
+    expect(toFace(t, p, w0.dirV)).toBeCloseTo(86);
+    expect(toFace(t, p, w0.dirU)).toBeCloseTo(30);
+  });
+});
