@@ -314,7 +314,12 @@ we need a bulkhead mode or something else."
   outside of the drawing." The crosshair sat 64px above the finger even for a quick tap. Fixed: a tap sets the corner
   where it touched; the crosshair moves up above the finger only once it drags. Also no Copy / Look Up popup on the
   drawing while drawing.
-- [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
+- [x] Owner, Dec 19: "much better. that is working and clear. this method of drawing is very well done. I want to use
+  this elsewhere like for measuring. it points out projected intersections with the dashed lines very well. where else
+  do you think we can apply this?"
+- [ ] Proposed for the crosshair (waiting on the owner's pick): Measure on the plan; ceiling points (recessed lights,
+  fan, register) by their distances off two walls; dragging a bulkhead's corners; placing a section cut, a partition
+  and a note bubble; drawing the room by hand; Measure on elevations.
 
 ## Plan clutter, Dec 18, 2026
 
