@@ -328,13 +328,15 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 
 - [ ] One rule: the drawing's top row is the tool row. While a tool is on, its words, live numbers and Cancel / Done
   sit there, the view badge and Exit step aside; nothing gets a row of its own under the drawing.
-- [ ] Placing a fixture, partition or section cut: "Tub: tap the wall it's on" and Cancel move up from under the drawing.
+- [x] Placing a fixture, partition or section cut: "Tub: tap the wall it's on" and Cancel move up from under the drawing. (Owner, Dec 19: "let's start with the 'moving the placing instructions and messages up top' suggestion. they may address some visual disturbances." Built Dec 19.)
 - [ ] Measure: the length (and stud to stud) and Done in the top row instead of the bar under the drawing.
 - [ ] Dragging something on the plan: its live place, "Vanity: 12″ from left · 18″ from right" (as the towel bar on
   the vanity wall shows).
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
-- [ ] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
-  undid) shown briefly in the top row instead.
+- [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
+  undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in
+  the tool row for a few seconds (errors in red), then the row goes back to the tool's words or away. The wall screens
+  and viewing still use the pop-up at the bottom.
 - [ ] The wall screens the same: placing and dragging on an elevation, Demo marks, Measure on a wall later.
 - [ ] Drawing the room by hand: the wall being drawn, its length and the turn.
 
