@@ -310,6 +310,10 @@ we need a bulkhead mode or something else."
 - [x] Owner, Dec 19: "do you think we can find a way for cancel and undo to take up less space? these buttons alone,
   while needed, use a full row and shrinks the plan." Built: Undo and Cancel at the ends of the instruction row; once
   two corners are down the Last side box takes the words' place; no row under the drawing.
+- [x] Owner, Dec 19 (screen recording): "I think the tapping is off. I tried tapping in the top corner and it registered
+  outside of the drawing." The crosshair sat 64px above the finger even for a quick tap. Fixed: a tap sets the corner
+  where it touched; the crosshair moves up above the finger only once it drags. Also no Copy / Look Up popup on the
+  drawing while drawing.
 - [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
 
 ## Plan clutter, Dec 18, 2026
