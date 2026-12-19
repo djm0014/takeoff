@@ -314,7 +314,31 @@ we need a bulkhead mode or something else."
   outside of the drawing." The crosshair sat 64px above the finger even for a quick tap. Fixed: a tap sets the corner
   where it touched; the crosshair moves up above the finger only once it drags. Also no Copy / Look Up popup on the
   drawing while drawing.
-- [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
+- [x] Owner, Dec 19: "much better. that is working and clear. this method of drawing is very well done. I want to use
+  this elsewhere like for measuring. it points out projected intersections with the dashed lines very well. where else
+  do you think we can apply this?"
+- [ ] Saved for later (owner, Dec 19: "I want to save these suggestions for later. I will pick them up soon."). Proposed for the crosshair: Measure on the plan; ceiling points (recessed lights,
+  fan, register) by their distances off two walls; dragging a bulkhead's corners; placing a section cut, a partition
+  and a note bubble; drawing the room by hand; Measure on elevations.
+
+## The top row in Build, Dec 19, 2026
+
+Owner, Dec 19: "the way the text moves to the top bar in build mode for instructions is also a good idea. how can we
+take advantage of that bar in build mode while a tool is in use or elsewhere in the app?" Ideas (saved, owner to pick):
+
+- [ ] One rule: the drawing's top row is the tool row. While a tool is on, its words, live numbers and Cancel / Done
+  sit there, the view badge and Exit step aside; nothing gets a row of its own under the drawing.
+- [x] Placing a fixture, partition or section cut: "Tub: tap the wall it's on" and Cancel move up from under the drawing. (Owner, Dec 19: "let's start with the 'moving the placing instructions and messages up top' suggestion. they may address some visual disturbances." Built Dec 19.)
+- [ ] Measure: the length (and stud to stud) and Done in the top row instead of the bar under the drawing.
+- [ ] Dragging something on the plan: its live place, "Vanity: 12″ from left · 18″ from right" (as the towel bar on
+  the vanity wall shows).
+- [ ] Demo in Build: "Tap what comes out" and how many are marked.
+- [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
+  undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in
+  the tool row for a few seconds (errors in red), then the row goes back to the tool's words or away. The wall screens
+  and viewing still use the pop-up at the bottom.
+- [ ] The wall screens the same: placing and dragging on an elevation, Demo marks, Measure on a wall later.
+- [ ] Drawing the room by hand: the wall being drawn, its length and the turn.
 
 ## Plan clutter, Dec 18, 2026
 

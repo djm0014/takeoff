@@ -2550,3 +2550,6 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .outline-bar { justify-content: flex-end; }
 /* No text selection or Copy / Look Up popup on the drawing while drawing a bulkhead (Dec 19). */
 .plan-svg.outlining, .plan-svg.outlining * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* A message in the tool row for a moment (Dec 19). */
+.head-tip .tip-text.err { color: var(--bad); }
+.plan-card.outlining-head .head-tip:has(.tip-text.err) { border-color: var(--bad); }

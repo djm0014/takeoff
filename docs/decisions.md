@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 19, 2026
 
+- **The top row in Build is the tool row.** While a tool is on (placing a thing, drawing a bulkhead), its words and
+  buttons sit there in place of the view badge and Exit, and the app's messages show there for a moment instead of
+  over the Build bar (owner: "they may address some visual disturbances").
 - **Corners are aimed, not tapped.** Drawing a bulkhead's outline uses a crosshair above the finger with lines out to
   the walls and the distances, set when the finger lifts; walls and corners snap first (owner: "I am also a fan of
   object placement in elevation mode where the x/y axis appears and shows dimensions").

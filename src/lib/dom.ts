@@ -95,7 +95,17 @@ export function doneButton(onClick: () => void, label: 'Done' | 'Cancel' = 'Done
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
+/**
+ * A screen can take the messages itself (owner, Dec 19: the plan in Build shows them in its top row, not over the bar at
+ * the bottom). It returns true when it showed one.
+ */
+let toastHost: ((message: string, kind: 'info' | 'error') => boolean) | null = null;
+export function setToastHost(host: typeof toastHost): void {
+  toastHost = host;
+}
+
 export function toast(message: string, kind: 'info' | 'error' = 'info'): void {
+  if (toastHost?.(message, kind)) return;
   document.querySelector('.toast')?.remove();
   clearTimeout(toastTimer);
   const el = h('div', { class: `toast ${kind === 'error' ? 'error' : ''}`, role: 'status' }, message);
