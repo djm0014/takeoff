@@ -112,6 +112,16 @@ function rayHit(o: Pt, dir: Pt, s: Seg): number | null {
   return t > 0.05 && u >= -1e-6 && u <= 1 + 1e-6 ? t : null;
 }
 
+/** How far from `p` along `dir` to the first wall face (or null): the crosshair's lines run out to the walls. */
+export function toFace(t: Targets, p: Pt, dir: Pt): number | null {
+  let best: number | null = null;
+  for (const f of t.faces) {
+    const h = rayHit(p, dir, f);
+    if (h !== null && (best === null || h < best)) best = h;
+  }
+  return best;
+}
+
 /**
  * The second spot. From a wall face the line holds square off that wall: the spot slides onto that line,
  * then onto the first face or edge the line crosses near it. Otherwise it snaps like the first.

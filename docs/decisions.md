@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 19, 2026
+
+- **Corners are aimed, not tapped.** Drawing a bulkhead's outline uses a crosshair above the finger with lines out to
+  the walls and the distances, set when the finger lifts; walls and corners snap first (owner: "I am also a fan of
+  object placement in elevation mode where the x/y axis appears and shows dimensions").
+
 ## Dec 18, 2026
 
 - **A tap on the plan goes to the nearest thing, and asks when it's a toss-up.** Not whatever is drawn on top; a

@@ -297,8 +297,12 @@ we need a bulkhead mode or something else."
   fingertip, not whatever's drawn on top (inside a fixture is that fixture, a bulkhead only by its outline, a wall
   by its band and a little behind the things against it, a cut by its marks); two about as near → "Which one?" menu
   where the finger was. With MEP on, only that trade's points, as before. A wall's number circle still opens it.
-- [ ] Next: drawing a bulkhead outline (and Measure) with a crosshair held above the finger, the elevation's x/y lines
-  and live distances to the walls, snapping to walls and corners first.
+- [x] Owner: "merged. go ahead with the crosshair." Drawing a bulkhead outline (Dec 19): put a finger down and drag;
+  a crosshair 64px above the finger, dashed lines along and across the room out to the walls, the distance to the
+  nearer wall each way; snaps to room corners, wall faces and the outline's own corners first, a fixture's edge only
+  when right on it; square off the last corner; lift to set it. Drag back onto the first corner (it rings) to close.
+  A finger can start on the drawing and slide below it for corners near the bottom wall.
+- [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
 
 ## Plan clutter, Dec 18, 2026
 
