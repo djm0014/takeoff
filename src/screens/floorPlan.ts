@@ -1011,6 +1011,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       placeBar.hidden = true;
       svgWrap.classList.remove('placing');
     }
+    if (!on && sheetFor === 'add') closeSheet();
     if (!on) showTool(null);
     planVb = null;
     layoutPinned();
@@ -1025,6 +1026,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     layoutPinned();
   });
   window.addEventListener('resize', layoutPinned);
+  // Turning the phone: the add grid's name moves between the tool row and its own head.
+  const addTurn = () => { if (sheetFor === 'add' && sheet.classList.contains('in-row') !== rowShows()) renderSheet(); };
+  window.addEventListener('resize', addTurn);
   window.visualViewport?.addEventListener('resize', layoutPinned);
   const offKeypad = onKeypadChange(() => {
     layoutPinned();
@@ -1043,6 +1047,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       document.documentElement.style.removeProperty('--keypad-left');
       document.documentElement.style.scrollPaddingBottom = '';
       window.removeEventListener('resize', layoutPinned);
+      window.removeEventListener('resize', addTurn);
       window.visualViewport?.removeEventListener('resize', layoutPinned);
       document.documentElement.style.scrollPaddingTop = '';
     },
@@ -1116,7 +1121,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sheetFor = 'add';
     renderSheet();
   }
+  /** The top row shows (Build, upright): the add grid's name and Done ride in it (owner, Dec 19). */
+  const rowShows = () => build && planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none';
+  let addTool: ToolRow | null = null;
   function closeSheet() {
+    if (addTool && tool === addTool) showTool(null);
+    addTool = null;
     sheetFor = null;
     sheet.hidden = true;
     sheet.replaceChildren();
@@ -1204,6 +1214,19 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sheet.hidden = false;
     // The add grid is short and sits at the very bottom, over the view tabs, so the plan stays in sight.
     sheet.classList.toggle('adding', sheetFor === 'add');
+    // Adding in upright Build: "Add new" and Done go up in the tool row, in place of the view badge and Exit, so the
+    // plan shows more while you pick, and Build can't be left with the grid still up (owner, Dec 19).
+    const inRow = sheetFor === 'add' && rowShows();
+    sheet.classList.toggle('in-row', inRow);
+    if (inRow) {
+      if (!addTool || tool !== addTool) {
+        addTool = { text: view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design', right: ['Done', () => closeSheet()] };
+        showTool(addTool);
+      }
+    } else if (addTool && tool === addTool) {
+      showTool(null);
+      addTool = null;
+    }
     // Viewing: the numbers show, nothing changes; Build to change them.
     const viewing = !build && sheetFor !== 'add';
     sheet.classList.toggle('viewing', viewing);
