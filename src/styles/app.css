@@ -2548,3 +2548,5 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .head-tip .tip-btn { flex: none; min-height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
 .head-tip[hidden] { display: none; }
 .outline-bar { justify-content: flex-end; }
+/* No text selection or Copy / Look Up popup on the drawing while drawing a bulkhead (Dec 19). */
+.plan-svg.outlining, .plan-svg.outlining * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

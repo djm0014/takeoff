@@ -756,6 +756,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   let outlining: { status: 'existing' | 'new'; pts: Pt[]; redo?: string } | null = null;
   /** Where the corner would go while a finger is down (the crosshair). */
   let aim: { q: Pt; closes: boolean } | null = null;
+  /** The finger has moved: the crosshair now rides above it. */
+  let aimRaised = false;
   let oDown: { x: number; y: number } | null = null;
   /** The two square directions: along wall 1 and across it. */
   const axes = () => {
@@ -824,12 +826,12 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * covered; it snaps to the room's corners and wall faces and this outline's own corners first, a fixture's edge only
    * when right on it; after the first corner it holds square off the last one.
    */
-  function outlineAim(x: number, y: number): { q: Pt; closes: boolean } | null {
+  function outlineAim(x: number, y: number, above = 0): { q: Pt; closes: boolean } | null {
     const o = outlining;
     const svg = svgWrap.querySelector('svg');
     const m = svg?.getScreenCTM();
     if (!o || !svg || !m) return null;
-    const raw = new DOMPoint(x, y - AIM_ABOVE_PX).matrixTransform(m.inverse());
+    const raw = new DOMPoint(x, y - above).matrixTransform(m.inverse());
     const p = { x: raw.x, y: raw.y };
     const tol = MEASURE_SNAP_PX / (m.a || 1);
     const g = geom();
@@ -3102,6 +3104,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       oDown = { x: e.clientX, y: e.clientY };
       wallTap = floorTap = null;
       placeTap = null;
+      // Under the finger to start: a quick tap sets the corner where it touched (owner, Dec 19: "I tried tapping in the
+      // top corner and it registered outside of the drawing"). Once it drags, the crosshair rides above the finger.
+      aimRaised = false;
       aim = outlineAim(e.clientX, e.clientY);
       svgWrap.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -3195,7 +3200,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   });
   svgWrap.addEventListener('pointermove', (e) => {
     if (outlining && oDown) {
-      aim = outlineAim(e.clientX, e.clientY);
+      if (!aimRaised && Math.hypot(e.clientX - oDown.x, e.clientY - oDown.y) >= TAP_SLOP) aimRaised = true;
+      aim = outlineAim(e.clientX, e.clientY, aimRaised ? AIM_ABOVE_PX : 0);
       paintOutline();
       return;
     }
@@ -3256,7 +3262,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (outlining) {
       const d = oDown;
       oDown = null;
-      const at = aim ?? outlineAim(e.clientX, e.clientY);
+      const at = aim ?? outlineAim(e.clientX, e.clientY, aimRaised ? AIM_ABOVE_PX : 0);
       aim = null;
       if (!d || !at) return paintOutline();
       swallowUntil = Date.now() + 400;
