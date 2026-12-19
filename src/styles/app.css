@@ -2570,3 +2570,10 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .build-mode .edit-sheet .sheet-grab::after { content: ''; position: absolute; inset: -10px -80px; }
 .build-mode .edit-sheet.short { max-height: 196px; }
 .build-mode .edit-sheet.adding.short { max-height: 150px; }
+/* Build, upright: the card starts where the top bar's buttons do in viewing (owner, Dec 19: "still space to reclaim
+   between screens"); it was three 8px gaps stacked. */
+@media not ((orientation: landscape) and (min-width: 600px)) {
+  .build-mode main.plan-main { padding-top: 0; }
+  .build-mode .pinned { padding-top: 6px; }
+  .build-mode .pinned .plan-card { margin-top: 0; }
+}

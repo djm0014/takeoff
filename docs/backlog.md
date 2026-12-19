@@ -358,6 +358,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).
+- [x] Owner, Dec 19 (screenshots, screen recording): "the build window ... it looks like there is still space to
+  reclaim between screens." In Build the floor plan's card sat 24px from the top (three 8px gaps); the wall screens
+  sat 6px. Now 6px on the floor plan too: the plan 18px taller in Build.
 - [ ] Short cards and the fitted plan on the wall screens (vanity, Existing/Demo/Design) and for viewing sheets, if
   the floor plan's works out.
 
