@@ -355,6 +355,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   it all in one PR"): in upright Build a card opens short (its name, New/Wall, Done and the first buttons; the add card
   one row of tiles); drag its top up, or tap it, for the rest, down for short; typing in a field opens it all. While a
   card is up the plan fits into the room above it, the whole room in sight, full size again when it closes.
+- [x] Owner, Dec 19: "the short cards I think are too short. they aren't useful in build mode and a swipe down from
+  the top of the card to close it activates the iphone feature that brings the screen down for easier reach. I think
+  they can be eliminated in build mode." Taken out: cards open at their full height again, no dragging the card. The
+  plan still fits above an open card.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).
