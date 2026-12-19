@@ -17,6 +17,8 @@ import { bulkheadPoly, isBulkhead } from './bulkheads';
 import { libraryOf, restyle, topOf } from './library';
 import { isFixture, itemName } from './items';
 import { geometry, roomWalls, wallThickness } from './room';
+import { readVanity, vanityItemOf } from '../vanity/bind';
+import { solve as solveVanity } from '../vanity/solve';
 
 export const sectionsOf = (doc: JobDoc): SectionCut[] => doc.sections ?? [];
 
@@ -193,6 +195,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     if (hi - lo < 0.25) continue;
     facing.add(wg.index);
     const e = drawExisting(doc, walls[wg.index]!, H, { design, plates: true, mep: 'none' });
+    if (design) e.svg += vanityMirrors(doc, walls[wg.index]!, H);
     const id = `scc${uid}w${wg.index}`;
     let w = `<clipPath id="${id}"><rect x="${r2(lo)}" y="0" width="${r2(hi - lo)}" height="${r2(H)}"/></clipPath>`;
     w += `<g clip-path="url(#${id})">${rect(lo, hi, 0, H, 'sc-cover')}<g class="ex-svg sc-beyond" transform="matrix(${xb >= xa ? 1 : -1} 0 0 1 ${r2(xa)} 0)">${e.svg}</g></g>`;
@@ -355,4 +358,30 @@ export function sectionMarks(room: RoomGeom, walls: Wall[], list: SectionCut[], 
     s += `<g class="sec${activeId === cut.id ? ' on' : ''}" data-sec="${esc(cut.id)}"><path class="sec-hit" d="${line}" stroke-width="${r2(fs * 1.2)}"/><path class="sec-line" d="${line}"/>${end(A)}${end(B)}</g>`;
   }
   return s;
+}
+
+/**
+ * A vanity wall's mirror or medicine cabinet in the design: it lives in the vanity layout, not on the floor plan, so
+ * the plan's wall drawing leaves it out (owner, Dec 19: "the medicine cabinet doesn't show up in the wall when looking
+ * past the section"). Drawn from the object library like the rest of the wall.
+ */
+export function vanityMirrors(doc: JobDoc, wall: Wall, H: number): string {
+  if (!vanityItemOf(doc, wall.id)) return '';
+  // One already on the plan's wall (an item) is drawn with it.
+  if (doc.items.some((i) => i.wallId === wall.id && i.status !== 'remove' && (i.type === 'mirror' || i.type === 'medicine-cabinet'))) return '';
+  try {
+    const D = readVanity(doc, wall.id);
+    const R = solveVanity(D);
+    const cab = D.mir === 'surf' || D.mir === 'rec';
+    const e = libraryOf(cab ? 'medicine-cabinet' : 'mirror');
+    if (!e) return '';
+    return R.mirs
+      .map((m) => {
+        const it = { id: '', type: cab ? 'medicine-cabinet' : 'mirror', wallId: wall.id, status: 'new', position: m.x, width: m.w, elevation: m.b, height: m.t - m.b, props: { mount: D.mir === 'surf' ? 'surface' : 'recessed' } } as unknown as Item;
+        return `<g transform="translate(0 ${r2(H)})">${restyle(e.front(it, wall.length), { lb: 'ex-fx', lb2: 'ex-ln' })}</g>`;
+      })
+      .join('');
+  } catch {
+    return '';
+  }
 }
