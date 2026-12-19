@@ -366,6 +366,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   cut) puts its name and Done in the tool row, Exit hidden; its head keeps only the New/Existing and wall pickers;
   editing cards are the add card's size (they scroll); leaving Build any way closes the card; the plan's box and its
   orange outline end just above the card.
+- [x] Owner, Dec 19 (screen recording): "1. the tool bar looks to have some kind of transparency or blur. 2. ... the
+  cards should all be the same size no matter the object tapped while in build mode. 3. the object icons are gone. we
+  need to keep those." Built: every card in upright Build is one height (shorter ones leave space at the bottom); the
+  thing's icon is back at the left of the card's top row, next to the pickers. The blur looks like the iPhone's own
+  blur under the clock (the newer iOS does it at the top edge): the plan had moved up to 6px from the top on Dec 19,
+  into that strip; now 16px. To check on the phone; if it still blurs, it's something else.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).
