@@ -496,17 +496,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   );
   /** A bulkhead's outline, tapped corner by corner (owner, Dec 17): what to tap next, the last side, Undo, Cancel. */
   // The instructions sit in the drawing's top row while drawing, in place of the view badge and Exit (owner, Dec 19).
-  const outlineWord = h('div', { class: 'head-tip', hidden: true });
+  const outlineWord = h('span', { class: 'tip-text' });
   const outlineLen = h('input', { type: 'text', autocomplete: 'off', class: 'ol-len', 'aria-label': 'Last side length', ...keypadAttrs() }) as HTMLInputElement;
   const outlineLenBox = h('label', { class: 'ol-lenbox', hidden: true }, h('span', {}, 'Last side'), outlineLen);
-  const outlineBar = h(
+  // Undo and Cancel at the ends of that row, the last side's length in the middle once there is one (owner, Dec 19:
+  // "these buttons alone, while needed, use a full row and shrinks the plan").
+  const outlineHead = h(
     'div',
-    { class: 'place-bar outline-bar', hidden: true, role: 'status' },
+    { class: 'head-tip', hidden: true, role: 'status' },
+    h('button', { class: 'tip-btn', type: 'button', onclick: () => undoCorner() }, 'Undo'),
+    outlineWord,
     outlineLenBox,
-    h('span', { class: 'spacer' }),
-    h('button', { class: 'btn small-btn', type: 'button', onclick: () => undoCorner() }, 'Undo'),
-    h('button', { class: 'btn small-btn', type: 'button', onclick: () => stopOutline() }, 'Cancel'),
+    h('button', { class: 'tip-btn', type: 'button', onclick: () => stopOutline() }, 'Cancel'),
   );
+  const outlineBar = h('div', { class: 'place-bar outline-bar', hidden: true });
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
   const minBtn = h('button', { class: 'min-btn', type: 'button' });
@@ -522,7 +525,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     planVb = null;
     renderPlan();
   });
-  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools, outlineWord), svgWrap, addBtn, minBtn, turnBtn);
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools, outlineHead), svgWrap, addBtn, minBtn, turnBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -765,8 +768,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (placing) stopPlacing();
     if (measuring) setMeasuring(false);
     outlining = { status, pts: [], redo };
-    outlineBar.hidden = false;
-    outlineWord.hidden = false;
+    outlineHead.hidden = false;
     planCard.classList.add('outlining-head');
     svgWrap.classList.add('outlining');
     if (!build) setBuild(true);
@@ -777,7 +779,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function stopOutline() {
     outlining = null;
     outlineBar.hidden = true;
-    outlineWord.hidden = true;
+    outlineHead.hidden = true;
     planCard.classList.remove('outlining-head');
     svgWrap.classList.remove('outlining');
     layoutPinned();
@@ -793,8 +795,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function paintOutlineBar() {
     if (!outlining) return;
     const n = outlining.pts.length;
-    outlineWord.textContent = n === 0 ? 'Drag to aim the first corner, lift to set it' : n < 3 ? 'Drag to the next corner, lift to set it' : 'Next corner, or back to the first to close';
+    outlineWord.textContent = n === 0 ? 'Drag to aim, lift to set' : 'Drag to the next corner';
+    // Two corners down: the last side's length takes the words' place.
     outlineLenBox.hidden = n < 2;
+    outlineWord.hidden = n >= 2;
     if (n >= 2) {
       const a = outlining.pts[n - 2]!;
       const b = outlining.pts[n - 1]!;
@@ -953,7 +957,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (!on && outlining) {
       outlining = null;
       outlineBar.hidden = true;
-    outlineWord.hidden = true;
+    outlineHead.hidden = true;
     planCard.classList.remove('outlining-head');
       svgWrap.classList.remove('outlining');
     }

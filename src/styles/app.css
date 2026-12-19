@@ -2541,6 +2541,10 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-svg .aim-t { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 /* Drawing a bulkhead (owner, Dec 19): its instructions in the drawing's top row, the view badge and Exit out of the way. */
 .plan-card.outlining-head .plan-head > :not(.head-tip) { display: none !important; }
-.head-tip { flex: 1 1 auto; min-width: 0; text-align: center; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 15px; line-height: 1.25; }
+.head-tip { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 14.5px; line-height: 1.2; }
+.head-tip .tip-text { flex: 1 1 auto; min-width: 0; text-align: center; }
+.head-tip .tip-text[hidden] { display: none; }
+.head-tip .ol-lenbox { flex: 1 1 auto; justify-content: center; }
+.head-tip .tip-btn { flex: none; min-height: 38px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
 .head-tip[hidden] { display: none; }
 .outline-bar { justify-content: flex-end; }
