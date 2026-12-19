@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 19, 2026
 
+- **What the vanity builder adds shows everywhere it applies** (owner: "anything that is added in vanity builder mode
+  should also be viewable in an elevation and section"), drawn from the object library, which now has the builder's
+  pedestal sink, light bar, sconce and built-in cabinet.
 - **Tap checks on every push** (owner: "spot checking ... is much more work than I had imagined"): each bug found by
   tapping gets a browser tap check in `e2e/`, so it can't come back unnoticed. Safari-only behavior still needs the
   phone.

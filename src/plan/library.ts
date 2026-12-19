@@ -21,11 +21,19 @@ export interface LibSize {
   value: number;
   /** "AFF", or what it's measured to. */
   note?: string;
+  /** A count, not inches. */
+  count?: boolean;
 }
 
+/** Things the vanity builder adds that aren't on the floor plan (owner, Dec 19: "add any items not in the library that are in the vanity builder"). */
+export type VanityLibType = 'pedestal-sink' | 'vanity-light' | 'sconce' | 'storage-cabinet';
+export type LibType = Exclude<PlanItemType, 'bulkhead'> | VanityLibType;
+
 export interface LibEntry {
-  type: Exclude<PlanItemType, 'bulkhead'>;
+  type: LibType;
   name: string;
+  /** Where it comes from, for the Objects screen: the floor plan, or the vanity builder only. */
+  from?: 'vanity';
   /** Its standard numbers: where a new one starts. What you measure on the job wins. */
   sizes: LibSize[];
   /** A standard one, at the left corner, for the Library sheet. */
@@ -109,6 +117,18 @@ function faucetSide(x: number, deck: number, top: number): string {
   return box(x - 1.5, t + 3, deck, deck + 0.75) + `<path class="lb" d="M${pts.map(([px, a]) => `${r2(px)} ${r2(-a)}`).join('L')}Z"/>`;
 }
 
+/** A wall-mount faucet: the spout and its two handles on the wall. */
+export function wallFaucet(c: number, spout: number): string {
+  return box(c - 1.5, 3, spout, spout + 3) + `<circle class="lb" cx="${r2(c - 5)}" cy="${r2(-(spout + 2))}" r="1.4"/><circle class="lb" cx="${r2(c + 5)}" cy="${r2(-(spout + 2))}" r="1.4"/>`;
+}
+
+/** A vanity's sinks along it: the vanity builder's centers (from the vanity's left edge), or one in the middle. */
+function sinkCenters(it: Item): number[] {
+  if (Array.isArray(it.props.faucets) && (it.props.faucets as number[]).length) return it.props.faucets as number[];
+  if (Array.isArray(it.props.sinkAt) && (it.props.sinkAt as number[]).length) return (it.props.sinkAt as number[]).map((d) => it.position + d);
+  return [it.position + it.width / 2];
+}
+
 const toilet: LibEntry = {
   type: 'toilet',
   name: 'Toilet',
@@ -170,6 +190,7 @@ const vanity: LibEntry = {
   ],
   sample: () => newPlanItem('vanity', '', 'new'),
   top(it, wallLength = Infinity) {
+    if (it.props.sink === 'ped') return pedestal.top(it);
     // The top's outline, the cabinet under it dashed when the top runs past it; the top stops at the wall's ends.
     const o = topOverhang(it);
     const x0 = it.position;
@@ -178,9 +199,14 @@ const vanity: LibEntry = {
     const t0 = Math.max(Math.min(0, x0), x0 - o.side);
     const t1 = Math.min(Math.max(wallLength, x0 + w), x0 + w + o.side);
     const past = t0 < x0 - 1e-6 || t1 > x0 + w + 1e-6 || o.front > 1e-6;
-    return tbox(t0, 0, t1 - t0, d + o.front) + (past ? tbox(x0, 0, w, d, 'lb2 lb-dash') : '') + `<ellipse class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(d / 2 + 1)}" rx="${r2(Math.max(2, Math.min(w / 2 - 3, 9)))}" ry="${r2(Math.max(2, Math.min(d / 2 - 3, 7)))}"/>`;
+    // A bowl at each sink (the vanity builder's sinks; one in the middle to start).
+    const at = sinkCenters(it);
+    const rx = Math.max(2, Math.min(w / (2 * at.length) - 3, 9));
+    const bowls = at.map((c) => `<ellipse class="lb2" cx="${r2(c)}" cy="${r2(d / 2 + 1)}" rx="${r2(rx)}" ry="${r2(Math.max(2, Math.min(d / 2 - 3, 7)))}"/>`).join('');
+    return tbox(t0, 0, t1 - t0, d + o.front) + (past ? tbox(x0, 0, w, d, 'lb2 lb-dash') : '') + bowls;
   },
   front(it, wallLength = Infinity) {
+    if (it.props.sink === 'ped') return pedestal.front(it);
     // Top past the cabinet (stopping at the wall's ends), doors with pulls, legs, the backsplash when it has one,
     // and a faucet on each sink's centerline (the vanity builder passes its sinks and faucet heights).
     const x0 = it.position;
@@ -203,13 +229,20 @@ const vanity: LibEntry = {
     }
     const splash = num(it.props.splash, 0);
     if (splash > 0) s += box(x0, w, top, top + splash);
-    const base = num(it.props.faucetBase, top);
-    const ftop = num(it.props.faucetTop, base + FAUCET.high);
-    const at = Array.isArray(it.props.faucets) ? (it.props.faucets as number[]) : [x0 + w / 2];
-    for (const c of at) s += faucet(c, base, ftop);
+    // The sinks (the vanity builder's type): a vessel on the top, an undermount's bowl dashed under it.
+    const vessel = it.props.sink === 'vessel';
+    const rim = vessel ? top + num(it.props.vesselHigh, 5) : top;
+    const base = num(it.props.faucetBase, rim);
+    const ftop = num(it.props.faucetTop, base + num(it.props.faucetHigh, FAUCET.high));
+    for (const c of sinkCenters(it)) {
+      if (vessel) s += path(`M${r2(c - 8)} ${r2(-rim)}H${r2(c + 8)}Q${r2(c + 7)} ${r2(-top)} ${r2(c)} ${r2(-top)}Q${r2(c - 7)} ${r2(-top)} ${r2(c - 8)} ${r2(-rim)}Z`, 'lb');
+      else if (it.props.sink === 'under') s += path(`M${r2(c - 8)} ${r2(-(top - 1.5))}V${r2(-(top - 7))}H${r2(c + 8)}V${r2(-(top - 1.5))}`, 'lb2 lb-dash');
+      s += it.props.faucetWall ? wallFaucet(c, num(it.props.spout, rim + 4)) : faucet(c, base, ftop);
+    }
     return s;
   },
   side(it) {
+    if (it.props.sink === 'ped') return pedestal.side(it);
     // Cabinet off the wall with its toe kick, the top past the front, the backsplash against the wall.
     const d = it.depth;
     const top = it.height ?? EXISTING.vanityTop;
@@ -342,6 +375,157 @@ const medicine: LibEntry = {
   },
 };
 
+/** The vanity builder's pedestal sink: the basin at its rim height on a column, the faucet on it. */
+const pedestal: LibEntry = {
+  type: 'pedestal-sink',
+  name: 'Pedestal sink',
+  from: 'vanity',
+  sizes: [
+    { label: 'Width', value: 24 },
+    { label: 'Depth', value: 18, note: 'wall to front' },
+    { label: 'Rim', value: 34, note: 'AFF' },
+    { label: 'Basin', value: 7.5, note: 'deep, rim to its bottom' },
+  ],
+  sample: () => ({ ...newPlanItem('vanity', '', 'new'), type: 'pedestal-sink', width: 24, depth: 18, height: 34, props: {} }) as unknown as Item,
+  top(it) {
+    const x0 = it.position;
+    const w = it.width;
+    const d = it.depth;
+    const c = x0 + w / 2;
+    return path(`M${r2(x0)} 0H${r2(x0 + w)}V${r2(d * 0.4)}Q${r2(x0 + w)} ${r2(d)} ${r2(c)} ${r2(d)}Q${r2(x0)} ${r2(d)} ${r2(x0)} ${r2(d * 0.4)}Z`, 'lb') + `<ellipse class="lb2" cx="${r2(c)}" cy="${r2(d * 0.5)}" rx="${r2(Math.max(2, w / 2 - 3))}" ry="${r2(Math.max(2, d / 2 - 3))}"/>`;
+  },
+  front(it) {
+    const x0 = it.position;
+    const w = it.width;
+    const x1 = x0 + w;
+    const c = x0 + w / 2;
+    const hw = w / 2;
+    const rim = it.height ?? 34;
+    const bt = rim - 7.5;
+    let s = path(`M${r2(c - 4)} 0L${r2(c - 3)} ${r2(-(bt - 0.5))}H${r2(c + 3)}L${r2(c + 4)} 0Z`, 'lb') + box(c - 5, 10, 0, 1);
+    s += path(`M${r2(x0)} ${r2(-rim)}H${r2(x1)}V${r2(-(rim - 2))}Q${r2(x1 - 1)} ${r2(-bt)} ${r2(c + hw * 0.5)} ${r2(-bt)}H${r2(c - hw * 0.5)}Q${r2(x0 + 1)} ${r2(-bt)} ${r2(x0)} ${r2(-(rim - 2))}Z`, 'lb');
+    s += path(`M${r2(c - hw + 3)} ${r2(-(rim - 1))}Q${r2(c)} ${r2(-(bt + 2))} ${r2(c + hw - 3)} ${r2(-(rim - 1))}`, 'lb2 lb-dash');
+    const base = num(it.props.faucetBase, rim);
+    if (it.props.faucetWall) s += wallFaucet(c, num(it.props.spout, rim + 4));
+    else s += faucet(c, base, num(it.props.faucetTop, base + num(it.props.faucetHigh, FAUCET.high)));
+    return s;
+  },
+  side(it) {
+    const d = it.depth;
+    const rim = it.height ?? 34;
+    const bt = rim - 7.5;
+    const m = d * 0.45;
+    let s = path(`M${r2(m - 4)} 0L${r2(m - 3)} ${r2(-(bt - 0.5))}H${r2(m + 3)}L${r2(m + 4)} 0Z`, 'lb');
+    s += path(`M0 ${r2(-rim)}H${r2(d)}V${r2(-(rim - 2))}Q${r2(d - 1)} ${r2(-bt)} ${r2(d * 0.6)} ${r2(-bt)}H0Z`, 'lb');
+    return s + (it.props.faucetWall ? box(0, FAUCET.reach, num(it.props.spout, rim + 4), num(it.props.spout, rim + 4) + 1) : faucetSide(2, rim, rim + FAUCET.high));
+  },
+};
+
+/** The vanity builder's light bar over the mirror, with its bulbs. */
+const vanityLight: LibEntry = {
+  type: 'vanity-light',
+  name: 'Light bar',
+  from: 'vanity',
+  sizes: [
+    { label: 'Width', value: 24 },
+    { label: 'Height', value: 6 },
+    { label: 'Off the wall', value: 5 },
+    { label: 'Above the mirror', value: 3 },
+  ],
+  sample: () => ({ ...newPlanItem('mirror', '', 'new'), type: 'vanity-light', width: 24, height: 6, depth: 5, elevation: 76, props: {} }) as unknown as Item,
+  top(it) {
+    return tbox(it.position, 0, it.width, it.depth, 'lb', 1);
+  },
+  front(it) {
+    const x = it.position;
+    const w = it.width;
+    const b = it.elevation ?? 76;
+    const h = it.height ?? 6;
+    let s = box(x, w, b, b + h, 'lb', 1);
+    const n = Math.max(2, Math.round(w / 8));
+    for (let i = 0; i < n; i++) s += `<circle class="lb2" cx="${r2(x + (w * (i + 0.5)) / n)}" cy="${r2(-(b + h / 2))}" r="${r2(Math.min(2, h / 3))}"/>`;
+    return s;
+  },
+  side(it) {
+    const b = it.elevation ?? 76;
+    const h = it.height ?? 6;
+    return box(0, 0.75, b, b + h) + box(0.75, Math.max(1, it.depth - 0.75), b + h * 0.15, b + h * 0.85, 'lb', 1);
+  },
+};
+
+/** The vanity builder's sconces, one each side of the mirror: a shade on an arm off a plate. */
+const sconce: LibEntry = {
+  type: 'sconce',
+  name: 'Sconce',
+  from: 'vanity',
+  sizes: [
+    { label: 'Width', value: 5 },
+    { label: 'Height', value: 12 },
+    { label: 'Off the wall', value: 7 },
+    { label: 'From the mirror’s edge', value: 4 },
+  ],
+  sample: () => ({ ...newPlanItem('mirror', '', 'new'), type: 'sconce', width: 5, height: 12, depth: 7, elevation: 60, props: {} }) as unknown as Item,
+  top(it) {
+    return tbox(it.position + it.width / 2 - 0.5, 0, 1, it.depth - it.width) + tbox(it.position, it.depth - it.width, it.width, it.width, 'lb', it.width / 2);
+  },
+  front(it) {
+    const b = it.elevation ?? 60;
+    return box(it.position, it.width, b, b + (it.height ?? 12), 'lb', it.width / 2);
+  },
+  side(it) {
+    const b = it.elevation ?? 60;
+    const h = it.height ?? 12;
+    const w = it.width;
+    const d = Math.max(it.depth, w + 1);
+    return box(0, 0.75, b + h * 0.3, b + h * 0.7) + path(`M0.75 ${r2(-(b + h / 2))}H${r2(d - w)}`) + box(d - w, w, b, b + h, 'lb', w / 2);
+  },
+};
+
+/** The vanity builder's built-in cabinet: drawers or a door, on a toe kick when it sits on the floor. */
+const storage: LibEntry = {
+  type: 'storage-cabinet',
+  name: 'Built-in cabinet',
+  from: 'vanity',
+  sizes: [
+    { label: 'Width', value: 18 },
+    { label: 'Depth', value: 18 },
+    { label: 'Top', value: 34.5, note: 'AFF' },
+    { label: 'Bottom', value: 0, note: 'AFF, higher if wall-hung' },
+    { label: 'Drawers', value: 4, count: true },
+  ],
+  sample: () => ({ ...newPlanItem('vanity', '', 'new'), type: 'storage-cabinet', width: 18, depth: 18, elevation: 0, height: 34.5, props: { drawers: 4 } }) as unknown as Item,
+  top(it) {
+    return tbox(it.position, 0, it.width, it.depth);
+  },
+  front(it) {
+    const x = it.position;
+    const w = it.width;
+    const b = it.elevation ?? 0;
+    const t = b + (it.height ?? 34.5);
+    const kick = b < 0.01 ? STD.toeKickHigh : 0;
+    const bb = b + kick;
+    let s = kick ? box(x + STD.toeKickDeep, Math.max(0, w - STD.toeKickDeep), 0, kick) : '';
+    s += box(x, w, bb, t);
+    const n = Math.max(0, Math.round(num(it.props.drawers, 0)));
+    const ih = t - bb - 1.5;
+    if (n > 0)
+      for (let i = 0; i < n; i++) {
+        const hh = ih / n;
+        const y0 = bb + 0.75 + i * hh;
+        s += box(x + 0.75, w - 1.5, y0 + 0.2, y0 + hh - 0.2, 'lb2') + path(`M${r2(x + w / 2 - 2)} ${r2(-(y0 + hh / 2))}h4`);
+      }
+    else s += box(x + 0.75, w - 1.5, bb + 0.75, t - 0.75, 'lb2') + path(`M${r2(x + w - 3)} ${r2(-(bb + ih / 2 - 2))}v-4`);
+    return s;
+  },
+  side(it) {
+    const d = it.depth;
+    const b = it.elevation ?? 0;
+    const t = b + (it.height ?? 34.5);
+    const kick = b < 0.01 ? STD.toeKickHigh : 0;
+    return (kick ? box(0, d - STD.toeKickDeep, 0, kick) : '') + box(0, d, b + kick, t) + path(`M${r2(d - 0.75)} ${r2(-(b + kick))}V${r2(-t)}`);
+  },
+};
+
 const door: LibEntry = {
   type: 'door',
   name: 'Door',
@@ -427,10 +611,13 @@ export function topOf(it: Item): number {
   if (it.type === 'toilet') return EXISTING.toiletTank;
   if (it.type === 'shower') return STD.curbHigh;
   if (it.type === 'mirror' || it.type === 'medicine-cabinet') return (it.elevation ?? 40) + (it.height ?? 30);
+  const t = it.type as string;
+  if (t === 'vanity-light' || t === 'sconce' || t === 'storage-cabinet') return (it.elevation ?? 0) + (it.height ?? 6);
+  if (t === 'pedestal-sink') return it.height ?? 34;
   return 6;
 }
 
-export const LIBRARY: LibEntry[] = [toilet, vanity, tub, shower, mirror, medicine, door, windowE];
+export const LIBRARY: LibEntry[] = [toilet, vanity, tub, shower, mirror, medicine, door, windowE, pedestal, vanityLight, sconce, storage];
 export const libraryOf = (type: string): LibEntry | undefined => LIBRARY.find((e) => e.type === type);
 
 /** One view of a standard one, as a whole SVG, at `scale` px per inch, with the wall and floor for reference. */
@@ -444,7 +631,8 @@ export function libraryView(e: LibEntry, view: 'top' | 'front' | 'side', scale =
   let y0: number;
   let y1: number;
   let ref = '';
-  const hung = it.type === 'mirror' || it.type === 'medicine-cabinet';
+  const t = it.type as string;
+  const hung = it.type === 'mirror' || it.type === 'medicine-cabinet' || t === 'vanity-light' || t === 'sconce' || t === 'storage-cabinet';
   const tall = it.type === 'door' ? (it.height ?? EXISTING.doorHead) + 8 : it.type === 'window' ? EXISTING.windowHead + 8 : hung ? (it.elevation ?? 40) + (it.height ?? 30) + 4 : (it.height ?? EXISTING.toiletTank) + 6;
   const top = Math.max(tall, it.type === 'toilet' ? EXISTING.toiletTank + 3 : it.type === 'vanity' ? EXISTING.vanityTop + 8 : 20);
   if (view === 'top') {

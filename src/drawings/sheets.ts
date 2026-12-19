@@ -28,6 +28,7 @@ import { drawElevation } from '../vanity/draw';
 import { solve } from '../vanity/solve';
 import { drawSection, sectionsOf } from '../plan/sections';
 import { drawWallItems, wallItemsOn, wallPts } from '../vanity/wallItems';
+import { syncVanityLooks } from '../vanity/extras';
 
 export interface Sheet {
   /** P-1, P-2, E-1… */
@@ -57,6 +58,7 @@ export function viewBoxOf(svg: string): [number, number, number, number] {
 }
 
 export function jobSheets(doc: JobDoc): Sheet[] {
+  syncVanityLooks(doc); // the vanity builder's sink type on the plan's vanity (owner, Dec 19)
   const room = doc.rooms[0];
   if (!room) return [];
   const walls = roomWalls(doc, room.id);
