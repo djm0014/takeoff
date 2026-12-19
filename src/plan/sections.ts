@@ -17,8 +17,7 @@ import { bulkheadPoly, isBulkhead } from './bulkheads';
 import { libraryOf, restyle, topOf } from './library';
 import { isFixture, itemName } from './items';
 import { geometry, roomWalls, wallThickness } from './room';
-import { readVanity, vanityItemOf } from '../vanity/bind';
-import { solve as solveVanity } from '../vanity/solve';
+import { syncVanityLooks, vanityExtras } from '../vanity/extras';
 
 export const sectionsOf = (doc: JobDoc): SectionCut[] => doc.sections ?? [];
 
@@ -150,7 +149,14 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   const fs = Math.max(L, H) / 26;
   const shown = (it: Item) => (design ? it.status !== 'remove' : it.status !== 'new');
   const wallIdx = new Map(walls.map((w, i) => [w.id, i]));
-  const items = doc.items.filter((it) => shown(it) && wallIdx.has(it.wallId));
+  // The design: what the vanity builder adds (its sink type, mirror or cabinet, lights, built-in cabinet) too (owner,
+  // Dec 19: "anything that is added in vanity builder mode should also be viewable in an elevation and section").
+  if (design) syncVanityLooks(doc);
+  const extras = design ? walls.flatMap((w) => vanityExtras(doc, w)) : [];
+  const items = [...doc.items.filter((it) => shown(it) && wallIdx.has(it.wallId)), ...extras];
+  /** On a wall, seen from the side past the cut: the fixtures, and what hangs on the walls. */
+  const seenSide = (it: Item) => isFixture(it) || HUNG.has(it.type as string);
+  const nameOf = (it: Item) => libraryOf(it.type)?.name ?? itemName(it);
   const T = (x: number, y: number, t: string, cls = 'sc-lbl', anchor = 'middle', size = fs * 0.6) =>
     `<text class="${cls}" x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}">${esc(t)}</text>`;
   const rect = (x0: number, x1: number, a0: number, a1: number, cls: string) =>
@@ -195,7 +201,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     if (hi - lo < 0.25) continue;
     facing.add(wg.index);
     const e = drawExisting(doc, walls[wg.index]!, H, { design, plates: true, mep: 'none' });
-    if (design) e.svg += vanityMirrors(doc, walls[wg.index]!, H);
+    for (const x of extras) if (x.wallId === walls[wg.index]!.id) e.svg += frontOf(x, H, wg.length);
     const id = `scc${uid}w${wg.index}`;
     let w = `<clipPath id="${id}"><rect x="${r2(lo)}" y="0" width="${r2(hi - lo)}" height="${r2(H)}"/></clipPath>`;
     w += `<g clip-path="url(#${id})">${rect(lo, hi, 0, H, 'sc-cover')}<g class="ex-svg sc-beyond" transform="matrix(${xb >= xa ? 1 : -1} 0 0 1 ${r2(xa)} 0)">${e.svg}</g></g>`;
@@ -206,7 +212,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   for (const it of items) {
     const k = wallIdx.get(it.wallId)!;
     const wg = g.walls[k]!;
-    const fixture = isFixture(it);
+    const fixture = seenSide(it);
     if (!fixture && !isBulkhead(it)) continue;
     if (fixture && facing.has(k)) continue; // drawn with its wall
     const poly = fixture ? footprint(wg, it) : bulkheadPoly(it, wg);
@@ -220,7 +226,8 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     if (fixture) {
       // Seen from the side, cut or not (owner, Dec 18: "it may just be better to show the object's elevation view").
       const pr = asSeen(it, wg, 'sc-fx sc-farfx');
-      svg = pr.svg + T((lo + hi) / 2, Y(pr.top) - fs * 0.35, itemName(it), 'sc-farl', 'middle', fs * 0.5);
+      // Named when it stands on the floor; what hangs on a wall is plain from its look and would crowd the wall.
+      svg = pr.svg + (isFixture(it) ? T((lo + hi) / 2, Y(pr.top) - fs * 0.35, nameOf(it), 'sc-farl', 'middle', fs * 0.5) : '');
     } else svg = rect(lo, hi, it.elevation ?? 0, H, 'sc-cover sc-farbh');
     far.push({ depth: Math.max(0, Math.min(...ds)), svg });
   }
@@ -360,28 +367,11 @@ export function sectionMarks(room: RoomGeom, walls: Wall[], list: SectionCut[], 
   return s;
 }
 
-/**
- * A vanity wall's mirror or medicine cabinet in the design: it lives in the vanity layout, not on the floor plan, so
- * the plan's wall drawing leaves it out (owner, Dec 19: "the medicine cabinet doesn't show up in the wall when looking
- * past the section"). Drawn from the object library like the rest of the wall.
- */
-export function vanityMirrors(doc: JobDoc, wall: Wall, H: number): string {
-  if (!vanityItemOf(doc, wall.id)) return '';
-  // One already on the plan's wall (an item) is drawn with it.
-  if (doc.items.some((i) => i.wallId === wall.id && i.status !== 'remove' && (i.type === 'mirror' || i.type === 'medicine-cabinet'))) return '';
-  try {
-    const D = readVanity(doc, wall.id);
-    const R = solveVanity(D);
-    const cab = D.mir === 'surf' || D.mir === 'rec';
-    const e = libraryOf(cab ? 'medicine-cabinet' : 'mirror');
-    if (!e) return '';
-    return R.mirs
-      .map((m) => {
-        const it = { id: '', type: cab ? 'medicine-cabinet' : 'mirror', wallId: wall.id, status: 'new', position: m.x, width: m.w, elevation: m.b, height: m.t - m.b, props: { mount: D.mir === 'surf' ? 'surface' : 'recessed' } } as unknown as Item;
-        return `<g transform="translate(0 ${r2(H)})">${restyle(e.front(it, wall.length), { lb: 'ex-fx', lb2: 'ex-ln' })}</g>`;
-      })
-      .join('');
-  } catch {
-    return '';
-  }
+/** Things that hang on a wall, drawn past the cut from the side as well as from the front. */
+const HUNG = new Set(['mirror', 'medicine-cabinet', 'vanity-light', 'sconce', 'storage-cabinet']);
+
+/** One of the vanity builder's things, from the front, on its wall's drawing (inches along the wall, AFF). */
+export function frontOf(it: Item, H: number, wallLength: number): string {
+  const e = libraryOf(it.type);
+  return e ? `<g transform="translate(0 ${r2(H)})">${restyle(e.front(it, wallLength), { lb: 'ex-fx', lb2: 'ex-ln' })}</g>` : '';
 }

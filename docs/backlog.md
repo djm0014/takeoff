@@ -390,8 +390,17 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   should always be visible." Built: the rough opening keeps its own look with MEP on; the vanity layout's mirror or
   medicine cabinet is drawn on the vanity wall past a section cut (Design); the CL and WC lines are drawn again over a
   bulkhead (vanity wall screen, its sheet, the job home's small drawing).
-- [ ] Past a section cut, the vanity layout's light over the mirror and its sconces aren't drawn yet (same reason as
-  the cabinet: they live in the vanity layout).
+- [x] ~~Past a section cut, the vanity layout's light over the mirror and its sconces aren't drawn yet.~~ Done below.
+- [x] Owner, Dec 19: "anything that is added in vanity builder mode should also be viewable in an elevation and section
+  if it is applicable. so lets make that change. and also add any items not in the library that are in the vanity
+  builder for review. pedestal sink, sconces, etc." Built: the object library has the vanity builder's pedestal sink,
+  light bar, sconce and built-in cabinet (Settings → Objects, "From the vanity builder"), and the vanity entry draws
+  the builder's sink type (undermount bowl dashed, vessels on the top, pedestal) and wall-mount faucets. The vanity
+  wall's drawing uses them. The floor plan's vanity keeps the builder's look, so the plan, elevations and sections draw
+  a pedestal as a pedestal and a bowl at each sink. Sections (Design) show the mirror or cabinet, light bar, sconces and
+  built-in cabinet, on the facing wall and from the side.
+- [ ] The built-in cabinet isn't drawn on the floor plan yet (it's set up on the vanity wall); a pedestal's plan label
+  still says "Vanity".
 - [ ] More tap checks as bugs turn up: the bulkhead outline (tap under the finger, crosshair after a drag), "Which
   one?" picking, the wall screens' Build, Measure.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy

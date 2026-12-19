@@ -65,6 +65,7 @@ import { autoWallName, wallName } from '../plan/wallNames';
 import { topbar } from './shell';
 import { bubblesSvg, notesOf, withBubbles } from '../drawings/notes';
 import { viewBoxOf } from '../drawings/sheets';
+import { syncVanityLooks } from '../vanity/extras';
 
 const HINTS: Record<PlanView, string> = {
   demo: 'Tap what comes out: a fixture, mirror, door or window (tap again: it stays). Tap a wall: gut to the studs, again: the wall comes out, again: it stays. Tap a plumbing point to cap it; points left alone stay for the new work to tie into.',
@@ -191,6 +192,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     return;
   }
   const doc: JobDoc = loaded;
+  syncVanityLooks(doc); // the vanity builder's sink type on the plan's vanity: a pedestal draws as one (owner, Dec 19)
   const hadRoom = doc.rooms.length > 0;
   const room: Room = ensureRoom(doc);
 

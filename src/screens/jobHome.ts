@@ -34,6 +34,7 @@ import { wallName } from '../plan/wallNames';
 import { topbar } from './shell';
 import { openChecks } from './jobSummary';
 import { setHandoff } from './handoff';
+import { syncVanityLooks } from '../vanity/extras';
 
 /** A design has been started: anything new in the job. */
 const designStarted = (doc: JobDoc) => doc.items.some((i) => i.status === 'new');
@@ -278,6 +279,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
     );
     return;
   }
+  syncVanityLooks(doc); // the vanity builder's sink type on the plan's vanity (owner, Dec 19)
   let current: JobDoc = doc;
 
   // The project's name small above the job's (owner, Dec 12: jobs in the same house linked).

@@ -623,19 +623,23 @@ export function renderObjects(root: HTMLElement): void {
     f.append(h('figcaption', { class: 'small muted' }, word));
     return f;
   };
+  const card = (e: LibEntry) =>
+    h(
+      'section',
+      { class: 'lib-card' },
+      h('h2', {}, e.name),
+      h('div', { class: 'lib-views' }, fig(e, 'top', 'From above'), fig(e, 'front', 'Front'), fig(e, 'side', 'Side')),
+      h('ul', { class: 'lib-sizes' }, ...e.sizes.map((z) => h('li', {}, h('span', {}, z.label), h('b', {}, `${z.count ? String(z.value) : formatInches(z.value)}${z.note ? ` ${z.note}` : ''}`)))),
+    );
   const main = h(
     'main',
     { class: 'settings stack' },
     h('p', { class: 'small muted', style: 'margin:0' }, 'How each thing is drawn, at its standard size. The plan draws them from above, the walls from the front, sections from the side. What you measure on a job wins over these numbers.'),
-    ...LIBRARY.map((e) =>
-      h(
-        'section',
-        { class: 'lib-card' },
-        h('h2', {}, e.name),
-        h('div', { class: 'lib-views' }, fig(e, 'top', 'From above'), fig(e, 'front', 'Front'), fig(e, 'side', 'Side')),
-        h('ul', { class: 'lib-sizes' }, ...e.sizes.map((z) => h('li', {}, h('span', {}, z.label), h('b', {}, `${formatInches(z.value)}${z.note ? ` ${z.note}` : ''}`)))),
-      ),
-    ),
+    ...LIBRARY.filter((e) => !e.from).map(card),
+    // Owner, Dec 19: "add any items not in the library that are in the vanity builder for review".
+    h('h2', { class: 'parts-head' }, 'From the vanity builder'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Set up on a vanity wall, not placed on the floor plan. Drawn the same on the vanity wall, its elevation and sections.'),
+    ...LIBRARY.filter((e) => e.from === 'vanity').map(card),
   );
   root.replaceChildren(topbar('Objects', { back: href({ name: 'settings' }) }), main);
 }

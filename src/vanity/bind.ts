@@ -19,6 +19,7 @@ import { lastMode } from '../plan/pointDetail';
 import { STUD_DEPTH } from '../plan/room';
 import { DEF, PRESETS, PRESET_KEYS, type VanityD } from './settings';
 import { solve } from './solve';
+import { vanityProps } from './draw';
 
 const fmtN = (v: number) => formatInches(v, { mark: false });
 const num = (s: string | undefined): number | null => parseInches(String(s ?? ''));
@@ -184,6 +185,8 @@ export function writeVanity(doc: JobDoc, wallId: Id, D: VanityD): void {
     v.width = R.vw;
     const dep = num(D.sink === 'ped' ? D.pd : D.vd);
     if (dep !== null && dep > 0) v.depth = dep;
+    // Its look from the vanity builder (sink type, sinks, faucets), for elevations and sections (owner, Dec 19).
+    Object.assign(v.props, vanityProps(D, R));
     if (D.sink !== 'ped') {
       const os = num(D.ohs);
       const of = num(D.ohf);
