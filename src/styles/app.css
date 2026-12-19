@@ -2471,7 +2471,6 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .ol-len { width: 84px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
 .plan-svg .measure path { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
 .outline-bar { flex-wrap: wrap; row-gap: 8px; }
-.outline-bar > b { flex: 1 0 100%; }
 
 /* Sections (owner, Dec 17; Dec 18: "anything the section cuts through should be a solid black. no hatching"): what's
    cut solid, fixtures cut outlined heavy, past the cut in light lines. */
@@ -2540,3 +2539,8 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-svg .aim-ring { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
 .plan-svg .aim-ring.closes { stroke-width: 3.5px; }
 .plan-svg .aim-t { fill: var(--accent); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+/* Drawing a bulkhead (owner, Dec 19): its instructions in the drawing's top row, the view badge and Exit out of the way. */
+.plan-card.outlining-head .plan-head > :not(.head-tip) { display: none !important; }
+.head-tip { flex: 1 1 auto; min-width: 0; text-align: center; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 15px; line-height: 1.25; }
+.head-tip[hidden] { display: none; }
+.outline-bar { justify-content: flex-end; }
