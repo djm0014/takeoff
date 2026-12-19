@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 19, 2026
 
+- **Tap checks on every push** (owner: "spot checking ... is much more work than I had imagined"): each bug found by
+  tapping gets a browser tap check in `e2e/`, so it can't come back unnoticed. Safari-only behavior still needs the
+  phone.
 - **Every card in Build uses the tool row**: its name and Done up top in place of Exit, the card the add card's size,
   the plan and its orange outline above it; leaving Build closes it.
 - **No short cards in Build** (changes the entry below): cards open full height; the plan still fits above them

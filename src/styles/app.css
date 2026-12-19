@@ -2578,8 +2578,8 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
    between screens"); it was three 8px gaps stacked. */
 @media not ((orientation: landscape) and (min-width: 600px)) {
   .build-mode main.plan-main { padding-top: 0; }
-  /* 16px: nearer the top, the iPhone blurs what's under the clock (owner, Dec 19: "some kind of transparency or blur"). */
-  .build-mode .pinned { padding-top: 16px; }
+  /* 6px; the blur up there was Safari's, fixed by pinning the strip (below). */
+  .build-mode .pinned { padding-top: 6px; }
   /* Pinned to the top in Build, as the top bar is when viewing: with nothing pinned at the top, Safari blurs the top
      edge (owner, Dec 19: the job home's text up there is clear; Build's orange row wasn't). */
   html.plan-panel.build-mode .pinned { position: sticky; top: 0; }
