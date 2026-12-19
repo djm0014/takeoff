@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 19, 2026
 
+- **No short cards in Build** (changes the entry below): cards open full height; the plan still fits above them
+  (owner: "they aren't useful in build mode and a swipe down ... activates the iphone feature that brings the screen
+  down").
 - **The top row in Build is the tool row.** While a tool is on (placing a thing, drawing a bulkhead), its words and
   buttons sit there in place of the view badge and Exit, and the app's messages show there for a moment instead of
   over the Build bar (owner: "they may address some visual disturbances").

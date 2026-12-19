@@ -1115,29 +1115,20 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // The number pad would cover the sheet: put it away; tap a field to change a number.
     const a = document.activeElement;
     if (a instanceof HTMLInputElement && a.hasAttribute('data-keypad')) a.blur();
-    if (sheetFor !== id) sheetTall = false;
     sheetFor = id;
     renderSheet();
   }
   function openAdd() {
-    if (sheetFor !== 'add') sheetTall = false;
     sheetFor = 'add';
     renderSheet();
   }
   /*
-   * Cards in upright Build open short (owner, Dec 19: "I can't see the full plan when adding or editing objects"): the
-   * name, the status and the first buttons; drag the top up (or tap it) for the rest, down again for short. And the
-   * plan fits itself into the room left above the card, the whole room in sight, full size again when it closes.
+   * While a card is up in upright Build the plan fits itself into the room left above it, the whole room in sight, full
+   * size again when it closes (owner, Dec 19: "I can't see the full plan when adding or editing objects"). Cards keep
+   * their full height (owner, Dec 19: short cards were "too short", and a swipe down at the top brings the iPhone's
+   * reach screen down).
    */
-  let sheetTall = false;
   const shortOk = () => build && !landscape.matches;
-  function setTall(on: boolean) {
-    sheetTall = on;
-    sheet.style.maxHeight = '';
-    sheet.classList.toggle('short', shortOk() && !on);
-    if (!on) sheet.scrollTop = 0;
-    fitPlan();
-  }
   /** The drawing fits above the card: its svg takes the room the card leaves; the card's box stays as it is. */
   function fitPlan() {
     const off = () => {
@@ -1159,36 +1150,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;
     if (scale > 0 && Math.abs(scale - pxPerInch) / scale > 0.15) renderPlan();
   }
-  /** Drag the card's top: it follows the finger, then stops short or tall; a tap switches. */
-  let grabDown: { y: number; h: number; moved: boolean } | null = null;
-  sheet.addEventListener('pointerdown', (e) => {
-    if (!shortOk() || sheet.hidden) return;
-    const t = e.target as HTMLElement;
-    if (!t.closest('.sheet-grab, .sheet-head') || t.closest('button, select, input, a, label')) return;
-    grabDown = { y: e.clientY, h: sheet.offsetHeight, moved: false };
-    sheet.setPointerCapture?.(e.pointerId);
-  });
-  sheet.addEventListener('pointermove', (e) => {
-    if (!grabDown) return;
-    const dy = e.clientY - grabDown.y;
-    if (!grabDown.moved && Math.abs(dy) < 8) return;
-    grabDown.moved = true;
-    sheet.classList.remove('short');
-    sheet.style.maxHeight = `${Math.max(80, Math.min(window.innerHeight * 0.85, grabDown.h - dy))}px`;
-  });
-  const grabEnd = (e: PointerEvent) => {
-    if (!grabDown) return;
-    const g = grabDown;
-    grabDown = null;
-    const dy = e.clientY - g.y;
-    setTall(!g.moved ? !sheetTall : dy < 0 ? (dy < -30 ? true : sheetTall) : dy > 30 ? false : sheetTall);
-  };
-  sheet.addEventListener('pointerup', grabEnd);
-  sheet.addEventListener('pointercancel', grabEnd);
-  // A field in the card to type in: the whole card.
-  sheet.addEventListener('focusin', (e) => {
-    if (shortOk() && !sheetTall && (e.target as HTMLElement).matches('input, textarea, select')) setTall(true);
-  });
   /** The top row shows (Build, upright): the add grid's name and Done ride in it (owner, Dec 19). */
   const rowShows = () => build && planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none';
   let addTool: ToolRow | null = null;
@@ -1321,8 +1282,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       sheet.querySelector('.sheet-head .spacer')?.after(...pickers);
       body.querySelector(':scope > .card-head')?.remove();
     }
-    sheet.style.maxHeight = '';
-    sheet.classList.toggle('short', shortOk() && !sheetTall);
     fitPlan();
   }
 
