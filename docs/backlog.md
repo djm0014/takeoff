@@ -343,6 +343,13 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 19 (screen recording): "when filling the screen, the plan shrinks a little. technically it shouldn't
   as the idea is that the bar takes up the same screen space as the "design" and "exit" buttons." The tool row was 8px
   taller (48 vs 40). Fixed: exactly the same height; the drawing keeps its size.
+- [x] Owner, Dec 19 (screenshot and screen recording): "if we eliminate the top part of the "add new" card and
+  rearrange that information to fit in the tool bar, we could gain crucial screen area back and see more of the plan
+  when placing objects." And a bug: "the exit button closed build, but not the "done" part of the card. if we move
+  done up and hide exit, you can't exit until pressing done." Built: in upright Build, "Add new · part of the design"
+  (or "Add what's there now · Existing") and Done sit in the tool row, Exit and the view badge step aside; the card is
+  just the tiles and 84px shorter, so more plan shows. The phone's swipe back closes the card too. Landscape keeps the
+  card's own heading (no tool row there).
 
 ## Plan clutter, Dec 18, 2026
 

@@ -2557,3 +2557,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .plan-card.has-head .head-tip { box-sizing: border-box; height: 40px; padding: 2px 3px; }
 .head-tip .tip-btn { min-height: 0; height: 32px; padding: 0 10px; }
 .head-tip .ol-len { height: 30px; padding: 2px 8px; box-sizing: border-box; }
+/* Adding in upright Build: "Add new" and Done sit in the plan's tool row (owner, Dec 19), not on the grid. */
+.edit-sheet.in-row .sheet-head, .edit-sheet.in-row .add-which { display: none; }
+/* …and the grid gives that room to the plan (it scrolls for the rest). */
+.edit-sheet.adding.in-row { max-height: min(calc(40vh - 84px), 256px); }
