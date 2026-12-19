@@ -307,6 +307,9 @@ we need a bulkhead mode or something else."
   tool is active, we hide the "design" label and exit button. once the user presses cancel, the buttons reappear."
   Built Dec 19: while drawing, the instructions sit in the drawing's top row (orange outline, light orange fill, no
   "Bulkhead:"), the view badge and Exit hidden; the bar under the drawing keeps Last side, Undo and Cancel.
+- [x] Owner, Dec 19: "do you think we can find a way for cancel and undo to take up less space? these buttons alone,
+  while needed, use a full row and shrinks the plan." Built: Undo and Cancel at the ends of the instruction row; once
+  two corners are down the Last side box takes the words' place; no row under the drawing.
 - [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
 
 ## Plan clutter, Dec 18, 2026
