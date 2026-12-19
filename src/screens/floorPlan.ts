@@ -495,13 +495,13 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     h('button', { class: 'btn small-btn', type: 'button', onclick: () => setMeasuring(false) }, 'Done'),
   );
   /** A bulkhead's outline, tapped corner by corner (owner, Dec 17): what to tap next, the last side, Undo, Cancel. */
-  const outlineWord = h('b', {});
+  // The instructions sit in the drawing's top row while drawing, in place of the view badge and Exit (owner, Dec 19).
+  const outlineWord = h('div', { class: 'head-tip', hidden: true });
   const outlineLen = h('input', { type: 'text', autocomplete: 'off', class: 'ol-len', 'aria-label': 'Last side length', ...keypadAttrs() }) as HTMLInputElement;
   const outlineLenBox = h('label', { class: 'ol-lenbox', hidden: true }, h('span', {}, 'Last side'), outlineLen);
   const outlineBar = h(
     'div',
     { class: 'place-bar outline-bar', hidden: true, role: 'status' },
-    outlineWord,
     outlineLenBox,
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn small-btn', type: 'button', onclick: () => undoCorner() }, 'Undo'),
@@ -522,7 +522,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     planVb = null;
     renderPlan();
   });
-  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools), svgWrap, addBtn, minBtn, turnBtn);
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools, outlineWord), svgWrap, addBtn, minBtn, turnBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -766,6 +766,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (measuring) setMeasuring(false);
     outlining = { status, pts: [], redo };
     outlineBar.hidden = false;
+    outlineWord.hidden = false;
+    planCard.classList.add('outlining-head');
     svgWrap.classList.add('outlining');
     if (!build) setBuild(true);
     paintOutlineBar();
@@ -775,6 +777,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function stopOutline() {
     outlining = null;
     outlineBar.hidden = true;
+    outlineWord.hidden = true;
+    planCard.classList.remove('outlining-head');
     svgWrap.classList.remove('outlining');
     layoutPinned();
     renderPlan();
@@ -789,7 +793,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   function paintOutlineBar() {
     if (!outlining) return;
     const n = outlining.pts.length;
-    outlineWord.textContent = n === 0 ? 'Bulkhead: drag to aim the first corner, lift to set it' : n < 3 ? 'Drag to the next corner, lift to set it' : 'Next corner, or back to the first to close';
+    outlineWord.textContent = n === 0 ? 'Drag to aim the first corner, lift to set it' : n < 3 ? 'Drag to the next corner, lift to set it' : 'Next corner, or back to the first to close';
     outlineLenBox.hidden = n < 2;
     if (n >= 2) {
       const a = outlining.pts[n - 2]!;
@@ -949,6 +953,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (!on && outlining) {
       outlining = null;
       outlineBar.hidden = true;
+    outlineWord.hidden = true;
+    planCard.classList.remove('outlining-head');
       svgWrap.classList.remove('outlining');
     }
     if (!on && placing) {

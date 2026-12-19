@@ -302,6 +302,11 @@ we need a bulkhead mode or something else."
   nearer wall each way; snaps to room corners, wall faces and the outline's own corners first, a fixture's edge only
   when right on it; square off the last corner; lift to set it. Drag back onto the first corner (it rings) to close.
   A finger can start on the drawing and slide below it for corners near the bottom wall.
+- [x] Owner, Dec 19 (screenshot): "that method is fantastic. fantastic. the only observation is I think the user will
+  figure out how it works. so we don't need the instructions taking up that much space. perhaps while the bulkhead
+  tool is active, we hide the "design" label and exit button. once the user presses cancel, the buttons reappear."
+  Built Dec 19: while drawing, the instructions sit in the drawing's top row (orange outline, light orange fill, no
+  "Bulkhead:"), the view badge and Exit hidden; the bar under the drawing keeps Last side, Undo and Cancel.
 - [ ] Later: the same crosshair for Measure, and dragging a bulkhead's corners to change it.
 
 ## Plan clutter, Dec 18, 2026
