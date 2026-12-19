@@ -340,6 +340,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [ ] The wall screens the same: placing and dragging on an elevation, Demo marks, Measure on a wall later.
 - [ ] Drawing the room by hand: the wall being drawn, its length and the turn.
 
+- [x] Owner, Dec 19 (screen recording): "when filling the screen, the plan shrinks a little. technically it shouldn't
+  as the idea is that the bar takes up the same screen space as the "design" and "exit" buttons." The tool row was 8px
+  taller (48 vs 40). Fixed: exactly the same height; the drawing keeps its size.
+
 ## Plan clutter, Dec 18, 2026
 
 Owner, Dec 18 (screenshot of Loretta's plan in Design Build, two section cuts): "the plan view is getting a little
