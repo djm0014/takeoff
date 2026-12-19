@@ -359,6 +359,13 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   the top of the card to close it activates the iphone feature that brings the screen down for easier reach. I think
   they can be eliminated in build mode." Taken out: cards open at their full height again, no dragging the card. The
   plan still fits above an open card.
+- [x] Owner, Dec 19 (screenshots, screen recording): "1. ... I remember the done going in place of exit in build mode
+  in the tool row. 2. the object box stays open even after exiting build mode. ... 4. the orange build mode outline is
+  missing when adding a new object or editing one on the plan. 5. the edit object card should shrink to the size of
+  the add object card. it is legible and much smaller." Built: every card in upright Build (a thing, a wall, a section
+  cut) puts its name and Done in the tool row, Exit hidden; its head keeps only the New/Existing and wall pickers;
+  editing cards are the add card's size (they scroll); leaving Build any way closes the card; the plan's box and its
+  orange outline end just above the card.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).

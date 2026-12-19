@@ -2559,11 +2559,17 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .head-tip .tip-btn { min-height: 0; height: 32px; padding: 0 10px; }
 .head-tip .ol-len { height: 30px; padding: 2px 8px; box-sizing: border-box; }
 /* Adding in upright Build: "Add new" and Done sit in the plan's tool row (owner, Dec 19), not on the grid. */
-.edit-sheet.in-row .sheet-head, .edit-sheet.in-row .add-which { display: none; }
+.edit-sheet.in-row.adding .sheet-head, .edit-sheet.in-row .add-which { display: none; }
+/* Editing: the name and Done are up in the tool row; the head keeps only the status and wall pickers, if any. */
+.edit-sheet.in-row:not(.adding) .sheet-head > :not(.mini-select) { display: none; }
+.edit-sheet.in-row:not(.adding) .sheet-head:not(:has(.mini-select)) { display: none; }
+.edit-sheet.in-row:not(.adding) .sheet-head { justify-content: flex-end; padding: 0 0 6px; }
 /* …and the grid gives that room to the plan (it scrolls for the rest). */
 .edit-sheet.adding.in-row { max-height: min(calc(40vh - 84px), 256px); }
+/* Editing cards the same size as the add card (owner, Dec 19: "it is legible and much smaller"); they scroll. */
+.edit-sheet.in-row { max-height: min(calc(40vh - 84px), 256px); }
 /* Upright Build (owner, Dec 19): the plan fits into the room above an open card. */
-.plan-svg.fit-above svg { height: var(--fit-h); }
+.plan-svg.fit-above { height: var(--fit-h) !important; }
 /* Build, upright: the card starts where the top bar's buttons do in viewing (owner, Dec 19: "still space to reclaim
    between screens"); it was three 8px gaps stacked. */
 @media not ((orientation: landscape) and (min-width: 600px)) {

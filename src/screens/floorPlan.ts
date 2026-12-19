@@ -1012,7 +1012,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       placeBar.hidden = true;
       svgWrap.classList.remove('placing');
     }
-    if (!on && sheetFor === 'add') closeSheet();
+    if (!on && sheetFor) closeSheet(); // leaving Build closes the card (owner, Dec 19)
     if (!on) showTool(null);
     planVb = null;
     layoutPinned();
@@ -1129,17 +1129,21 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * reach screen down).
    */
   const shortOk = () => build && !landscape.matches;
-  /** The drawing fits above the card: its svg takes the room the card leaves; the card's box stays as it is. */
+  /**
+   * The drawing fits above the card: the drawing's box, and so the plan card and its orange Build outline, end just
+   * above the card (owner, Dec 19: "the orange build mode outline is missing when adding a new object or editing one").
+   */
   function fitPlan() {
     const off = () => {
       svgWrap.classList.remove('fit-above');
       svgWrap.style.removeProperty('--fit-h');
     };
-    if (!shortOk() || sheet.hidden || !svgWrap.isConnected) off();
-    else {
+    off(); // measure at the drawing's own size
+    if (shortOk() && !sheet.hidden && svgWrap.isConnected) {
       const top = window.innerHeight - (parseFloat(getComputedStyle(sheet).bottom) || 0) - sheet.offsetHeight;
       const r = svgWrap.getBoundingClientRect();
-      const room = Math.round(top - r.top - 6);
+      const below = planCard.getBoundingClientRect().bottom - r.bottom; // the card's padding and border under the drawing
+      const room = Math.round(top - r.top - below - 6);
       if (room >= r.height) off();
       else {
         svgWrap.style.setProperty('--fit-h', `${Math.max(150, room)}px`);
@@ -1152,10 +1156,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   }
   /** The top row shows (Build, upright): the add grid's name and Done ride in it (owner, Dec 19). */
   const rowShows = () => build && planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none';
-  let addTool: ToolRow | null = null;
+  let sheetTool: ToolRow | null = null;
   function closeSheet() {
-    if (addTool && tool === addTool) showTool(null);
-    addTool = null;
+    if (sheetTool && tool === sheetTool) showTool(null);
+    sheetTool = null;
     sheetFor = null;
     sheet.hidden = true;
     sheet.replaceChildren();
@@ -1244,18 +1248,23 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     sheet.hidden = false;
     // The add grid is short and sits at the very bottom, over the view tabs, so the plan stays in sight.
     sheet.classList.toggle('adding', sheetFor === 'add');
-    // Adding in upright Build: "Add new" and Done go up in the tool row, in place of the view badge and Exit, so the
-    // plan shows more while you pick, and Build can't be left with the grid still up (owner, Dec 19).
-    const inRow = sheetFor === 'add' && rowShows();
+    // Upright Build: the card's name and Done go up in the tool row, in place of the view badge and Exit, so the plan
+    // shows more, and Build can't be left with a card still up (owner, Dec 19: adding; then editing too, "the done
+    // going in place of exit in build mode in the tool row").
+    const inRow = rowShows();
     sheet.classList.toggle('in-row', inRow);
     if (inRow) {
-      if (!addTool || tool !== addTool) {
-        addTool = { text: view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design', right: ['Done', () => closeSheet()] };
-        showTool(addTool);
+      const text = sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title;
+      if (!sheetTool || tool !== sheetTool) {
+        sheetTool = { text, right: ['Done', () => (sheetFor === 'add' ? closeSheet() : sheetDone())] };
+        showTool(sheetTool);
+      } else if (sheetTool.text !== text) {
+        sheetTool.text = text;
+        paintTool();
       }
-    } else if (addTool && tool === addTool) {
+    } else if (sheetTool && tool === sheetTool) {
       showTool(null);
-      addTool = null;
+      sheetTool = null;
     }
     // Viewing: the numbers show, nothing changes; Build to change them.
     const viewing = !build && sheetFor !== 'add';
