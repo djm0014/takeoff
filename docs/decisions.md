@@ -11,6 +11,8 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 19, 2026
 
+- **Every card in Build uses the tool row**: its name and Done up top in place of Exit, the card the add card's size,
+  the plan and its orange outline above it; leaving Build closes it.
 - **No short cards in Build** (changes the entry below): cards open full height; the plan still fits above them
   (owner: "they aren't useful in build mode and a swipe down ... activates the iphone feature that brings the screen
   down").
