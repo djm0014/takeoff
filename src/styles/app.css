@@ -2553,3 +2553,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 /* A message in the tool row for a moment (Dec 19). */
 .head-tip .tip-text.err { color: var(--bad); }
 .plan-card.outlining-head .head-tip:has(.tip-text.err) { border-color: var(--bad); }
+/* The tool row is exactly the height of the row it stands in for, so the drawing doesn't shrink (owner, Dec 19). */
+.plan-card.has-head .head-tip { box-sizing: border-box; height: 40px; padding: 2px 3px; }
+.head-tip .tip-btn { min-height: 0; height: 32px; padding: 0 10px; }
+.head-tip .ol-len { height: 30px; padding: 2px 8px; box-sizing: border-box; }
