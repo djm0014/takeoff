@@ -32,8 +32,9 @@ Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check item
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
   offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/drawings[/P-1|S-1]`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId[/existing|demo|framing|design|vanity|tile]`, `#/settings[/title-block|paper|weights|bath|objects]`.
-- `npm test` (Vitest), `npm run build` (tsc + vite). CI runs both on every
-  push; `main` deploys.
+- `npm test` (Vitest), `npm run build` (tsc + vite), `npm run test:e2e` (tap checks, owner Dec 19: Playwright,
+  `e2e/*.spec.ts`, Chromium on an iPhone 13 screen; builds and serves on port 4318; helpers in `e2e/helpers.ts`).
+  CI runs all three on every push; `main` deploys. A bug the owner finds by tapping gets a tap check here.
 - Browser checks: Playwright + Chromium are preinstalled (`require('playwright')`
   with `NODE_PATH=$(npm root -g)`); use `devices['iPhone 13']` and
   `'iPhone 13 landscape'`, `npx vite preview` on a free port, `p.tap()` for touch.

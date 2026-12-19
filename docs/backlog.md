@@ -378,6 +378,13 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   not blurred in that area." Likely Safari's top-edge blur, which it leaves off when a bar is pinned to the top (the
   top bar when viewing); in Build nothing was pinned there. The plan's strip is now pinned to the top in Build. To
   check on the phone; if the blur is gone, the plan can go back up to 6px from the top.
+- [x] Owner, Dec 19: "seems to be fixed ... spot checking and noticing bugs/errors etc is much more work than I had
+  imagined." Built: tap checks (`npm run test:e2e`, `e2e/`) that run on every push: Build's tool row, the add and
+  edit cards (name and Done up top, Exit hidden, one size, icons), the plan above the card on every tap, Done back to
+  full size, swipe back closing the card, sideways keeping the card's heading. And the plan back to 6px from the top
+  in Build (the blur was Safari's, fixed by pinning the strip).
+- [ ] More tap checks as bugs turn up: the bulkhead outline (tap under the finger, crosshair after a drag), "Which
+  one?" picking, the wall screens' Build, Measure.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
   vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
   it like the views bar (about 18 points back for the plan, on the wall screens too).
