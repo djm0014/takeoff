@@ -317,9 +317,26 @@ we need a bulkhead mode or something else."
 - [x] Owner, Dec 19: "much better. that is working and clear. this method of drawing is very well done. I want to use
   this elsewhere like for measuring. it points out projected intersections with the dashed lines very well. where else
   do you think we can apply this?"
-- [ ] Proposed for the crosshair (waiting on the owner's pick): Measure on the plan; ceiling points (recessed lights,
+- [ ] Saved for later (owner, Dec 19: "I want to save these suggestions for later. I will pick them up soon."). Proposed for the crosshair: Measure on the plan; ceiling points (recessed lights,
   fan, register) by their distances off two walls; dragging a bulkhead's corners; placing a section cut, a partition
   and a note bubble; drawing the room by hand; Measure on elevations.
+
+## The top row in Build, Dec 19, 2026
+
+Owner, Dec 19: "the way the text moves to the top bar in build mode for instructions is also a good idea. how can we
+take advantage of that bar in build mode while a tool is in use or elsewhere in the app?" Ideas (saved, owner to pick):
+
+- [ ] One rule: the drawing's top row is the tool row. While a tool is on, its words, live numbers and Cancel / Done
+  sit there, the view badge and Exit step aside; nothing gets a row of its own under the drawing.
+- [ ] Placing a fixture, partition or section cut: "Tub: tap the wall it's on" and Cancel move up from under the drawing.
+- [ ] Measure: the length (and stud to stud) and Done in the top row instead of the bar under the drawing.
+- [ ] Dragging something on the plan: its live place, "Vanity: 12″ from left · 18″ from right" (as the towel bar on
+  the vanity wall shows).
+- [ ] Demo in Build: "Tap what comes out" and how many are marked.
+- [ ] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
+  undid) shown briefly in the top row instead.
+- [ ] The wall screens the same: placing and dragging on an elevation, Demo marks, Measure on a wall later.
+- [ ] Drawing the room by hand: the wall being drawn, its length and the turn.
 
 ## Plan clutter, Dec 18, 2026
 
