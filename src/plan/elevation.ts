@@ -413,6 +413,13 @@ export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, desig
  * continue"): the tile stops at a bulkhead's bottom, and runs to its own top past it. Shared by the wall views and the
  * vanity builder's drawing (drawn last there too).
  */
-export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): string {
-  return drawBulkheads(bulkheadsOn(doc, wall, design), H, fs, demo);
+export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false, under = ''): string {
+  const layer = drawBulkheads(bulkheadsOn(doc, wall, design), H, fs, demo);
+  // The drawing's centerlines stay in sight over a bulkhead (owner, Dec 19: "the centerline should always be visible").
+  return layer && under ? layer + centerlinesOf(under) : layer;
+}
+
+/** The vanity drawing's centerlines and their names (CL, WC), copied to draw again on top. */
+export function centerlinesOf(svg: string): string {
+  return (svg.match(/<path class="cl"[^>]*\/>|<text class="ct"[^>]*>[^<]*<\/text>/g) ?? []).join('');
 }

@@ -383,6 +383,15 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   edit cards (name and Done up top, Exit hidden, one size, icons), the plan above the card on every tap, Done back to
   full size, swipe back closing the card, sideways keeping the card's heading. And the plan back to 6px from the top
   in Build (the blur was Safari's, fixed by pinning the strip).
+- [x] Owner, Dec 19 (screenshots): "1. the medicine cabinet shows an outline in a dashed line which I believe
+  represents the rough in dimensions. that is fine. but when in MEP mode, that outline changes color to match the MEP
+  color each time. it should just stay black or whatever default is. 2. in section, the medicine cabinet doesn't show
+  up in the wall when looking past the section. 3. the centerlines are hiding behind the bulkhead. the centerline
+  should always be visible." Built: the rough opening keeps its own look with MEP on; the vanity layout's mirror or
+  medicine cabinet is drawn on the vanity wall past a section cut (Design); the CL and WC lines are drawn again over a
+  bulkhead (vanity wall screen, its sheet, the job home's small drawing).
+- [ ] Past a section cut, the vanity layout's light over the mirror and its sconces aren't drawn yet (same reason as
+  the cabinet: they live in the vanity layout).
 - [ ] More tap checks as bugs turn up: the bulkhead outline (tap under the finger, crosshair after a drag), "Which
   one?" picking, the wall screens' Build, Measure.
 - [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy

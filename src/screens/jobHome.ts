@@ -136,9 +136,10 @@ function vanityThumb(doc: JobDoc, w: Wall): HTMLElement | null {
     const R = solve(D);
     const wi = wallItemsOn(doc, w.id);
     const fs = Math.max(R.Wd, R.H) / 26;
-    const svg = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg })
+    const base = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg });
+    const svg = base
       .replace(/viewBox="[^"]*"/, `viewBox="-3 -3 ${R.Wd + 6} ${R.H + 6}"`)
-      .replace('</svg>', `${drawWallItems(wi, R.H, fs, null, 'none')}${bulkheadLayer(doc, w, R.H, fs, true)}</svg>`);
+      .replace('</svg>', `${drawWallItems(wi, R.H, fs, null, 'none')}${bulkheadLayer(doc, w, R.H, fs, true, false, base)}</svg>`);
     const pic = svgEl(svg);
     pic.classList.add('ex-wrap');
     return pic;
