@@ -16,6 +16,8 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   over the Build bar (owner: "they may address some visual disturbances").
 - **Adding uses the tool row too.** The add card's name and Done move into the top row, Exit hides while it's open, so
   Build can't be left with the card up (owner: "if we move done up and hide exit, you can't exit until pressing done").
+- **Cards open short in Build and the plan fits above them** (owner: "I can't see the full plan when adding or editing
+  objects"). Drag the card up for the rest of its fields. Upright floor plan first.
 - **Corners are aimed, not tapped.** Drawing a bulkhead's outline uses a crosshair above the finger with lines out to
   the walls and the distances, set when the finger lifts; walls and corners snap first (owner: "I am also a fan of
   object placement in elevation mode where the x/y axis appears and shows dimensions").

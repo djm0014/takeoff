@@ -350,6 +350,16 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   (or "Add what's there now · Existing") and Done sit in the tool row, Exit and the view badge step aside; the card is
   just the tiles and 84px shorter, so more plan shows. The phone's swipe back closes the card too. Landscape keeps the
   card's own heading (no tool row there).
+- [x] Owner, Dec 19 (screenshots): "I can't see the full plan when adding or editing objects. it's great that the plan
+  is big. shrinking to half height to read checks is too small for editing objects. any thoughts?" Built (owner: "do
+  it all in one PR"): in upright Build a card opens short (its name, New/Wall, Done and the first buttons; the add card
+  one row of tiles); drag its top up, or tap it, for the rest, down for short; typing in a field opens it all. While a
+  card is up the plan fits into the room above it, the whole room in sight, full size again when it closes.
+- [x] Owner, Dec 19 (screen recording): "it looks like the build window still has some space it can occupy
+  vertically ... not much. but every pixel counts." The Build bar left the home bar's strip empty; it now sits down in
+  it like the views bar (about 18 points back for the plan, on the wall screens too).
+- [ ] Short cards and the fitted plan on the wall screens (vanity, Existing/Demo/Design) and for viewing sheets, if
+  the floor plan's works out.
 
 ## Plan clutter, Dec 18, 2026
 
