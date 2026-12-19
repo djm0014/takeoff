@@ -11,6 +11,8 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 18, 2026
 
+- **A tap on the plan goes to the nearest thing, and asks when it's a toss-up.** Not whatever is drawn on top; a
+  "Which one?" menu when two are about as near (owner: "the snaps and taps tend to hit the wrong object").
 - **Less on the plan.** Clearance zones can be hidden from More (the checks still list them); section cut lines show
   only through the wall at each end, 6″ into the room; the bulkhead label hides with Labels on screen.
 - **Bulkheads are solid on elevations.** Nothing shows through one; tile stops at its bottom and carries on past it (no tile on its face). This replaces "items can be
