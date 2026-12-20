@@ -19,7 +19,8 @@ import { HANDHELD_OFFSET, POINTS, SWITCHED, POINT_STATUS, TYPICAL, defaultPoints
 import { newId, type Item, type ItemStatus, type JobDoc, type Room, type SectionCut, type StudSize, type Wall } from '../data/model';
 import { jobs } from '../data/storage';
 import { autosave } from '../lib/autosave';
-import { h, icon, ICONS, menuButton, toast, doneButton, setToastHost } from '../lib/dom';
+import { h, icon, ICONS, menuButton, toast, doneButton } from '../lib/dom';
+import { buildCard, buildRow, type ToolRow } from './buildRow';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks, type Check } from '../plan/checks';
@@ -503,65 +504,24 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   );
   /** A bulkhead's outline, tapped corner by corner (owner, Dec 17): what to tap next, the last side, Undo, Cancel. */
   // The instructions sit in the drawing's top row while drawing, in place of the view badge and Exit (owner, Dec 19).
-  const outlineWord = h('span', { class: 'tip-text' });
   const outlineLen = h('input', { type: 'text', autocomplete: 'off', class: 'ol-len', 'aria-label': 'Last side length', ...keypadAttrs() }) as HTMLInputElement;
   const outlineLenBox = h('label', { class: 'ol-lenbox', hidden: true }, h('span', {}, 'Last side'), outlineLen);
   // Undo and Cancel at the ends of that row, the last side's length in the middle once there is one (owner, Dec 19:
   // "these buttons alone, while needed, use a full row and shrinks the plan").
-  // The tool row (owner, Dec 19: the top row in Build is the tool row): while a tool is on, its words and its
-  // buttons, in place of the view badge and Exit; placing a thing and drawing a bulkhead, and the app's messages.
-  const toolLeft = h('button', { class: 'tip-btn', type: 'button', hidden: true }) as HTMLButtonElement;
-  const toolRight = h('button', { class: 'tip-btn', type: 'button', hidden: true }) as HTMLButtonElement;
-  const outlineHead = h('div', { class: 'head-tip', hidden: true, role: 'status' }, toolLeft, outlineWord, outlineLenBox, toolRight);
-  type ToolRow = { text: string; left?: [string, () => void]; right?: [string, () => void] };
-  let tool: ToolRow | null = null;
-  /** A message showing in the row for a moment (it goes back to the tool's words after). */
-  let flashing = false;
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
-  const setBtn = (b: HTMLButtonElement, v?: [string, () => void]) => {
-    b.hidden = !v;
-    b.textContent = v?.[0] ?? '';
-    b.onclick = v ? () => v[1]() : null;
-  };
-  function showTool(t: ToolRow | null) {
-    tool = t;
-    paintTool();
-  }
-  function paintTool() {
-    const on = !!tool || flashing;
-    outlineHead.hidden = !on;
-    planCard.classList.toggle('outlining-head', on);
-    setBtn(toolLeft, tool?.left);
-    setBtn(toolRight, tool?.right);
-    if (flashing) return;
-    outlineWord.classList.remove('msg', 'err');
-    if (tool && !outlining) {
-      outlineWord.textContent = tool.text;
-      outlineWord.hidden = false;
-      outlineLenBox.hidden = true;
-    }
-    if (outlining) paintOutlineBar();
-  }
-  /**
-   * A message in the tool row for a moment (owner, Dec 19: "they may address some visual disturbances"): the pop-ups
-   * that sat over the Build bar. Only while the row shows (Build, upright).
-   */
-  function flash(message: string, kind: 'info' | 'error'): boolean {
-    if (!build || !planCard.isConnected || getComputedStyle(planCard.querySelector('.plan-head')!).display === 'none') return false;
-    clearTimeout(flashTimer);
-    flashing = true;
-    outlineWord.textContent = message;
-    outlineWord.hidden = false;
-    outlineLenBox.hidden = true;
-    outlineWord.classList.toggle('err', kind === 'error');
-    outlineWord.classList.toggle('msg', kind !== 'error');
-    paintTool();
-    flashTimer = setTimeout(() => {
-      flashing = false;
-      paintTool();
-    }, kind === 'error' ? 4000 : 2600);
-    return true;
-  }
+  // The tool row (owner, Dec 19: the top row in Build is the tool row; Dec 20: one shared part for every Build screen).
+  const row = buildRow({
+    card: () => planCard,
+    build: () => build,
+    extra: [outlineLenBox],
+    custom: () => {
+      if (!outlining) return false;
+      paintOutlineBar();
+      return true;
+    },
+  });
+  const outlineWord = row.word;
+  const showTool = (t: ToolRow | null) => row.show(t);
+  const paintTool = () => row.paint();
   const outlineBar = h('div', { class: 'place-bar outline-bar', hidden: true });
   // The view badge and tools in their own strip above the drawing (focus.md step 4, owner Dec 7: "if I rotate, the
   // buttons go on top of the plan"): nothing sits on the drawing, whatever shape the room is.
@@ -578,7 +538,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     planVb = null;
     renderPlan();
   });
-  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools, outlineHead), svgWrap, addBtn, minBtn, turnBtn);
+  const planCard = h('section', { class: 'card plan-card has-head' }, h('div', { class: 'plan-head' }, buildView, tools, row.el), svgWrap, addBtn, minBtn, turnBtn);
   // The drawing stays pinned under the top bar while the fields scroll underneath.
   // With the drawing hidden its own buttons are hidden too: this bar brings it back (field bug, Nov 30).
   const showBar = h(
@@ -758,7 +718,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     mA = mB = null;
     mAim = null;
     mDown = null;
-    if (!on && measureTool && tool === measureTool) showTool(null);
+    if (!on && measureTool && row.tool === measureTool) showTool(null);
     measureTool = null;
     if (on && placing) stopPlacing();
     if (on && outlining) stopOutline();
@@ -795,7 +755,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       measureBar.hidden = true;
       // From a wall face: Square or Free on the left (what tapping it switches to).
       const left: [string, () => void] | undefined = mA && !mB && mA.kind === 'face' ? [mSquare ? 'Free' : 'Square', () => { mSquare = !mSquare; paintMeasureBar(); }] : undefined;
-      if (!measureTool || tool !== measureTool) {
+      if (!measureTool || row.tool !== measureTool) {
         measureTool = { text, left, right: ['Done', () => setMeasuring(false)] };
         showTool(measureTool);
       } else if (measureTool.text !== text || measureTool.left?.[0] !== left?.[0]) {
@@ -806,7 +766,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return;
     }
     // Sideways (no top row): the bar under the drawing, as before.
-    if (measureTool && tool === measureTool) showTool(null);
+    if (measureTool && row.tool === measureTool) showTool(null);
     measureTool = null;
     measureBar.hidden = false;
     measureWord.textContent = text;
@@ -898,7 +858,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     paintOutline();
   }
   function paintOutlineBar() {
-    if (!outlining || flashing) return;
+    if (!outlining || row.flashing) return;
     const n = outlining.pts.length;
     outlineWord.classList.remove('msg', 'err');
     outlineWord.textContent = n === 0 ? 'Drag to aim, lift to set' : 'Drag to the next corner';
@@ -1203,42 +1163,29 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * their full height (owner, Dec 19: short cards were "too short", and a swipe down at the top brings the iPhone's
    * reach screen down).
    */
-  const shortOk = () => build && !landscape.matches;
-  /**
-   * The drawing fits above the card: the drawing's box, and so the plan card and its orange Build outline, end just
-   * above the card (owner, Dec 19: "the orange build mode outline is missing when adding a new object or editing one").
-   */
-  function fitPlan() {
-    const off = () => {
-      svgWrap.classList.remove('fit-above');
-      svgWrap.style.removeProperty('--fit-h');
-    };
-    if (!shortOk() || sheet.hidden || !svgWrap.isConnected) off();
-    else {
-      // Always the room above the card (owner, Dec 19: tapping another thing "enlarges the plan and moves it behind
-      // the card"; the drawing's own height read back stale, so don't compare with it).
-      const top = window.innerHeight - (parseFloat(getComputedStyle(sheet).bottom) || 0) - sheet.offsetHeight;
-      const r = svgWrap.getBoundingClientRect();
-      const below = planCard.getBoundingClientRect().bottom - r.bottom; // the card's padding and border under the drawing
-      const room = Math.round(top - r.top - below - 6);
-      svgWrap.style.setProperty('--fit-h', `${Math.max(150, room)}px`);
-      svgWrap.classList.add('fit-above');
-    }
+  /** The card in the top row and the drawing above it: the shared Build card (Dec 20). */
+  const card = buildCard({
+    row,
+    sheet,
+    svgWrap,
+    card: planCard,
+    build: () => build,
+    landscape,
+    undo: () => doUndo(false),
     // The touch areas are sized in screen pixels: redraw when the scale moved a lot.
-    const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;
-    if (scale > 0 && Math.abs(scale - pxPerInch) / scale > 0.15) renderPlan();
-  }
-  /** The top row shows (Build, upright): the add grid's name and Done ride in it (owner, Dec 19). */
-  const rowShows = () => build && planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none';
-  let sheetTool: ToolRow | null = null;
+    onFit: () => {
+      const scale = svgWrap.querySelector('svg')?.getScreenCTM()?.a ?? 0;
+      if (scale > 0 && Math.abs(scale - pxPerInch) / scale > 0.15) renderPlan();
+    },
+  });
+  const fitPlan = () => card.fit();
+  const rowShows = () => row.shows();
   function closeSheet() {
-    if (sheetTool && tool === sheetTool) showTool(null);
-    sheetTool = null;
     sheetFor = null;
     sheet.hidden = true;
     sheet.replaceChildren();
     document.documentElement.classList.remove('sheet-open', 'sheet-adding');
-    fitPlan();
+    card.closed();
   }
   /** Done: close the sheet and fold its card in the list (like its Finish button). */
   function sheetDone() {
@@ -1325,22 +1272,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // Upright Build: the card's name and Done go up in the tool row, in place of the view badge and Exit, so the plan
     // shows more, and Build can't be left with a card still up (owner, Dec 19: adding; then editing too, "the done
     // going in place of exit in build mode in the tool row").
-    const inRow = rowShows();
-    sheet.classList.toggle('in-row', inRow);
-    if (inRow) {
-      const text = sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title;
-      if (!sheetTool || tool !== sheetTool) {
-        // Undo opposite Done (owner, Dec 20): the Build bar's Undo is under the card.
-        sheetTool = { text, left: ['Undo', () => doUndo(false)], right: ['Done', () => (sheetFor === 'add' ? closeSheet() : sheetDone())] };
-        showTool(sheetTool);
-      } else if (sheetTool.text !== text) {
-        sheetTool.text = text;
-        paintTool();
-      }
-    } else if (sheetTool && tool === sheetTool) {
-      showTool(null);
-      sheetTool = null;
-    }
+    card.sync(sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title, () => (sheetFor === 'add' ? closeSheet() : sheetDone()));
     // Viewing: the numbers show, nothing changes; Build to change them.
     const viewing = !build && sheetFor !== 'add';
     sheet.classList.toggle('viewing', viewing);
@@ -3494,8 +3426,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     svg.insertAdjacentHTML('beforeend', `<g class="measure drag-dims">${g}</g>`);
     // The top row: what's moving and where it is.
     const text = `${d.name}: ${d.center ? '℄ ' : ''}${formatInches(d.left)} from left · ${formatInches(d.right)} from right`;
-    if (!dragTool || tool !== dragTool) {
-      toolBeforeDrag = tool === dragTool ? null : tool;
+    if (!dragTool || row.tool !== dragTool) {
+      toolBeforeDrag = row.tool === dragTool ? null : row.tool;
       dragTool = { text };
       showTool(dragTool);
     } else {
@@ -3506,7 +3438,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** The drag is over: its numbers go, the top row goes back to what it showed. */
   function endDragDims() {
     svgWrap.querySelector('svg')?.querySelector('.drag-dims')?.remove();
-    if (dragTool && tool === dragTool) showTool(toolBeforeDrag);
+    if (dragTool && row.tool === dragTool) showTool(toolBeforeDrag);
     dragTool = null;
     toolBeforeDrag = null;
   }
@@ -3656,8 +3588,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   document.addEventListener('click', onClick, true);
   window.addEventListener('hashchange', () => document.removeEventListener('click', onClick, true), { once: true });
   // Messages in the tool row while building (Dec 19); off again when the screen changes.
-  setToastHost((m, k) => flash(m, k));
-  window.addEventListener('hashchange', () => setToastHost(null), { once: true });
+  row.takeMessages();
   svgWrap.addEventListener('pointerup', endDrag);
   svgWrap.addEventListener('pointercancel', endDrag);
   svgWrap.addEventListener('pointercancel', (e) => {

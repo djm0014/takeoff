@@ -85,3 +85,30 @@ export async function layout(page: Page) {
     };
   });
 }
+
+/** A new 8′ × 5′ job with a new vanity on wall 1; returns the job's base hash and the vanity wall's id. */
+export async function jobWithVanity(page: Page): Promise<{ base: string; wall: string }> {
+  await newJobPlan(page);
+  const base = page.url().replace(/(#\/job\/[^/]+).*/, '$1');
+  await page.goto(base + '/plan/design');
+  await expect(page.locator('.plan-svg .floor')).toBeVisible();
+  await enterBuild(page);
+  await place(page, 'Vanity', -0.005, 0.5);
+  const link = await page.locator('.edit-sheet a[href*="/wall/"]').first().getAttribute('href');
+  const wall = (link ?? '').match(/wall\/([^/]+)/)![1]!;
+  await rowButton(page, 'Done');
+  // Leave Build before going on (Build adds a step to the phone's back history).
+  await page.locator('[aria-label="Exit build mode"]').tap();
+  await expect(page.locator('html')).not.toHaveClass(/build-mode/);
+  await page.waitForTimeout(400);
+  return { base, wall };
+}
+
+/** A wall screen (existing, demo, framing, vanity) in Build. */
+export async function wallBuild(page: Page, base: string, wall: string, view: string) {
+  await page.goto(`${base}/wall/${wall}/${view}`);
+  await expect(page.locator('.plan-svg svg .face')).toBeVisible();
+  await page.locator('.plan-tools button:has-text("Build")').tap();
+  await expect(page.locator('html')).toHaveClass(/build-mode/);
+  await page.waitForTimeout(500);
+}
