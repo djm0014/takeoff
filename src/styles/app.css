@@ -2586,3 +2586,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
   html.plan-panel.build-mode .pinned { position: sticky; top: 0; }
   .build-mode .pinned .plan-card { margin-top: 0; }
 }
+/* Measure and dragging (owner, Dec 20): the live line while aiming the second spot; the ticks at each end of a drag's
+   dimension. */
+.plan-svg .measure line.live { stroke-dasharray: 6 4; }
+.plan-svg .aim-tick { stroke: var(--accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; fill: none; }

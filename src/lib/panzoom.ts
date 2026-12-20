@@ -28,7 +28,7 @@ export type ViewBox = [number, number, number, number];
  * `start`: the zoom to begin at (a screen that redraws its drawing keeps the
  * zoom it had); `onChange` hears every zoom and pan, to keep it.
  */
-export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: number) => void; maxZoom?: number; start?: ViewBox | null; onChange?: (vb: ViewBox) => void } = {}): PanZoom {
+export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: number) => void; maxZoom?: number; start?: ViewBox | null; onChange?: (vb: ViewBox) => void; oneFinger?: () => boolean } = {}): PanZoom {
   const vb0 = (svg.getAttribute('viewBox') ?? '0 0 100 100').trim().split(/[\s,]+/).map(Number) as VB;
   let vb: VB = [...vb0];
   const maxZoom = opts.maxZoom ?? 10;
@@ -104,6 +104,8 @@ export function panZoom(svg: SVGSVGElement, opts: { onTap?: (x: number, y: numbe
       const s2 = Math.min(r.width / z[2], r.height / z[3]);
       vb = clamp([z[0] - (m.x - start.mid.x) / s2, z[1] - (m.y - start.mid.y) / s2, z[2], z[3]]);
     } else {
+      // One finger can be someone else's (Measure aims with it): then only a pinch moves the drawing.
+      if (opts.oneFinger && !opts.oneFinger()) return;
       const dx = e.clientX - start.mid.x;
       const dy = e.clientY - start.mid.y;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
