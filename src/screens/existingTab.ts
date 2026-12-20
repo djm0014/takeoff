@@ -20,7 +20,9 @@ import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
-import { EXISTING, doorHead, drawExisting, designOn, existingOn, windowHead, windowSill } from '../plan/elevation';
+import { EXISTING, doorHead, drawExisting, designOn, elevFrame, existingBox, existingOn, windowHead, windowSill } from '../plan/elevation';
+import { elevationTargets, elevationWords } from '../plan/measure';
+import { measureTool } from './measureTool';
 import { addVanity } from '../vanity/bind';
 import { partialTile } from '../tile/group';
 import { TILE_LOOKS, newTileTop, tileLook } from '../plan/wetTile';
@@ -146,7 +148,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const colExit = colBtn(ICONS.eye, 'Exit', () => buildBtn.click());
   colExit.b.classList.add('col-exit');
   // Nothing in More on the wall views yet: greyed, so the bar matches the plan's.
-  const more = moreMenu(() => [], true);
+  // More: Measure (owner, Dec 20), as the floor plan's.
+  const more = moreMenu(() => [{ label: mt.on ? 'Stop measuring' : 'Measure', current: mt.on, run: () => mt.set(!mt.on) }]);
   function setSize(v: 'half' | 'large') {
     size = v;
     paintSize();
@@ -197,7 +200,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   });
   mep.row.classList.add('min-hide');
   dimsBtn.classList.add('min-hide');
-  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, buildBtn, sizeBtn);
+  // Measure on the wall (owner, Dec 20: "yes let's do 1 and 2"), after Dims as on the floor plan.
+  const measureBtn = h('button', { type: 'button', class: 'tool-btn measure-tool min-hide', 'aria-pressed': 'false', 'aria-label': 'Measure: touch two spots', onclick: () => mt.set(!mt.on) }, h('span', { class: 'tb-icon' }, icon(ICONS.measure)), h('span', { class: 'tb-word' }, 'Measure'));
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, measureBtn, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
   const sideRail = rail([colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
   // Upright Build: the bar along the bottom (owner, Dec 15). Demo has no + (marks are taps), as the column.
@@ -237,6 +242,33 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const pinned = h('div', { class: 'pinned' }, cardEl);
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
   const card = buildCard({ row, sheet, svgWrap, card: cardEl, build: () => build, landscape, undo: () => undoRun(false) });
+  /** The wall's height in the drawing (its frame is at least 60″ tall). */
+  const wallH = () => Math.max(room.ceilingHeight, 60);
+  /** Measure, the shared one (design rule 13): the wall's floor, ceiling and ends, and the outline of each thing on it. */
+  const mt = measureTool({
+    svgWrap,
+    row,
+    headShows: () => getComputedStyle(cardEl.querySelector('.plan-head')!).display !== 'none',
+    targets: () =>
+      elevationTargets(
+        L,
+        wallH(),
+        (isDesign ? designOn(doc, wall) : existingOn(doc, wall)).filter((i) => !(isPoint(i) && pointInfo(i).place === 'ceiling')).map((i) => existingBox(i)),
+      ),
+    axes: () => ({ U: { x: 1, y: 0 }, V: { x: 0, y: 1 } }),
+    fs: () => elevFrame(L, wallH()).fs,
+    aimWords: (q) => elevationWords(L, wallH(), q, (n) => formatInches(n)),
+    bar: (text) => {
+      if (drag) return;
+      dragRead.textContent = text ?? '';
+      dragRead.hidden = text === null;
+    },
+    changed: (on) => {
+      measureBtn.setAttribute('aria-pressed', String(on));
+      refresh();
+      layoutPinned();
+    },
+  });
   // Framing is for looking: its tools are greyed out, not dropped, so nothing shifts (design rule 2).
   if (isFraming) for (const b of [mep.row, mep.col.b, dimsBtn, colDims.b, buildBtn]) (b as HTMLButtonElement).disabled = true;
   /** Short help under the drawing (design rule 6: no hints above it). */
@@ -291,6 +323,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     colExit.b.setAttribute('aria-label', 'Leave Build: back to viewing');
   }
   function paintBuild() {
+    // Going in or out of Build starts Measure clean, as on the floor plan.
+    if (mt.on) mt.set(false);
     document.documentElement.classList.toggle('build-mode', build);
     // Demo and Framing have no + (Dec 4: Demo "is only to mark items for removal").
     addFab.hidden = !build || (view !== 'existing' && !isDesign);
@@ -335,7 +369,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   svgWrap.addEventListener(
     'pointerdown',
     (e) => {
-      if (!build || isDemo || isFraming || drag) return;
+      if (!build || isDemo || isFraming || drag || mt.on) return;
       const g = (e.target as Element).closest('[data-id]');
       const it = g && itemById(g.getAttribute('data-id') ?? '');
       if (!it || !touchable(it) || keeps(it)) return;
@@ -385,13 +419,20 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   };
   svgWrap.addEventListener('pointerup', endDrag);
   svgWrap.addEventListener('pointercancel', endDrag);
+  // Measure: a finger aims the crosshair; lift to set the spot.
+  svgWrap.addEventListener('pointerdown', (e) => void mt.down(e));
+  svgWrap.addEventListener('pointermove', (e) => void mt.move(e));
+  svgWrap.addEventListener('pointerup', (e) => {
+    if (mt.up(e)) swallowUntil = Date.now() + 400;
+  });
+  svgWrap.addEventListener('pointercancel', (e) => void mt.cancel(e));
 
   // A tap (click), never pointerdown: nothing redraws under a finger. With a trade on, only its points answer (as Design).
   svgWrap.addEventListener('click', (e) => {
     const g = (e.target as Element).closest('[data-id]');
     const tapped = tapId;
     tapId = null;
-    if (Date.now() < swallowUntil) return;
+    if (Date.now() < swallowUntil || mt.on) return;
     const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
     // The tile run on a part-tiled wall, or the tile around a tub or shower in the design: its layout.
@@ -870,7 +911,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     pz?.destroy();
     pz = null;
     const svgEl = svgWrap.querySelector('svg');
-    if (svgEl) pz = panZoom(svgEl, { start: startView(svgEl, vb), onChange: (v) => (vb = v) });
+    if (svgEl) pz = panZoom(svgEl, { start: startView(svgEl, vb), onChange: (v) => (vb = v), oneFinger: () => !mt.on });
+    // Measuring: the drawing black and white, Measure's marks on it.
+    mt.redrawn();
 
     if (fr) return paintFraming(fr.todo);
     if (isDemo) return paintDemo();

@@ -365,8 +365,17 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   orange outline above it, Undo keeping the card open, leaving Build (Exit or swipe back) closing it, the numbers while
   dragging in the top row, messages in the top row. Tap checks `e2e/wall-build.spec.ts` (Existing and the vanity
   layout) next to the floor plan's.
-- [ ] Next on the shared Build: Measure on the wall screens (up and across, the crosshair); the tile layout (an add-on)
-  onto it when it's worked on.
+- [x] Owner, Dec 20: "yes let's do 1 and 2" (Measure on the wall screens; ceiling points with the crosshair). Built:
+  Measure moved into the shared Build part (`src/screens/measureTool.ts`): the floor plan on it unchanged, and the
+  wall screens (Existing, Demo, Framing, Design) and the vanity layout get it the same way: the Measure button after
+  Dims (More in Build), the crosshair snapping to the floor, ceiling, wall ends and the outline of each thing on the
+  wall, square off the floor or a wall end (Free to let it go), "18″ from left · 48″ AFF" while aiming, the length and
+  Done in the top row, the drawing black and white. **Ceiling points** (exhaust fan, ceiling light, recessed, pendant)
+  drag anywhere in the room in Build, riding above the finger with the crosshair, the top row reading "Exhaust fan:
+  27 3/4″ off wall 4 · 11 3/4″ off wall 3"; their card's numbers follow. Owner, earlier the same day: "the on screen
+  placement and live dimensions is especially helpful for things like the exhaust fan."
+- [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
+  outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
 - [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
   undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in
