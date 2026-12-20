@@ -355,8 +355,18 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   magnifier on the drawing. While measuring the drawing is black and white; color comes back on Done. Every card in
   Build has **Undo** opposite Done in the top row (the Build bar's Undo is under the card); undoing keeps the card
   open. Redo stays in the Build bar.
-- [ ] Next for these: the same on the wall screens (Measure up and across an elevation; dragging a wall-hung thing);
-  Undo and Redo in the wall screens' top rows when they get them.
+- [x] Owner, Dec 20: "we've done a lot of changes to the plan mode. how can we make sure other build modes are synced
+  up? as in elevation etc. especially with the tool/info bar across the top?" Then: "yes. let's start there. the build
+  tool should be universal and share all characteristics across the app. so we should write that down for sure."
+  Built: design rule 13 (One Build, every screen); the floor plan's top row and cards moved into one shared part
+  (`src/screens/buildRow.ts`: `buildRow`, `buildCard`), the floor plan on it unchanged; the wall screens (Existing,
+  Demo, Framing, Design) and the vanity layout on it: the view's name and tools in a strip above the drawing (the
+  wall in the same spot as before), the card's name with Undo and Done in the top row, one height, the drawing and its
+  orange outline above it, Undo keeping the card open, leaving Build (Exit or swipe back) closing it, the numbers while
+  dragging in the top row, messages in the top row. Tap checks `e2e/wall-build.spec.ts` (Existing and the vanity
+  layout) next to the floor plan's.
+- [ ] Next on the shared Build: Measure on the wall screens (up and across, the crosshair); the tile layout (an add-on)
+  onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
 - [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
   undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in

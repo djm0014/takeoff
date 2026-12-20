@@ -14,6 +14,7 @@ import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, acceptAll, defaultCount, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast, doneButton } from '../lib/dom';
+import { buildCard, buildRow, type ToolRow } from './buildRow';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
@@ -112,13 +113,18 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const svgWrap = h('div', { class: 'plan-svg ex-plan' });
   const hist = undoStack(doc, { onChange: () => ut.paint(build) });
   noteSaves(saver, hist);
-  const ut = undoTools(hist, (redo) => {
-    if (!(redo ? hist.redo() : hist.undo())) return;
-    closeSheet();
+  const undoRun = (redo: boolean) => {
+    if (!(redo ? hist.redo() : hist.undo())) {
+      toast(redo ? 'Nothing to redo' : 'Nothing to undo');
+      return;
+    }
     saver.schedule();
     refresh();
+    // The card stays open on what it shows (design rule 13); it closes if the thing is gone.
+    if (sheetKey) renderSheet();
     toast(redo ? 'Redone' : 'Undone');
-  });
+  };
+  const ut = undoTools(hist, (redo) => undoRun(redo));
 
   // Size: the drawing bigger or back, as Design's.
   let size: 'half' | 'large' = 'half';
@@ -198,8 +204,39 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), mep.bar, more.bar], { label: 'Add what is on this wall', run: () => openSheet('add') });
   /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
   const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
-  const pinned = h('div', { class: 'pinned' }, h('section', { class: 'card plan-card vanity-card ex-card' }, svgWrap, dragRead, buildBadge, tools, addFab, minB.el));
+  /*
+   * The shared Build (design rule 13, owner Dec 20): the top row, the card in it, the numbers while dragging, messages.
+   */
+  const row = buildRow({ card: () => cardEl, build: () => build });
+  let dragTool: ToolRow | null = null;
+  let beforeDrag: ToolRow | null = null;
+  /** The numbers while dragging: in the top row (sideways, the small readout over the drawing). */
+  const dragText = (t: string) => {
+    if (!row.shows()) {
+      dragRead.textContent = t;
+      dragRead.hidden = !t;
+      return;
+    }
+    if (!dragTool || row.tool !== dragTool) {
+      beforeDrag = row.tool;
+      dragTool = { text: t };
+      row.show(dragTool);
+    } else {
+      dragTool.text = t;
+      row.paint();
+    }
+  };
+  const dragDone = () => {
+    dragRead.hidden = true;
+    if (dragTool && row.tool === dragTool) row.show(beforeDrag);
+    dragTool = null;
+    beforeDrag = null;
+  };
+  // The view's name and the tools in a strip above the drawing, as the floor plan's; the tool row takes it in Build.
+  const cardEl = h('section', { class: 'card plan-card vanity-card ex-card has-head' }, h('div', { class: 'plan-head' }, buildBadge, tools, row.el), svgWrap, dragRead, addFab, minB.el);
+  const pinned = h('div', { class: 'pinned' }, cardEl);
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
+  const card = buildCard({ row, sheet, svgWrap, card: cardEl, build: () => build, landscape, undo: () => undoRun(false) });
   // Framing is for looking: its tools are greyed out, not dropped, so nothing shifts (design rule 2).
   if (isFraming) for (const b of [mep.row, mep.col.b, dimsBtn, colDims.b, buildBtn]) (b as HTMLButtonElement).disabled = true;
   /** Short help under the drawing (design rule 6: no hints above it). */
@@ -264,7 +301,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
     vb = null;
     refresh();
-    if (sheetKey) renderSheet();
+    // Leaving Build closes the card (design rule 13).
+    if (!build) closeSheet();
+    else if (sheetKey) renderSheet();
     fitBadge();
     layoutPinned();
   }
@@ -319,14 +358,13 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       // The first move picks one direction for the whole drag (owner, Dec 6): no drift the other way.
       drag.moved = true;
       drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
-      dragRead.textContent = dragReadout(drag.it, drag.way);
-      dragRead.hidden = !drag.way;
+      if (drag.way) dragText(dragReadout(drag.it, drag.way));
     }
     // Dragged the way it doesn't go: it stays put for this drag.
     if (!drag.way) return;
     // SVG y runs down; AFF runs up.
     const changed = dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way);
-    dragRead.textContent = dragReadout(drag.it, drag.way);
+    dragText(dragReadout(drag.it, drag.way));
     if (!changed && svgWrap.querySelector('.drag-guide')) return;
     refresh();
     for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
@@ -335,7 +373,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
-    dragRead.hidden = true;
+    dragDone();
     if (d.moved) {
       saver.schedule();
       refresh(); // the guide line goes
@@ -413,6 +451,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     sheet.hidden = false;
     sheet.scrollTop = 0;
     refresh();
+    card.fit(); // now that it shows: the drawing fits above it
   }
   function closeSheet() {
     if (!sheetKey) return;
@@ -420,6 +459,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     sheet.hidden = true;
     sheet.replaceChildren();
     document.documentElement.classList.remove('sheet-open', 'sheet-adding');
+    card.closed();
     refresh();
   }
   function sheetShell(title: string, iconSvg: string, body: HTMLElement) {
@@ -456,6 +496,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
         : []),
       h('div', { class: 'sheet-body' }, body),
     );
+    // In upright Build: its name, Undo and Done in the top row; one height; the drawing above it.
+    card.sync(adding ? (isDesign ? 'Add to this wall' : 'Add what’s there now · Existing') : title, () => closeSheet());
   }
   function renderSheet() {
     if (!sheetKey) return;
@@ -996,6 +1038,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   }
 
   function layoutPinned() {
+    requestAnimationFrame(() => card.fit()); // the card's room, once the layout has settled
     minB.paint(build || landscape.matches, pinned);
     const topH = bar.offsetHeight;
     const rootStyle = document.documentElement.style;
@@ -1051,4 +1094,6 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   build = c.startBuild && !isFraming;
   paintBuild();
   hist.reset();
+  // Messages in the top row while building (design rule 13).
+  row.takeMessages();
 }

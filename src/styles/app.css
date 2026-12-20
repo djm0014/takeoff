@@ -2593,3 +2593,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 /* No text selection or magnifier on the drawing (owner, Dec 20: the iPhone's "highlight and magnify" popped up while
    measuring). */
 .plan-svg, .plan-svg * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* The wall screens' view name and tools in a strip above the drawing (design rule 13, Dec 20): 6 + 40 + 8 = the 54px
+   they had over the drawing, so the wall stays in the same spot in every view (design rule 1). */
+.vanity-card.has-head { padding-top: 6px; }
+.vanity-card.has-head .plan-head { margin-bottom: 8px; }

@@ -283,6 +283,32 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 - Choices (owner, Dec 13): pick one = solid orange; pick many = soft orange with
   a ✓. Every picked choice must look picked.
 
+## 13. One Build, every screen (owner, Dec 20)
+
+> "the build tool should be universal and share all characteristics across the app. so we should write that down for
+> sure."
+
+Every screen you can build on (the floor plan, a wall's Existing / Demo / Framing / Design, the vanity layout, the
+tile layout when it's worked on) works the same way, from one shared part (`src/screens/buildRow.ts`). A new Build
+tool goes in the shared part first, then shows up on every screen; a screen never grows its own version.
+
+- **The top row is the tool row.** In Build, upright, the drawing's top row holds the view's name and Exit. While a
+  tool is on, its words, live numbers and buttons take that row, same height (40px), the view's name and Exit
+  stepping aside: placing ("Toilet: tap the wall it's on" · Cancel), drawing (Undo · words · Cancel), Measure
+  (Square/Free · length · Done), dragging ("Vanity: 9 1/4″ from left · 62 3/4″ from right"). Nothing gets a row of
+  its own under the drawing.
+- **Messages** show in that row for a moment (errors in red), not as a pop-up over the Build bar.
+- **Cards:** tapping a thing in Build opens its card. Its name sits in the top row with **Undo** on the left and
+  **Done** on the right; the card keeps its icon and the status / wall pickers. Every card is the same height,
+  whatever was tapped; the drawing and its orange outline fit in the room above it. Undo keeps the card open.
+  Leaving Build any way (Exit, the phone's swipe back) closes the card.
+- **Aiming a spot** (Measure, a corner, a point): the crosshair, under the finger for a tap, riding above it once it
+  slides, with dashed lines to the walls and their distances by the ring.
+- **Measuring** turns the drawing black and white; color comes back on Done.
+- **No text selection or magnifier** on any drawing.
+- Sideways (no top row), the same words sit in a bar under the drawing or the column beside it.
+- **Checked by the same tap checks on every Build screen** (`e2e/`): a screen that drifts fails them.
+
 ## How these are checked
 
 - Before a screen change: read this file; say in the PR which rules it touches.

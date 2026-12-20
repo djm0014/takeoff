@@ -8,6 +8,7 @@ import { smallHeight, wallMinButton, wallSmall } from './wallMin';
 import { accept, markDefaults, type DefaultKey } from '../data/defaults';
 import type { Item } from '../data/model';
 import { h, icon, ICONS, toast, doneButton } from '../lib/dom';
+import { buildCard, buildRow, type ToolRow } from './buildRow';
 import { noteSaves, undoStack } from '../lib/undo';
 import { mirrorLine, pullPanel } from './pullPanel';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
@@ -241,12 +242,16 @@ export function renderVanityTab(c: WallCtx): void {
   const hist = undoStack(doc, { onChange: () => paintUndo() });
   noteSaves(saver, hist);
   const doUndo = (redo: boolean) => {
-    if (!(redo ? hist.redo() : hist.undo())) return;
+    if (!(redo ? hist.redo() : hist.undo())) {
+      toast(redo ? 'Nothing to redo' : 'Nothing to undo');
+      return;
+    }
     D = readVanity(doc, wallId);
-    closeSheet();
     saver.schedule();
     refresh();
     renderForm();
+    // The card stays open on what it shows (design rule 13); it closes if the thing is gone.
+    if (sheetObj) renderSheet();
     toast(redo ? 'Redone' : 'Undone');
   };
   const ut = undoTools(hist, (redo) => doUndo(redo));
@@ -376,11 +381,42 @@ export function renderVanityTab(c: WallCtx): void {
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), h('section', { class: 'card plan-card vanity-card' }, svgWrap, dragRead, buildBadge, tools, addFab, minB.el));
+  /*
+   * The shared Build (design rule 13, owner Dec 20): the top row, the card in it, the numbers while dragging, messages.
+   */
+  const row = buildRow({ card: () => cardEl, build: () => build });
+  let dragTool: ToolRow | null = null;
+  let beforeDrag: ToolRow | null = null;
+  /** The numbers while dragging: in the top row (sideways, the small readout over the drawing). */
+  const dragText = (t: string) => {
+    if (!row.shows()) {
+      dragRead.textContent = t;
+      dragRead.hidden = !t;
+      return;
+    }
+    if (!dragTool || row.tool !== dragTool) {
+      beforeDrag = row.tool;
+      dragTool = { text: t };
+      row.show(dragTool);
+    } else {
+      dragTool.text = t;
+      row.paint();
+    }
+  };
+  const dragDone = () => {
+    dragRead.hidden = true;
+    if (dragTool && row.tool === dragTool) row.show(beforeDrag);
+    dragTool = null;
+    beforeDrag = null;
+  };
+  // The view's name and the tools in a strip above the drawing, as the floor plan's; the tool row takes it in Build.
+  const cardEl = h('section', { class: 'card plan-card vanity-card has-head' }, h('div', { class: 'plan-head' }, buildBadge, tools, row.el), svgWrap, dragRead, addFab, minB.el);
+  const pinned = h('div', { class: 'pinned' }, h('div', { class: 'pin-bar', hidden: true }, tabs), cardEl);
   // Under the drawing, the checks in one line (owner, Dec 5: "the checks are also helpful at a glance on that screen,
   // though not easy to notice without some scrolling"). Tap it to go to the Checks card.
   const tapHint = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showChecks() });
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
+  const card = buildCard({ row, sheet, svgWrap, card: cardEl, build: () => build, landscape, undo: () => doUndo(false) });
 
   function paintBuild() {
     document.documentElement.classList.toggle('build-mode', build);
@@ -392,7 +428,9 @@ export function renderVanityTab(c: WallCtx): void {
     paintUndo();
     elevVb = null;
     if (lastR) refresh();
-    if (sheetObj) renderSheet();
+    // Leaving Build closes the card (design rule 13).
+    if (!build) closeSheet();
+    else if (sheetObj) renderSheet();
     buildBtn.textContent = build ? 'Exit' : 'Build';
     buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : 'Build mode: hide the job bar and tabs for a bigger drawing');
     layoutPinned();
@@ -491,7 +529,7 @@ export function renderVanityTab(c: WallCtx): void {
       drag.moved = true;
       drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
       undoD = null;
-      dragRead.hidden = !drag.way;
+      if (!drag.way) dragDone();
     }
     // Dragged the way it doesn't go: it stays put for this drag.
     if (!drag.way) return;
@@ -500,14 +538,14 @@ export function renderVanityTab(c: WallCtx): void {
     const dy = drag.p0.y - p.y;
     const moved = drag.item ? dragTo(drag.item, drag.from, dx, dy, drag.R0.Wd, drag.R0.H, drag.way) : drag.key ? vDragTo(D, drag.R0, drag.key, drag.from, dx, dy, drag.way) : false;
     if (moved || !svgWrap.querySelector('.drag-guide')) refresh();
-    dragRead.textContent = readout(drag);
+    dragText(readout(drag));
     for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
   });
   const endDrag = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
-    dragRead.hidden = true;
+    dragDone();
     if (!d.moved) return;
     swallowUntil = Date.now() + 400;
     if (d.item) saver.schedule();
@@ -535,6 +573,7 @@ export function renderVanityTab(c: WallCtx): void {
     sheet.hidden = false;
     sheet.scrollTop = 0;
     refresh();
+    card.fit(); // now that it shows: the drawing fits above it
   }
   function closeSheet() {
     if (!sheetObj) return;
@@ -542,6 +581,7 @@ export function renderVanityTab(c: WallCtx): void {
     sheet.hidden = true;
     sheet.replaceChildren();
     document.documentElement.classList.remove('sheet-open', 'sheet-adding');
+    card.closed();
     renderForm();
     refresh();
   }
@@ -608,6 +648,8 @@ export function renderVanityTab(c: WallCtx): void {
         : []),
       h('div', { class: 'sheet-body' }, body),
     );
+    // In upright Build: its name, Undo and Done in the top row; one height; the drawing above it (design rule 13).
+    card.sync(sheetObj === 'add' ? 'Add to this wall' : title, () => closeSheet());
   }
 
   function renderSheet() {
@@ -1131,6 +1173,7 @@ export function renderVanityTab(c: WallCtx): void {
   }
 
   function layoutPinned() {
+    requestAnimationFrame(() => card.fit()); // the card's room, once the layout has settled
     minB.paint(build || landscape.matches, pinned);
     const topH = bar.offsetHeight;
     const rootStyle = document.documentElement.style;
@@ -1202,4 +1245,6 @@ export function renderVanityTab(c: WallCtx): void {
     paintBuild();
   }
   hist.reset();
+  // Messages in the top row while building (design rule 13).
+  row.takeMessages();
 }
