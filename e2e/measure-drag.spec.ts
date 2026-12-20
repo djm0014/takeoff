@@ -71,3 +71,49 @@ test('dragging a fixture shows its distance to each corner, live, in the top row
   await expect(page.locator('.plan-svg .drag-dims')).toHaveCount(0);
   expect((await layout(page)).tip).toBeNull();
 });
+
+test('Measure: the drawing goes black and white while measuring, color after', async ({ page }) => {
+  await page.locator('.plan-tools button:has-text("Measure")').tap();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.plan-svg svg > g.mono[filter]')).toHaveCount(1);
+  await rowButton(page, 'Done');
+  await expect(page.locator('.plan-svg svg g.mono')).toHaveCount(0);
+});
+
+test('Measure: from a wall face it holds square, and Free lets it go', async ({ page }) => {
+  await page.locator('.plan-tools button:has-text("Measure")').tap();
+  await page.waitForTimeout(300);
+  // Middle of the left wall's face: a wall face, so the second spot squares off it.
+  await (await touch(page, 0, 0.5))();
+  let l = await layout(page);
+  expect(l.tip).toBe('Free | Second spot: square off the wall | Done');
+  await rowButton(page, 'Free');
+  l = await layout(page);
+  expect(l.tip).toBe('Square | Now the second spot | Done');
+  // Free: to a spot up and across reads more than straight across (60″).
+  await (await touch(page, 1, 0.1))();
+  const tip = (await layout(page)).tip!;
+  const inches = Number(tip.split('″')[0]!.split(' ')[0]);
+  expect(inches).toBeGreaterThan(60);
+});
+
+test('Build: a card has Undo opposite Done; undoing a drag keeps the card open', async ({ page }) => {
+  await enterBuild(page);
+  await place(page, 'Toilet', -0.01, 0.5);
+  expect((await layout(page)).tip).toBe('Undo | Toilet | Done');
+  const field = page.locator('.edit-sheet input[data-field]').first();
+  const before = await field.inputValue();
+  await page.waitForTimeout(1000); // a separate step from placing it
+  const box = await page.locator('.plan-svg [data-id]').filter({ has: page.locator('ellipse') }).first().boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2 + 50, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(await field.inputValue()).not.toBe(before);
+  await rowButton(page, 'Undo');
+  expect((await layout(page)).sheet).not.toBeNull();
+  // "Undone" shows in the row for a moment, then the card's name again.
+  await expect.poll(async () => (await layout(page)).tip, { timeout: 5000 }).toBe('Undo | Toilet | Done');
+  expect(await page.locator('.edit-sheet input[data-field]').first().inputValue()).toBe(before);
+});

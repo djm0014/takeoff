@@ -37,7 +37,7 @@ test('Build starts near the top, and the tool row is the same height as Design a
 test('the add card: name and Done in the tool row, Exit hidden, Done closes it', async ({ page }) => {
   await openAdd(page);
   const l = await expectPlanAboveCard(page);
-  expect(l.tip).toMatch(/^Add .* \| Done$/);
+  expect(l.tip).toMatch(/^Undo \| Add .* \| Done$/);
   expect(l.exitShown).toBe(false);
   await rowButton(page, 'Done');
   const after = await layout(page);
@@ -53,13 +53,13 @@ test('every card is the same size, with its icon, and the plan above it', async 
 
   await place(page, 'Shower', 0.5, -0.01);
   const shower = await expectPlanAboveCard(page);
-  expect(shower.tip).toBe('Shower | Done');
+  expect(shower.tip).toBe('Undo | Shower | Done');
   expect(shower.icon).toBe(true);
   await rowButton(page, 'Done');
 
   await place(page, 'Toilet', 0.01, 0.8);
   const toilet = await expectPlanAboveCard(page);
-  expect(toilet.tip).toBe('Toilet | Done');
+  expect(toilet.tip).toBe('Undo | Toilet | Done');
   expect(toilet.icon).toBe(true);
 
   expect(shower.sheet!.top).toBe(add.sheet!.top);
@@ -73,9 +73,9 @@ test('with a card open, tapping another thing or the same one keeps the plan abo
   await expectPlanAboveCard(page);
 
   await tapFloor(page, 0.5, 0.15); // the shower, with the toilet's card open
-  expect((await expectPlanAboveCard(page)).tip).toBe('Shower | Done');
+  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower | Done');
   await tapFloor(page, 0.5, 0.15); // the shower again
-  expect((await expectPlanAboveCard(page)).tip).toBe('Shower | Done');
+  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower | Done');
 });
 
 test('Done puts the plan back to full size', async ({ page }) => {
