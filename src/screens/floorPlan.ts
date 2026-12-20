@@ -445,10 +445,15 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const railAdd = sideRail.add;
   const sideTools = sideRail.el;
   function doUndo(redo: boolean) {
-    if (!(redo ? hist.redo() : hist.undo())) return;
-    closeSheet();
+    if (!(redo ? hist.redo() : hist.undo())) {
+      toast(redo ? 'Nothing to redo' : 'Nothing to undo');
+      return;
+    }
     saver.schedule();
     renderAll();
+    // A card stays open on what it shows (owner, Dec 20: Undo from the top row while a card is up); it closes if the
+    // thing is gone.
+    if (sheetFor) renderSheet();
     toast(redo ? 'Redone' : 'Undone');
   }
   function paintUndo() {
@@ -744,6 +749,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   /** Fingers on the drawing: a second one is a pinch, not aiming. */
   const mFingers = new Set<number>();
   let measureTool: ToolRow | null = null;
+  /** From a wall face the second spot holds square off it (owner, Dec 20: "sometimes the measuring tool would lock to X
+   * or Y and I couldn't figure out why"); Free lets it go anywhere. Kept while the screen is open. */
+  let mSquare = true;
+  const squaring = () => mSquare && !!mA && !mB && mA.kind === 'face';
   function setMeasuring(on: boolean) {
     measuring = on;
     mA = mB = null;
@@ -770,8 +779,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       return `${formatInches(d)}${d >= 24 ? ` (${formatInches(d, { feet: true })})` : ''}${studs !== null ? ` · stud to stud ${formatInches(studs)}` : ''}`;
     };
     if (mA && !mB && mAim) return reading(mA, mAim);
+    // Aiming the first spot: how far the crosshair is from the walls, up here where a finger can't cover it.
+    if (!mA && mAim) return aimReading(mAim.p);
     if (!mA) return 'Measure: touch the first spot';
-    if (!mB) return mA.kind === 'face' ? 'Now the second spot (square off the wall)' : 'Now the second spot';
+    if (!mB) return squaring() ? 'Second spot: square off the wall' : 'Now the second spot';
     return reading(mA, mB);
   }
   function paintMeasureBar() {
@@ -782,11 +793,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const text = measureText();
     if (headShows()) {
       measureBar.hidden = true;
+      // From a wall face: Square or Free on the left (what tapping it switches to).
+      const left: [string, () => void] | undefined = mA && !mB && mA.kind === 'face' ? [mSquare ? 'Free' : 'Square', () => { mSquare = !mSquare; paintMeasureBar(); }] : undefined;
       if (!measureTool || tool !== measureTool) {
-        measureTool = { text, right: ['Done', () => setMeasuring(false)] };
+        measureTool = { text, left, right: ['Done', () => setMeasuring(false)] };
         showTool(measureTool);
-      } else if (measureTool.text !== text) {
+      } else if (measureTool.text !== text || measureTool.left?.[0] !== left?.[0]) {
         measureTool.text = text;
+        measureTool.left = left;
         paintTool();
       }
       return;
@@ -805,7 +819,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const p = new DOMPoint(x, y - above).matrixTransform(m.inverse());
     const tol = MEASURE_SNAP_PX / (m.a || 1);
     const t = measureTargets(geom(), walls(), doc.items, view);
-    return !mA || mB ? snapPoint(t, { x: p.x, y: p.y }, tol) : secondPoint(t, mA, { x: p.x, y: p.y }, tol);
+    return !mA || mB || !mSquare ? snapPoint(t, { x: p.x, y: p.y }, tol) : secondPoint(t, mA, { x: p.x, y: p.y }, tol);
   }
   /** The finger lifted: the spot goes where the crosshair was; after two, the next touch starts over. */
   function measurePlace(at: Snap) {
@@ -1011,6 +1025,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
    * The crosshair: lines along and across the room through the spot, out to the walls, each with the distance to the
    * nearer wall that way (as the elevation does); a ring on the spot (the first corner's ring when it closes).
    */
+  /** The crosshair's distances to the nearer wall each way, for the top row: "16 1/2″ · 30″ to the walls". */
+  function aimReading(q: Pt): string {
+    const t = measureTargets(geom(), walls(), [], view);
+    const { U, V } = axes();
+    const near = (dir: Pt) => {
+      const a = toFace(t, q, dir);
+      const b = toFace(t, q, { x: -dir.x, y: -dir.y });
+      return a === null ? b : b === null ? a : Math.min(a, b);
+    };
+    const ds = [near(U), near(V)].filter((d): d is number => d !== null);
+    return ds.length ? `${ds.map((d) => formatInches(d)).join(' · ')} to the walls` : 'Measure: touch the first spot';
+  }
   function aimSvg(q: Pt, closes: boolean): string {
     const g = geom();
     const t = measureTargets(g, walls(), [], view);
@@ -1028,8 +1054,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       // The nearer wall that way, written halfway along.
       const near = f1 !== null && (f2 === null || f1 <= f2) ? { d: f1, dir } : f2 !== null ? { d: f2, dir: back } : null;
       if (near && near.d > 0.4) {
-        const mx = q.x + near.dir.x * near.d / 2;
-        const my = q.y + near.dir.y * near.d / 2;
+        // Close to the ring, not halfway: halfway down can be under the finger (owner, Dec 20, left hand).
+        const at = Math.min(near.d / 2, fs * 2.2);
+        const mx = q.x + near.dir.x * at;
+        const my = q.y + near.dir.y * at;
         let ang = (Math.atan2(near.dir.y, near.dir.x) * 180) / Math.PI;
         if (ang > 90) ang -= 180;
         if (ang < -90) ang += 180;
@@ -1302,7 +1330,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     if (inRow) {
       const text = sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title;
       if (!sheetTool || tool !== sheetTool) {
-        sheetTool = { text, right: ['Done', () => (sheetFor === 'add' ? closeSheet() : sheetDone())] };
+        // Undo opposite Done (owner, Dec 20): the Build bar's Undo is under the card.
+        sheetTool = { text, left: ['Undo', () => doUndo(false)], right: ['Done', () => (sheetFor === 'add' ? closeSheet() : sheetDone())] };
         showTool(sheetTool);
       } else if (sheetTool.text !== text) {
         sheetTool.text = text;
@@ -1463,6 +1492,18 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       if (sv && vb.length === 4) {
         const s0 = g.inner[0] ?? { x: 0, y: 0 };
         sv.insertAdjacentHTML('beforeend', `<g class="plan-guide"><line x1="${vb[0]}" y1="${s0.y}" x2="${vb[0]! + vb[2]!}" y2="${s0.y}"/><line x1="${s0.x}" y1="${vb[1]}" x2="${s0.x}" y2="${vb[1]! + vb[3]!}"/></g>`);
+      }
+    }
+    // Measuring (owner, Dec 20): the drawing goes black and white so Measure's orange lines stand out; color again after.
+    if (measuring) {
+      const sv = svgWrap.querySelector('svg');
+      if (sv) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'mono');
+        g.setAttribute('filter', 'url(#plan-mono)');
+        g.append(...[...sv.childNodes].filter((n) => !(n instanceof Element && n.tagName.toLowerCase() === 'defs')));
+        sv.append(g);
+        sv.insertAdjacentHTML('afterbegin', '<defs><filter id="plan-mono" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter></defs>');
       }
     }
     paintMeasure();

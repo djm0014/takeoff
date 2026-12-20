@@ -2590,3 +2590,6 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
    dimension. */
 .plan-svg .measure line.live { stroke-dasharray: 6 4; }
 .plan-svg .aim-tick { stroke: var(--accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; fill: none; }
+/* No text selection or magnifier on the drawing (owner, Dec 20: the iPhone's "highlight and magnify" popped up while
+   measuring). */
+.plan-svg, .plan-svg * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

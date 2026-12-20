@@ -342,7 +342,21 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   two still pinch. **Dragging** a fixture or point along its wall in Build: dashed dimensions from it to each corner of
   its wall, live, and "Vanity: 9 1/4″ from left · 62 3/4″ from right" in the top row (a toilet and a point to their
   centerline, ℄). Tap checks: `e2e/measure-drag.spec.ts`.
-- [ ] Next for these: the same on the wall screens (Measure up and across an elevation; dragging a wall-hung thing).
+- [x] Owner, Dec 20 (screenshots): "the y axis measurement in measure mode seems to be covered by my finger at times
+  when using my left hand ... what is the mechanism for allowing a free measurement from point A to point B anywhere vs
+  the measuring that occurs on an axis? sometimes the measuring tool would lock to X or Y and I couldn't figure out why
+  ... the iphone's highlight and magnify feature popped up on occasion by accident ... when the measuring tool is
+  active, all other lines and objects should go to black and white ... when moving objects, I think the top tool line
+  should have "undo" show up opposite of done. it would be nice across the whole app to undo or redo while in build mode
+  instead of having to exit." Built: the crosshair's distances sit right by its ring (not halfway out, where a finger
+  can be), and while aiming the first spot the top row reads them too ("16 1/2″ · 30″ to the walls"). The lock: a
+  first spot on a wall face holds the second square off that wall; now the top row says so ("Second spot: square off
+  the wall") with **Free** on the left to let it go anywhere (**Square** to hold it again). No text selection or
+  magnifier on the drawing. While measuring the drawing is black and white; color comes back on Done. Every card in
+  Build has **Undo** opposite Done in the top row (the Build bar's Undo is under the card); undoing keeps the card
+  open. Redo stays in the Build bar.
+- [ ] Next for these: the same on the wall screens (Measure up and across an elevation; dragging a wall-hung thing);
+  Undo and Redo in the wall screens' top rows when they get them.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
 - [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
   undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in
