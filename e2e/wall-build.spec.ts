@@ -90,3 +90,26 @@ test('existing: dragging an outlet shows its numbers in the top row, gone after'
   await page.waitForTimeout(450);
   expect((await layout(page)).tip).toBeNull();
 });
+
+for (const view of ['existing', 'vanity'] as const) {
+  test(`${view}: Measure on the wall: top row, square off the floor, black and white, Done`, async ({ page }) => {
+    await page.goto(`${job.base}/wall/${job.wall}/${view}`);
+    await expect(page.locator('.plan-svg svg .face')).toBeVisible();
+    await page.locator('.plan-tools button:has-text("Measure")').tap();
+    await page.waitForTimeout(300);
+    expect((await layout(page)).tip).toBe('Measure: touch the first spot | Done');
+    await expect(page.locator('.plan-svg svg > g.mono[filter]')).toHaveCount(1);
+    const face = await page.locator('.plan-svg svg .face').boundingBox();
+    // On the floor line, near the left: a face, so the second spot holds square (straight up).
+    await page.mouse.click(face!.x + face!.width * 0.1, face!.y + face!.height - 1);
+    await page.waitForTimeout(450);
+    expect((await layout(page)).tip).toBe('Free | Second spot: square off the wall | Done');
+    // Straight up to the ceiling line: the wall's height.
+    await page.mouse.click(face!.x + face!.width * 0.1, face!.y + 1);
+    await page.waitForTimeout(450);
+    expect((await layout(page)).tip).toMatch(/^\d+[\d /]*″ \(.*\) \| Done$/);
+    await rowButton(page, 'Done');
+    expect((await layout(page)).tip).toBeNull();
+    await expect(page.locator('.plan-svg svg g.mono')).toHaveCount(0);
+  });
+}

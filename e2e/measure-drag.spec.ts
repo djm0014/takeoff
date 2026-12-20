@@ -117,3 +117,32 @@ test('Build: a card has Undo opposite Done; undoing a drag keeps the card open',
   await expect.poll(async () => (await layout(page)).tip, { timeout: 5000 }).toBe('Undo | Toilet | Done');
   expect(await page.locator('.edit-sheet input[data-field]').first().inputValue()).toBe(before);
 });
+
+test('a ceiling point (exhaust fan) drags anywhere, with the crosshair and its distances off two walls', async ({ page }) => {
+  await enterBuild(page);
+  await page.locator('.build-bar .bar-add').tap();
+  await page.waitForTimeout(450);
+  await page.locator('.add-tile:visible').filter({ hasText: /Exhaust fan\s*$/ }).first().tap();
+  await page.waitForTimeout(600);
+  const out = page.locator('.edit-sheet input[data-field="out"]');
+  const before = await out.inputValue();
+  await rowButton(page, 'Done');
+  const fanId = await page.locator('.plan-svg svg [data-id]').last().getAttribute('data-id');
+  const fan = page.locator(`.plan-svg svg [data-id="${fanId}"]`).first();
+  const box = await fan.boundingBox();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 90, { steps: 10 });
+  await expect(page.locator('.plan-svg .drag-dims .aim-ring')).toHaveCount(1);
+  expect((await layout(page)).tip).toMatch(/^Exhaust fan: .+ off wall \d+ · .+ off wall \d+$/);
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  await expect(page.locator('.plan-svg .drag-dims')).toHaveCount(0);
+  // It moved out from its wall (both numbers live in its card).
+  const nb = await fan.boundingBox();
+  await page.mouse.click(nb!.x + nb!.width / 2, nb!.y + nb!.height / 2);
+  await page.waitForTimeout(500);
+  expect(await page.locator('.edit-sheet input[data-field="out"]').inputValue()).not.toBe(before);
+});

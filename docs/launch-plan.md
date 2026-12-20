@@ -32,12 +32,14 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 **Owner**
 
 - [ ] Apple Developer Program, enrolled as the LLC ($99/year). Look up or request the D-U-N-S
-  number first (free from Dun & Bradstreet; can take days to two weeks).
+  number first (free from Dun & Bradstreet; can take days to two weeks). **On hold** (owner, Dec 20: "I won't have an
+  apple account where I'll then open a developer account until the 23rd. Apple is making me wait 5 days"): the Apple
+  account opens Dec 23, then the developer enrollment; the iPhone-build steps that need it wait until then.
 - [ ] Install Xcode from the Mac App Store (large download).
-- [ ] Settle the name: "Plumb" looked registered for software, and the store name must be unique.
-  Have a backup ready (e.g. "Plumb Layout").
-- [ ] Once the name is settled: buy the app's own domain if it's free (about $12–20/year; optional,
-  can point at the LLC site for now).
+- [x] Settle the name: **DraftThat** (owner, Dec 19–20: no USPTO results, no app by that name; a trademark
+  check with an attorney before launch is still worth it).
+- [x] The app's own domain: **draftthat.app** (owner, Dec 20), live with the waitlist (repository
+  `djm0014/draftthat-site`, GitHub Pages; sign-ups in Tally; hello@draftthat.app forwards through ImprovMX).
 - [ ] Code check list, ongoing: https://claude.ai/artifact/Vb6SvTY415zDx1rURXZpyu
 
 **Claude**

@@ -158,3 +158,45 @@ export function studToStud(a: Snap, b: Snap, walls: Wall[]): number | null {
   if (!fa && !fb) return null;
   return distance(a, b) + fa + fb;
 }
+
+/**
+ * What snaps on a wall's elevation (owner, Dec 20: Measure on the wall screens too), in the drawing's units: x along
+ * the wall from its left corner, y down from the ceiling line (the drawing's y = H − AFF). The floor, the ceiling and
+ * the two ends are the faces (measuring holds square off them); each thing's box (`[left, right, bottom, top]`, AFF)
+ * gives corners and edges.
+ */
+export function elevationTargets(W: number, H: number, boxes: [number, number, number, number][]): Targets {
+  const P = (x: number, aff: number): Pt => ({ x, y: H - aff });
+  const faces: Seg[] = [
+    { a: P(0, 0), b: P(W, 0), wall: 0 }, // floor
+    { a: P(0, H), b: P(W, H), wall: 1 }, // ceiling
+    { a: P(0, 0), b: P(0, H), wall: 2 }, // left end
+    { a: P(W, 0), b: P(W, H), wall: 3 }, // right end
+  ];
+  const normals: Pt[] = [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: -1, y: 0 }];
+  const corners: Pt[] = [P(0, 0), P(W, 0), P(0, H), P(W, H)];
+  const edges: Seg[] = [];
+  for (const [x0, x1, b, t] of boxes) {
+    const c = [P(x0, b), P(x1, b), P(x1, t), P(x0, t)];
+    corners.push(...c);
+    c.forEach((a, i) => edges.push({ a, b: c[(i + 1) % 4]! }));
+  }
+  return { corners, faces, edges, normals };
+}
+
+/** The crosshair's spot on a wall in words: from the nearer end, and AFF. */
+export function elevationWords(W: number, H: number, q: Pt, fmt: (n: number) => string): string {
+  const x = Math.max(0, q.x);
+  const side = x <= W - x ? `${fmt(x)} from left` : `${fmt(Math.max(0, W - x))} from right`;
+  return `${side} · ${fmt(Math.max(0, H - q.y))} AFF`;
+}
+
+/** Like `toFace`, with which face it reached: the crosshair's words name the wall (owner, Dec 20: the exhaust fan). */
+export function toFaceWall(t: Targets, p: Pt, dir: Pt): { d: number; wall?: number } | null {
+  let best: { d: number; wall?: number } | null = null;
+  for (const f of t.faces) {
+    const h = rayHit(p, dir, f);
+    if (h !== null && (!best || h < best.d)) best = { d: h, wall: f.wall };
+  }
+  return best;
+}

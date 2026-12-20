@@ -31,6 +31,8 @@ import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type Cho
 import { checks, schedule, solve, vOf, type Fix, type VanityCheck, type VanityResult } from '../vanity/solve';
 import { bulkheadsOn, vanityBulkheadChecks } from '../plan/bulkheads';
 import { bulkheadLayer, wetTileSvg } from '../plan/elevation';
+import { elevationTargets, elevationWords } from '../plan/measure';
+import { measureTool } from './measureTool';
 import { tileBuilderOn } from '../settings/tileBuilder';
 import { boxHead, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
@@ -346,7 +348,11 @@ export function renderVanityTab(c: WallCtx): void {
     fitBadge();
   }
   // Lines (dashed to the heights) in More (owner, Dec 15: now-and-then tools there).
-  const more = moreMenu(() => [{ label: lines ? 'Lines: hide them' : 'Lines: show them', current: lines, run: () => toggleLines() }]);
+  const more = moreMenu(() => [
+    { label: lines ? 'Lines: hide them' : 'Lines: show them', current: lines, run: () => toggleLines() },
+    // Measure (owner, Dec 20), as the floor plan's.
+    { label: mt.on ? 'Stop measuring' : 'Measure', current: mt.on, run: () => mt.set(!mt.on) },
+  ]);
   const sideRail = rail([colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add to this wall', run: () => openSheet('add') });
   // Upright Build: the bar along the bottom (owner, Dec 15), by the thumb.
   const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), mep.bar, more.bar], { label: 'Add to this wall', run: () => openSheet('add') });
@@ -377,7 +383,9 @@ export function renderVanityTab(c: WallCtx): void {
     refresh();
   });
   for (const b of [mep.row, dimsBtn, linesBtn]) b.classList.add('min-hide');
-  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, linesBtn, buildBtn, tileLink, sizeBtn);
+  // Measure on the wall (owner, Dec 20: "yes let's do 1 and 2"), after Dims as on the floor plan.
+  const measureBtn = h('button', { type: 'button', class: 'tool-btn measure-tool min-hide', 'aria-pressed': 'false', 'aria-label': 'Measure: touch two spots', onclick: () => mt.set(!mt.on) }, h('span', { class: 'tb-icon' }, icon(ICONS.measure)), h('span', { class: 'tb-word' }, 'Measure'));
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, measureBtn, linesBtn, buildBtn, tileLink, sizeBtn);
   paintToggles();
   // + on the drawing opens the add grid, like the floor plan's (owner, Dec 1: "we should also be able to add objects like in plan").
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add to this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
@@ -417,8 +425,42 @@ export function renderVanityTab(c: WallCtx): void {
   const tapHint = h('button', { type: 'button', class: 'check-line build-hide', onclick: () => showChecks() });
   const sheet = h('section', { class: 'edit-sheet vanity-sheet', hidden: true, 'aria-label': 'Edit' });
   const card = buildCard({ row, sheet, svgWrap, card: cardEl, build: () => build, landscape, undo: () => doUndo(false) });
+  /** What's drawn on the vanity wall, as boxes ([left, right, bottom, top], AFF) for Measure to snap to. */
+  function vanityBoxes(): [number, number, number, number][] {
+    const R = lastR;
+    if (!R) return [];
+    const out: [number, number, number, number][] = [[R.x0, R.x1, 0, R.counter]];
+    for (const m of R.mirs) out.push([m.x, m.x + m.w, m.b, m.t]);
+    for (const l of [...R.lights, ...R.sconces]) out.push([l.x, l.x + l.w, l.b, l.b + l.h]);
+    if (R.tc !== null && R.wc) out.push([R.tc - 10, R.tc + 10, 0, vOf(D, 'wct')]);
+    if (R.cab) out.push([R.cab.x, R.cab.x + R.cab.w, R.cab.b, R.cab.t]);
+    for (const it of wallItems()) out.push(extent(it));
+    return out;
+  }
+  /** Measure, the shared one (design rule 13): the wall's floor, ceiling and ends, and what's drawn on it. */
+  const mt = measureTool({
+    svgWrap,
+    row,
+    headShows: () => getComputedStyle(cardEl.querySelector('.plan-head')!).display !== 'none',
+    targets: () => elevationTargets(lastR?.Wd ?? 0, lastR?.H ?? 0, vanityBoxes()),
+    axes: () => ({ U: { x: 1, y: 0 }, V: { x: 0, y: 1 } }),
+    fs: () => Math.max(lastR?.Wd ?? 0, lastR?.H ?? 0) / 26,
+    aimWords: (q) => elevationWords(lastR?.Wd ?? 0, lastR?.H ?? 0, q, (n) => formatInches(n)),
+    bar: (text) => {
+      if (drag) return;
+      dragRead.textContent = text ?? '';
+      dragRead.hidden = text === null;
+    },
+    changed: (on) => {
+      measureBtn.setAttribute('aria-pressed', String(on));
+      refresh();
+      layoutPinned();
+    },
+  });
 
   function paintBuild() {
+    // Going in or out of Build starts Measure clean, as on the floor plan.
+    if (mt.on) mt.set(false);
     document.documentElement.classList.toggle('build-mode', build);
     fitBadge();
     // Build is building; the rest is viewing (Dec 3): + only in Build, and the drawing pans and zooms when viewing.
@@ -500,7 +542,7 @@ export function renderVanityTab(c: WallCtx): void {
   svgWrap.addEventListener(
     'pointerdown',
     (e) => {
-      if (!build || drag || !lastR) return;
+      if (!build || drag || !lastR || mt.on) return;
       const at = whatsAt(e.clientX, e.clientY);
       if (!at) return;
       const R0 = lastR;
@@ -554,11 +596,18 @@ export function renderVanityTab(c: WallCtx): void {
     if (sheetObj) renderSheet();
   };
   svgWrap.addEventListener('pointerup', endDrag);
+  // Measure: a finger aims the crosshair; lift to set the spot.
+  svgWrap.addEventListener('pointerdown', (e) => void mt.down(e));
+  svgWrap.addEventListener('pointermove', (e) => void mt.move(e));
+  svgWrap.addEventListener('pointerup', (e) => {
+    if (mt.up(e)) swallowUntil = Date.now() + 400;
+  });
+  svgWrap.addEventListener('pointercancel', (e) => void mt.cancel(e));
   svgWrap.addEventListener('pointercancel', endDrag);
 
   // Tap something on the drawing: its fields in a sheet. A tap (click), never pointerdown, so nothing redraws under a finger.
   svgWrap.addEventListener('click', (e) => {
-    if (Date.now() < swallowUntil) return;
+    if (Date.now() < swallowUntil || mt.on) return;
     const at = whatsAt(e.clientX, e.clientY);
     if (!at) return;
     openSheet('item' in at ? `item:${at.item.id}` : at.key);
@@ -1068,7 +1117,9 @@ export function renderVanityTab(c: WallCtx): void {
     elevPz = null;
     const svgEl = svgWrap.querySelector('svg');
     // Pinch and drag in Build too (Dec 5): nothing on the elevation drags, so a finger is free to zoom in on the rough-in.
-    if (svgEl) elevPz = panZoom(svgEl, { start: startView(svgEl as SVGSVGElement, elevVb), onChange: (v) => (elevVb = v) });
+    if (svgEl) elevPz = panZoom(svgEl, { start: startView(svgEl as SVGSVGElement, elevVb), onChange: (v) => (elevVb = v), oneFinger: () => !mt.on });
+    // Measuring: the drawing black and white, Measure's marks on it.
+    mt.redrawn();
     const ck = allChecks(R);
     const open = ck.filter(([level]) => level !== 'good' && level !== 'ans');
     const first = open[0];

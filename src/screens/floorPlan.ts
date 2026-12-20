@@ -24,7 +24,8 @@ import { buildCard, buildRow, type ToolRow } from './buildRow';
 import { formatInches, parseInches } from '../lib/inches';
 import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { runChecks, type Check } from '../plan/checks';
-import { distance, measureTargets, secondPoint, snapPoint, studToStud, toFace, type Snap } from '../plan/measure';
+import { measureTargets, snapPoint, studToStud, toFaceWall } from '../plan/measure';
+import { AIM_ABOVE_PX, MEASURE_SNAP_PX, crosshairSvg, measureTool } from './measureTool';
 import { mepGroups, thingRows, wallRows, type ReadRow } from '../plan/readout';
 import { pointDetailBox } from './pointDetails';
 import { drawPlan, visibleIn, type PlanView } from '../plan/draw';
@@ -127,10 +128,6 @@ function saveDims(on: boolean): void {
 
 /** Extra touch area around each item in the drawing, in screen pixels. */
 const TOUCH_PAD_PX = 12;
-/** How close a measuring tap has to land to a corner, wall face or edge to snap to it: a fingertip. */
-const MEASURE_SNAP_PX = 24;
-/** The crosshair sits this far above the finger, so the finger doesn't cover the spot (Dec 18). */
-const AIM_ABOVE_PX = 64;
 /** How far from the middle of a fingertip a tap reaches for a thing on the plan (Dec 18). */
 const PICK_PX = 22;
 
@@ -699,124 +696,38 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderPlan();
   });
   measureBtn.addEventListener('click', () => setMeasuring(!measuring));
+  /** Measure (owner, Dec 15; Dec 20 the crosshair): the shared one (design rule 13), on the room. */
+  const planFs = () => {
+    const b = geom().bounds;
+    return Math.max(b.maxX - b.minX, b.maxY - b.minY, 48) / 24;
+  };
+  const mt = measureTool({
+    svgWrap,
+    row,
+    headShows: () => planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none',
+    targets: () => measureTargets(geom(), walls(), doc.items, view),
+    axes: () => axes(),
+    fs: planFs,
+    studs: (a, b) => studToStud(a, b, walls()),
+    bar: (text) => {
+      measureBar.hidden = text === null;
+      if (text !== null) measureWord.textContent = text;
+    },
+    changed: (on) => {
+      if (on && placing) stopPlacing();
+      if (on && outlining) stopOutline();
+      measureBtn.setAttribute('aria-pressed', String(on));
+      paintCol();
+      layoutPinned();
+      renderPlan();
+    },
+  });
   let measuring = false;
-  let mA: Snap | null = null;
-  let mB: Snap | null = null;
-  let mDown: { x: number; y: number } | null = null;
-  /** Where the spot would go while a finger is down (the crosshair, as for a bulkhead outline, owner Dec 20). */
-  let mAim: Snap | null = null;
-  let mRaised = false;
-  /** Fingers on the drawing: a second one is a pinch, not aiming. */
-  const mFingers = new Set<number>();
-  let measureTool: ToolRow | null = null;
-  /** From a wall face the second spot holds square off it (owner, Dec 20: "sometimes the measuring tool would lock to X
-   * or Y and I couldn't figure out why"); Free lets it go anywhere. Kept while the screen is open. */
-  let mSquare = true;
-  const squaring = () => mSquare && !!mA && !mB && mA.kind === 'face';
   function setMeasuring(on: boolean) {
     measuring = on;
-    mA = mB = null;
-    mAim = null;
-    mDown = null;
-    if (!on && measureTool && row.tool === measureTool) showTool(null);
-    measureTool = null;
-    if (on && placing) stopPlacing();
-    if (on && outlining) stopOutline();
-    measureBtn.setAttribute('aria-pressed', String(on));
-    svgWrap.classList.toggle('measuring', on);
-    paintMeasureBar();
-    paintCol();
-    layoutPinned();
-    renderPlan();
+    mt.set(on);
   }
-  /** The drawing's top row shows (upright): Measure's words, length and Done go in it (owner, Dec 20). */
-  const headShows = () => planCard.isConnected && getComputedStyle(planCard.querySelector('.plan-head')!).display !== 'none';
-  /** What Measure says: what to do next, or the length (live while a finger aims the second spot). */
-  function measureText(): string {
-    const reading = (a: Snap, b: Snap) => {
-      const d = distance(a, b);
-      const studs = studToStud(a, b, walls());
-      return `${formatInches(d)}${d >= 24 ? ` (${formatInches(d, { feet: true })})` : ''}${studs !== null ? ` · stud to stud ${formatInches(studs)}` : ''}`;
-    };
-    if (mA && !mB && mAim) return reading(mA, mAim);
-    // Aiming the first spot: how far the crosshair is from the walls, up here where a finger can't cover it.
-    if (!mA && mAim) return aimReading(mAim.p);
-    if (!mA) return 'Measure: touch the first spot';
-    if (!mB) return squaring() ? 'Second spot: square off the wall' : 'Now the second spot';
-    return reading(mA, mB);
-  }
-  function paintMeasureBar() {
-    if (!measuring) {
-      measureBar.hidden = true;
-      return;
-    }
-    const text = measureText();
-    if (headShows()) {
-      measureBar.hidden = true;
-      // From a wall face: Square or Free on the left (what tapping it switches to).
-      const left: [string, () => void] | undefined = mA && !mB && mA.kind === 'face' ? [mSquare ? 'Free' : 'Square', () => { mSquare = !mSquare; paintMeasureBar(); }] : undefined;
-      if (!measureTool || row.tool !== measureTool) {
-        measureTool = { text, left, right: ['Done', () => setMeasuring(false)] };
-        showTool(measureTool);
-      } else if (measureTool.text !== text || measureTool.left?.[0] !== left?.[0]) {
-        measureTool.text = text;
-        measureTool.left = left;
-        paintTool();
-      }
-      return;
-    }
-    // Sideways (no top row): the bar under the drawing, as before.
-    if (measureTool && row.tool === measureTool) showTool(null);
-    measureTool = null;
-    measureBar.hidden = false;
-    measureWord.textContent = text;
-  }
-  /** The spot for a finger at (x, y): snapped to corners, wall faces and edges; the second one square off a wall face. */
-  function measureAimAt(x: number, y: number, above = 0): Snap | null {
-    const svg = svgWrap.querySelector('svg');
-    const m = svg?.getScreenCTM();
-    if (!svg || !m) return null;
-    const p = new DOMPoint(x, y - above).matrixTransform(m.inverse());
-    const tol = MEASURE_SNAP_PX / (m.a || 1);
-    const t = measureTargets(geom(), walls(), doc.items, view);
-    return !mA || mB || !mSquare ? snapPoint(t, { x: p.x, y: p.y }, tol) : secondPoint(t, mA, { x: p.x, y: p.y }, tol);
-  }
-  /** The finger lifted: the spot goes where the crosshair was; after two, the next touch starts over. */
-  function measurePlace(at: Snap) {
-    if (!mA || mB) {
-      mA = at;
-      mB = null;
-    } else mB = at;
-    paintMeasureBar();
-    paintMeasure();
-  }
-  /** The measuring marks on the drawing: a dot at each spot, the line and its length. */
-  function paintMeasure() {
-    const svg = svgWrap.querySelector('svg');
-    svg?.querySelector('.measure:not(.outline-draw):not(.drag-dims)')?.remove();
-    svg?.querySelector('.measure-aim')?.remove();
-    if (!svg || !measuring) return;
-    // The crosshair while a finger aims, with the live line from the first spot.
-    if (mAim) svg.insertAdjacentHTML('beforeend', aimSvg(mAim.p, false).replace('class="outline-aim"', 'class="outline-aim measure-aim"'));
-    if (!mA) return;
-    const b = geom().bounds;
-    const fs = Math.max(b.maxX - b.minX, b.maxY - b.minY, 48) / 24;
-    const r = fs * 0.28;
-    const dot = (q: Snap) => `<circle cx="${q.p.x}" cy="${q.p.y}" r="${r}"/>`;
-    let s = dot(mA);
-    const live = !mB && mAim ? mAim : null;
-    if (live) s += `<line class="live" x1="${mA.p.x}" y1="${mA.p.y}" x2="${live.p.x}" y2="${live.p.y}"/>`;
-    if (mB) {
-      const mx = (mA.p.x + mB.p.x) / 2;
-      const my = (mA.p.y + mB.p.y) / 2;
-      let ang = (Math.atan2(mB.p.y - mA.p.y, mB.p.x - mA.p.x) * 180) / Math.PI;
-      if (ang > 90) ang -= 180;
-      if (ang < -90) ang += 180;
-      s += `<line x1="${mA.p.x}" y1="${mA.p.y}" x2="${mB.p.x}" y2="${mB.p.y}"/>${dot(mB)}`;
-      s += `<text x="${mx}" y="${my - fs * 0.35}" font-size="${fs * 0.9}" text-anchor="middle" transform="rotate(${ang} ${mx} ${my})">${formatInches(distance(mA, mB))}</text>`;
-    }
-    svg.insertAdjacentHTML('beforeend', `<g class="measure">${s}</g>`);
-  }
+  const paintMeasureBar = () => mt.paintWords();
   /* ----- a bulkhead's outline, tapped corner by corner (owner, Dec 17) ----- */
   let outlining: { status: 'existing' | 'new'; pts: Pt[]; redo?: string } | null = null;
   /** Where the corner would go while a finger is down (the crosshair). */
@@ -981,52 +892,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     }
     svg.insertAdjacentHTML('beforeend', `<g class="measure outline-draw">${g}</g>`);
   }
-  /**
-   * The crosshair: lines along and across the room through the spot, out to the walls, each with the distance to the
-   * nearer wall that way (as the elevation does); a ring on the spot (the first corner's ring when it closes).
-   */
-  /** The crosshair's distances to the nearer wall each way, for the top row: "16 1/2″ · 30″ to the walls". */
-  function aimReading(q: Pt): string {
-    const t = measureTargets(geom(), walls(), [], view);
-    const { U, V } = axes();
-    const near = (dir: Pt) => {
-      const a = toFace(t, q, dir);
-      const b = toFace(t, q, { x: -dir.x, y: -dir.y });
-      return a === null ? b : b === null ? a : Math.min(a, b);
-    };
-    const ds = [near(U), near(V)].filter((d): d is number => d !== null);
-    return ds.length ? `${ds.map((d) => formatInches(d)).join(' · ')} to the walls` : 'Measure: touch the first spot';
-  }
-  function aimSvg(q: Pt, closes: boolean): string {
-    const g = geom();
-    const t = measureTargets(g, walls(), [], view);
-    const { U, V } = axes();
-    const b = g.bounds;
-    const fs = Math.max(b.maxX - b.minX, b.maxY - b.minY, 48) / 24;
-    let s = '';
-    for (const dir of [U, V]) {
-      const back = { x: -dir.x, y: -dir.y };
-      const f1 = toFace(t, q, dir);
-      const f2 = toFace(t, q, back);
-      const e1 = f1 ?? 0;
-      const e2 = f2 ?? 0;
-      s += `<path class="aim-line" d="M${q.x + back.x * e2} ${q.y + back.y * e2}L${q.x + dir.x * e1} ${q.y + dir.y * e1}"/>`;
-      // The nearer wall that way, written halfway along.
-      const near = f1 !== null && (f2 === null || f1 <= f2) ? { d: f1, dir } : f2 !== null ? { d: f2, dir: back } : null;
-      if (near && near.d > 0.4) {
-        // Close to the ring, not halfway: halfway down can be under the finger (owner, Dec 20, left hand).
-        const at = Math.min(near.d / 2, fs * 2.2);
-        const mx = q.x + near.dir.x * at;
-        const my = q.y + near.dir.y * at;
-        let ang = (Math.atan2(near.dir.y, near.dir.x) * 180) / Math.PI;
-        if (ang > 90) ang -= 180;
-        if (ang < -90) ang += 180;
-        s += `<text class="aim-t" x="${mx}" y="${my - fs * 0.35}" font-size="${fs * 0.75}" text-anchor="middle" transform="rotate(${ang} ${mx} ${my})">${formatInches(near.d)}</text>`;
-      }
-    }
-    s += `<circle class="aim-ring${closes ? ' closes' : ''}" cx="${q.x}" cy="${q.y}" r="${fs * (closes ? 0.6 : 0.4)}"/>`;
-    return `<g class="outline-aim">${s}</g>`;
-  }
+  /** The crosshair for a bulkhead's corner (the shared one, design rule 13). */
+  const aimSvg = (q: Pt, closes: boolean) => crosshairSvg(measureTargets(geom(), walls(), [], view), q, axes(), planFs(), closes);
   buildBtn.addEventListener('click', () => setBuild(!build));
   onLeaveBuild(() => setBuild(false)); // the phone's swipe back leaves Build (owner, Dec 12)
   /** Build is building; the rest is viewing. Building starts from the whole drawing. */
@@ -1426,19 +1293,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         sv.insertAdjacentHTML('beforeend', `<g class="plan-guide"><line x1="${vb[0]}" y1="${s0.y}" x2="${vb[0]! + vb[2]!}" y2="${s0.y}"/><line x1="${s0.x}" y1="${vb[1]}" x2="${s0.x}" y2="${vb[1]! + vb[3]!}"/></g>`);
       }
     }
-    // Measuring (owner, Dec 20): the drawing goes black and white so Measure's orange lines stand out; color again after.
-    if (measuring) {
-      const sv = svgWrap.querySelector('svg');
-      if (sv) {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', 'mono');
-        g.setAttribute('filter', 'url(#plan-mono)');
-        g.append(...[...sv.childNodes].filter((n) => !(n instanceof Element && n.tagName.toLowerCase() === 'defs')));
-        sv.append(g);
-        sv.insertAdjacentHTML('afterbegin', '<defs><filter id="plan-mono" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter></defs>');
-      }
-    }
-    paintMeasure();
+    // Measuring (owner, Dec 20): the drawing black and white, Measure's marks on it.
+    mt.redrawn();
     paintOutline();
     // Viewing (not Build): one finger pans, pinch zooms, double tap zooms; the zoom is kept across redraws (owner, Dec 3:
     // "Build is building. the other is for viewing").
@@ -2276,7 +2132,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           if (floor) pt.depth = v;
           else pt.elevation = v;
           changed();
-        }),
+        }, floor ? { 'data-item': pt.id, 'data-field': 'out' } : {}),
       ),
       // Switch legs (owner, Dec 11): what this switch turns on, drawn as curved lines on the electrical plan.
       ...(kindOf(pt) === 'switch' ? [turnsOnField(pt, ws)] : []),
@@ -3240,24 +3096,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       paintOutline();
       return;
     }
-    if (measuring) {
-      // Aim (owner, Dec 20: like the bulkhead's crosshair): under the finger to start, above it once it drags.
-      mFingers.add(e.pointerId);
+    if (mt.down(e)) {
       wallTap = floorTap = null;
-      if (mFingers.size > 1) {
-        // Two fingers: a pinch to zoom, not a spot.
-        mDown = null;
-        mAim = null;
-        paintMeasure();
-        paintMeasureBar();
-        return;
-      }
-      mDown = { x: e.clientX, y: e.clientY };
-      mRaised = false;
-      mAim = measureAimAt(e.clientX, e.clientY);
-      e.preventDefault();
-      paintMeasure();
-      paintMeasureBar();
       return;
     }
     if (placing) {
@@ -3347,13 +3187,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       paintOutline();
       return;
     }
-    if (measuring && mDown) {
-      if (!mRaised && Math.hypot(e.clientX - mDown.x, e.clientY - mDown.y) >= TAP_SLOP) mRaised = true;
-      mAim = measureAimAt(e.clientX, e.clientY, mRaised ? AIM_ABOVE_PX : 0);
-      paintMeasure();
-      paintMeasureBar();
-      return;
-    }
+    if (mt.move(e)) return;
     if (!dragId || !start || !build) return;
     // Demo marks what comes out; nothing moves.
     if (view === 'demo') return;
@@ -3362,6 +3196,23 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const it = doc.items.find((x) => x.id === dragId);
     if (!it) return;
     const k = itemWall(it);
+    // A ceiling point (exhaust fan, lights) goes anywhere in the room, aimed like the crosshair: it rides above the
+    // finger, with lines to the walls and the distances (owner, Dec 20: "especially helpful for things like the
+    // exhaust fan").
+    if (isPoint(it) && pointInfo(it).place === 'ceiling') {
+      const m = svgWrap.querySelector('svg')?.getScreenCTM();
+      const wg = geom().walls[k];
+      if (!m || !wg) return;
+      const raw = new DOMPoint(e.clientX, e.clientY - AIM_ABOVE_PX).matrixTransform(m.inverse());
+      const loc = toLocal(wg, { x: raw.x, y: raw.y });
+      it.position = Math.min(Math.max(Math.round(loc.x * 4) / 4, 0), wg.length);
+      it.depth = Math.max(0, Math.round(loc.y * 4) / 4);
+      for (const [f, v] of [['position', it.position], ['out', it.depth]] as const)
+        for (const input of document.querySelectorAll<HTMLInputElement>(`input[data-item="${it.id}"][data-field="${f}"]`)) input.value = inchText(v);
+      renderPlan();
+      paintCeilingDims(it);
+      return;
+    }
     const p = local(e, k);
     if (!p) return;
     const len = geom().walls[k]!.length;
@@ -3435,6 +3286,36 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       paintTool();
     }
   }
+  /** A ceiling point being dragged: the crosshair on it and, up top, how far off the two nearest walls. */
+  function paintCeilingDims(it: Item) {
+    const svg = svgWrap.querySelector('svg');
+    svg?.querySelector('.drag-dims')?.remove();
+    const k = itemWall(it);
+    const wg = geom().walls[k];
+    if (!svg || !wg) return;
+    const q = toPlan(wg, it.position, it.depth);
+    const t = measureTargets(geom(), walls(), [], view);
+    svg.insertAdjacentHTML('beforeend', crosshairSvg(t, q, axes(), planFs(), false, 'outline-aim drag-dims'));
+    const { U, V } = axes();
+    const ws = walls();
+    const near = (dir: Pt) => {
+      const a = toFaceWall(t, q, dir);
+      const b = toFaceWall(t, q, { x: -dir.x, y: -dir.y });
+      return !a ? b : !b ? a : a.d <= b.d ? a : b;
+    };
+    const parts = [near(U), near(V)]
+      .filter((x): x is { d: number; wall?: number } => !!x)
+      .map((x) => `${formatInches(x.d)} off wall ${x.wall !== undefined ? ws[x.wall]?.number ?? x.wall + 1 : '?'}`);
+    const text = `${pointName(it)}: ${parts.join(' · ')}`;
+    if (!dragTool || row.tool !== dragTool) {
+      toolBeforeDrag = row.tool;
+      dragTool = { text };
+      showTool(dragTool);
+    } else {
+      dragTool.text = text;
+      paintTool();
+    }
+  }
   /** The drag is over: its numbers go, the top row goes back to what it showed. */
   function endDragDims() {
     svgWrap.querySelector('svg')?.querySelector('.drag-dims')?.remove();
@@ -3487,15 +3368,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       paintOutline();
       return;
     }
-    if (measuring) {
-      mFingers.delete(e.pointerId);
-      const d = mDown;
-      const at = mAim;
-      mDown = null;
-      mAim = null;
-      if (!d || !at) return paintMeasure();
+    if (mt.on) {
+      mt.up(e);
       swallowUntil = Date.now() + 400;
-      measurePlace(at);
       return;
     }
     if (placeTap) {
@@ -3592,14 +3467,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   svgWrap.addEventListener('pointerup', endDrag);
   svgWrap.addEventListener('pointercancel', endDrag);
   svgWrap.addEventListener('pointercancel', (e) => {
-    if (measuring) {
-      mFingers.delete(e.pointerId);
-      mDown = null;
-      mAim = null;
-      paintMeasure();
-      paintMeasureBar();
-      return;
-    }
+    if (mt.cancel(e)) return;
     if (!aim && !oDown) return;
     aim = null;
     oDown = null;
