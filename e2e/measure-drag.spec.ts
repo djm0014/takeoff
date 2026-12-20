@@ -1,0 +1,73 @@
+/**
+ * Measure with the crosshair, and live dimensions while dragging a fixture (owner, Dec 20: "tightening up the measuring
+ * tool and showing dimensions while dragging like in the bulkhead tool").
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { enterBuild, layout, newJobPlan, onFloor, place, rowButton } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await newJobPlan(page); // 8′ × 5′: 96″ one way, 60″ the other
+});
+
+/** A finger down at a spot on the floor (fractions), optionally sliding, then up. */
+async function touch(page: Page, fx: number, fy: number, slide?: { dx: number; dy: number }) {
+  const svg = await page.locator('.plan-svg svg').boundingBox();
+  const p = await onFloor(page, fx, fy);
+  const x = svg!.x + p.x;
+  const y = svg!.y + p.y;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  if (slide) await page.mouse.move(x + slide.dx, y + slide.dy, { steps: 6 });
+  return async () => {
+    await page.mouse.up();
+    await page.waitForTimeout(450);
+  };
+}
+
+test('Measure: its words and Done in the top row; corner to corner reads the wall', async ({ page }) => {
+  await page.locator('.plan-tools button:has-text("Measure")').tap();
+  await page.waitForTimeout(300);
+  expect((await layout(page)).tip).toBe('Measure: touch the first spot | Done');
+  // Top-left corner, then top-right corner: across the 60″ wall.
+  await (await touch(page, 0, 0))();
+  expect((await layout(page)).tip).toContain('Now the second spot');
+  const up = await touch(page, 1, 0);
+  // While the finger is down: the crosshair and the live length.
+  await expect(page.locator('.plan-svg .measure-aim')).toHaveCount(1);
+  expect((await layout(page)).tip).toMatch(/^60″/);
+  await up();
+  await expect(page.locator('.plan-svg .measure-aim')).toHaveCount(0);
+  expect((await layout(page)).tip).toMatch(/^60″ \(5['′]-0″\) \| Done$/);
+  await rowButton(page, 'Done');
+  expect((await layout(page)).tip).toBeNull();
+});
+
+test('Measure: once the finger slides, the crosshair rides above it', async ({ page }) => {
+  await page.locator('.plan-tools button:has-text("Measure")').tap();
+  await page.waitForTimeout(300);
+  const up = await touch(page, 0.5, 0.8, { dx: 0, dy: -20 });
+  const ring = await page.locator('.plan-svg .measure-aim .aim-ring').boundingBox();
+  const svg = await page.locator('.plan-svg svg').boundingBox();
+  const finger = await onFloor(page, 0.5, 0.8);
+  // About 64px above where the finger is now (finger at its start − 20).
+  expect(svg!.y + finger.y - 20 - (ring!.y + ring!.height / 2)).toBeGreaterThan(40);
+  await up();
+});
+
+test('dragging a fixture shows its distance to each corner, live, in the top row', async ({ page }) => {
+  await enterBuild(page);
+  await place(page, 'Toilet', -0.01, 0.5);
+  await rowButton(page, 'Done');
+  // Grab the toilet and slide it along its wall.
+  const box = await page.locator('.plan-svg [data-id]').filter({ has: page.locator('ellipse') }).first().boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2 + 40, { steps: 8 });
+  await expect(page.locator('.plan-svg .drag-dims text')).toHaveCount(2);
+  const tip = (await layout(page)).tip!;
+  expect(tip).toMatch(/^Toilet: ℄ [\d ⁄/]+″ from left · [\d ⁄/]+″ from right$/);
+  await page.mouse.up();
+  await page.waitForTimeout(450);
+  await expect(page.locator('.plan-svg .drag-dims')).toHaveCount(0);
+  expect((await layout(page)).tip).toBeNull();
+});

@@ -329,9 +329,20 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [ ] One rule: the drawing's top row is the tool row. While a tool is on, its words, live numbers and Cancel / Done
   sit there, the view badge and Exit step aside; nothing gets a row of its own under the drawing.
 - [x] Placing a fixture, partition or section cut: "Tub: tap the wall it's on" and Cancel move up from under the drawing. (Owner, Dec 19: "let's start with the 'moving the placing instructions and messages up top' suggestion. they may address some visual disturbances." Built Dec 19.)
-- [ ] Measure: the length (and stud to stud) and Done in the top row instead of the bar under the drawing.
-- [ ] Dragging something on the plan: its live place, "Vanity: 12″ from left · 18″ from right" (as the towel bar on
-  the vanity wall shows).
+- [x] Measure: the length (and stud to stud) and Done in the top row instead of the bar under the drawing. Built Dec 20
+  (below).
+- [x] Dragging something on the plan: its live place, "Vanity: 12″ from left · 18″ from right" (as the towel bar on
+  the vanity wall shows). Built Dec 20 (below).
+- [x] Owner, Dec 20: "I think we should start with tightening up the measuring tool and showing dimensions while
+  dragging like in the bulkhead tool." Built: **Measure** uses the bulkhead's crosshair: a finger down shows it under
+  the finger, with dashed lines out to the walls and their distances; once it slides, the crosshair rides 64px above
+  the finger; lift to set the spot (corners, wall faces and fixture edges snap; the second spot holds square off a wall
+  face). While aiming the second spot a dashed line runs from the first with the length live. Measure's words, the
+  length, stud to stud and Done sit in the top row (viewing and Build, upright); one finger aims instead of panning,
+  two still pinch. **Dragging** a fixture or point along its wall in Build: dashed dimensions from it to each corner of
+  its wall, live, and "Vanity: 9 1/4″ from left · 62 3/4″ from right" in the top row (a toilet and a point to their
+  centerline, ℄). Tap checks: `e2e/measure-drag.spec.ts`.
+- [ ] Next for these: the same on the wall screens (Measure up and across an elevation; dragging a wall-hung thing).
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
 - [x] Messages that now pop up over the bottom bar ("That doesn't make a shape yet", "Plan turned 90°", what Undo
   undid) shown briefly in the top row instead. Built Dec 19 for the floor plan in Build (upright): a message shows in

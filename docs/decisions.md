@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 20, 2026
+
+- **Measure aims with the crosshair, and dragging shows its numbers live** (owner: "tightening up the measuring tool
+  and showing dimensions while dragging like in the bulkhead tool"). The crosshair is the one way the plan places a
+  spot by finger; the top row carries the live numbers.
+
 ## Dec 19, 2026
 
 - **What the vanity builder adds shows everywhere it applies** (owner: "anything that is added in vanity builder mode
