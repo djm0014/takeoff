@@ -2562,11 +2562,9 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 /* Adding in upright Build: "Add new" and Done sit in the plan's tool row (owner, Dec 19), not on the grid. */
 .edit-sheet.in-row.adding .sheet-head, .edit-sheet.in-row .add-which { display: none; }
 /* Editing: the name and Done are up in the tool row; the head keeps only the status and wall pickers, if any. */
-/* Editing: the name and Done are up in the tool row; the head keeps the thing's icon (owner, Dec 19: "we need to keep
-   those") and the status and wall pickers. */
-.edit-sheet.in-row:not(.adding) .sheet-head > h2, .edit-sheet.in-row:not(.adding) .sheet-head > .sheet-done { display: none; }
-.edit-sheet.in-row:not(.adding) .sheet-head:not(:has(.mini-select, .sheet-icon)) { display: none; }
-.edit-sheet.in-row:not(.adding) .sheet-head { padding: 0 0 6px; }
+/* Editing: the icon, name, status and wall are up in the tool row ("[icon] Toilet · Existing ▾", owner Dec 20); the card
+   opens straight on its numbers. */
+.edit-sheet.in-row .sheet-head { display: none; }
 /* …and the grid gives that room to the plan (it scrolls for the rest). */
 .edit-sheet.adding.in-row { max-height: min(calc(40vh - 84px), 256px); }
 /* Editing cards the same size as the add card (owner, Dec 19: "it is legible and much smaller"); they scroll. */
@@ -2597,3 +2595,9 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
    they had over the drawing, so the wall stays in the same spot in every view (design rule 1). */
 .vanity-card.has-head { padding-top: 6px; }
 .vanity-card.has-head .plan-head { margin-bottom: 8px; }
+/* The card's name in the tool row (owner, Dec 20): its icon first, a caret when the words open its menu. */
+.head-tip .tip-text .tip-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; vertical-align: -5px; }
+.head-tip .tip-text .tip-icon svg { width: 22px; height: 22px; }
+.head-tip .tip-text .tip-caret { margin-left: 4px; font-size: 12px; }
+.head-tip .tip-text.tip-menu { cursor: pointer; border-radius: 8px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-tip .tip-text.tip-menu:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }

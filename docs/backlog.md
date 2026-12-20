@@ -374,6 +374,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   drag anywhere in the room in Build, riding above the finger with the crosshair, the top row reading "Exhaust fan:
   27 3/4″ off wall 4 · 11 3/4″ off wall 3"; their card's numbers follow. Owner, earlier the same day: "the on screen
   placement and live dimensions is especially helpful for things like the exhaust fan."
+- [x] Owner, Dec 20 (screenshots): "I know I said I wanted to keep the icons in edit mode, maybe we can move it to the
+  info tool bar ... the edit card has a row at the top that stays as you scroll. so it loses valuable screen area just
+  to hold an icon, a button to mark the objects status and a button to select which wall it is on." Then: "no worries
+  about the trade off. this kind of change would rarely happen." Built (shared Build part): the top row reads
+  "[icon] Toilet · Existing ▾"; tap it for the status and the wall; the card has no top row now and opens on its
+  numbers. Every Build screen (floor plan, walls, vanity layout).
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.

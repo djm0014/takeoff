@@ -100,7 +100,7 @@ test('Measure: from a wall face it holds square, and Free lets it go', async ({ 
 test('Build: a card has Undo opposite Done; undoing a drag keeps the card open', async ({ page }) => {
   await enterBuild(page);
   await place(page, 'Toilet', -0.01, 0.5);
-  expect((await layout(page)).tip).toBe('Undo | Toilet | Done');
+  expect((await layout(page)).tip).toBe('Undo | Toilet · Existing▾ | Done');
   const field = page.locator('.edit-sheet input[data-field]').first();
   const before = await field.inputValue();
   await page.waitForTimeout(1000); // a separate step from placing it
@@ -114,7 +114,7 @@ test('Build: a card has Undo opposite Done; undoing a drag keeps the card open',
   await rowButton(page, 'Undo');
   expect((await layout(page)).sheet).not.toBeNull();
   // "Undone" shows in the row for a moment, then the card's name again.
-  await expect.poll(async () => (await layout(page)).tip, { timeout: 5000 }).toBe('Undo | Toilet | Done');
+  await expect.poll(async () => (await layout(page)).tip, { timeout: 5000 }).toBe('Undo | Toilet · Existing▾ | Done');
   expect(await page.locator('.edit-sheet input[data-field]').first().inputValue()).toBe(before);
 });
 
