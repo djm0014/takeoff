@@ -48,8 +48,30 @@ describe('object library (owner, Dec 18)', () => {
   it('owner, Dec 18: the shower pan 1″, the curb 4″ deep and 3″ tall', () => {
     const sh = libraryOf('shower')!;
     const it = sh.sample();
-    expect(sh.side(it)).toBe('<rect class="lb" x="0" y="-1" width="32" height="1"/><rect class="lb" x="32" y="-3" width="4" height="3"/>');
+    expect(sh.side(it)).toMatch(/^<rect class="lb" x="0" y="-1" width="32" height="1"\/><rect class="lb" x="32" y="-3" width="4" height="3"\/>/);
     expect(sh.front(it)).toContain('height="3"');
+  });
+
+  it('owner, Dec 21: curb or curbless, hinged door + panel or sliding doors', () => {
+    const sh = libraryOf('shower')!;
+    const it = sh.sample();
+    // A new shower: curb, hinged door on the right, 24″ door and a 12″ panel standing 72″ on the 3″ curb.
+    expect(it.props).toMatchObject({ curb: 'curb', glass: 'hinged', doorSide: 'right' });
+    const f = sh.front(it);
+    expect(f).toContain('x="12" y="-75" width="24" height="72"'); // the door
+    expect(f).toContain('x="0" y="-75" width="12" height="72"'); // the panel
+    expect(sh.top(it)).toContain('A24 24'); // the swing
+    // Curbless: no curb, the glass from the floor.
+    it.props.curb = 'curbless';
+    expect(sh.front(it)).not.toContain('width="36" height="3"'); // no curb
+    expect(sh.front(it)).toContain('y="-72" width="24" height="72"');
+    // Sliding: a top rail and two doors overlapping.
+    it.props.glass = 'sliding';
+    expect(sh.top(it)).not.toContain('A24');
+    expect(sh.front(it)).toContain('height="1.5"');
+    // None: just the pan.
+    it.props.glass = 'none';
+    expect(sh.front(it)).toBe('');
   });
 
   it('the plan, the walls and the sections all draw from it', () => {

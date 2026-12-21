@@ -49,6 +49,8 @@ export interface ChoiceField {
   options: [string, string][];
   get(it: Item): string;
   set(it: Item, v: string): void;
+  /** Only shown when this says so (a shower's door side, only with a hinged door). */
+  shown?(it: Item): boolean;
 }
 
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -161,7 +163,13 @@ export const CHOICE_FIELDS: Record<PlanItemType, ChoiceField[]> = {
   ],
   window: [],
   tub: [prop('drain', 'Drain end', [['left', 'Left'], ['right', 'Right']], 'left')],
-  shower: [],
+  // Owner, Dec 21: "establish curb vs curbless and shower door type. there are 2 really. sliding double doors and a
+  // hinged glass door with an accompanying fixed glass panel" (`showerSetup` in src/plan/library.ts).
+  shower: [
+    prop('curb', 'Entry', [['curb', 'Curb'], ['curbless', 'Curbless']], 'curb'),
+    prop('glass', 'Glass', [['hinged', 'Hinged door + panel'], ['sliding', 'Sliding doors'], ['none', 'None']], 'none'),
+    { ...prop('doorSide', 'Door on the', [['left', 'Left'], ['right', 'Right']], 'right'), shown: (it) => it.props.glass === 'hinged' },
+  ],
   toilet: [],
   vanity: [],
   mirror: [],
@@ -206,7 +214,7 @@ export function newPlanItem(type: PlanItemType, wallId: Id, status: ItemStatus):
     case 'tub':
       return { ...base, position: 0, width: 60, depth: 30, props: { drain: 'left' } };
     case 'shower':
-      return { ...base, position: 0, width: 36, depth: 36 };
+      return { ...base, position: 0, width: 36, depth: 36, props: { curb: 'curb', glass: 'hinged', doorSide: 'right' } };
     case 'toilet':
       return { ...base, position: 18 - TOILET_WIDTH / 2, width: TOILET_WIDTH, depth: 12 + TOILET_REACH, props: { roughIn: 12 } };
     case 'vanity':

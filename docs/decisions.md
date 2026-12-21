@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 21, 2026
 
+- **A shower is curb or curbless, with a hinged door + fixed panel, sliding doors or no glass** (owner: "there are 2
+  really. sliding double doors and a hinged glass door with an accompanying fixed glass panel"). Chosen in the
+  shower's card; the plan shows the door's swing, the walls show the glass. A new shower starts curbed with a hinged
+  door; the door hangs off the wall and swings out.
+
 - **Shower and tub trim are drawn on the walls, MEP off and Plumbing on** (owner: "I think they should be visible in
   both plumbing MEP and with MEP off in elevation"). Valve trim, shower head, handheld and tub spout are library
   objects drawn at their plumbing points; with Plumbing on, the points sit over the trim. Before the points are
