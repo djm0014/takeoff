@@ -403,6 +403,18 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   arm, handheld in its holder with the hose, tub spout; Settings → Objects), drawn on the wall views at the points:
   MEP off the trim itself, Plumbing on the points over it, faint. A tub or shower without its points placed shows its
   trim where they'd start. Tap check `e2e/trim.spec.ts`.
+- [x] Owner, Dec 21: "while we are on the topic of showers, I think we should establish curb bs curbless and shower
+  door type. there are 2 really. sliding double doors and a hinged glass door with an accompanying fixed glass panel.
+  those see important details that I think will be good to show." Built: a shower's card (More) has Entry (Curb /
+  Curbless), Glass (Hinged door + panel / Sliding doors / None) and, with a hinged door, Door on the (Left / Right).
+  New showers start with a curb, a hinged door on the right; older ones keep no glass until picked. Drawn from the
+  object library: the plan shows the glass on the curb's center (or the floor's edge, curbless) and the hinged door's
+  swing out into the room; the wall shows the door and panel 72″ tall with hinges and handle, or the two sliding
+  doors with the top rail, track and towel-bar handles; sections show the glass from the side. Typical numbers for
+  now: 24″ door off the wall, glass 72″ above the curb. "More" in a card now stays open after a pick. Tap check
+  `e2e/shower-glass.spec.ts`.
+- [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
+  clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.

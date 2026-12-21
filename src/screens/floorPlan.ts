@@ -133,6 +133,9 @@ const PICK_PX = 22;
 
 /* ---------- small input pieces ---------- */
 
+/** Cards whose More is open, by item id. */
+const moreOpen = new Set<string>();
+
 function chips<T extends string | number>(
   label: string,
   options: [T, string][],
@@ -2492,7 +2495,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             ),
           )
         : null;
-    const choiceFields = CHOICE_FIELDS[it.type].map((f) =>
+    const choiceFields = CHOICE_FIELDS[it.type].filter((f) => !f.shown || f.shown(it)).map((f) =>
       h(
         'div',
         { class: 'field' },
@@ -2508,9 +2511,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       sel.addEventListener('change', () => pick(sel.value));
       return sel;
     };
+    // Stays open while the card redraws after a pick (a shower's Glass shows or hides its door side).
     const more = h(
       'details',
-      { class: 'more' },
+      { class: 'more', open: moreOpen.has(it.id) ? true : null, ontoggle: (e: Event) => ((e.currentTarget as HTMLDetailsElement).open ? moreOpen.add(it.id) : moreOpen.delete(it.id)) },
       h('summary', {}, 'More'),
       h(
         'div',
