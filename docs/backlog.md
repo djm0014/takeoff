@@ -384,6 +384,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   we should move the icon and the wall and status up top like other objects." Fixed: the vanity's card was wrapped
   in a box to fit "Open the vanity layout" above it, which kept its row from moving up. Now "[icon] Vanity · New ▾"
   up top like the rest; the layout link is first in the card and scrolls with it.
+- [x] Owner, Dec 21: "I merged, but it says 2 tests failed. it doesn't look like the app is updating." The new vanity
+  card tap check jumped to Design while still in Build (Build's back-history step sent it back to Existing on
+  GitHub's slower machine), so the run failed and GitHub held the update back. The check now leaves Build first.
+  The app itself was fine.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.

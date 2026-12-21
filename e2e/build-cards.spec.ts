@@ -126,9 +126,16 @@ test('a card\'s status and wall: tap its name in the top row', async ({ page }) 
 });
 
 test('the vanity\'s card works like the others: status and wall up top, the layout link inside the card', async ({ page }) => {
+  // Leave Build before going to Design (Build adds a step to the phone's back history), then build there.
+  await page.locator('[aria-label="Exit build mode"]').tap();
+  await expect(page.locator('html')).not.toHaveClass(/build-mode/);
+  await page.waitForTimeout(400);
   await page.goto(page.url().replace(/(#\/job\/[^/]+).*/, '$1/plan/design'));
+  await page.waitForURL(/\/plan\/design$/);
   await expect(page.locator('.plan-svg .floor')).toBeVisible();
+  await page.waitForTimeout(400);
   await enterBuild(page);
+  await expect(page).toHaveURL(/\/plan\/design$/);
   await place(page, 'Vanity', -0.005, 0.5);
   expect((await layout(page)).tip).toBe('Undo | Vanity · New▾ | Done');
   await expect(page.locator('.edit-sheet .sheet-head')).toBeHidden();
