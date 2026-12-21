@@ -388,6 +388,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   card tap check jumped to Design while still in Build (Build's back-history step sent it back to Existing on
   GitHub's slower machine), so the run failed and GitHub held the update back. The check now leaves Build first.
   The app itself was fine.
+- [x] Owner, Dec 21 (screenshot of the job home): "until we have framing as a done deal, I think the 3 view buttons
+  should span across the bottom of the plan so there isn't empty space." Built: Existing · Demo · Design in three
+  equal columns across the plan card.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.
