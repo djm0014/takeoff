@@ -640,6 +640,10 @@ export function renderObjects(root: HTMLElement): void {
     h('h2', { class: 'parts-head' }, 'From the vanity builder'),
     h('p', { class: 'small muted', style: 'margin:0' }, 'Set up on a vanity wall, not placed on the floor plan. Drawn the same on the vanity wall, its elevation and sections.'),
     ...LIBRARY.filter((e) => e.from === 'vanity').map(card),
+    // Owner, Dec 21: the shower head, valve and handheld on the wall views, MEP off and Plumbing on.
+    h('h2', { class: 'parts-head' }, 'Shower and tub trim'),
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Drawn on the walls where the plumbing points are: the valve trim, shower head, handheld and tub spout. A tub or shower without its points placed yet shows them where they’d start.'),
+    ...LIBRARY.filter((e) => e.from === 'trim').map(card),
   );
   root.replaceChildren(topbar('Objects', { back: href({ name: 'settings' }) }), main);
 }

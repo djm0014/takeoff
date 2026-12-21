@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 21, 2026
 
+- **Shower and tub trim are drawn on the walls, MEP off and Plumbing on** (owner: "I think they should be visible in
+  both plumbing MEP and with MEP off in elevation"). Valve trim, shower head, handheld and tub spout are library
+  objects drawn at their plumbing points; with Plumbing on, the points sit over the trim. Before the points are
+  placed, a tub or shower shows its trim where they'd start.
+
 - **No house button where Back already goes Home** (owner: "since the home button takes us to the upper level of the
   job home, which is the same destination, do we need both? I think seeing the name is important here"). The job home
   and Settings drop the house; the job's name on the job home goes to two lines before it's cut off. Design rules 11.

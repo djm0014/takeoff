@@ -13,6 +13,7 @@
  */
 import type { Item } from '../data/model';
 import { formatInches } from '../lib/inches';
+import { startOf } from '../settings/myNumbers';
 import { EXISTING } from './standards';
 import { DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, roughIn, topOverhang, type PlanItemType } from './items';
 
@@ -27,13 +28,15 @@ export interface LibSize {
 
 /** Things the vanity builder adds that aren't on the floor plan (owner, Dec 19: "add any items not in the library that are in the vanity builder"). */
 export type VanityLibType = 'pedestal-sink' | 'vanity-light' | 'sconce' | 'storage-cabinet';
-export type LibType = Exclude<PlanItemType, 'bulkhead'> | VanityLibType;
+/** Shower and tub trim (owner, Dec 21): drawn where the plumbing points are, `trimItem` makes one from a point. */
+export type TrimLibType = 'valve-trim' | 'shower-head' | 'handheld' | 'tub-spout';
+export type LibType = Exclude<PlanItemType, 'bulkhead'> | VanityLibType | TrimLibType;
 
 export interface LibEntry {
   type: LibType;
   name: string;
   /** Where it comes from, for the Objects screen: the floor plan, or the vanity builder only. */
-  from?: 'vanity';
+  from?: 'vanity' | 'trim';
   /** Its standard numbers: where a new one starts. What you measure on the job wins. */
   sizes: LibSize[];
   /** A standard one, at the left corner, for the Library sheet. */
@@ -599,6 +602,173 @@ const windowE: LibEntry = {
   },
 };
 
+/**
+ * Shower and tub trim (owner, Dec 21: "I'm not seeing elevation views of shower head, valve or handheld ... I think
+ * they should be visible in both plumbing MEP and with MEP off in elevation"). Each is drawn at its plumbing point:
+ * the item from `trimItem` has the point's center as `position + width / 2` and its height as `elevation` (the
+ * center, not the bottom). Sizes are a typical trim's; the point is what's measured.
+ */
+export const TRIM = {
+  /** Valve trim: the round plate, its lever, how far it stands off the wall. */
+  plate: 7,
+  lever: 4,
+  valveOut: 3,
+  /** Shower head: the arm's flange, how far the arm reaches out and drops, the head across. */
+  flange: 2.5,
+  armOut: 6,
+  armDrop: 2.5,
+  headDia: 5,
+  /** Handheld: the holder, the wand's length and head. */
+  holder: 2.5,
+  wand: 9,
+  wandHead: 3.5,
+  /** Tub spout: across, tall at its end, out from the wall. */
+  spoutWide: 2.75,
+  spoutTall: 2,
+  spoutOut: 7,
+};
+
+const TRIM_KIND: Record<string, TrimLibType> = { valve: 'valve-trim', head: 'shower-head', handheld: 'handheld', spout: 'tub-spout' };
+const TRIM_SIZE: Record<TrimLibType, [number, number, number]> = {
+  // [width, height, depth]
+  'valve-trim': [TRIM.plate, TRIM.plate, TRIM.valveOut],
+  'shower-head': [TRIM.headDia, TRIM.flange + TRIM.armDrop + 2, TRIM.armOut + TRIM.headDia / 2],
+  handheld: [TRIM.wandHead, TRIM.wand, 3],
+  'tub-spout': [TRIM.spoutWide, TRIM.spoutTall + 1, TRIM.spoutOut],
+};
+
+/** The trim drawn at a plumbing point (valve, shower head, handheld, tub spout), or null for any other point. */
+export function trimItem(p: Item): Item | null {
+  const t = p.type === 'point' && typeof p.props.kind === 'string' ? TRIM_KIND[p.props.kind] : undefined;
+  if (!t) return null;
+  const [w, h, d] = TRIM_SIZE[t];
+  return { ...p, type: t as unknown as Item['type'], position: p.position - w / 2, width: w, height: h, depth: d, elevation: p.elevation ?? 0 };
+}
+
+const circ = (cx: number, cy: number, r: number, cls = 'lb') => `<circle class="${cls}" cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r)}"/>`;
+const mid = (it: Item) => it.position + it.width / 2;
+const trimSample = (kind: string, aff: number) => () =>
+  trimItem({ ...newPlanItem('mirror', '', 'new'), type: 'point', position: 12, elevation: aff, props: { kind } } as unknown as Item)!;
+
+const valveTrim: LibEntry = {
+  type: 'valve-trim',
+  name: 'Shower valve trim',
+  from: 'trim',
+  get sizes() {
+    return [
+      { label: 'Plate across', value: TRIM.plate },
+      { label: 'Lever', value: TRIM.lever },
+      { label: 'Off the wall', value: TRIM.valveOut },
+      { label: 'Center, tub', value: startOf('tubValve'), note: 'AFF' },
+      { label: 'Center, shower', value: startOf('showerValve'), note: 'AFF' },
+    ];
+  },
+  sample: () => trimSample('valve', startOf('showerValve'))(),
+  top(it) {
+    const c = mid(it);
+    return tbox(c - TRIM.plate / 2, 0, TRIM.plate, 0.5) + tbox(c - 1, 0.5, 2, 1.5) + tbox(c - 0.4, 2, TRIM.lever, 0.8, 'lb', 0.4);
+  },
+  front(it) {
+    const c = mid(it);
+    const y = -(it.elevation ?? 0);
+    // The plate, the handle's hub, the lever out to the right.
+    return circ(c, y, TRIM.plate / 2) + circ(c, y, 1, 'lb2') + `<rect class="lb" x="${r2(c - 0.4)}" y="${r2(y - 0.4)}" width="${r2(TRIM.lever + 0.4)}" height="0.8" rx="0.4"/>`;
+  },
+  side(it) {
+    const a = it.elevation ?? 0;
+    return box(0, 0.5, a - TRIM.plate / 2, a + TRIM.plate / 2) + box(0.5, 1.5, a - 1, a + 1) + box(2, 1, a - 0.4, a + 0.4, 'lb', 0.4);
+  },
+};
+
+const showerHead: LibEntry = {
+  type: 'shower-head',
+  name: 'Shower head',
+  from: 'trim',
+  get sizes() {
+    return [
+      { label: 'Arm out from the wall', value: TRIM.armOut },
+      { label: 'Head across', value: TRIM.headDia },
+      { label: 'Arm at the wall', value: startOf('head'), note: 'AFF' },
+    ];
+  },
+  sample: () => trimSample('head', startOf('head'))(),
+  top(it) {
+    const c = mid(it);
+    return tbox(c - TRIM.flange / 2, 0, TRIM.flange, 0.4) + tbox(c - 0.375, 0.4, 0.75, TRIM.armOut - 0.4) + circ(c, TRIM.armOut, TRIM.headDia / 2);
+  },
+  front(it) {
+    const c = mid(it);
+    const a = it.elevation ?? 0;
+    const f = TRIM.flange / 2;
+    const top = a - TRIM.armDrop; // where the arm meets the head
+    const hw = TRIM.headDia / 2;
+    // The flange on the wall, the arm dropping to the head, the head widening to its face.
+    return circ(c, -a, f) + `<rect class="lb2" x="${r2(c - 0.375)}" y="${r2(-a)}" width="0.75" height="${r2(TRIM.armDrop)}"/>` + path(`M${r2(c - 0.9)} ${r2(-top)}L${r2(c - hw)} ${r2(-(top - 2))}H${r2(c + hw)}L${r2(c + 0.9)} ${r2(-top)}Z`, 'lb') + path(`M${r2(c - hw + 0.6)} ${r2(-(top - 1.6))}H${r2(c + hw - 0.6)}`);
+  },
+  side(it) {
+    const a = it.elevation ?? 0;
+    const x = TRIM.armOut - 1;
+    const y = a - TRIM.armDrop;
+    return box(0, 0.4, a - TRIM.flange / 2, a + TRIM.flange / 2) + path(`M0.4 ${r2(-a)}L${r2(x)} ${r2(-y)}`, 'lb') + path(`M${r2(x - 1)} ${r2(-(y + 0.6))}L${r2(x + 3.2)} ${r2(-(y - 1.6))}L${r2(x + 2.4)} ${r2(-(y - 3))}L${r2(x - 1.6)} ${r2(-(y - 0.6))}Z`, 'lb');
+  },
+};
+
+const handheld: LibEntry = {
+  type: 'handheld',
+  name: 'Handheld shower',
+  from: 'trim',
+  sizes: [
+    { label: 'Holder', value: TRIM.holder },
+    { label: 'Wand', value: TRIM.wand },
+    { label: 'Off the valve line', value: 6 },
+  ],
+  sample: trimSample('handheld', 60),
+  top(it) {
+    const c = mid(it);
+    return tbox(c - TRIM.holder / 2, 0, TRIM.holder, 0.5) + tbox(c - 0.6, 0.5, 1.2, 2) + circ(c, 3, TRIM.wandHead / 2);
+  },
+  front(it) {
+    const c = mid(it);
+    const a = it.elevation ?? 0;
+    const low = a - (TRIM.wand - TRIM.wandHead) + 1; // the handle's end, below the holder
+    // The holder on the wall, the wand sitting in it with its head up, the hose hanging in a loop.
+    return circ(c, -a, TRIM.holder / 2) + `<rect class="lb" x="${r2(c - 0.6)}" y="${r2(-(a + 1.5))}" width="1.2" height="${r2(a + 1.5 - low)}" rx="0.6"/>` + circ(c, -(a + 1.5 + TRIM.wandHead / 2), TRIM.wandHead / 2) + path(`M${r2(c)} ${r2(-low)}C${r2(c)} ${r2(-(low - 16))} ${r2(c - 5)} ${r2(-(low - 16))} ${r2(c - 5)} ${r2(-(low - 6))}`);
+  },
+  side(it) {
+    const a = it.elevation ?? 0;
+    const low = a - (TRIM.wand - TRIM.wandHead) + 1;
+    return box(0, 0.5, a - TRIM.holder / 2, a + TRIM.holder / 2) + path(`M1.2 ${r2(-low)}L2.2 ${r2(-(a + 1.5))}`, 'lb') + circ(2.6, -(a + 1.5 + TRIM.wandHead / 2), TRIM.wandHead / 2);
+  },
+};
+
+const tubSpout: LibEntry = {
+  type: 'tub-spout',
+  name: 'Tub spout',
+  from: 'trim',
+  sizes: [
+    { label: 'Across', value: TRIM.spoutWide },
+    { label: 'Out from the wall', value: TRIM.spoutOut },
+    { label: 'Over the tub rim', value: 4 },
+  ],
+  sample: trimSample('spout', 19),
+  top(it) {
+    const c = mid(it);
+    return tbox(c - TRIM.spoutWide / 2 - 0.25, 0, TRIM.spoutWide + 0.5, 0.5) + tbox(c - TRIM.spoutWide / 2, 0.5, TRIM.spoutWide, TRIM.spoutOut - 0.5, 'lb', 1.2);
+  },
+  front(it) {
+    const c = mid(it);
+    const a = it.elevation ?? 0;
+    const w = TRIM.spoutWide;
+    // The spout's end, as seen from the tub, and its opening underneath.
+    return `<rect class="lb" x="${r2(c - w / 2)}" y="${r2(-(a + 1))}" width="${r2(w)}" height="${r2(TRIM.spoutTall)}" rx="0.8"/>` + path(`M${r2(c - w / 2 + 0.6)} ${r2(-(a - 0.6))}H${r2(c + w / 2 - 0.6)}`);
+  },
+  side(it) {
+    const a = it.elevation ?? 0;
+    const o = TRIM.spoutOut;
+    return box(0, 0.5, a - 1.4, a + 1.4) + path(`M0.5 ${r2(-(a + 1))}H${r2(o - 1.2)}Q${r2(o)} ${r2(-(a + 1))} ${r2(o)} ${r2(-(a - 0.2))}V${r2(-(a - 1))}H${r2(o - 1.4)}V${r2(-(a - 0.2))}H0.5Z`, 'lb');
+  },
+};
+
 /** The classes a view is drawn with, for where it's used: `lb` the outline, `lb2` inner lines, `dash` dashed inner lines. */
 export function restyle(svg: string, cls: { lb: string; lb2: string; dash?: string }): string {
   return svg.replace(/class="lb2 lb-dash"/g, `class="${cls.dash ?? cls.lb2}"`).replace(/class="lb2"/g, `class="${cls.lb2}"`).replace(/class="lb"/g, `class="${cls.lb}"`);
@@ -617,7 +787,7 @@ export function topOf(it: Item): number {
   return 6;
 }
 
-export const LIBRARY: LibEntry[] = [toilet, vanity, tub, shower, mirror, medicine, door, windowE, pedestal, vanityLight, sconce, storage];
+export const LIBRARY: LibEntry[] = [toilet, vanity, tub, shower, mirror, medicine, door, windowE, pedestal, vanityLight, sconce, storage, valveTrim, showerHead, handheld, tubSpout];
 export const libraryOf = (type: string): LibEntry | undefined => LIBRARY.find((e) => e.type === type);
 
 /** One view of a standard one, as a whole SVG, at `scale` px per inch, with the wall and floor for reference. */
@@ -635,7 +805,29 @@ export function libraryView(e: LibEntry, view: 'top' | 'front' | 'side', scale =
   const hung = it.type === 'mirror' || it.type === 'medicine-cabinet' || t === 'vanity-light' || t === 'sconce' || t === 'storage-cabinet';
   const tall = it.type === 'door' ? (it.height ?? EXISTING.doorHead) + 8 : it.type === 'window' ? EXISTING.windowHead + 8 : hung ? (it.elevation ?? 40) + (it.height ?? 30) + 4 : (it.height ?? EXISTING.toiletTank) + 6;
   const top = Math.max(tall, it.type === 'toilet' ? EXISTING.toiletTank + 3 : it.type === 'vanity' ? EXISTING.vanityTop + 8 : 20);
-  if (view === 'top') {
+  if (e.from === 'trim') {
+    // Trim: just the thing and the wall behind it, not the floor.
+    const a = it.elevation ?? 0;
+    const hh = (it.height ?? 6) / 2 + 3;
+    if (view === 'top') {
+      x0 = it.position - 3;
+      x1 = it.position + it.width + 3;
+      y0 = -STD.wall - 1;
+      y1 = it.depth + 3;
+      ref = `<rect class="lb-wall" x="${r2(x0)}" y="${r2(-STD.wall)}" width="${r2(x1 - x0)}" height="${STD.wall}"/>`;
+    } else if (view === 'front') {
+      x0 = it.position - 4;
+      x1 = it.position + it.width + 4 + (it.type === ('valve-trim' as Item['type']) ? TRIM.lever : 0);
+      y0 = -(a + hh + 3);
+      y1 = -(a - hh - (it.type === ('handheld' as Item['type']) ? 12 : 0));
+    } else {
+      x0 = -STD.wall - 2;
+      x1 = it.depth + 4;
+      y0 = -(a + hh + 3);
+      y1 = -(a - hh);
+      ref = `<rect class="lb-wall" x="${r2(-STD.wall)}" y="${r2(y0)}" width="${STD.wall}" height="${r2(y1 - y0)}"/>`;
+    }
+  } else if (view === 'top') {
     x0 = it.position - (it.type === 'door' || it.type === 'window' ? 14 : 3);
     x1 = it.position + it.width + (it.type === 'door' || it.type === 'window' ? 14 : 3);
     y0 = -STD.wall - 1;
