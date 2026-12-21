@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 20, 2026
 
+- **A card's icon, status and wall live in the top row** (owner: "it loses valuable screen area just to hold an icon, a
+  button to mark the objects status and a button to select which wall"; "this kind of change would rarely happen").
+  "[icon] Toilet · Existing ▾"; tap the name to change them; the card opens on its numbers.
 - **One Build for the whole app** (owner: "the build tool should be universal and share all characteristics across
   the app. so we should write that down for sure"). The floor plan's Build (top row, cards, messages, crosshair,
   Measure) moves into one shared part that every Build screen uses; the rule is design rule 13, and the same tap

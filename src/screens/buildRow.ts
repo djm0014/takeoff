@@ -11,9 +11,13 @@
  * The screen keeps its own drawing and decides what each tool says; this part only lays it out the one way.
  */
 import { h, setToastHost } from '../lib/dom';
+import { popMenu } from './buildRail';
 
-/** What the row shows: the words, and a button at each end. */
-export type ToolRow = { text: string; left?: [string, () => void]; right?: [string, () => void] };
+/**
+ * What the row shows: the words, and a button at each end. A card's row can lead with its icon, and its words can be a
+ * button that opens a menu (the status and the wall, owner Dec 20).
+ */
+export type ToolRow = { text: string; left?: [string, () => void]; right?: [string, () => void]; icon?: string; menu?: (at: HTMLElement) => void };
 
 export interface BuildRow {
   /** The row itself; goes in the card's `.plan-head`, after the view's name and the tools. */
@@ -48,6 +52,17 @@ export function buildRow(o: {
   const el = h('div', { class: 'head-tip', hidden: true, role: 'status' }, left, word, ...(o.extra ?? []), right);
   let tool: ToolRow | null = null;
   let flashing = false;
+  // The words open the card's menu, when it has one.
+  const openMenu = () => {
+    if (!flashing && tool?.menu) tool.menu(word);
+  };
+  word.addEventListener('click', openMenu);
+  word.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && tool?.menu) {
+      e.preventDefault();
+      openMenu();
+    }
+  });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const setBtn = (b: HTMLButtonElement, v?: [string, () => void]) => {
     b.hidden = !v;
@@ -80,10 +95,24 @@ export function buildRow(o: {
       setBtn(right, tool?.right);
       if (flashing) return;
       word.classList.remove('msg', 'err');
+      word.classList.toggle('tip-menu', !!tool?.menu);
+      if (tool?.menu) {
+        word.setAttribute('role', 'button');
+        word.tabIndex = 0;
+        word.setAttribute('aria-haspopup', 'menu');
+      } else {
+        word.removeAttribute('role');
+        word.removeAttribute('tabindex');
+        word.removeAttribute('aria-haspopup');
+      }
       if (o.custom?.()) return;
       for (const x of o.extra ?? []) x.hidden = true;
       if (tool) {
-        word.textContent = tool.text;
+        if (tool.icon) {
+          const ic = h('span', { class: 'tip-icon', 'aria-hidden': 'true' });
+          ic.innerHTML = tool.icon;
+          word.replaceChildren(ic, document.createTextNode(tool.text), ...(tool.menu ? [h('span', { class: 'tip-caret', 'aria-hidden': 'true' }, '▾')] : []));
+        } else word.textContent = tool.text;
         word.hidden = false;
       }
     },
@@ -92,6 +121,7 @@ export function buildRow(o: {
       clearTimeout(timer);
       flashing = true;
       word.textContent = message;
+      word.classList.remove('tip-menu');
       word.hidden = false;
       for (const x of o.extra ?? []) x.hidden = true;
       word.classList.toggle('err', kind === 'error');
@@ -110,6 +140,12 @@ export function buildRow(o: {
     },
   };
   return row;
+}
+
+/** "Toilet status" under the title "Toilet" → "Status". */
+function headingOf(label: string, title: string): string {
+  const rest = label.toLowerCase().startsWith(title.toLowerCase()) ? label.slice(title.length).trim() : label;
+  return rest ? rest[0]!.toUpperCase() + rest.slice(1) : label;
 }
 
 export interface BuildCard {
@@ -144,12 +180,42 @@ export function buildCard(o: {
       const inRow = o.row.shows();
       o.sheet.classList.toggle('in-row', inRow);
       if (inRow) {
+        // The card's icon, status and wall go up with its name (owner, Dec 20: the row they sat in "loses valuable
+        // screen area just to hold an icon, a button to mark the objects status and a button to select which wall"):
+        // "[icon] Toilet · Existing ▾"; tap the words for the status and the wall. The card opens on its numbers.
+        const head = o.sheet.querySelector('.sheet-head');
+        const icon = head?.querySelector('.sheet-icon')?.innerHTML || undefined;
+        const picks = [...(head?.querySelectorAll<HTMLSelectElement>('select.mini-select') ?? [])];
+        const status = picks[0]?.selectedOptions[0]?.textContent ?? '';
+        const text = status ? `${title} · ${status}` : title;
+        const menu = picks.length
+          ? (at: HTMLElement) =>
+              popMenu(
+                at,
+                title,
+                picks.flatMap((sel) => [
+                  // A heading per list, without the name the menu's title already says ("Toilet status" → "Status").
+                  ...(picks.length > 1 ? [{ label: headingOf(sel.getAttribute('aria-label') ?? '', title), disabled: true, run: () => {} }] : []),
+                  ...[...sel.options].map((opt) => ({
+                    label: opt.textContent ?? opt.value,
+                    current: opt.value === sel.value,
+                    run: () => {
+                      if (sel.value === opt.value) return;
+                      sel.value = opt.value;
+                      sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    },
+                  })),
+                ]),
+              )
+          : undefined;
         if (!mine || o.row.tool !== mine) {
           // Undo opposite Done (owner, Dec 20): the Build bar's Undo is under the card.
-          mine = { text: title, left: ['Undo', () => o.undo()], right: ['Done', done] };
+          mine = { text, icon, menu, left: ['Undo', () => o.undo()], right: ['Done', done] };
           o.row.show(mine);
         } else {
-          mine.text = title;
+          mine.text = text;
+          mine.icon = icon;
+          mine.menu = menu;
           mine.right = ['Done', done];
           o.row.paint();
         }

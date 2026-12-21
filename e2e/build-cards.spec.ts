@@ -53,13 +53,13 @@ test('every card is the same size, with its icon, and the plan above it', async 
 
   await place(page, 'Shower', 0.5, -0.01);
   const shower = await expectPlanAboveCard(page);
-  expect(shower.tip).toBe('Undo | Shower | Done');
+  expect(shower.tip).toBe('Undo | Shower · Existing▾ | Done');
   expect(shower.icon).toBe(true);
   await rowButton(page, 'Done');
 
   await place(page, 'Toilet', 0.01, 0.8);
   const toilet = await expectPlanAboveCard(page);
-  expect(toilet.tip).toBe('Undo | Toilet | Done');
+  expect(toilet.tip).toBe('Undo | Toilet · Existing▾ | Done');
   expect(toilet.icon).toBe(true);
 
   expect(shower.sheet!.top).toBe(add.sheet!.top);
@@ -73,9 +73,9 @@ test('with a card open, tapping another thing or the same one keeps the plan abo
   await expectPlanAboveCard(page);
 
   await tapFloor(page, 0.5, 0.15); // the shower, with the toilet's card open
-  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower | Done');
+  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower · Existing▾ | Done');
   await tapFloor(page, 0.5, 0.15); // the shower again
-  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower | Done');
+  expect((await expectPlanAboveCard(page)).tip).toBe('Undo | Shower · Existing▾ | Done');
 });
 
 test('Done puts the plan back to full size', async ({ page }) => {
@@ -108,4 +108,19 @@ test('sideways: the card keeps its own heading (no tool row there)', async ({ pa
   const head = page.locator('.edit-sheet .sheet-head');
   await expect(head).toBeVisible();
   await expect(page.locator('.edit-sheet')).not.toHaveClass(/in-row/);
+});
+
+test('a card\'s status and wall: tap its name in the top row', async ({ page }) => {
+  await place(page, 'Toilet', 0.01, 0.8);
+  expect((await layout(page)).tip).toBe('Undo | Toilet · Existing▾ | Done');
+  // The card opens on its numbers: no row of pickers on top.
+  await expect(page.locator('.edit-sheet .sheet-head')).toBeHidden();
+  await page.locator('.head-tip .tip-text').tap();
+  await page.waitForTimeout(300);
+  const menu = page.locator('.pop-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('button:has-text("Wall 1")')).toBeVisible();
+  await menu.locator('button', { hasText: /^New$/ }).tap();
+  await page.waitForTimeout(500);
+  expect((await layout(page)).tip).toBe('Undo | Toilet · New▾ | Done');
 });

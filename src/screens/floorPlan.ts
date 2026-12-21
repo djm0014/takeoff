@@ -1139,7 +1139,6 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     // Upright Build: the card's name and Done go up in the tool row, in place of the view badge and Exit, so the plan
     // shows more, and Build can't be left with a card still up (owner, Dec 19: adding; then editing too, "the done
     // going in place of exit in build mode in the tool row").
-    card.sync(sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title, () => (sheetFor === 'add' ? closeSheet() : sheetDone()));
     // Viewing: the numbers show, nothing changes; Build to change them.
     const viewing = !build && sheetFor !== 'add';
     sheet.classList.toggle('viewing', viewing);
@@ -1165,6 +1164,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       sheet.querySelector('.sheet-head .spacer')?.after(...pickers);
       body.querySelector(':scope > .card-head')?.remove();
     }
+    // Its name, icon, status and wall up in the top row, once the card is built (design rule 13).
+    card.sync(sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title, () => (sheetFor === 'add' ? closeSheet() : sheetDone()));
     fitPlan();
   }
 

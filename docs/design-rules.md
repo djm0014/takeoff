@@ -298,8 +298,9 @@ tool goes in the shared part first, then shows up on every screen; a screen neve
   (Square/Free · length · Done), dragging ("Vanity: 9 1/4″ from left · 62 3/4″ from right"). Nothing gets a row of
   its own under the drawing.
 - **Messages** show in that row for a moment (errors in red), not as a pop-up over the Build bar.
-- **Cards:** tapping a thing in Build opens its card. Its name sits in the top row with **Undo** on the left and
-  **Done** on the right; the card keeps its icon and the status / wall pickers. Every card is the same height,
+- **Cards:** tapping a thing in Build opens its card. Its icon, name and status sit in the top row ("[icon] Toilet ·
+  Existing ▾") with **Undo** on the left and **Done** on the right; tap the name for its status and wall (owner, Dec 20).
+  The card itself opens on its numbers, with no row above them. Every card is the same height,
   whatever was tapped; the drawing and its orange outline fit in the room above it. Undo keeps the card open.
   Leaving Build any way (Exit, the phone's swipe back) closes the card.
 - **Aiming a spot** (Measure, a corner, a point): the crosshair, under the finger for a tap, riding above it once it

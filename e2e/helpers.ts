@@ -81,7 +81,8 @@ export async function layout(page: Page) {
       tip: tip.hidden ? null : tip.innerText.replace(/\s*\n\s*/g, ' | ').trim(),
       exitShown: !!document.querySelector<HTMLElement>('[aria-label="Exit build mode"]')?.offsetParent,
       build: document.documentElement.classList.contains('build-mode'),
-      icon: !!sheet.querySelector<HTMLElement>('.sheet-head .sheet-icon')?.offsetParent,
+      // The card's icon: in the top row (Dec 20), else in the card's own head.
+      icon: !!document.querySelector('.head-tip:not([hidden]) .tip-icon svg') || !!sheet.querySelector<HTMLElement>('.sheet-head .sheet-icon')?.offsetParent,
     };
   });
 }
