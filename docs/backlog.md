@@ -380,6 +380,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   about the trade off. this kind of change would rarely happen." Built (shared Build part): the top row reads
   "[icon] Toilet · Existing ▾"; tap it for the status and the wall; the card has no top row now and opens on its
   numbers. Every Build screen (floor plan, walls, vanity layout).
+- [x] Owner, Dec 21 (screenshot): "when I tap on the vanity, it still has an old format in the card ... for consistency,
+  we should move the icon and the wall and status up top like other objects." Fixed: the vanity's card was wrapped
+  in a box to fit "Open the vanity layout" above it, which kept its row from moving up. Now "[icon] Vanity · New ▾"
+  up top like the rest; the layout link is first in the card and scrolls with it.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.

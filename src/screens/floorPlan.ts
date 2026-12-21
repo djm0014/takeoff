@@ -1085,6 +1085,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     let body: HTMLElement | null = null;
     let title = '';
     let iconSvg = '';
+    let layLink: HTMLElement | null = null;
     if (sheetFor === 'add') {
       body = addGrid(ws);
       // Which it adds depends on the view: say so (UX review, Dec 2).
@@ -1126,8 +1127,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       } else if (it && isPlanItem(it)) {
         body = openItemCard(it as Item & { type: PlanItemType }, ws, true);
         // A vanity: on to its wall's layout (owner, Dec 13: place a placeholder, then work out the details there).
-        const lay = it.type === 'vanity' && it.status !== 'remove' ? vanityLayoutLink(it) : null;
-        if (lay) body = h('div', { class: 'stack' }, lay, body);
+        layLink = it.type === 'vanity' && it.status !== 'remove' ? vanityLayoutLink(it) : null;
         title = ITEM_NAMES[(it as Item & { type: PlanItemType }).type];
         iconSvg = itemIcon(it);
       }
@@ -1164,6 +1164,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       sheet.querySelector('.sheet-head .spacer')?.after(...pickers);
       body.querySelector(':scope > .card-head')?.remove();
     }
+    // A vanity: on to its wall's layout, first in the card (owner, Dec 21: its icon, status and wall go up top like the
+    // other things; the link scrolls with the card).
+    if (layLink) body.prepend(layLink);
     // Its name, icon, status and wall up in the top row, once the card is built (design rule 13).
     card.sync(sheetFor === 'add' ? (view === 'existing' ? 'Add what’s there now · Existing' : 'Add new · part of the design') : title, () => (sheetFor === 'add' ? closeSheet() : sheetDone()));
     fitPlan();

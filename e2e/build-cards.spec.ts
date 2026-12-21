@@ -124,3 +124,15 @@ test('a card\'s status and wall: tap its name in the top row', async ({ page }) 
   await page.waitForTimeout(500);
   expect((await layout(page)).tip).toBe('Undo | Toilet · New▾ | Done');
 });
+
+test('the vanity\'s card works like the others: status and wall up top, the layout link inside the card', async ({ page }) => {
+  await page.goto(page.url().replace(/(#\/job\/[^/]+).*/, '$1/plan/design'));
+  await expect(page.locator('.plan-svg .floor')).toBeVisible();
+  await enterBuild(page);
+  await place(page, 'Vanity', -0.005, 0.5);
+  expect((await layout(page)).tip).toBe('Undo | Vanity · New▾ | Done');
+  await expect(page.locator('.edit-sheet .sheet-head')).toBeHidden();
+  // No card inside the card: its own row of pickers is gone; the link to the layout is first.
+  await expect(page.locator('.edit-sheet .sheet-body .card-head .mini-select')).toHaveCount(0);
+  await expect(page.locator('.edit-sheet .sheet-body a.vanity-go')).toBeVisible();
+});
