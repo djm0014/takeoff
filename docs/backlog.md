@@ -420,6 +420,19 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   the wall from the next wall over; only sections did. Built: `wetFixturesSvg` in `plan/elevation.ts`, used by every
   wall drawing: the tub or shower from the side (pan, curb, glass edge; a tub's end) where it meets the wall, and the
   trim at its points. Tap check `e2e/shower-side.spec.ts`.
+- [x] Owner, Dec 21 (screenshot, vanity wall Design, Plumbing on): "yes. looks like the points need to be marked ...
+  in elevation with MEP on for plumbing, everything needs to be greyed out or dimmed except for the points themselves.
+  so for now, that is the shower head and shower valve." Built: the vanity builder's drawing marks the valve, head,
+  handheld and spout points (blue circle and tag) over their trim with Plumbing on; with any MEP on the tile, glass,
+  trim, bulkheads, devices and labels go dim on every wall view, the points stay full. Tap check
+  `e2e/valve-points.spec.ts`. Not yet: tapping those points on the vanity wall (they're tappable on Existing).
+- [ ] Owner, Dec 21: "seems like whatever we needed the vanity builder to draw just needs to be drawn via elevation. I
+  feel like we keep running into leftovers of when the vanity builder had its own way of drawing things." Move the
+  vanity builder's drawing onto the wall views' drawing (`drawExisting`): one drawing for every wall, the vanity
+  builder adding only its own lines, checks and drags. Plan it before starting; it touches taps, drags and Dims.
+- [ ] Owner, Dec 21: "I'm also beginning to think the shower wall with the valve and head may need its own detail
+  drawing at some point." A shower/tub valve wall detail sheet: valve, head, handheld, spout, niche, heights and
+  distances, the glass and curb.
 - [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
   clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.

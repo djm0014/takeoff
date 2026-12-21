@@ -409,7 +409,7 @@ export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][
  *   itself as tap targets: the vanity builder, the job home's walls, the sheets).
  * In wall inches, y down from the ceiling at H. MEP off draws the trim as the things; Plumbing or All, light.
  */
-export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boolean, o: { mep?: 'all' | 'none' | Trade; demo?: boolean; placed?: boolean } = {}): string {
+export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boolean, o: { mep?: 'all' | 'none' | Trade; demo?: boolean; placed?: boolean; fs?: number } = {}): string {
   const mep = o.mep ?? 'none';
   const trimShown = mep === 'none' || mep === 'plumbing' || mep === 'all';
   const main = mep === 'none' ? 'ex-dev' : 'ex-fx';
@@ -439,9 +439,18 @@ export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boole
     }
   }
   if (o.placed && trimShown) {
+    const fs = o.fs ?? Math.max(wall.length, H) / 26;
     for (const p of (design ? designOn(doc, wall) : existingOn(doc, wall)).filter(isPoint)) {
       const t = trimItem(p);
-      if (t) s += draw(t, main);
+      if (!t) continue;
+      s += draw(t, main);
+      // Plumbing on (owner, Dec 21: "looks like the points need to be marked"): the point over its trim, as the wall
+      // screen's views mark it.
+      if (mep === 'none') continue;
+      const y = p.elevation ?? 0;
+      const r = fs * 0.5;
+      s += `<circle class="ex-pt ex-pp" cx="${r2(p.position)}" cy="${r2(H - y)}" r="${r2(r)}"/>`;
+      s += `<text class="ex-tag" x="${r2(p.position)}" y="${r2(H - (y - r * 0.35))}" font-size="${r2(fs * 0.55)}" text-anchor="middle">${esc(POINTS[kindOf(p)].tag)}</text>`;
     }
   }
   return s;

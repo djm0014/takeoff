@@ -11,6 +11,9 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 21, 2026
 
+- **MEP on dims everything but the points** (owner: "in elevation with MEP on for plumbing, everything needs to be
+  greyed out or dimmed except for the points themselves"). Every wall view, the vanity builder's drawing included.
+
 - **A shower is curb or curbless, with a hinged door + fixed panel, sliding doors or no glass** (owner: "there are 2
   really. sliding double doors and a hinged glass door with an accompanying fixed glass panel"). Chosen in the
   shower's card; the plan shows the door's swing, the walls show the glass. A new shower starts curbed with a hinged
