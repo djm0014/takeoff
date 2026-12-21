@@ -391,6 +391,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 21 (screenshot of the job home): "until we have framing as a done deal, I think the 3 view buttons
   should span across the bottom of the plan so there isn't empty space." Built: Existing · Demo · Design in three
   equal columns across the plan card.
+- [x] Owner, Dec 21: "what about the buttons at the top? right now you can't read the job name. since the home button
+  takes us to the upper level of the job home, which is the same destination, do we need both?" Built: no house where
+  Back already goes Home (the job home, Settings); the job's name gets the room and goes to two lines before
+  it's cut off. Tap check `e2e/top-bar.spec.ts`.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.

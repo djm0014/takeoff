@@ -262,6 +262,9 @@ Status: **approved by the owner, Dec 5, 2026.** Rules marked *(Approved Dec 5)* 
 
 - **The title is a menu on the plan and the walls** (owner, Dec 16): tap it for Plan / Elevations, in the
   same view. Other drawings (perspective, section) join it when they exist, never as greyed placeholders.
+- **No house where Back already goes Home** (owner, Dec 21: "since the home button takes us to the upper level of the
+  job home, which is the same destination, do we need both? I think seeing the name is important here"): the job home
+  and Settings; their name gets the room.
 
 ## 12. Buttons (owner, Dec 12)
 

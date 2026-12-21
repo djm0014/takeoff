@@ -23,7 +23,8 @@ export function topbar(
       opts.lead ?? null,
       h('h1', { class: opts.job && typeof title === 'string' ? 'tb-two' : '' }, b),
       ...(opts.actions ?? []),
-      opts.isHome ? null : h('a', { class: 'icon-btn tb-home', href: '#/', 'aria-label': 'Home: all jobs', title: 'Home' }, icon(ICONS.home)),
+      // No house where Back already goes Home (owner, Dec 21: the job home's name couldn't be read): the job home, Settings.
+      opts.isHome || opts.back === '#/' ? null : h('a', { class: 'icon-btn tb-home', href: '#/', 'aria-label': 'Home: all jobs', title: 'Home' }, icon(ICONS.home)),
       shortcutsButton(),
       menuButton(),
     );
@@ -36,7 +37,8 @@ export function topbar(
       ? h('h1', { class: 'tb-two' }, h('small', {}, opts.job), h('span', {}, title))
       : h('h1', {}, title),
     ...(opts.actions ?? []),
-    opts.isHome ? null : h('a', { class: 'icon-btn tb-home', href: '#/', 'aria-label': 'Home: all jobs', title: 'Home' }, icon(ICONS.home)),
+    // No house where Back already goes Home (owner, Dec 21: the job home's name couldn't be read): the job home, Settings.
+      opts.isHome || opts.back === '#/' ? null : h('a', { class: 'icon-btn tb-home', href: '#/', 'aria-label': 'Home: all jobs', title: 'Home' }, icon(ICONS.home)),
     shortcutsButton(),
     menuButton(),
   );

@@ -2603,3 +2603,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .head-tip .tip-text .tip-caret { margin-left: 4px; font-size: 12px; }
 .head-tip .tip-text.tip-menu { cursor: pointer; border-radius: 8px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head-tip .tip-text.tip-menu:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* Job home: the job's name on two lines before it's cut off (owner, Dec 21: "seeing the name is important here"). */
+.topbar h1.jh-title > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.1; }
+.topbar h1.jh-title:not(.tb-two) { white-space: normal; }
