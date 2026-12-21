@@ -1943,8 +1943,10 @@ main.plan-main.walking { padding-bottom: 24px; }
 .jh-checks { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); text-decoration: none; }
 .jh-plan-pic.plan-svg { display: block; height: auto; padding: 4px 0; }
 .jh-plan-pic .jh-draw svg { display: block; width: 100%; height: auto; max-height: 300px; }
-.jh-views { gap: 8px; flex-wrap: wrap; }
-.jh-chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-weight: 600; }
+/* Existing · Demo · Design across the whole card, under the plan (owner, Dec 21: "the 3 view buttons should span across
+   the bottom of the plan so there isn't empty space"; Framing joins them once it's done). */
+.jh-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jh-chip { padding: 9px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-weight: 600; text-align: center; white-space: nowrap; }
 .jh-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .jh-whats .add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .jh-walls { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
@@ -2601,3 +2603,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .head-tip .tip-text .tip-caret { margin-left: 4px; font-size: 12px; }
 .head-tip .tip-text.tip-menu { cursor: pointer; border-radius: 8px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head-tip .tip-text.tip-menu:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* Job home: the job's name on two lines before it's cut off (owner, Dec 21: "seeing the name is important here"). */
+.topbar h1.jh-title > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.1; }
+.topbar h1.jh-title:not(.tb-two) { white-space: normal; }

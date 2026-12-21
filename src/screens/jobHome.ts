@@ -285,7 +285,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   // The project's name small above the job's (owner, Dec 12: jobs in the same house linked).
   const titleName = h('span', {}, current.job.name);
   const titleProj = h('small', {}, current.job.project?.name ?? '');
-  const title = h('h1', { class: current.job.project ? 'tb-two' : '' }, current.job.project ? titleProj : null, titleName);
+  const title = h('h1', { class: current.job.project ? 'tb-two jh-title' : 'jh-title' }, current.job.project ? titleProj : null, titleName);
   const savedNote = h('span', { class: 'saved-note', 'aria-live': 'polite' }, '');
 
   // Save shortly after typing stops, so every keystroke isn't a write.
@@ -351,7 +351,7 @@ export async function renderJobHome(root: HTMLElement, jobId: string): Promise<v
   const sameHouse = h('section', { class: 'card stack jh-house', hidden: true });
   async function paintHouse() {
     const p = current.job.project;
-    title.className = p ? 'tb-two' : '';
+    title.className = p ? 'tb-two jh-title' : 'jh-title';
     titleProj.textContent = p?.name ?? '';
     if (p && !titleProj.isConnected) title.prepend(titleProj);
     if (!p) titleProj.remove();

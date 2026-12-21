@@ -9,6 +9,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 21, 2026
+
+- **No house button where Back already goes Home** (owner: "since the home button takes us to the upper level of the
+  job home, which is the same destination, do we need both? I think seeing the name is important here"). The job home
+  and Settings drop the house; the job's name on the job home goes to two lines before it's cut off. Design rules 11.
+- **The job home's Existing · Demo · Design buttons span the plan card** (owner: "until we have framing as a done
+  deal, I think the 3 view buttons should span across the bottom of the plan so there isn't empty space").
+
 ## Dec 20, 2026
 
 - **A card's icon, status and wall live in the top row** (owner: "it loses valuable screen area just to hold an icon, a
