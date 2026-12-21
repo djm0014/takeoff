@@ -413,6 +413,13 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   doors with the top rail, track and towel-bar handles; sections show the glass from the side. Typical numbers for
   now: 24″ door off the wall, glass 72″ above the curb. "More" in a card now stays open after a pick. Tap check
   `e2e/shower-glass.spec.ts`.
+- [x] Owner, Dec 21 (screenshots of the vanity wall's Design view and section S-2): "the checks for the shower door
+  works. I tried both types. however, in elevation the shower wall with the shower head and valve and glass panel and
+  curb + pan do not show up. in section, they all show up." Two gaps: the vanity builder's drawing (and the job
+  home's small walls and the vanity sheets) never got the trim, and no wall view drew a tub or shower that runs into
+  the wall from the next wall over; only sections did. Built: `wetFixturesSvg` in `plan/elevation.ts`, used by every
+  wall drawing: the tub or shower from the side (pan, curb, glass edge; a tub's end) where it meets the wall, and the
+  trim at its points. Tap check `e2e/shower-side.spec.ts`.
 - [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
   clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.

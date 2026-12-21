@@ -2526,6 +2526,14 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .lib-sizes li { display: contents; }
 .lib-sizes li span { color: var(--ink-2); }
 .sc-svg .sc-farln { fill: none; }
+/* The tub and shower from the side and their trim on the vanity builder's drawing too (Dec 21). */
+.elev-svg .ex-fx { fill: var(--bg); stroke: var(--ink); stroke-width: 0.7; }
+.elev-svg .ex-dev { fill: var(--surface); stroke: var(--ink); stroke-width: 0.45; }
+.elev-svg .ex-ln { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
+.plan-svg .elev-svg .ex-fx, .plan-svg .elev-svg .ex-dev { stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.plan-svg .elev-svg .ex-ln { stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+.ppage .elev-svg .ex-fx, .ppage .elev-svg .ex-dev { stroke: #111; stroke-width: var(--lw-m); }
+.ppage .elev-svg .ex-ln { stroke: #111; stroke-width: var(--lw-l); }
 /* The tile around a shower or tub on the vanity builder's drawing too (Dec 18). */
 .elev-svg .ex-tilel { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
 .elev-svg .ex-wetz { fill: var(--surface); stroke: var(--ink-2); stroke-width: 0.6; }

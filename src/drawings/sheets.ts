@@ -14,7 +14,7 @@ import type { Frame } from './notes';
 import { cRv } from '../tile/solve';
 import { planChanges } from '../plan/changes';
 import { drawPlan } from '../plan/draw';
-import { bulkheadLayer, drawExisting, existingOn, wetTileSvg } from '../plan/elevation';
+import { bulkheadLayer, drawExisting, existingOn, wetTileSvg, wetFixturesSvg } from '../plan/elevation';
 import { tileBuilderOn } from '../settings/tileBuilder';
 import { framing } from '../plan/framing';
 import { isPoint, pointInfo } from '../plan/points';
@@ -128,7 +128,7 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         const D = readVanity(doc, w.id);
         const R = solve(D);
         const wi = wallItemsOn(doc, w.id);
-        const base = drawElevation(D, R, 'elev', { pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg });
+        const base = drawElevation(D, R, 'elev', { pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg + wetFixturesSvg(doc, w, R.H, true, { placed: true }) });
         const svg = base.replace('</svg>', `${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}${bulkheadLayer(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true, false, base)}</svg>`);
         out.push({ code: `E-${++e}`, title: `${nm} · Vanity layout`, sub: sub('Elevation and rough-in heights'), svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
       } catch {
