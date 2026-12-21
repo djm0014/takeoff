@@ -16,7 +16,7 @@ import { openProjectSheet } from './projectSheet';
 import { inSet, jobSheets } from '../drawings/sheets';
 import { downloadText, h, menuButton, toast } from '../lib/dom';
 import { drawPlan } from '../plan/draw';
-import { bulkheadLayer, designOn, drawExisting, existingOn, wetTileSvg } from '../plan/elevation';
+import { bulkheadLayer, designOn, drawExisting, existingOn, wetTileSvg, wetFixturesSvg } from '../plan/elevation';
 import { isPlanItem, ITEM_NAMES, type PlanItemType } from '../plan/items';
 import { wetTileOn } from '../plan/wetTile';
 import { namedIcon } from '../plan/icons';
@@ -137,7 +137,7 @@ function vanityThumb(doc: JobDoc, w: Wall): HTMLElement | null {
     const R = solve(D);
     const wi = wallItemsOn(doc, w.id);
     const fs = Math.max(R.Wd, R.H) / 26;
-    const base = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg });
+    const base = drawElevation(D, R, 'elev', { dims: false, compact: true, mep: 'none', pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg + wetFixturesSvg(doc, w, R.H, true, { placed: true }) });
     const svg = base
       .replace(/viewBox="[^"]*"/, `viewBox="-3 -3 ${R.Wd + 6} ${R.H + 6}"`)
       .replace('</svg>', `${drawWallItems(wi, R.H, fs, null, 'none')}${bulkheadLayer(doc, w, R.H, fs, true, false, base)}</svg>`);

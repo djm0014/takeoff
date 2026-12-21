@@ -48,7 +48,7 @@ test('shower: curb or curbless, hinged door + panel or sliding doors', async ({ 
     await page.reload();
     await expect(page.locator('.plan-svg svg .face')).toBeVisible();
     glass = await page.locator('.plan-svg svg rect[height="72"]').count();
-    if (glass) break;
+    if (glass === 2) break; // an end wall shows just the glass's edge, from the side
   }
   expect(glass, 'the door and the panel on the shower\'s wall').toBe(2);
   await page.locator('.plan-svg').screenshot({ path: '/tmp/claude-0/-home-user-takeoff/a1a14e42-c21f-59ed-af6c-b7cfbf7af4ca/scratchpad/sg-wall.png' });

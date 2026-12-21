@@ -5,7 +5,8 @@ import { createJob, type Item } from '../src/data/model';
 import { ensureRoom, geometry, makeRectangle, roomWalls } from '../src/plan/room';
 import { newPlanItem } from '../src/plan/items';
 import { drawPlan } from '../src/plan/draw';
-import { drawExisting } from '../src/plan/elevation';
+import { drawExisting, wetFixturesSvg } from '../src/plan/elevation';
+import { defaultPoints, endWall, moveValve, valveSpots } from '../src/plan/points';
 import { addSection, drawSection } from '../src/plan/sections';
 
 describe('object library (owner, Dec 18)', () => {
@@ -91,5 +92,31 @@ describe('object library (owner, Dec 18)', () => {
     // A cut across the toilet: its side, the bowl curving down to the base.
     const d = drawSection(doc, addSection(doc, w[0]!.id, 40), false)!;
     expect(d.svg).toMatch(/sc-farfx" d="M29 -15C29/);
+  });
+
+  it('owner, Dec 21: a shower on the next wall shows from the side, and its trim, on every wall view', () => {
+    const doc = createJob();
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 60, 96);
+    const w = roomWalls(doc, room.id);
+    // A 36″ shower at the left corner of wall 2: its left end runs into wall 1, the valve on wall 1.
+    const sh = newPlanItem('shower', w[1]!.id, 'new');
+    doc.items.push(sh);
+    const end = endWall(doc, sh, 'left')!;
+    expect(end.wallId).toBe(w[0]!.id);
+    doc.items.push(...defaultPoints(doc, sh, 'new'));
+    moveValve(doc, sh, valveSpots(doc, sh).find((v) => v.wallId === w[0]!.id)!);
+    const L = w[0]!.length;
+    // Wall 1, the wall screen's view: the shower's side at its right corner (flipped), the glass 72″ tall.
+    const ex = drawExisting(doc, w[0]!, 96, { tap: true, design: true, mep: 'none' }).svg;
+    expect(ex).toContain(`matrix(-1 0 0 1 ${L} 96)`);
+    expect(ex).toMatch(/height="72"/);
+    expect(ex).toContain('r="3.5"'); // the valve's plate
+    // The vanity builder, the job home and the sheets draw the same with \`placed\`.
+    const v = wetFixturesSvg(doc, w[0]!, 96, true, { placed: true });
+    expect(v).toContain(`matrix(-1 0 0 1 ${L} 96)`);
+    expect(v).toContain('r="3.5"');
+    // Not on the far wall.
+    expect(wetFixturesSvg(doc, w[2]!, 96, true, { placed: true })).toBe('');
   });
 });

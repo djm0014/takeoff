@@ -30,7 +30,7 @@ import { ACCESSORIES, ACCESSORY_KINDS, aff, centerX, defaultBadges, drawWallItem
 import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from '../vanity/settings';
 import { checks, schedule, solve, vOf, type Fix, type VanityCheck, type VanityResult } from '../vanity/solve';
 import { bulkheadsOn, vanityBulkheadChecks } from '../plan/bulkheads';
-import { bulkheadLayer, wetTileSvg } from '../plan/elevation';
+import { bulkheadLayer, wetTileSvg, wetFixturesSvg } from '../plan/elevation';
 import { elevationTargets, elevationWords } from '../plan/measure';
 import { measureTool } from './measureTool';
 import { tileBuilderOn } from '../settings/tileBuilder';
@@ -1111,7 +1111,7 @@ export function renderVanityTab(c: WallCtx): void {
     const active = sheetObj?.startsWith('item:') ? sheetObj.slice(5) : null;
     const notesHere = bubblesSvg(notesOf(doc).filter((x) => !x.archived), { spot: { on: 'wall', wallId }, H: R.H }, Math.max(R.Wd, R.H) * 1.3);
     const show = view === 'pres' ? 'all' : small() ? 'none' : mep.show;
-    const base = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()), under: wetTileSvg(doc, wall, R.H, Math.max(R.Wd, R.H) / 26, true).svg });
+    const base = drawElevation(D, R, view, { dims: dims && !small(), lines, compact: true, mep: show, pts: wallPts(wallItems()), under: wetTileSvg(doc, wall, R.H, Math.max(R.Wd, R.H) / 26, true).svg + wetFixturesSvg(doc, wall, R.H, true, { mep: show, placed: true }) });
     svgWrap.innerHTML = base.replace('</svg>', `${drawWallItems(wallItems(), R.H, Math.max(R.Wd, R.H) / 26, active, show)}${bulkheadLayer(doc, wall, R.H, Math.max(R.Wd, R.H) / 26, true, false, base)}${view === 'elev' ? defaultBadges(wallItems().filter((i) => !isPoint(i) || (show === 'none' ? isDevice(i) : mepShows(show, pointInfo(i).trade))), R.H, Math.max(R.Wd, R.H) / 26) : ''}${notesHere}${dragSvg()}</svg>`);
     elevPz?.destroy();
     elevPz = null;

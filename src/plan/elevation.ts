@@ -9,7 +9,7 @@ import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
-import { POINTS, defaultPoints, isPoint, kindOf, pointInfo, pointsOf, type Trade } from './points';
+import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, type Trade } from './points';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle, trimItem } from './library';
@@ -317,19 +317,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
   }
 
-  // A tub or shower whose plumbing points aren't placed yet still shows its trim where they'd start (not tappable:
-  // "Place its plumbing points" in its card puts the real ones in).
-  if (mep === 'none' || mep === 'plumbing' || mep === 'all') {
-    for (const fx of doc.items) {
-      if (fx.type !== 'tub' && fx.type !== 'shower') continue;
-      if (opts.design ? fx.status === 'remove' : fx.status === 'new') continue;
-      if (pointsOf(doc, fx).length) continue;
-      for (const p of defaultPoints(doc, fx, fx.status)) {
-        const t = p.wallId === wall.id ? trimItem(p) : null;
-        if (t) s += front(t, out(fx), mep === 'none' ? 'ex-dev' : 'ex-fx');
-      }
-    }
-  }
+  // A tub or shower whose points aren't placed yet, and one on a side wall running into this one (Dec 21).
+  s += wetFixturesSvg(doc, wall, H, !!opts.design, { mep, demo });
 
   // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"):
   // the tile stops at their bottom.
@@ -411,6 +400,53 @@ export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][
  * (subway to start) to the height set in its sheet, or the old tile staying. A design run is a tap target
  * (`data-tile`, `data-fixture`). Shared by the wall views and the vanity builder's drawing.
  */
+/**
+ * The tub and shower on a wall beyond its own items (owner, Dec 21: "in elevation the shower wall with the shower head
+ * and valve and glass panel and curb + pan do not show up. in section, they all show up"):
+ * - a tub or shower on a side wall that runs into this wall, drawn from the side (its pan, curb and glass; a tub's end);
+ * - the trim (valve, head, handheld, spout) where a tub's or shower's points would start when none are placed yet;
+ * - with `placed`, the trim at the points that are placed (for drawings other than `drawExisting`, which draws those
+ *   itself as tap targets: the vanity builder, the job home's walls, the sheets).
+ * In wall inches, y down from the ceiling at H. MEP off draws the trim as the things; Plumbing or All, light.
+ */
+export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boolean, o: { mep?: 'all' | 'none' | Trade; demo?: boolean; placed?: boolean } = {}): string {
+  const mep = o.mep ?? 'none';
+  const trimShown = mep === 'none' || mep === 'plumbing' || mep === 'all';
+  const main = mep === 'none' ? 'ex-dev' : 'ex-fx';
+  const gone = (it: Item) => (o.demo && it.status === 'remove' ? ' ex-out' : '');
+  const at = (svg: string, x: number, flip: boolean) => `<g transform="matrix(${flip ? -1 : 1} 0 0 1 ${r2(x)} ${r2(H)})">${svg}</g>`;
+  const draw = (it: Item, cls: string) => {
+    const e = libraryOf(it.type);
+    return e ? at(restyle(e.front(it), { lb: cls + gone(it), lb2: 'ex-ln' + gone(it) }), 0, false) : '';
+  };
+  let s = '';
+  const shows = (it: Item) => (design ? it.status !== 'remove' : it.status !== 'new');
+  for (const fx of doc.items) {
+    if ((fx.type !== 'tub' && fx.type !== 'shower') || !shows(fx)) continue;
+    // From the side: its left end meets this wall with its back wall at this wall's right corner, its right end the other way.
+    if (fx.wallId !== wall.id) {
+      const e = libraryOf(fx.type);
+      for (const side of ['left', 'right'] as const) {
+        const end = endWall(doc, fx, side);
+        if (!e || !end || end.wallId !== wall.id) continue;
+        s += at(restyle(e.side(fx), { lb: 'ex-fx' + gone(fx), lb2: 'ex-ln' + gone(fx) }), side === 'left' ? wall.length : 0, side === 'left');
+      }
+    }
+    if (!trimShown || pointsOf(doc, fx).length) continue;
+    for (const p of defaultPoints(doc, fx, fx.status)) {
+      const t = p.wallId === wall.id ? trimItem(p) : null;
+      if (t) s += draw(t, main);
+    }
+  }
+  if (o.placed && trimShown) {
+    for (const p of (design ? designOn(doc, wall) : existingOn(doc, wall)).filter(isPoint)) {
+      const t = trimItem(p);
+      if (t) s += draw(t, main);
+    }
+  }
+  return s;
+}
+
 export function wetTileSvg(doc: JobDoc, wall: Wall, H: number, fs: number, design: boolean, demo = false): { svg: string; heights: { at: number; x: number; label: string }[] } {
   const Y = (y: number) => H - y;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
