@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LIBRARY, libraryOf, libraryView } from '../src/plan/library';
+import { LIBRARY, libraryOf, libraryView, trimItem } from '../src/plan/library';
 import { parseRoute } from '../src/router';
-import { createJob } from '../src/data/model';
+import { createJob, type Item } from '../src/data/model';
 import { ensureRoom, geometry, makeRectangle, roomWalls } from '../src/plan/room';
 import { newPlanItem } from '../src/plan/items';
 import { drawPlan } from '../src/plan/draw';
@@ -10,7 +10,7 @@ import { addSection, drawSection } from '../src/plan/sections';
 
 describe('object library (owner, Dec 18)', () => {
   it('every thing on the plan has an entry with standard numbers and all three views', () => {
-    expect(LIBRARY.map((e) => e.type)).toEqual(['toilet', 'vanity', 'tub', 'shower', 'mirror', 'medicine-cabinet', 'door', 'window', 'pedestal-sink', 'vanity-light', 'sconce', 'storage-cabinet']);
+    expect(LIBRARY.map((e) => e.type)).toEqual(['toilet', 'vanity', 'tub', 'shower', 'mirror', 'medicine-cabinet', 'door', 'window', 'pedestal-sink', 'vanity-light', 'sconce', 'storage-cabinet', 'valve-trim', 'shower-head', 'handheld', 'tub-spout']);
     for (const e of LIBRARY) {
       expect(e.sizes.length).toBeGreaterThan(0);
       for (const v of ['top', 'front', 'side'] as const) {
@@ -20,6 +20,15 @@ describe('object library (owner, Dec 18)', () => {
         expect(svg).toContain('class="lb');
       }
     }
+  });
+
+  it('shower and tub trim is drawn at its plumbing point (owner, Dec 21)', () => {
+    const point = { id: 'p', type: 'point', wallId: 'w', status: 'existing', position: 30, width: 0, depth: 0, elevation: 48, props: { kind: 'valve' } } as unknown as Item;
+    const t = trimItem(point)!;
+    expect(t.type).toBe('valve-trim');
+    expect(t.position + t.width / 2).toBe(30); // centered on the point
+    expect(libraryOf('valve-trim')!.front(t)).toContain('cx="30" cy="-48" r="3.5"'); // the 7″ plate at 48″ AFF
+    expect(trimItem({ ...point, props: { kind: 'outlet' } } as Item)).toBeNull();
   });
 
   it('drawn from its own numbers: a 48″ vanity gets two doors across 48″', () => {

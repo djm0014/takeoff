@@ -395,6 +395,15 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   takes us to the upper level of the job home, which is the same destination, do we need both?" Built: no house where
   Back already goes Home (the job home, Settings); the job's name gets the room and goes to two lines before
   it's cut off. Tap check `e2e/top-bar.spec.ts`.
+- [x] Owner, Dec 21: "Im not seeing elevation views of shower head, valve or handheld in either MEP mode or MEP off.
+  do we have those objects in the object library yet? how are they drawn? I think they should be visible in both
+  plumbing MEP and with MEP off in elevation." They weren't in the library: the valve, head, handheld and spout were
+  only blue tagged circles with Plumbing on, and only once "Place its plumbing points" was tapped in the tub's or
+  shower's card. Built: Shower and tub trim in the object library (valve trim 7″ plate with lever, shower head on its
+  arm, handheld in its holder with the hose, tub spout; Settings → Objects), drawn on the wall views at the points:
+  MEP off the trim itself, Plumbing on the points over it, faint. A tub or shower without its points placed shows its
+  trim where they'd start. Tap check `e2e/trim.spec.ts`.
+- [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.
 - [ ] Next on the shared Build: the crosshair for placing a section cut, a partition, a note; dragging a bulkhead
   outline's corners; floor points (register) anywhere too; the tile layout (an add-on) onto it when it's worked on.
 - [ ] Demo in Build: "Tap what comes out" and how many are marked.

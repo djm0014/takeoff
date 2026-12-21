@@ -9,10 +9,10 @@ import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
-import { POINTS, isPoint, kindOf, pointInfo, type Trade } from './points';
+import { POINTS, defaultPoints, isPoint, kindOf, pointInfo, pointsOf, type Trade } from './points';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
-import { libraryOf, restyle } from './library';
+import { libraryOf, restyle, trimItem } from './library';
 
 /** Default heights for things measured only along the wall so far. */
 export { EXISTING } from './standards';
@@ -272,6 +272,20 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (info.place === 'ceiling') continue;
     const k = kindOf(p);
     const at = s.length;
+    // Shower and tub trim (owner, Dec 21: "they should be visible in both plumbing MEP and with MEP off"): the valve's
+    // trim, the head, the handheld and the spout drawn as the things themselves with MEP off, under their points with
+    // Plumbing (or All) on.
+    const trim = trimItem(p);
+    const trimShown = mep === 'none' || mep === 'plumbing' || mep === 'all';
+    if (trim && trimShown) {
+      if (mep === 'none') {
+        s += front(trim, out(p), 'ex-dev');
+        heights.push({ at: p.elevation ?? 0, x: p.position, label: info.name });
+        wrap(p, at);
+        continue;
+      }
+      s += front(trim, out(p), 'ex-fx');
+    }
     // Owner, Dec 5: "by default the elevation ... should show outlets and switches in their rendered form ... it is
     // important to see at a glance where existing outlets and switches are." MEP on electrical shows them as points.
     if ((mep === 'none' || opts.plates) && mep !== 'electrical' && isDevice(p)) {
@@ -301,6 +315,20 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     wrap(p, at);
     if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
     if (k === 'valve') cls.push({ x: p.position, label: '℄ valve' });
+  }
+
+  // A tub or shower whose plumbing points aren't placed yet still shows its trim where they'd start (not tappable:
+  // "Place its plumbing points" in its card puts the real ones in).
+  if (mep === 'none' || mep === 'plumbing' || mep === 'all') {
+    for (const fx of doc.items) {
+      if (fx.type !== 'tub' && fx.type !== 'shower') continue;
+      if (opts.design ? fx.status === 'remove' : fx.status === 'new') continue;
+      if (pointsOf(doc, fx).length) continue;
+      for (const p of defaultPoints(doc, fx, fx.status)) {
+        const t = p.wallId === wall.id ? trimItem(p) : null;
+        if (t) s += front(t, out(fx), mep === 'none' ? 'ex-dev' : 'ex-fx');
+      }
+    }
   }
 
   // Bulkheads in front of everything on the wall (owner, Dec 18: "you shouldn't be able to see through the bulkhead"):
