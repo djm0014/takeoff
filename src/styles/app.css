@@ -1139,6 +1139,15 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .ex-dev.ex-out { stroke: var(--bad); }
 .plan-svg .ex-svg .fr-dev { stroke-width: 1 !important; }
 .ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
+/* MEP on (owner, Dec 21: "everything needs to be greyed out or dimmed except for the points themselves"): the trim,
+   the tile, the glass, bulkheads, devices and labels go dim on the wall views and the vanity builder's drawing alike. */
+.ex-svg.mep-on .ex-dev, .ex-svg.mep-on .ex-casing, .ex-svg.mep-on .ex-wet, .ex-svg.mep-on .ex-lbl,
+.ex-svg.mep-on [class^="bh"], .elev-svg.mep-on [class^="bh"],
+.elev-svg.mep-on .ex-fx, .elev-svg.mep-on .ex-dev, .elev-svg.mep-on .ex-ln, .elev-svg.mep-on .ex-wet { opacity: 0.35; }
+.elev-svg .ex-pt { fill: var(--surface); stroke-width: 0.6; }
+.elev-svg .ex-pp { stroke: #2f6fb4; }
+.elev-svg .ex-tag { fill: var(--ink); font-family: var(--font-text); font-weight: 700; }
+.plan-svg .elev-svg .ex-pt { stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .ex-svg .ex-item { cursor: pointer; }
 .ex-rows { display: flex; flex-direction: column; }
 .ex-row {
