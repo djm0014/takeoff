@@ -9,6 +9,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 22, 2026
+
+- **One drawing for every wall; detail drawings carry the dimensions** (owner: "the full elevation will show
+  everything that the vanity zone detail will show but will be less cluttered with dimensions. the detailed zoomed in
+  vanity zone drawing will be crystal clear with dimensions"). A wall with a vanity is no longer a special mode.
+  The vanity zone reaches "to the nearest object ... 24" if no object", and the vanity is edited on its detail ("it
+  will be bigger and better for placing objects"). A shower valve wall detail too. Plan: `details-plan.md`.
+
 ## Dec 21, 2026
 
 - **MEP on dims everything but the points** (owner: "in elevation with MEP on for plumbing, everything needs to be

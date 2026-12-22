@@ -426,13 +426,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   handheld and spout points (blue circle and tag) over their trim with Plumbing on; with any MEP on the tile, glass,
   trim, bulkheads, devices and labels go dim on every wall view, the points stay full. Tap check
   `e2e/valve-points.spec.ts`. Not yet: tapping those points on the vanity wall (they're tappable on Existing).
-- [ ] Owner, Dec 21: "seems like whatever we needed the vanity builder to draw just needs to be drawn via elevation. I
-  feel like we keep running into leftovers of when the vanity builder had its own way of drawing things." Move the
-  vanity builder's drawing onto the wall views' drawing (`drawExisting`): one drawing for every wall, the vanity
-  builder adding only its own lines, checks and drags. Plan it before starting; it touches taps, drags and Dims.
-- [ ] Owner, Dec 21: "I'm also beginning to think the shower wall with the valve and head may need its own detail
-  drawing at some point." A shower/tub valve wall detail sheet: valve, head, handheld, spout, niche, heights and
-  distances, the glass and curb.
+- [ ] Owner, Dec 21–22: one drawing for every wall, and detail drawings: the vanity zone (out to the nearest object
+  each side, 24″ if none; the vanity edited there) and the shower valve wall. The plan and its 7 steps:
+  `docs/details-plan.md`.
+  - [x] Step 1 (Dec 22): a vanity wall opens on the wall itself, drawn like every wall (mirror, light, sconces,
+    cabinet from the object library); tap the vanity or its things for the vanity builder. Tap check
+    `e2e/one-drawing.spec.ts`.
 - [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
   clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.

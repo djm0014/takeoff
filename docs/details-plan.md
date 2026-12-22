@@ -1,0 +1,90 @@
+# Wall drawings and detail drawings: the plan
+
+Written Dec 22, 2026, from the owner's answers on Dec 21–22. Check steps off here as they ship
+(and in `backlog.md`).
+
+## Why
+
+The vanity builder came from the old Vanity Wall tool, which was built around one wall: the
+wall's width and ceiling, then the vanity, mirror, lights, sconces, toilet, outlets, drain and
+supplies, all as answers about that wall. Plumb kept that shape so the numbers matched the old
+tool. So today, a wall with a vanity on it becomes a "vanity wall": its Design view is the vanity
+builder drawing the whole wall its own way.
+
+Owner, Dec 21: "the 'vanity wall' theoretically could be 100' long with a 24" vanity, 18" mirror
+and a light above the mirror. so why does the fact that the vanity is on a particular wall affect
+everything even 98' away? is it a vestige of an older mode of the design?" And: "I feel like we
+keep running into leftovers of when the vanity builder had its own way of drawing things." The
+trim, the shower seen from the side, the valve points and the MEP dimming each had to be added
+to the vanity builder's drawing separately.
+
+## What the owner decided
+
+Owner, Dec 22: "perhaps instead we do an additional detail drawing like we plan to do for the
+shower but for the 'vanity zone'. so while the elevation of the wall on which the vanity sits
+shows the full wall length which may also include a toilet and a shower, a detailed dimensioned
+drawing on the zone around the vanity to the left and right will show all key measurements ...
+the full elevation will show everything that the vanity zone detail will show but will be less
+cluttered with dimensions. the detailed zoomed in vanity zone drawing will be crystal clear with
+dimensions and not be so compressed or distracting with other wall elements."
+
+1. **The full wall elevation:** one drawing for every wall (Existing, Demo, Design), whatever is
+   on it. It shows everything: vanity, mirror, lights, sconces, toilet, shower, tub, outlets,
+   points. It's light on dimensions: overall length, centerlines, heights when Dims is on. No
+   wall is a special mode.
+2. [ ] **Detail drawings:** zoomed in on one part of a wall, floor to ceiling, fully dimensioned.
+   - **Vanity zone:** the vanity, sink, faucet, drain and supplies, mirror or medicine cabinet,
+     light, sconces, built-in cabinet, outlets near it.
+   - **Shower valve wall** (owner, Dec 21: "the shower wall with the valve and head may need its
+     own detail drawing"): valve, head, handheld, spout, niche, curb and glass.
+3. [ ] **How far the vanity zone reaches** (owner, Dec 22: "detail should go to the nearest object
+   like you're saying. 24" if no object"): on each side, out to the nearest thing on that side
+   (a side wall's corner, the toilet, shower or tub glass or curb, a door's casing, a window), or
+   24″ past the vanity if nothing is closer. Something that falls inside shows cut off at the
+   zone's edge, with its clearance dimensioned.
+4. [ ] **The vanity is edited on its detail** (owner, Dec 22: "edit on the detail wall. it will be
+   bigger and better for placing objects"). Tap the vanity on the wall: the vanity zone detail
+   opens, and Build there is the vanity builder (its fields, drags, + grid, checks, quick fixes).
+   The vanity builder becomes the vanity zone detail screen.
+
+What stays: the old tool's numbers, rules, checks, quick fixes and schedule (`src/vanity/solve.ts`
+and its recorded fixtures). Only the frame around them changes: the drawing, and what "the wall"
+means to the checks.
+
+## Steps
+
+One PR each, testable on the phone.
+
+1. [x] **One drawing for every wall.** (Built Dec 22: the wall screen and the job home's small walls. The vanity
+   wall's E sheet keeps the vanity builder's dimensioned drawing until D-1 replaces it in step 5.) The wall screen's Design view draws a vanity wall with the
+   same drawing as every other wall (`drawExisting`), the vanity and its group from the object
+   library (vanity, faucet, mirror or medicine cabinet, light, sconces, built-in cabinet:
+   `vanityExtras`). A vanity wall stops opening on the vanity builder. Tapping the vanity, for now,
+   opens the vanity builder as it is today. The job home's small walls use the one drawing too.
+2. **The vanity zone.** `vanityZone(doc, wall)`: from and to along the wall, by the rule in 3
+   above. A detail view of that stretch, floor to ceiling, fully dimensioned: sink centerline to
+   each side of the zone and what's there; vanity width, height, top, splash; faucet; drain and
+   supplies (AFF and off the centerline); mirror or cabinet bottom, top, width; light and sconce
+   heights and the sconces' gap; outlets; clearance to the toilet, shower or tub. Opened by
+   tapping the vanity on the wall (view only in this step).
+3. **Editing on the detail.** The vanity builder's Build moves onto the detail: the card in the
+   top row, drags, + grid, Measure, Dims, MEP, Undo, the shared Build (design rule 13). The
+   vanity checks line under it.
+4. **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
+   space beside the vanity) measure to the nearest thing in the zone instead. The recorded
+   fixtures still pass for a wall with nothing else on it.
+5. [ ] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
+   wall's E sheet.
+6. [ ] **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
+   shower's width on that wall; valve, head, handheld, spout (AFF, from the corner and off the
+   valve's centerline), niche, curb, glass. Opened by tapping the valve or the tub/shower on the
+   wall; a D sheet.
+7. [ ] **Clean-up.** The vanity builder's own drawing (`vanity/draw.ts` `drawElevation`) is used only
+   for the detail, or not at all once the detail draws from the one drawing; the leftovers listed
+   above come out.
+
+## Still to decide (ask before the step)
+
+- Two vanities on one wall: a zone each (likely), or one zone over both when they're close.
+- The detail in landscape: side by side with its card, as the plan does?
+- Which dimensions show on the full wall with Dims on, now that the detail carries the full set.
