@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 22, 2026
 
+- **Details open in a detail mode: Build's layout, locked, with an Edit button** (owner: "a detail mode that is
+  maximized and has an identical screen layout to build mode ... maybe there is a button in the detailed view mode
+  that you can tap to allow building. the plus sign shows up etc."; "make the button say edit"). No separate Build to
+  go into from a detail. "Build" keeps meaning the plan and walls for now; the same layout could replace it app wide
+  later. Design rule 14.
+
 - **The vanity zone is a full-size view in the app's Dims style** (owner: "I just want the max sized view of the vanity
   so I can easily see key dimensions ... match the style and color of the rest of the app ... put the named string on
   the left like the rest of the app"). No card under it; Lines (the dashed lines to the heights) on to start.

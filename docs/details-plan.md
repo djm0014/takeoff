@@ -68,9 +68,22 @@ One PR each, testable on the phone.
    supplies (AFF and off the centerline); mirror or cabinet bottom, top, width; light and sconce
    heights and the sconces' gap; outlets; clearance to the toilet, shower or tub. Opened by
    tapping the vanity on the wall (view only in this step).
-3. [ ] **Editing on the detail.** The vanity builder's Build moves onto the detail: the card in the
-   top row, drags, + grid, Measure, Dims, MEP, Undo, the shared Build (design rule 13). The
-   vanity checks line under it.
+3. **Detail mode: Build's layout, locked, with Edit** (owner, Dec 22: "do you think it would be
+   worth it to have a detail mode that is maximized and has an identical screen layout to build
+   mode so when you enter it, you can see dimensions clearly, turn them on and off and build from
+   there. no need to enter further into build mode. maybe there is a button in the detailed view
+   mode that you can tap to allow building. the plus sign shows up etc." Then: "make the button
+   say edit"). A detail opens full screen in Build's layout (the view's name top left, the tool bar
+   along the bottom), locked: taps show numbers read only, Dims, Lines and MEP work, no + or Undo.
+   **Edit** (a lock) unlocks building right there: the +, drags, cards with fields, Undo, Redo.
+   Starts locked every time. **Wall** goes back to the whole wall.
+   - [x] 3a (Dec 22): the vanity zone in detail mode, built on the wall screen's own Build
+     (`renderExistingTab(…, 'design', { zone: true })`): the vanity, points, outlets and things on
+     the wall edit there; things added go in the middle of the zone.
+   - [ ] 3b: the vanity builder's own things (mirror or cabinet, light, sconces, built-in cabinet,
+     the sink and faucet choices) get their cards here; until then, tapping one while editing opens
+     the vanity builder. The vanity checks line under the drawing. Then the vanity builder screen
+     goes away.
 4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.

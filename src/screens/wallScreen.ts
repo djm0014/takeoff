@@ -20,7 +20,6 @@ import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
 import { renderVanityTab } from './vanityTab';
-import { renderZoneTab } from './zoneTab';
 import { wallName } from '../plan/wallNames';
 
 /** What a tab gets to work with. */
@@ -170,7 +169,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   vh.paint(view);
   const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which), viewHead: vh, startBuild: takeBuild() };
   if (which === 'tile') renderTileTab(ctx);
-  else if (which === 'zone') renderZoneTab(ctx);
+  else if (which === 'zone') renderExistingTab(ctx, 'design', { zone: true });
   else if (which === 'existing' || which === 'demo' || which === 'framing' || which === 'design') renderExistingTab(ctx, which);
   else renderVanityTab(ctx);
 }

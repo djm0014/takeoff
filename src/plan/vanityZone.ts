@@ -10,7 +10,7 @@ import type { JobDoc, Wall } from '../data/model';
 import { readVanity, vanityItemOf } from '../vanity/bind';
 import { vanityExtras } from '../vanity/extras';
 import { solve, type VanityResult } from '../vanity/solve';
-import { designOn, drawExisting } from './elevation';
+import { designOn, drawExisting, type ExistingOpts } from './elevation';
 import { casingShown, outline, toiletCenter } from './items';
 import { endWall, isPoint } from './points';
 
@@ -117,7 +117,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 /** The vanity zone detail drawing: the one wall drawing (`drawExisting`) over the zone, with the wall views' Dims
  * (owner, Dec 22: "they should also match the style and color of the rest of the app and have the ability to project
  * the dashed line to the level ... put the named string on the left like the rest of the app"). */
-export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: { lines?: boolean } = {}): { svg: string; vb: string; zone: VanityZone } | null {
+export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: ExistingOpts = {}): { svg: string; vb: string; zone: VanityZone } | null {
   const z = vanityZone(doc, wall);
   if (!z) return null;
   let R: VanityResult | null = null;
@@ -140,12 +140,12 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: { li
   }
   const what = (st: ZoneStop) => st.what || `${ZONE_REACH}″ past`;
   const base = drawExisting(doc, wall, ceiling, {
-    design: true,
     mep: 'plumbing',
     plates: true,
-    fs,
     dims: true,
-    lines: o.lines,
+    ...o,
+    design: true,
+    fs,
     zone: { from: z.from, to: z.to, heights, stops: [z.left.at, z.right.at, ...cls], cls: [z.left.at, ...cls, z.right.at].filter((x, i, a) => i === 0 || x > a[i - 1]! + 0.01), ends: [what(z.left), what(z.right)] },
   });
   const [vx, vy, vw, vh] = base.vb.split(' ').map(Number) as [number, number, number, number];

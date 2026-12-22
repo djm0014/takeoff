@@ -442,6 +442,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     named string on the left like the rest of the app." Built: the zone fills the screen (no card under it), drawn
     with the wall views' own Dims (heights named up the left, dashed lines out to each, the string along the floor
     and the sink ℄ to each side under it); Lines turns the dashed lines on and off; Build opens the vanity builder.
+  - [x] Owner, Dec 22: detail mode, "make the button say edit". Built (step 3a): the vanity zone opens in Build's
+    layout, locked; Edit unlocks the +, drags, cards and Undo there; Wall goes back. Tap check
+    `e2e/one-drawing.spec.ts`.
+  - [ ] Step 3b: the mirror, light, sconces, built-in cabinet, sink and faucet edited on the zone (they open the
+    vanity builder while editing for now); the vanity checks under it; then the vanity builder screen goes.
+  - [ ] The zone's bar unlocked is tight upright (Undo, Redo, Dims, Lines, MEP, More, +: "MEP" shortens to "ME…").
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
   - [ ] Owner, Dec 22: maximize the view "perhaps app wide as well at some point": the drawing as big as the screen
