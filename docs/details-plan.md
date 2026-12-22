@@ -32,17 +32,17 @@ dimensions and not be so compressed or distracting with other wall elements."
    on it. It shows everything: vanity, mirror, lights, sconces, toilet, shower, tub, outlets,
    points. It's light on dimensions: overall length, centerlines, heights when Dims is on. No
    wall is a special mode.
-2. [ ] **Detail drawings:** zoomed in on one part of a wall, floor to ceiling, fully dimensioned.
+2. **Detail drawings:** zoomed in on one part of a wall, floor to ceiling, fully dimensioned.
    - **Vanity zone:** the vanity, sink, faucet, drain and supplies, mirror or medicine cabinet,
      light, sconces, built-in cabinet, outlets near it.
    - **Shower valve wall** (owner, Dec 21: "the shower wall with the valve and head may need its
      own detail drawing"): valve, head, handheld, spout, niche, curb and glass.
-3. [ ] **How far the vanity zone reaches** (owner, Dec 22: "detail should go to the nearest object
+3. **How far the vanity zone reaches** (owner, Dec 22: "detail should go to the nearest object
    like you're saying. 24" if no object"): on each side, out to the nearest thing on that side
    (a side wall's corner, the toilet, shower or tub glass or curb, a door's casing, a window), or
    24″ past the vanity if nothing is closer. Something that falls inside shows cut off at the
    zone's edge, with its clearance dimensioned.
-4. [ ] **The vanity is edited on its detail** (owner, Dec 22: "edit on the detail wall. it will be
+4. **The vanity is edited on its detail** (owner, Dec 22: "edit on the detail wall. it will be
    bigger and better for placing objects"). Tap the vanity on the wall: the vanity zone detail
    opens, and Build there is the vanity builder (its fields, drags, + grid, checks, quick fixes).
    The vanity builder becomes the vanity zone detail screen.
@@ -61,16 +61,17 @@ One PR each, testable on the phone.
    library (vanity, faucet, mirror or medicine cabinet, light, sconces, built-in cabinet:
    `vanityExtras`). A vanity wall stops opening on the vanity builder. Tapping the vanity, for now,
    opens the vanity builder as it is today. The job home's small walls use the one drawing too.
-2. **The vanity zone.** `vanityZone(doc, wall)`: from and to along the wall, by the rule in 3
+2. [x] **The vanity zone.** (Built Dec 22: `plan/vanityZone.ts`, route `#/…/wall/:id/zone`, `screens/zoneTab.ts`;
+   "Edit in the vanity builder" there until step 3.) `vanityZone(doc, wall)`: from and to along the wall, by the rule in 3
    above. A detail view of that stretch, floor to ceiling, fully dimensioned: sink centerline to
    each side of the zone and what's there; vanity width, height, top, splash; faucet; drain and
    supplies (AFF and off the centerline); mirror or cabinet bottom, top, width; light and sconce
    heights and the sconces' gap; outlets; clearance to the toilet, shower or tub. Opened by
    tapping the vanity on the wall (view only in this step).
-3. **Editing on the detail.** The vanity builder's Build moves onto the detail: the card in the
+3. [ ] **Editing on the detail.** The vanity builder's Build moves onto the detail: the card in the
    top row, drags, + grid, Measure, Dims, MEP, Undo, the shared Build (design rule 13). The
    vanity checks line under it.
-4. **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
+4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.
 5. [ ] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the

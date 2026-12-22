@@ -435,11 +435,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     if (Date.now() < swallowUntil || mt.on) return;
     const it = (g && itemById(g.getAttribute('data-id') ?? '')) || (tapped ? itemById(tapped) : null);
     if (isFraming) return;
-    // The vanity and the vanity builder's things on it, in the design (Dec 22): the vanity builder, until it becomes the
-    // vanity zone detail (docs/details-plan.md).
+    // The vanity and the vanity builder's things on it, in the design: the vanity zone detail (Dec 22,
+    // docs/details-plan.md step 2).
     const gid = g?.getAttribute('data-id') ?? tapped ?? '';
     if (isDesign && mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))) {
-      location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
+      location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'zone' });
       return;
     }
     // The tile run on a part-tiled wall, or the tile around a tub or shower in the design: its layout.

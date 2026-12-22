@@ -127,6 +127,8 @@ export interface ExistingOpts {
   design?: boolean;
   /** Design: the tile run on a wall tiled part way, [from, to] along it (a tap target, `data-tile`). */
   tile?: [number, number] | null;
+  /** The label size, for a drawing zoomed to part of the wall (the vanity zone detail, Dec 22). */
+  fs?: number;
 }
 
 /** On the wall in the design: what stays, and what's new. */
@@ -140,7 +142,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // On screen (tap): the shared frame's scale and look (design rules 1 and 5); the sheets keep the old drawing.
   const screen = !!opts.tap || !!opts.demo;
   const frame = screen ? elevFrame(W, H) : null;
-  const fs = frame ? frame.fs : Math.max(W, H) * 0.03;
+  const fs = opts.fs ?? (frame ? frame.fs : Math.max(W, H) * 0.03);
   const Y = (y: number) => H - y;
   // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): in the design a vanity wall draws here
   // too, with the vanity builder's mirror or cabinet, light, sconces and built-in cabinet from the object library.
