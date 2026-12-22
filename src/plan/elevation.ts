@@ -133,8 +133,8 @@ export interface ExistingOpts {
    * to the level"). */
   lines?: boolean;
   /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
-   * own heights and stops added, the second string through `cls` (the sinks' centerlines), what's at each end. */
-  zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[]; ends?: [string, string] };
+   * own heights and stops added, the second string through `cls` (the sinks' centerlines). */
+  zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[] };
 }
 
 /** On the wall in the design: what stays, and what's new. */
@@ -352,18 +352,24 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   s += bulkheadLayer(doc, wall, H, fs, !!opts.design, demo);
 
   // Centerlines, labeled above the wall, with their distance from the left corner.
-  const seen: number[] = [];
-  for (const c of cls.sort((a, b) => a.x - b.x)) {
-    s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
-    const row = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
-    seen.push(c.x);
-    s += T(c.x, H + fs * (0.6 + row * (frame ? 0.9 : 1.6)), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
-  }
-  let left = fs * 1.2;
-  let below = fs * 2.4;
   const zone = opts.zone;
   const R0 = zone ? zone.from : 0;
   const R1 = zone ? zone.to : W;
+  const seen: number[] = [];
+  let rows = 0;
+  for (const c of cls.sort((a, b) => a.x - b.x)) {
+    s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
+    // A zone labels only the centerlines inside it (a thing cut off at its edge goes without).
+    if (zone && (c.x < R0 + 0.5 || c.x > R1 - 0.5)) continue;
+    const row = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
+    seen.push(c.x);
+    rows = Math.max(rows, row + 1);
+    s += T(c.x, H + fs * (0.6 + row * (frame || zone ? 0.9 : 1.6)), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
+  }
+  // A zone's frame fits what's drawn (owner, Dec 22: "the default size isn't maxed out"): no room kept for labels
+  // that aren't there.
+  let left = zone ? fs * 0.6 : fs * 1.2;
+  let below = zone ? fs * 0.8 : fs * 2.4;
   if (dims) {
     // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
     const col = R0 - fs * 1.2;
@@ -396,8 +402,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       }
     }
     const stops = [...xs].filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).sort((a, b) => a - b);
-    const y1 = -fs * 2.2;
-    const y2 = -fs * 3.8;
+    // A zone's strings sit tight under the floor (owner, Dec 22: "maybe it moves directly under the floor").
+    const y1 = zone ? -fs * 1.3 : -fs * 2.2;
+    const y2 = zone ? -fs * 2.6 : -fs * 3.8;
     const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.25)}" y1="${r2(Y(y) + fs * 0.25)}" x2="${r2(x + fs * 0.25)}" y2="${r2(Y(y) - fs * 0.25)}"/>`;
     const string = (xs2: number[], y: number, size: number) => {
       s += `<line class="ex-dim" x1="${r2(xs2[0]!)}" y1="${r2(Y(y))}" x2="${r2(xs2[xs2.length - 1]!)}" y2="${r2(Y(y))}"/>`;
@@ -409,15 +416,11 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     };
     string(stops, y1, fs * 0.55);
     string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
-    below = fs * 4.6;
-    if (zone?.ends) {
-      s += T(R0, y2 - fs * 1.2, zone.ends[0], 'ex-h', 'start', fs * 0.55) + T(R1, y2 - fs * 1.2, zone.ends[1], 'ex-h', 'end', fs * 0.55);
-      below = fs * 6;
-    }
+    below = zone ? fs * 3 : fs * 4.6;
   }
   if (!zone) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
   const pad = fs * 1.2;
-  const top = fs * (0.6 + 3 * 1.6) + pad;
+  const top = zone ? fs * (0.9 + rows * 0.9) : fs * (0.6 + 3 * 1.6) + pad;
   if (frame) return { vb: frame.vb, svg: s };
   return { vb: `${r2(R0 - left)} ${r2(-top)} ${r2(R1 - R0 + left + pad)} ${r2(H + top + below)}`, svg: s };
 }

@@ -138,7 +138,6 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
     if (R.bs > 0) heights.push({ at: R.bsTop, x: R.x0, label: 'Splash' });
     heights.push({ at: R.fTop, x: cls[0]!, label: 'Faucet top' });
   }
-  const what = (st: ZoneStop) => st.what || `${ZONE_REACH}″ past`;
   const base = drawExisting(doc, wall, ceiling, {
     mep: 'plumbing',
     plates: true,
@@ -146,7 +145,7 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
     ...o,
     design: true,
     fs,
-    zone: { from: z.from, to: z.to, heights, stops: [z.left.at, z.right.at, ...cls], cls: [z.left.at, ...cls, z.right.at].filter((x, i, a) => i === 0 || x > a[i - 1]! + 0.01), ends: [what(z.left), what(z.right)] },
+    zone: { from: z.from, to: z.to, heights, stops: [z.left.at, z.right.at, ...cls], cls: [z.left.at, ...cls, z.right.at].filter((x, i, a) => i === 0 || x > a[i - 1]! + 0.01) },
   });
   const [vx, vy, vw, vh] = base.vb.split(' ').map(Number) as [number, number, number, number];
   // Only the zone shows: its stretch of wall top to bottom (with the string under it), and the heights up its left.
@@ -156,5 +155,5 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
   let edges = '';
   if (z.from > 0.05) edges += brk(z.from);
   if (z.to < wall.length - 0.05) edges += brk(z.to);
-  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${base.svg}</g>${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 1.2))} ${r2(vh)}`, zone: z };
+  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${base.svg}</g>${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 0.6))} ${r2(vh)}`, zone: z };
 }

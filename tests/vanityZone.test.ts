@@ -63,6 +63,11 @@ describe('the vanity zone (owner, Dec 22: "detail should go to the nearest objec
     expect(d.svg).toContain('>Faucet top<');
     expect(d.svg).toContain('>Ceiling<');
     expect(drawVanityZone(doc, w[0]!, 96, { lines: false })!.svg).not.toContain('class="ex-lead"');
+    // The frame fits what's drawn (owner, Dec 22: "the default size isn't maxed out"): little room above and below
+    // the 96″ wall, the strings tight under the floor, no words at the ends.
+    const vh = Number(d.vb.split(' ')[3]);
+    expect(vh).toBeLessThan(96 * 1.2);
+    expect(d.svg).not.toContain('>Corner<');
     expect(vanityZone(doc, w[1]!)).toBeNull();
   });
 });
