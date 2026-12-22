@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 22, 2026
 
+- **The vanity zone is a full-size view in the app's Dims style** (owner: "I just want the max sized view of the vanity
+  so I can easily see key dimensions ... match the style and color of the rest of the app ... put the named string on
+  the left like the rest of the app"). No card under it; Lines (the dashed lines to the heights) on to start.
+
 - **One drawing for every wall; detail drawings carry the dimensions** (owner: "the full elevation will show
   everything that the vanity zone detail will show but will be less cluttered with dimensions. the detailed zoomed in
   vanity zone drawing will be crystal clear with dimensions"). A wall with a vanity is no longer a special mode.

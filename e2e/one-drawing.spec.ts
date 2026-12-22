@@ -27,9 +27,15 @@ test('a vanity wall opens on the one wall drawing; tap the vanity for its zone d
   // Tap the vanity's mirror: the vanity zone detail (step 2), the shower on the right as its stop, dimensioned.
   await page.locator('.ex-item[data-id^="vx-mirror"]').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/zone$`));
-  await expect(page.locator('.dz-card')).toContainText('Right: shower');
-  await expect(page.locator('svg.dz-svg text.dz-h', { hasText: 'Counter' })).toHaveCount(1);
-  await page.locator('a:has-text("Edit in the vanity builder")').tap();
+  await expect(page.locator('svg.dz-svg')).toHaveAttribute('aria-label', /to Shower$/);
+  await expect(page.locator('svg.dz-svg text.ex-h', { hasText: 'Faucet top' })).toHaveCount(1);
+  // Lines off: no dashed lines to the heights.
+  await expect(page.locator('svg.dz-svg .ex-lead').first()).toBeAttached();
+  await page.locator('.dz-card button:has-text("Lines")').tap();
+  await expect(page.locator('svg.dz-svg .ex-lead')).toHaveCount(0);
+  await page.locator('.dz-card button:has-text("Lines")').tap();
+  // Build: the vanity builder, until editing moves onto the zone (step 3).
+  await page.locator('.dz-card a:has-text("Build")').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/vanity$`));
   // Design along the bottom goes back to the wall.
   await page.locator('.plan-nav a:has-text("Design")').tap();

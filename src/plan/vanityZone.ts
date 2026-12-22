@@ -7,13 +7,12 @@
  * seen from the side), a door's casing, a window; or 24″ past the vanity's group when nothing is closer.
  */
 import type { JobDoc, Wall } from '../data/model';
-import { formatInches } from '../lib/inches';
 import { readVanity, vanityItemOf } from '../vanity/bind';
 import { vanityExtras } from '../vanity/extras';
 import { solve, type VanityResult } from '../vanity/solve';
 import { designOn, drawExisting } from './elevation';
 import { casingShown, outline, toiletCenter } from './items';
-import { endWall, isPoint, kindOf, pointInfo, POINTS } from './points';
+import { endWall, isPoint } from './points';
 
 /** How far the zone reaches past the vanity's group when nothing is closer. */
 export const ZONE_REACH = 24;
@@ -114,130 +113,48 @@ export function vanityZone(doc: JobDoc, wall: Wall): VanityZone | null {
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const fmt = (n: number) => formatInches(Math.round(n * 16) / 16);
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-/** The vanity zone detail drawing: the one wall drawing (`drawExisting`), cropped to the zone, with its dimensions. */
-export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number): { svg: string; vb: string; zone: VanityZone } | null {
+/** The vanity zone detail drawing: the one wall drawing (`drawExisting`) over the zone, with the wall views' Dims
+ * (owner, Dec 22: "they should also match the style and color of the rest of the app and have the ability to project
+ * the dashed line to the level ... put the named string on the left like the rest of the app"). */
+export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: { lines?: boolean } = {}): { svg: string; vb: string; zone: VanityZone } | null {
   const z = vanityZone(doc, wall);
   if (!z) return null;
   let R: VanityResult | null = null;
-  let D: ReturnType<typeof readVanity> | null = null;
   try {
-    D = readVanity(doc, wall.id);
-    R = solve(D);
+    R = solve(readVanity(doc, wall.id));
   } catch {
     /* the vanity layout can't be worked out yet: the plan's vanity alone */
   }
   const v = vanityItemOf(doc, wall.id)!;
   const H = Math.max(ceiling, 60);
   const Wz = z.to - z.from;
-  const fs = Math.max(Wz, H) / 34;
-  const Y = (aff: number) => H - aff;
-  const base = drawExisting(doc, wall, ceiling, { design: true, mep: 'plumbing', plates: true, fs });
-
-  // Dimensions: a line with ticks at each end and its length.
-  let d = '';
-  const tick = fs * 0.45;
-  const hDim = (x0: number, x1: number, aff: number, label?: string) => {
-    if (x1 - x0 < 0.05) return;
-    const y = Y(aff);
-    d += `<path class="dz-ln" d="M${r2(x0)} ${r2(y)}H${r2(x1)}M${r2(x0 - tick)} ${r2(y + tick)}L${r2(x0 + tick)} ${r2(y - tick)}M${r2(x1 - tick)} ${r2(y + tick)}L${r2(x1 + tick)} ${r2(y - tick)}"/>`;
-    d += `<text class="dz-t" x="${r2((x0 + x1) / 2)}" y="${r2(y - fs * 0.35)}" font-size="${r2(fs * 0.8)}" text-anchor="middle">${esc(label ?? fmt(x1 - x0))}</text>`;
-  };
-  const vDim = (x: number, lo: number, hi: number) => {
-    if (hi - lo < 0.05) return;
-    d += `<path class="dz-ln" d="M${r2(x)} ${r2(Y(lo))}V${r2(Y(hi))}M${r2(x - tick)} ${r2(Y(lo) + tick)}L${r2(x + tick)} ${r2(Y(lo) - tick)}M${r2(x - tick)} ${r2(Y(hi) + tick)}L${r2(x + tick)} ${r2(Y(hi) - tick)}"/>`;
-    const ym = (Y(lo) + Y(hi)) / 2;
-    d += `<text class="dz-t" x="${r2(x - fs * 0.35)}" y="${r2(ym)}" font-size="${r2(fs * 0.8)}" text-anchor="middle" transform="rotate(-90 ${r2(x - fs * 0.35)} ${r2(ym)})">${esc(fmt(hi - lo))}</text>`;
-  };
-  const ext = (x: number, y0: number, y1: number) => (d += `<path class="dz-ext" d="M${r2(x)} ${r2(y0)}V${r2(y1)}"/>`);
-
-  // Along the floor: the zone's ends, the vanity (or its top), the sink centerlines.
-  const vx0 = R ? R.x0 : v.position;
-  const vx1 = R ? R.x1 : v.position + v.width;
+  const fs = Math.max(Wz, H) / 30;
   const cls = R ? R.cls : [v.position + v.width / 2];
-  const row1 = -fs * 2.2;
-  const row2 = -fs * 4.6;
-  const stops = [z.left.at, vx0, ...cls, vx1, z.right.at].sort((p, q) => p - q);
-  for (const x of stops) ext(x, Y(0) + fs * 0.3, Y(row1) + tick * 2);
-  for (let i = 1; i < stops.length; i++) hDim(stops[i - 1]!, stops[i]!, row1);
-  // Each sink's centerline to each side of the zone, and what's there.
-  const c0 = cls[0]!;
-  const cn = cls[cls.length - 1]!;
-  hDim(z.left.at, c0, row2);
-  hDim(cn, z.right.at, row2);
-  ext(z.left.at, Y(row1), Y(row2) + tick * 2);
-  ext(z.right.at, Y(row1), Y(row2) + tick * 2);
-  ext(c0, Y(row1), Y(row2) + tick * 2);
-  if (cn !== c0) ext(cn, Y(row1), Y(row2) + tick * 2);
-  const what = (s: ZoneStop) => (s.what ? s.what : `${ZONE_REACH}″ past`);
-  d += `<text class="dz-w" x="${r2(z.left.at)}" y="${r2(Y(row2) + fs * 1.5)}" font-size="${r2(fs * 0.75)}" text-anchor="start">${esc(what(z.left))}</text>`;
-  d += `<text class="dz-w" x="${r2(z.right.at)}" y="${r2(Y(row2) + fs * 1.5)}" font-size="${r2(fs * 0.75)}" text-anchor="end">${esc(what(z.right))}</text>`;
-  for (const c of cls) d += `<path class="dz-cl" d="M${r2(c)} ${r2(Y(0) + fs * 0.3)}V${r2(Y(Math.min(H, (R?.fTop ?? 40) + 8)))}"/>`;
-
-  // Heights up the right side: each with what it's the height of (AFF), and the chain of them up the left.
-  const hs: { at: number; label: string }[] = [];
+  // The vanity layout's own heights, each with where its dashed line goes.
+  const heights: { at: number; x: number; label: string }[] = [];
   if (R) {
-    hs.push({ at: R.counter, label: R.ped ? 'Sink rim' : 'Counter' });
-    if (R.bs > 0) hs.push({ at: R.bsTop, label: 'Splash' });
-    hs.push({ at: R.fTop, label: 'Faucet top' });
-    for (const m of R.mirs.slice(0, 1)) hs.push({ at: m.b, label: D?.mir === 'surf' || D?.mir === 'rec' ? 'Cabinet bottom' : 'Mirror bottom' }, { at: m.t, label: D?.mir === 'surf' || D?.mir === 'rec' ? 'Cabinet top' : 'Mirror top' });
-    for (const l of R.lights.slice(0, 1)) hs.push({ at: l.box, label: 'Light box' });
-    for (const s of R.sconces.slice(0, 1)) hs.push({ at: s.box, label: 'Sconce box' });
-    if (R.cab) hs.push({ at: R.cab.t, label: 'Cabinet top' });
-  } else hs.push({ at: v.height ?? 34, label: 'Vanity top' });
-  // The plumbing and electrical points in the zone (drain, supplies, outlets, switches): their height, and how far
-  // off the sink's centerline.
-  const pts = designOn(doc, wall).filter((p) => isPoint(p) && pointInfo(p).place === 'wall' && p.position >= z.from - 0.01 && p.position <= z.to + 0.01);
-  const near = (x: number) => cls.reduce((m, c) => (Math.abs(x - c) < Math.abs(x - m) ? c : m), c0);
-  for (const p of pts) {
-    const k = kindOf(p);
-    if (k === 'valve' || k === 'head' || k === 'handheld' || k === 'spout') continue;
-    const aff = p.elevation ?? 0;
-    const off = p.position - near(p.position);
-    const side = Math.abs(off) < 0.05 ? 'on ℄' : `${fmt(Math.abs(off))} ${off < 0 ? 'L' : 'R'} of ℄`;
-    const tx = p.position + fs * 1.1;
-    d += `<text class="dz-p" x="${r2(tx)}" y="${r2(Y(aff) - fs * 0.15)}" font-size="${r2(fs * 0.62)}">${esc(`${POINTS[k].tag} ${fmt(aff)} AFF`)}</text>`;
-    d += `<text class="dz-p" x="${r2(tx)}" y="${r2(Y(aff) + fs * 0.6)}" font-size="${r2(fs * 0.62)}">${esc(side)}</text>`;
+    heights.push({ at: R.counter, x: R.x0, label: R.ped ? 'Sink rim' : 'Counter' });
+    if (R.bs > 0) heights.push({ at: R.bsTop, x: R.x0, label: 'Splash' });
+    heights.push({ at: R.fTop, x: cls[0]!, label: 'Faucet top' });
   }
-  hs.push({ at: H, label: 'Ceiling' });
-  const uniq = hs.filter((x, i) => x.at > 0.05 && hs.findIndex((y) => Math.abs(y.at - x.at) < 0.05) === i).sort((p, q) => p.at - q.at);
-  const xr = z.to + fs * 1.2;
-  let lastY = Infinity;
-  for (const x of uniq) {
-    const y = Y(x.at);
-    // Keep the words apart where heights are close; the leader shows which line it is.
-    const ty = Math.min(y, lastY - fs * 1.05);
-    lastY = ty;
-    d += `<path class="dz-ext" d="M${r2(z.to)} ${r2(y)}H${r2(xr)}L${r2(xr + fs * 0.6)} ${r2(ty)}"/>`;
-    d += `<text class="dz-h" x="${r2(xr + fs * 0.8)}" y="${r2(ty + fs * 0.28)}" font-size="${r2(fs * 0.72)}">${esc(`${x.label} ${fmt(x.at)}`)}</text>`;
-  }
-  const xl = z.from - fs * 1.6;
-  const lv = [0, ...uniq.map((x) => x.at)];
-  for (let i = 1; i < lv.length; i++) vDim(xl, lv[i - 1]!, lv[i]!);
-  for (const x of uniq) ext(xl - tick, Y(x.at), Y(x.at));
-  d += `<path class="dz-ext" d="M${r2(xl - tick)} ${r2(Y(0))}H${r2(z.from)}"/>`;
-
-  // The mirror's and the light's widths, over them.
-  if (R) {
-    const m = R.mirs[0];
-    // Inside the mirror, low: over it the light bar sits close.
-    if (m) hDim(m.x, m.x + m.w, m.b + (m.t - m.b) * 0.22);
-    const l = R.lights[0];
-    if (l) hDim(l.x, l.x + l.w, l.b + l.h + fs * 0.9);
-  }
-
-  // The zone's edges: a break line where it cuts through the wall (not at a corner).
-  const brk = (x: number) => `<path class="dz-brk" d="M${r2(x)} ${r2(-fs * 0.6)}V${r2(H * 0.45)}l${r2(fs * 0.5)} ${r2(fs * 0.5)}l${r2(-fs)} ${r2(fs * 0.6)}l${r2(fs * 0.5)} ${r2(fs * 0.5)}V${r2(H + fs * 0.6)}"/>`;
-  const clip = `<clipPath id="dzClip"><rect x="${r2(z.from)}" y="${r2(-fs)}" width="${r2(Wz)}" height="${r2(H + fs * 2)}"/></clipPath>`;
+  const what = (st: ZoneStop) => st.what || `${ZONE_REACH}″ past`;
+  const base = drawExisting(doc, wall, ceiling, {
+    design: true,
+    mep: 'plumbing',
+    plates: true,
+    fs,
+    dims: true,
+    lines: o.lines,
+    zone: { from: z.from, to: z.to, heights, stops: [z.left.at, z.right.at, ...cls], cls: [z.left.at, ...cls, z.right.at].filter((x, i, a) => i === 0 || x > a[i - 1]! + 0.01), ends: [what(z.left), what(z.right)] },
+  });
+  const [vx, vy, vw, vh] = base.vb.split(' ').map(Number) as [number, number, number, number];
+  // Only the zone shows: its stretch of wall top to bottom (with the string under it), and the heights up its left.
+  const clip = `<clipPath id="dzClip"><rect x="${r2(z.from)}" y="${r2(vy)}" width="${r2(Wz + fs * 0.4)}" height="${r2(vh)}"/><rect x="${r2(vx)}" y="${r2(vy)}" width="${r2(z.from - vx)}" height="${r2(vh)}"/></clipPath>`;
+  // A break line where the zone cuts through the wall (not at a corner).
+  const brk = (x: number) => `<path class="dz-brk" d="M${r2(x)} ${r2(-fs * 0.4)}V${r2(H * 0.45)}l${r2(fs * 0.4)} ${r2(fs * 0.4)}l${r2(-fs * 0.8)} ${r2(fs * 0.5)}l${r2(fs * 0.4)} ${r2(fs * 0.4)}V${r2(H + fs * 0.4)}"/>`;
   let edges = '';
   if (z.from > 0.05) edges += brk(z.from);
   if (z.to < wall.length - 0.05) edges += brk(z.to);
-  const left = fs * 4.2;
-  const right = fs * 11;
-  const top = fs * 1.5;
-  const bottom = fs * 7;
-  const vb = `${r2(z.from - left)} ${r2(-top)} ${r2(Wz + left + right)} ${r2(H + top + bottom)}`;
-  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${base.svg}</g>${edges}<g class="dz">${d}</g>`, vb, zone: z };
+  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${base.svg}</g>${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 1.2))} ${r2(vh)}`, zone: z };
 }

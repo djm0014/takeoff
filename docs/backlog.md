@@ -436,6 +436,16 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     nearest thing each side or 24″, zoomed and dimensioned (sink ℄ to each side, the vanity, heights AFF up the
     side, drain/supplies/outlets with height and off the ℄, mirror and light widths). View only; "Edit in the vanity
     builder" from it.
+  - [x] Owner, Dec 22 (screenshot of the zone): "before editing, I think we should maximize this view mode ... I just
+    want the max sized view of the vanity so I can easily see key dimensions ... they should also match the style and
+    color of the rest of the app and have the ability to project the dashed line to the level. let's also put the
+    named string on the left like the rest of the app." Built: the zone fills the screen (no card under it), drawn
+    with the wall views' own Dims (heights named up the left, dashed lines out to each, the string along the floor
+    and the sink ℄ to each side under it); Lines turns the dashed lines on and off; Build opens the vanity builder.
+  - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
+    (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
+  - [ ] Owner, Dec 22: maximize the view "perhaps app wide as well at some point": the drawing as big as the screen
+    allows on the plan and every wall view.
 - [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
   clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.

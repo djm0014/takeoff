@@ -57,9 +57,12 @@ describe('the vanity zone (owner, Dec 22: "detail should go to the nearest objec
   it('draws the zone with its dimensions; a wall without a vanity has none', () => {
     const { doc, w } = bath(42);
     const d = drawVanityZone(doc, w[0]!, 96)!;
-    expect(d.svg).toContain('class="dz"');
-    expect(d.svg).toContain('Counter');
-    expect(d.svg).toContain('Ceiling 96″');
+    // The wall views' Dims (owner, Dec 22): heights named up the left, dashed lines to them, the string along the floor.
+    expect(d.svg).toContain('class="ex-dim"');
+    expect(d.svg).toContain('class="ex-lead"');
+    expect(d.svg).toContain('>Faucet top<');
+    expect(d.svg).toContain('>Ceiling<');
+    expect(drawVanityZone(doc, w[0]!, 96, { lines: false })!.svg).not.toContain('class="ex-lead"');
     expect(vanityZone(doc, w[1]!)).toBeNull();
   });
 });
