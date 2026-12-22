@@ -32,17 +32,17 @@ dimensions and not be so compressed or distracting with other wall elements."
    on it. It shows everything: vanity, mirror, lights, sconces, toilet, shower, tub, outlets,
    points. It's light on dimensions: overall length, centerlines, heights when Dims is on. No
    wall is a special mode.
-2. **Detail drawings:** zoomed in on one part of a wall, floor to ceiling, fully dimensioned.
+2. [ ] **Detail drawings:** zoomed in on one part of a wall, floor to ceiling, fully dimensioned.
    - **Vanity zone:** the vanity, sink, faucet, drain and supplies, mirror or medicine cabinet,
      light, sconces, built-in cabinet, outlets near it.
    - **Shower valve wall** (owner, Dec 21: "the shower wall with the valve and head may need its
      own detail drawing"): valve, head, handheld, spout, niche, curb and glass.
-3. **How far the vanity zone reaches** (owner, Dec 22: "detail should go to the nearest object
+3. [ ] **How far the vanity zone reaches** (owner, Dec 22: "detail should go to the nearest object
    like you're saying. 24" if no object"): on each side, out to the nearest thing on that side
    (a side wall's corner, the toilet, shower or tub glass or curb, a door's casing, a window), or
    24″ past the vanity if nothing is closer. Something that falls inside shows cut off at the
    zone's edge, with its clearance dimensioned.
-4. **The vanity is edited on its detail** (owner, Dec 22: "edit on the detail wall. it will be
+4. [ ] **The vanity is edited on its detail** (owner, Dec 22: "edit on the detail wall. it will be
    bigger and better for placing objects"). Tap the vanity on the wall: the vanity zone detail
    opens, and Build there is the vanity builder (its fields, drags, + grid, checks, quick fixes).
    The vanity builder becomes the vanity zone detail screen.
@@ -55,12 +55,12 @@ means to the checks.
 
 One PR each, testable on the phone.
 
-1. **One drawing for every wall.** The wall screen's Design view draws a vanity wall with the
+1. [x] **One drawing for every wall.** (Built Dec 22: the wall screen and the job home's small walls. The vanity
+   wall's E sheet keeps the vanity builder's dimensioned drawing until D-1 replaces it in step 5.) The wall screen's Design view draws a vanity wall with the
    same drawing as every other wall (`drawExisting`), the vanity and its group from the object
    library (vanity, faucet, mirror or medicine cabinet, light, sconces, built-in cabinet:
    `vanityExtras`). A vanity wall stops opening on the vanity builder. Tapping the vanity, for now,
-   opens the vanity builder as it is today. The job home's small walls and the E-n sheets use the
-   one drawing too.
+   opens the vanity builder as it is today. The job home's small walls use the one drawing too.
 2. **The vanity zone.** `vanityZone(doc, wall)`: from and to along the wall, by the rule in 3
    above. A detail view of that stretch, floor to ceiling, fully dimensioned: sink centerline to
    each side of the zone and what's there; vanity width, height, top, splash; faucet; drain and
@@ -73,13 +73,13 @@ One PR each, testable on the phone.
 4. **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.
-5. **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
+5. [ ] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
    wall's E sheet.
-6. **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
+6. [ ] **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
    shower's width on that wall; valve, head, handheld, spout (AFF, from the corner and off the
    valve's centerline), niche, curb, glass. Opened by tapping the valve or the tub/shower on the
    wall; a D sheet.
-7. **Clean-up.** The vanity builder's own drawing (`vanity/draw.ts` `drawElevation`) is used only
+7. [ ] **Clean-up.** The vanity builder's own drawing (`vanity/draw.ts` `drawElevation`) is used only
    for the detail, or not at all once the detail draws from the one drawing; the leftovers listed
    above come out.
 

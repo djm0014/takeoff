@@ -429,6 +429,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [ ] Owner, Dec 21–22: one drawing for every wall, and detail drawings: the vanity zone (out to the nearest object
   each side, 24″ if none; the vanity edited there) and the shower valve wall. The plan and its 7 steps:
   `docs/details-plan.md`.
+  - [x] Step 1 (Dec 22): a vanity wall opens on the wall itself, drawn like every wall (mirror, light, sconces,
+    cabinet from the object library); tap the vanity or its things for the vanity builder. Tap check
+    `e2e/one-drawing.spec.ts`.
 - [ ] Shower glass, next: the door's width and glass height in the card or My numbers; a check that the door's swing
   clears the toilet, vanity and room door; a door hung off the panel instead of the wall; a neo-angle or corner shower.
 - [ ] Shower and tub trim in sections and the framing view (not drawn there yet); the trim's sizes in My numbers.

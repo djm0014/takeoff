@@ -13,6 +13,7 @@ import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, t
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle, trimItem } from './library';
+import { syncVanityLooks, vanityExtras } from '../vanity/extras';
 
 /** Default heights for things measured only along the wall so far. */
 export { EXISTING } from './standards';
@@ -76,7 +77,7 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
     const [a, b, lo, hi] = extent(it);
     return [a - 1, b + 1, lo - 1, hi + 1];
   }
-  switch (it.type) {
+  switch (it.type as string) {
     case 'vanity':
       return [x0, x0 + w, 0, (it.height ?? EXISTING.vanityTop) + 6];
     case 'toilet': {
@@ -91,6 +92,12 @@ export function existingBox(it: Item, fs = 3): [number, number, number, number] 
       return [x0, x0 + w, 0, doorHead(it)];
     case 'window':
       return [x0, x0 + w, windowSill(it), windowHead(it)];
+    case 'vanity-light':
+    case 'sconce':
+    case 'storage-cabinet': {
+      const b = it.elevation ?? 0;
+      return [x0, x0 + w, b, b + (it.height ?? 6)];
+    }
     case 'mirror':
     case 'medicine-cabinet': {
       const b = it.elevation ?? 40;
@@ -135,7 +142,10 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const frame = screen ? elevFrame(W, H) : null;
   const fs = frame ? frame.fs : Math.max(W, H) * 0.03;
   const Y = (y: number) => H - y;
-  const items = opts.design ? designOn(doc, wall) : existingOn(doc, wall);
+  // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): in the design a vanity wall draws here
+  // too, with the vanity builder's mirror or cabinet, light, sconces and built-in cabinet from the object library.
+  if (opts.design) syncVanityLooks(doc);
+  const items = opts.design ? [...designOn(doc, wall), ...vanityExtras(doc, wall)] : existingOn(doc, wall);
   let s = frame ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
@@ -200,7 +210,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const x0 = it.position;
     const w = it.width;
     const at = s.length;
-    switch (it.type) {
+    switch (it.type as string) {
       case 'vanity': {
         // Cabinet in elevation (owner's reference, no bowl), from the object library (Dec 18).
         const top = it.height ?? EXISTING.vanityTop;
@@ -244,6 +254,15 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         const head = windowHead(it);
         s += R(x0, sill, w, head - sill, 'ex-open' + out(it)) + T(x0 + w / 2, (sill + head) / 2, 'Window');
         heights.push({ at: head, x: x0, label: 'Window head' }, { at: sill, x: x0, label: 'Sill' });
+        break;
+      }
+      case 'vanity-light':
+      case 'sconce':
+      case 'storage-cabinet': {
+        // The vanity builder's own things (Dec 22), from the object library.
+        const t = it.type as string;
+        s += front(it, out(it), t === 'storage-cabinet' ? 'ex-fx' : 'ex-dev');
+        if (t !== 'storage-cabinet') heights.push({ at: it.elevation ?? 0, x: x0, label: t === 'sconce' ? 'Sconce' : 'Light' });
         break;
       }
       case 'accessory':

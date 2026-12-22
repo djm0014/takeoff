@@ -3,12 +3,12 @@ import type { JobDoc, Wall } from '../data/model';
 import { readTile } from '../tile/bind';
 import { STEPS as TILE_STEPS } from '../tile/fields';
 import { partialTile } from '../tile/group';
-import { vanityItemOf } from '../vanity/bind';
 import { tileBuilderOn } from '../settings/tileBuilder';
 
 /** The tab a wall opens on when the link doesn't say. */
 export function defaultTab(doc: JobDoc, wall: Wall): 'vanity' | 'tile' | 'design' {
-  if (vanityItemOf(doc, wall.id)) return 'vanity';
+  // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): a vanity wall opens on the wall itself;
+  // tap the vanity for the vanity builder.
   // The tile builder only when it's switched on (Settings → Tile builder (preview), Dec 18): else the wall itself, its
   // tile drawn in.
   if (!tileBuilderOn()) return 'design';
