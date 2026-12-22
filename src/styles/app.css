@@ -2624,3 +2624,14 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 /* Job home: the job's name on two lines before it's cut off (owner, Dec 21: "seeing the name is important here"). */
 .topbar h1.jh-title > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.1; }
 .topbar h1.jh-title:not(.tb-two) { white-space: normal; }
+
+/* The vanity zone detail (Dec 22): dimensions over the one wall drawing. */
+.dz-wrap { min-height: 52vh; }
+.dz-svg .dz-ln { stroke: var(--accent); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.dz-svg .dz-ext { stroke: var(--accent); stroke-width: 0.6; fill: none; opacity: 0.7; vector-effect: non-scaling-stroke; }
+.dz-svg .dz-cl { stroke: var(--accent); stroke-width: 0.8; stroke-dasharray: 6 2 1 2; fill: none; vector-effect: non-scaling-stroke; }
+.dz-svg .dz-brk { stroke: var(--ink-2, var(--ink)); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.dz-svg .dz-t, .dz-svg .dz-h { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
+.dz-svg .dz-w { fill: var(--ink); font-family: var(--font-text); font-weight: 600; }
+.dz-svg .dz-p { fill: #2f6fb4; font-family: var(--font-text); font-weight: 700; }
+.dz-card .row { flex-wrap: wrap; gap: 8px; }

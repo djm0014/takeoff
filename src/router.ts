@@ -23,7 +23,8 @@ export type PlanTab = 'existing' | 'demo' | 'framing' | 'design';
 
 /** A wall's views (Dec 5): Existing, Demo, Framing, and Design, which is the vanity or the tile drawing. */
 /** 'design': a wall with no vanity or tile layout (owner, Dec 7): what stays from Existing, plus what's added. */
-export type WallTab = 'existing' | 'demo' | 'framing' | 'design' | 'vanity' | 'tile';
+/** 'zone': the vanity zone detail (Dec 22, docs/details-plan.md). */
+export type WallTab = 'existing' | 'demo' | 'framing' | 'design' | 'vanity' | 'tile' | 'zone';
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
@@ -31,7 +32,7 @@ export function parseRoute(hash: string): Route {
   if (/^\/parts\/?$/.test(path)) return { name: 'parts' };
   const st = /^\/settings(?:\/(title-block|paper|weights|bath|objects))?\/?$/.exec(path);
   if (st) return st[1] ? { name: 'settings', page: st[1] as 'title-block' | 'paper' | 'weights' | 'bath' | 'objects' } : { name: 'settings' };
-  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|demo|framing|design|vanity|tile))?\/?$/.exec(path);
+  const w = /^\/job\/([^/]+)\/wall\/([^/]+)(?:\/(existing|demo|framing|design|vanity|tile|zone))?\/?$/.exec(path);
   if (w) {
     const r: Route = { name: 'wall', jobId: decodeURIComponent(w[1]!), wallId: decodeURIComponent(w[2]!) };
     if (w[3]) r.tab = w[3] as WallTab;
