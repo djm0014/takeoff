@@ -448,6 +448,15 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   - [ ] Step 3b: the mirror, light, sconces, built-in cabinet, sink and faucet edited on the zone (they open the
     vanity builder while editing for now); the vanity checks under it; then the vanity builder screen goes.
   - [ ] The zone's bar unlocked is tight upright (Undo, Redo, Dims, Lines, MEP, More, +: "MEP" shortens to "ME…").
+  - [x] Owner, Dec 22 (screenshots of the zone, Dims off and on): "I think it is just a matter of figuring out how to
+    use the dimension string on the x axis most efficiently. maybe it moves directly under the floor and the text
+    'corner' and 'toilet' go away ... the default size isn't maxed out without dimensions ... any ideas on how to
+    maximize this view?" Then: "let's start with 1 and 2. I can test that and then see if we should carry it over to
+    build." Built on the zone only: (1) the frame fits what's drawn (room above only for the centerline labels that
+    show, none for a thing cut off at the edge); (2) the two strings tight under the floor, the end words gone.
+  - [ ] If 1 and 2 test well on the zone: the same on Build for the plan and walls. Ideas 3–5 from Dec 22 still open:
+    the top row over the drawing's empty corners, one Dims button (Off / Dims / Dims + lines) to free a bar slot,
+    the cut edge drawn clean. And: hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
   - [ ] Owner, Dec 22: maximize the view "perhaps app wide as well at some point": the drawing as big as the screen
