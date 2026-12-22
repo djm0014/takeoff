@@ -5,7 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { enterBuild, newJobPlan, place } from './helpers';
-test('a vanity wall opens on the one wall drawing; tap the vanity for its zone detail', async ({ page }) => {
+test('a vanity wall opens on the one wall drawing; tap the vanity for its zone detail, locked, Edit to build', async ({ page }) => {
   await newJobPlan(page);
   await enterBuild(page);
   await place(page, 'Vanity', -0.005, 0.7);
@@ -27,17 +27,21 @@ test('a vanity wall opens on the one wall drawing; tap the vanity for its zone d
   // Tap the vanity's mirror: the vanity zone detail (step 2), the shower on the right as its stop, dimensioned.
   await page.locator('.ex-item[data-id^="vx-mirror"]').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/zone$`));
-  await expect(page.locator('svg.dz-svg')).toHaveAttribute('aria-label', /to Shower$/);
-  await expect(page.locator('svg.dz-svg text.ex-h', { hasText: 'Faucet top' })).toHaveCount(1);
-  // Lines off: no dashed lines to the heights.
-  await expect(page.locator('svg.dz-svg .ex-lead').first()).toBeAttached();
-  await page.locator('.dz-card button:has-text("Lines")').tap();
-  await expect(page.locator('svg.dz-svg .ex-lead')).toHaveCount(0);
-  await page.locator('.dz-card button:has-text("Lines")').tap();
-  // Build: the vanity builder, until editing moves onto the zone (step 3).
-  await page.locator('.dz-card a:has-text("Build")').tap();
-  await expect(page).toHaveURL(new RegExp(`/wall/${wall}/vanity$`));
-  // Design along the bottom goes back to the wall.
-  await page.locator('.plan-nav a:has-text("Design")').tap();
+  // The zone in Build's layout, locked (owner, Dec 22): Dims, Lines, MEP; no + or Undo until Edit.
+  await expect(page.locator('.build-view')).toContainText('Vanity zone');
+  await expect(page.locator('svg.ex-svg text.ex-h', { hasText: 'Faucet top' })).toHaveCount(1);
+  await expect(page.locator('.build-bar .bar-add, .build-bar button[aria-label^="Add"]').first()).toBeHidden();
+  await expect(page.locator('svg.ex-svg .ex-lead').first()).toBeAttached();
+  await page.locator('.build-bar button:has-text("Lines")').tap();
+  await expect(page.locator('svg.ex-svg .ex-lead')).toHaveCount(0);
+  await page.locator('.build-bar button:has-text("Lines")').tap();
+  // Edit: building right here, the + shows; the mirror (set in the vanity builder for now) opens it.
+  await page.locator('.plan-tools button:has-text("Edit")').tap();
+  await expect(page.locator('.plan-tools button:has-text("Edit")')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.build-bar button[aria-label^="Add"]').first()).toBeVisible();
+  await page.locator('.plan-tools button:has-text("Edit")').tap();
+  await expect(page.locator('.build-bar button[aria-label^="Add"]').first()).toBeHidden();
+  // Wall: back to the whole wall.
+  await page.locator('.plan-tools a:has-text("Wall")').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/design$`));
 });

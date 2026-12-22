@@ -20,6 +20,7 @@ import { keypadAttrs, keypadHeight, onKeypadChange } from '../lib/keypad';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { planChanges } from '../plan/changes';
+import { drawVanityZone, vanityZone } from '../plan/vanityZone';
 import { EXISTING, doorHead, drawExisting, designOn, elevFrame, existingBox, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { elevationTargets, elevationWords } from '../plan/measure';
 import { measureTool } from './measureTool';
@@ -92,7 +93,7 @@ const WALL_DEMO: [string, string][] = [
  * spot and size, status line and cards. Demo marks what comes out (Build); Framing is for looking (Build and Dims
  * greyed out, not dropped).
  */
-export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void {
+export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { zone?: boolean } = {}): void {
   const { doc, wall, number, jobId, bar, saver } = c;
   const isDemo = view === 'demo';
   const isFraming = view === 'framing';
@@ -102,9 +103,20 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const keeps = (it: Item) => isDesign && it.status !== 'new';
   /** Design on a wall tiled part way (a tub's end wall, Dec 7): the tile run, drawn on the whole wall. */
   const tileRun = isDesign ? partialTile(doc, wall) : null;
+  /**
+   * The vanity zone detail (owner, Dec 22; docs/details-plan.md step 3): Design over the stretch around the vanity, in
+   * Build's layout from the start, as big as the screen allows. Locked to start: taps show numbers, Dims, Lines and MEP
+   * work; Edit unlocks building there (the + , drags, cards with fields), no separate Build to go into.
+   */
+  const zoneMode = !!o.zone && isDesign && !!vanityZone(doc, wall);
   const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
   const L = wall.length;
+  /** Where something added goes along the wall: the middle of the wall, or of the vanity zone. */
+  const zoneMid = () => {
+    const z = zoneMode ? vanityZone(doc, wall) : null;
+    return z ? (z.a + z.b) / 2 : L / 2;
+  };
   // Build is building; the rest is viewing (Dec 3), the same as Design and the floor plan.
   let build = false;
   let pz: PanZoom | null = null;
@@ -164,7 +176,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   // Dims: heights up the left and the string along the floor, off to start; one setting with Design's.
   let dims = (() => {
     try {
-      return localStorage.getItem(`elevDims:${jobId}`) === 'on';
+      return zoneMode ? localStorage.getItem('zoneDims') !== 'off' : localStorage.getItem(`elevDims:${jobId}`) === 'on';
     } catch {
       return false;
     }
@@ -172,7 +184,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   const toggleDims = () => {
     dims = !dims;
     try {
-      localStorage.setItem(`elevDims:${jobId}`, dims ? 'on' : 'off');
+      localStorage.setItem(zoneMode ? 'zoneDims' : `elevDims:${jobId}`, dims ? 'on' : 'off');
     } catch {
       /* fine without */
     }
@@ -182,6 +194,31 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   };
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn', onclick: toggleDims }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
   const colDims = colBtn(ICONS.tape, 'Dims', toggleDims);
+  let lines = (() => {
+    try {
+      return localStorage.getItem('zoneLines') !== 'off';
+    } catch {
+      return true;
+    }
+  })();
+  const linesBtn = h('button', {
+    type: 'button',
+    class: 'tool-btn',
+    'aria-pressed': String(lines),
+    'aria-label': 'Dashed lines to the heights',
+    onclick: () => {
+      lines = !lines;
+      linesBtn.setAttribute('aria-pressed', String(lines));
+      try {
+        localStorage.setItem('zoneLines', lines ? 'on' : 'off');
+      } catch {
+        /* this time only */
+      }
+      refresh();
+    },
+  }, 'Lines') as HTMLButtonElement;
+  // Back to the whole wall, from the zone (its Build layout has no top bar).
+  const wallBtn = h('a', { class: 'tool-btn zone-back zone-keep', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'design' }), 'aria-label': 'Back to the whole wall' }, icon(ICONS.back), h('span', {}, 'Wall'));
   function paintDims() {
     for (const b of [dimsBtn, colDims.b]) {
       b.setAttribute('aria-pressed', String(dims));
@@ -190,9 +227,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   }
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
   buildBadge.innerHTML = VIEW_ICONS[view];
-  buildBadge.append(h('span', { class: 'bv-word' }, VIEW_WORD[view]));
+  buildBadge.append(h('span', { class: 'bv-word' }, zoneMode ? 'Vanity zone' : VIEW_WORD[view]));
   // Minimize, as the floor plan's (owner, Dec 10); while small, no MEP or Dims.
-  const small = () => !build && !landscape.matches && wallSmall();
+  const small = () => !build && !zoneMode && !landscape.matches && wallSmall();
   const minB = wallMinButton(() => {
     vb = null;
     layoutPinned();
@@ -202,11 +239,12 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   dimsBtn.classList.add('min-hide');
   // Measure on the wall (owner, Dec 20: "yes let's do 1 and 2"), after Dims as on the floor plan.
   const measureBtn = h('button', { type: 'button', class: 'tool-btn measure-tool min-hide', 'aria-pressed': 'false', 'aria-label': 'Measure: touch two spots', onclick: () => mt.set(!mt.on) }, h('span', { class: 'tb-icon' }, icon(ICONS.measure)), h('span', { class: 'tb-word' }, 'Measure'));
-  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, measureBtn, buildBtn, sizeBtn);
+  const tools = h('div', { class: 'plan-tools' }, ut.rowUndo, mep.row, dimsBtn, measureBtn, zoneMode ? wallBtn : null, buildBtn, sizeBtn);
   const addFab = h('button', { class: 'add-fab', type: 'button', 'aria-label': 'Add what is on this wall', onclick: () => openSheet('add') }, icon(ICONS.plus));
-  const sideRail = rail([colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
+  const colWall = zoneMode ? colBtn(ICONS.back, 'Wall', () => wallBtn.click()).b : null;
+  const sideRail = rail([...(colWall ? [colWall] : []), colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
   // Upright Build: the bar along the bottom (owner, Dec 15). Demo has no + (marks are taps), as the column.
-  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), mep.bar, more.bar], { label: 'Add what is on this wall', run: () => openSheet('add') });
+  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), zoneMode ? mirrorBtn(linesBtn, 'Lines') : null, mep.bar, more.bar].filter((b): b is HTMLButtonElement => !!b), { label: 'Add what is on this wall', run: () => openSheet('add') });
   /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
   const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
   /*
@@ -325,14 +363,25 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
   function paintBuild() {
     // Going in or out of Build starts Measure clean, as on the floor plan.
     if (mt.on) mt.set(false);
-    document.documentElement.classList.toggle('build-mode', build);
+    // The zone is always in Build's layout; locked until Edit (owner, Dec 22).
+    document.documentElement.classList.toggle('build-mode', build || zoneMode);
+    document.documentElement.classList.toggle('detail-locked', zoneMode && !build);
     // Demo and Framing have no + (Dec 4: Demo "is only to mark items for removal").
     addFab.hidden = !build || (view !== 'existing' && !isDesign);
     sideRail.add.hidden = !build || (view !== 'existing' && !isDesign);
     if (bbar.add) bbar.add.hidden = !build || (view !== 'existing' && !isDesign);
     ut.paint(build);
-    buildBtn.textContent = build ? 'Exit' : 'Build';
-    buildBtn.setAttribute('aria-label', build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
+    // Locked on the zone: no Undo or Redo until Edit.
+    for (const b of [ut.barUndo, ut.barRedo, ut.colUndo.b, ut.colRedo.b]) b.style.display = zoneMode && !build ? 'none' : '';
+    if (zoneMode) {
+      // Edit (owner, Dec 22: "make the button say edit"): the lock open while building.
+      buildBtn.replaceChildren(icon(build ? ICONS.unlock : ICONS.lock), h('span', {}, 'Edit'));
+      buildBtn.setAttribute('aria-pressed', String(build));
+      buildBtn.classList.add('zone-keep');
+      colExit.b.replaceChildren(icon(build ? ICONS.unlock : ICONS.lock), colExit.word);
+      colExit.word.textContent = 'Edit';
+    } else buildBtn.textContent = build ? 'Exit' : 'Build';
+    buildBtn.setAttribute('aria-label', zoneMode ? (build ? 'Editing: tap to lock' : 'Edit: unlock to build here') : build ? 'Exit build mode' : isDemo ? 'Build: mark what comes out' : isFraming ? 'Build: nothing to build in Framing' : 'Build: place what is on this wall and set heights');
     vb = null;
     refresh();
     // Leaving Build closes the card (design rule 13).
@@ -438,7 +487,13 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     // The vanity and the vanity builder's things on it, in the design: the vanity zone detail (Dec 22,
     // docs/details-plan.md step 2).
     const gid = g?.getAttribute('data-id') ?? tapped ?? '';
-    if (isDesign && mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))) {
+    if (zoneMode && gid.startsWith('vx-')) {
+      // The mirror, light, sconces and built-in cabinet are set in the vanity builder for now.
+      if (build) location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
+      else toast('Tap Edit to change it');
+      return;
+    }
+    if (!zoneMode && isDesign && mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))) {
       location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'zone' });
       return;
     }
@@ -869,12 +924,12 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     };
     const opening = (type: 'door' | 'window') => () => {
       const it = newPlanItem(type, wall.id, st);
-      it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
+      it.position = Math.max(0, Math.round((zoneMid() - it.width / 2) * 16) / 16);
       return it;
     };
     const wallHung = (type: 'mirror' | 'medicine-cabinet') => () => {
       const it = newPlanItem(type, wall.id, st);
-      it.position = Math.max(0, Math.round(((L - it.width) / 2) * 16) / 16);
+      it.position = Math.max(0, Math.round((zoneMid() - it.width / 2) * 16) / 16);
       return it;
     };
     const wet = doc.items.some((i) => i.wallId === wall.id && (i.type === 'tub' || i.type === 'shower') && i.status !== 'new');
@@ -886,17 +941,17 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
       { class: 'stack' },
       ...group('Openings', [tile('Door', namedIcon('door'), add(opening('door'))), tile('Window', namedIcon('window'), add(opening('window')))]),
       ...group('Electrical', [
-        tile('Outlet', namedIcon('outlet'), add(pt('outlet', L / 2, startOf('outlet')))),
-        tile('Switch', namedIcon('switch'), add(pt('switch', L / 2, startOf('switch')))),
-        tile('Light box', namedIcon('lightBar'), add(pt('light', L / 2, 80))),
+        tile('Outlet', namedIcon('outlet'), add(pt('outlet', zoneMid(), startOf('outlet')))),
+        tile('Switch', namedIcon('switch'), add(pt('switch', zoneMid(), startOf('switch')))),
+        tile('Light box', namedIcon('lightBar'), add(pt('light', zoneMid(), 80))),
       ]),
       ...group('Plumbing', [
-        tile('Sink drain', ptIcon('sinkDrain'), add(pt('sinkDrain', L / 2, TYPICAL.sinkDrain))),
-        tile('Hot', ptIcon('sinkHot'), add(pt('sinkHot', L / 2 - TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
-        tile('Cold', ptIcon('sinkCold'), add(pt('sinkCold', L / 2 + TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
-        tile('Toilet supply', ptIcon('toiletSupply'), add(pt('toiletSupply', L / 2, TYPICAL.toiletSupply))),
-        tile('Valve', ptIcon('valve'), add(pt('valve', L / 2, wet && doc.items.some((i) => i.wallId === wall.id && i.type === 'tub') ? TYPICAL.tubValve : TYPICAL.showerValve))),
-        tile('Shower head', ptIcon('head'), add(pt('head', L / 2, TYPICAL.head))),
+        tile('Sink drain', ptIcon('sinkDrain'), add(pt('sinkDrain', zoneMid(), TYPICAL.sinkDrain))),
+        tile('Hot', ptIcon('sinkHot'), add(pt('sinkHot', zoneMid() - TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
+        tile('Cold', ptIcon('sinkCold'), add(pt('sinkCold', zoneMid() + TYPICAL.sinkSupplySide, TYPICAL.sinkSupply))),
+        tile('Toilet supply', ptIcon('toiletSupply'), add(pt('toiletSupply', zoneMid(), TYPICAL.toiletSupply))),
+        tile('Valve', ptIcon('valve'), add(pt('valve', zoneMid(), wet && doc.items.some((i) => i.wallId === wall.id && i.type === 'tub') ? TYPICAL.tubValve : TYPICAL.showerValve))),
+        tile('Shower head', ptIcon('head'), add(pt('head', zoneMid(), TYPICAL.head))),
       ]),
       ...group('On the wall', [
         tile('Mirror', namedIcon('mirror'), add(wallHung('mirror'))),
@@ -911,7 +966,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const d = fr ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
+    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, defaults: true }) : null;
+    const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
     const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
@@ -1125,7 +1181,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing'): void
     () => {
       offKeypad();
       pz?.destroy();
-      document.documentElement.classList.remove('build-mode', 'sheet-open', 'sheet-adding');
+      document.documentElement.classList.remove('build-mode', 'detail-locked', 'sheet-open', 'sheet-adding');
       window.removeEventListener('resize', layoutPinned);
       landscape.removeEventListener('change', layoutPinned);
       landscape.removeEventListener('change', onTurn);

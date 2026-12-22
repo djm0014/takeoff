@@ -313,6 +313,14 @@ tool goes in the shared part first, then shows up on every screen; a screen neve
 - Sideways (no top row), the same words sit in a bar under the drawing or the column beside it.
 - **Checked by the same tap checks on every Build screen** (`e2e/`): a screen that drifts fails them.
 
+## 14. Detail views (owner, Dec 22)
+
+A detail (the vanity zone; the shower valve wall next) opens full screen in Build's layout, locked:
+the view's name top left, **Wall** (back to the whole wall) and **Edit** (a lock) top right, the
+tool bar along the bottom with Dims, Lines, MEP and More. Taps show numbers read only. Edit unlocks
+building right there (the +, drags, cards with fields, Undo and Redo); tap it again to lock. It
+starts locked every time it opens. Owner: "make the button say edit".
+
 ## How these are checked
 
 - Before a screen change: read this file; say in the PR which rules it touches.

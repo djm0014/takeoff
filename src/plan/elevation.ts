@@ -147,14 +147,14 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const H = Math.max(ceiling, 60);
   // On screen (tap): the shared frame's scale and look (design rules 1 and 5); the sheets keep the old drawing.
   const screen = !!opts.tap || !!opts.demo;
-  const frame = screen ? elevFrame(W, H) : null;
+  const frame = screen && !opts.zone ? elevFrame(W, H) : null;
   const fs = opts.fs ?? (frame ? frame.fs : Math.max(W, H) * 0.03);
   const Y = (y: number) => H - y;
   // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): in the design a vanity wall draws here
   // too, with the vanity builder's mirror or cabinet, light, sconces and built-in cabinet from the object library.
   if (opts.design) syncVanityLooks(doc);
   const items = opts.design ? [...designOn(doc, wall), ...vanityExtras(doc, wall)] : existingOn(doc, wall);
-  let s = frame ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
+  let s = frame || (screen && opts.zone) ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
   const T = (x: number, y: number, t: string, cls = 'ex-lbl', anchor = 'middle', size = fs * 0.75) =>
