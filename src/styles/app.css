@@ -2625,13 +2625,9 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .topbar h1.jh-title > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.1; }
 .topbar h1.jh-title:not(.tb-two) { white-space: normal; }
 
-/* The vanity zone detail (Dec 22): dimensions over the one wall drawing. */
-.dz-wrap { min-height: 52vh; }
-.dz-svg .dz-ln { stroke: var(--accent); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
-.dz-svg .dz-ext { stroke: var(--accent); stroke-width: 0.6; fill: none; opacity: 0.7; vector-effect: non-scaling-stroke; }
-.dz-svg .dz-cl { stroke: var(--accent); stroke-width: 0.8; stroke-dasharray: 6 2 1 2; fill: none; vector-effect: non-scaling-stroke; }
-.dz-svg .dz-brk { stroke: var(--ink-2, var(--ink)); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
-.dz-svg .dz-t, .dz-svg .dz-h { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
-.dz-svg .dz-w { fill: var(--ink); font-family: var(--font-text); font-weight: 600; }
-.dz-svg .dz-p { fill: #2f6fb4; font-family: var(--font-text); font-weight: 700; }
-.dz-card .row { flex-wrap: wrap; gap: 8px; }
+/* The vanity zone detail (Dec 22): as big as the screen allows, the wall views' Dims on it. */
+.dz-card { padding: 4px; }
+.dz-wrap { height: calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 320px; }
+.dz-wrap svg { width: 100%; height: 100%; }
+.dz-svg .dz-brk { stroke: var(--ink-2); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+a.tool-btn.dz-build { display: inline-flex; align-items: center; text-decoration: none; }

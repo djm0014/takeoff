@@ -129,6 +129,12 @@ export interface ExistingOpts {
   tile?: [number, number] | null;
   /** The label size, for a drawing zoomed to part of the wall (the vanity zone detail, Dec 22). */
   fs?: number;
+  /** Dims: the dashed line from each height over to its thing (on to start; owner, Dec 22: "project the dashed line
+   * to the level"). */
+  lines?: boolean;
+  /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
+   * own heights and stops added, the second string through `cls` (the sinks' centerlines), what's at each end. */
+  zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[]; ends?: [string, string] };
 }
 
 /** On the wall in the design: what stays, and what's new. */
@@ -355,22 +361,29 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   }
   let left = fs * 1.2;
   let below = fs * 2.4;
+  const zone = opts.zone;
+  const R0 = zone ? zone.from : 0;
+  const R1 = zone ? zone.to : W;
   if (dims) {
     // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
-    const col = -fs * 1.2;
+    const col = R0 - fs * 1.2;
     s += `<line class="ex-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
     let last = -Infinity;
-    for (const hgt of [...heights, { at: H, x: 0, label: 'Ceiling' }].sort((a, b) => a.at - b.at)) {
+    const all = [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }]
+      .filter((x) => !zone || (x.x >= R0 - 1 && x.x <= R1 + 1))
+      .sort((a, b) => a.at - b.at)
+      .filter((x, i, a) => i === 0 || Math.abs(x.at - a[i - 1]!.at) > 0.05);
+    for (const hgt of all) {
       const ty = Math.max(hgt.at, last + fs * 0.75);
       last = ty;
       s += `<line class="ex-dim" x1="${r2(col - fs * 0.25)}" y1="${r2(Y(hgt.at))}" x2="${r2(col + fs * 0.25)}" y2="${r2(Y(hgt.at))}"/>`;
-      if (hgt.x > 0) s += `<line class="ex-lead" x1="${r2(col)}" y1="${r2(Y(hgt.at))}" x2="${r2(hgt.x)}" y2="${r2(Y(hgt.at))}"/>`;
+      if (opts.lines !== false && hgt.x > R0) s += `<line class="ex-lead" x1="${r2(col)}" y1="${r2(Y(hgt.at))}" x2="${r2(hgt.x)}" y2="${r2(Y(hgt.at))}"/>`;
       s += T(col - fs * 0.45, ty - fs * 0.2, formatInches(hgt.at, { mark: false }), 'ex-dimt', 'end', fs * 0.6);
-      s += T(fs * 0.3, hgt.at + fs * 0.2, hgt.label, 'ex-h', 'start', fs * 0.45);
+      s += T(R0 + fs * 0.3, hgt.at + fs * 0.2, hgt.label, 'ex-h', 'start', fs * 0.45);
     }
     left = fs * 4.2;
-    // Along the floor: each thing's edges and centerlines, then the whole wall.
-    const xs = new Set<number>([0, W]);
+    // Along the floor: each thing's edges and centerlines, then the whole wall (or, in a zone, its sinks' centerlines).
+    const xs = new Set<number>([R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
     for (const it of items) {
       if (isPoint(it)) {
         if (pointInfo(it).place !== 'ceiling' && (mep === 'all' || mep === pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
@@ -382,25 +395,31 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         xs.add(Math.round((it.position + it.width) * 16) / 16);
       }
     }
-    const stops = [...xs].filter((x) => x >= 0 && x <= W).sort((a, b) => a - b);
+    const stops = [...xs].filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).sort((a, b) => a - b);
     const y1 = -fs * 2.2;
     const y2 = -fs * 3.8;
     const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.25)}" y1="${r2(Y(y) + fs * 0.25)}" x2="${r2(x + fs * 0.25)}" y2="${r2(Y(y) - fs * 0.25)}"/>`;
-    s += `<line class="ex-dim" x1="0" y1="${r2(Y(y1))}" x2="${r2(W)}" y2="${r2(Y(y1))}"/>`;
-    stops.forEach((x, i) => {
-      s += tick(x, y1);
-      const nx = stops[i + 1];
-      if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y1 + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', fs * 0.55);
-    });
-    s += `<line class="ex-dim" x1="0" y1="${r2(Y(y2))}" x2="${r2(W)}" y2="${r2(Y(y2))}"/>` + tick(0, y2) + tick(W, y2);
-    s += T(W / 2, y2 + fs * 0.3, formatInches(wall.length, { mark: false }), 'ex-dimt', 'middle', fs * 0.6);
+    const string = (xs2: number[], y: number, size: number) => {
+      s += `<line class="ex-dim" x1="${r2(xs2[0]!)}" y1="${r2(Y(y))}" x2="${r2(xs2[xs2.length - 1]!)}" y2="${r2(Y(y))}"/>`;
+      xs2.forEach((x, i) => {
+        s += tick(x, y);
+        const nx = xs2[i + 1];
+        if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', size);
+      });
+    };
+    string(stops, y1, fs * 0.55);
+    string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
     below = fs * 4.6;
+    if (zone?.ends) {
+      s += T(R0, y2 - fs * 1.2, zone.ends[0], 'ex-h', 'start', fs * 0.55) + T(R1, y2 - fs * 1.2, zone.ends[1], 'ex-h', 'end', fs * 0.55);
+      below = fs * 6;
+    }
   }
-  s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
+  if (!zone) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
   const pad = fs * 1.2;
   const top = fs * (0.6 + 3 * 1.6) + pad;
   if (frame) return { vb: frame.vb, svg: s };
-  return { vb: `${r2(-left)} ${r2(-top)} ${r2(W + left + pad)} ${r2(H + top + below)}`, svg: s };
+  return { vb: `${r2(R0 - left)} ${r2(-top)} ${r2(R1 - R0 + left + pad)} ${r2(H + top + below)}`, svg: s };
 }
 
 /** The measurements on the wall as found, as text rows: name, along the wall, height. */
