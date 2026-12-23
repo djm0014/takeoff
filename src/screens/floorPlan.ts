@@ -1068,7 +1068,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     renderItems();
     renderPlan();
   }
-  /** "Lay out the vanity wall" (setup not done: the questions) or "Open the vanity layout". */
+  /** "Lay out the vanity wall" (setup not done: the questions) or "Open the vanity zone" (owner, Dec 22: the old
+   *  vanity layout opened first, and its vanity didn't open the zone until you went to another wall and back). */
   function vanityLayoutLink(it: Item): HTMLElement | null {
     const w = walls().find((x) => x.id === it.wallId);
     if (!w) return null;
@@ -1077,8 +1078,8 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const n = STEPS.filter((st) => !st.show || st.show(D)).length;
     return h(
       'a',
-      { class: `btn ${done ? '' : 'primary '}open-elev vanity-go`, href: href({ name: 'wall', jobId, wallId: w.id, tab: 'vanity' }) },
-      done ? 'Open the vanity layout' : `Lay out the vanity wall · ${n} questions`,
+      { class: `btn ${done ? '' : 'primary '}open-elev vanity-go`, href: href({ name: 'wall', jobId, wallId: w.id, tab: done ? 'zone' : 'vanity' }) },
+      done ? 'Open the vanity zone' : `Lay out the vanity wall · ${n} questions`,
     );
   }
 
@@ -1414,9 +1415,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         type: 'button',
         class: `rd-row${sel ? ' sel' : ''}`,
         onclick: () => {
-          // The vanity outlet lives on its wall's vanity tab.
+          // The vanity outlet: on its wall's vanity zone.
           if (r.open.startsWith('vanity:')) {
-            location.hash = href({ name: 'wall', jobId, wallId: r.open.slice(7), tab: 'vanity' });
+            location.hash = href({ name: 'wall', jobId, wallId: r.open.slice(7), tab: 'zone' });
             return;
           }
           focusWallId = wallId;
@@ -2524,7 +2525,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           'div',
           { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
           it.type === 'vanity'
-            ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'vanity' }) }, 'Vanity wall')
+            ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'zone' }) }, 'Vanity zone')
             : (it.type === 'tub' || it.type === 'shower') && tileBuilderOn()
               ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: it.wallId, tab: 'tile' }) }, 'Tile')
               : null,
