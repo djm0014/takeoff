@@ -454,6 +454,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     maximize this view?" Then: "let's start with 1 and 2. I can test that and then see if we should carry it over to
     build." Built on the zone only: (1) the frame fits what's drawn (room above only for the centerline labels that
     show, none for a thing cut off at the edge); (2) the two strings tight under the floor, the end words gone.
+  - [x] Owner, Dec 22 (screen recording): "there is a bug when accessing the detail. I have to scroll to the next wall
+    and go back to the vanity wall and then I am able to open the detail view." The vanity's "Open the vanity layout"
+    on the plan still went to the old vanity builder, where the vanity doesn't open the zone. It now says "Open the
+    vanity zone" and goes there (the vanity questions still ask first when not done); the plan's other vanity links
+    too. Tap check `e2e/vanity-zone-link.spec.ts`. Owner: "we need to tighten up the current detail view" before
+    applying it elsewhere.
   - [ ] If 1 and 2 test well on the zone: the same on Build for the plan and walls. Ideas 3–5 from Dec 22 still open:
     the top row over the drawing's empty corners, one Dims button (Off / Dims / Dims + lines) to free a bar slot,
     the cut edge drawn clean. And: hide the panel in a detail, or one thin line?
