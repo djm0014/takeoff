@@ -80,10 +80,14 @@ One PR each, testable on the phone.
    - [x] 3a (Dec 22): the vanity zone in detail mode, built on the wall screen's own Build
      (`renderExistingTab(…, 'design', { zone: true })`): the vanity, points, outlets and things on
      the wall edit there; things added go in the middle of the zone.
-   - [ ] 3b: the vanity builder's own things (mirror or cabinet, light, sconces, built-in cabinet,
-     the sink and faucet choices) get their cards here; until then, tapping one while editing opens
-     the vanity builder. The vanity checks line under the drawing. Then the vanity builder screen
-     goes away.
+   - [x] 3b, first part (Dec 22): the vanity builder's own things (mirror or cabinet, light, sconces,
+     built-in cabinet) and the vanity (its height, top, splash, sink, faucet) open their cards right
+     on the zone (`vanity/objSheet.ts`, the vanity builder's fields); locked they read only with
+     Edit in them. Owner: "tap the vanity in plan > open vanity viewer > unlock viewer > edit > lock
+     or close out (locks automatically)".
+   - [ ] 3b, rest: the vanity checks line under the drawing; Unlink / Link again and Center between
+     on the cards; dragging the mirror and light; the vanity questions. Then the vanity builder
+     screen goes away.
 4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.
