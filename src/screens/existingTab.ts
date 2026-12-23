@@ -29,6 +29,7 @@ import { objIcon, objOfExtra, objSheetBody, objTitle, settingsBody, setupBody, s
 import { schedule, solve, type Fix, type VanityResult } from '../vanity/solve';
 import { vDragTo, vDragWay, vGrip, vGuide, vReadout, type VKey } from '../vanity/drag';
 import { zoneChecks } from '../vanity/zoneChecks';
+import { vanityExtras } from '../vanity/extras';
 import type { VanityZone } from '../plan/vanityZone';
 import type { ObjKey } from '../vanity/objects';
 import type { VanityD } from '../vanity/settings';
@@ -405,6 +406,20 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
 
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 
+  /**
+   * What the zone outlines (owner, Dec 22: "just the selected object's outline"): the card's thing, the vanity
+   * builder's pieces by their drawn ids (the sconces as a pair).
+   */
+  function zoneActive(): string | string[] | null {
+    if (!sheetKey || sheetKey === 'add' || sheetKey === 'setup' || sheetKey === 'vsettings') return null;
+    if (!sheetKey.startsWith('vo:')) return sheetKey;
+    const key = sheetKey.slice(3);
+    if (key === 'vanity') return vanityItemOf(doc, wall.id)?.id ?? null;
+    if (key === 'outlet') return `vanity-outlet:${wall.id}`;
+    if (key === 'wallout') return `vanity-outlet:${wall.id}:wo`;
+    const pre = key === 'mirror' ? ['vx-mirror', 'vx-medicine-cabinet'] : key === 'light' ? ['vx-vanity-light'] : key === 'sconce' ? ['vx-sconce'] : key === 'cab' ? ['vx-storage-cabinet'] : [];
+    return vanityExtras(doc, wall).map((x) => x.id).filter((id) => pre.some((p) => id.startsWith(p)));
+  }
   /** The vanity setup question showing, and which of All vanity settings' sections are open. */
   let setupAt = 0;
   const settingsOpen = new Map<number, boolean>();
@@ -439,7 +454,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   let heldZone: VanityZone | null = null;
   /** The vanity builder's thing a zone extra stands for, as it drags (`vanity/drag.ts`). */
   const vKeyOf = (id: string): VKey | null =>
-    id.startsWith('vx-mirror') || id.startsWith('vx-medicine-cabinet') ? 'mirror' : id.startsWith('vx-vanity-light') ? 'light' : id.startsWith('vx-sconce') ? 'sconce' : id.startsWith('vx-storage-cabinet') ? 'cab' : null;
+    id.startsWith('vx-mirror') || id.startsWith('vx-medicine-cabinet') ? 'mirror' : id.startsWith('vx-vanity-light') ? 'light' : id.startsWith('vx-sconce') ? 'sconce' : id.startsWith('vx-storage-cabinet') ? 'cab'
+      : id.startsWith('vanity-outlet:') ? (id.endsWith(':wo') ? 'wallout' : id.endsWith(':bid') ? 'bidet' : 'outlet') : null;
   /** The floor plan's first open check on the vanity or toilet, while one moves (owner, Dec 22). */
   const planWord = () => {
     if (!zoneMode) return '';
@@ -462,7 +478,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       const g = (e.target as Element).closest('[data-id]');
       const gid = g?.getAttribute('data-id') ?? '';
       // The zone's mirror, light, sconces and built-in cabinet: the vanity builder's drag (linked ones Unlink first).
-      const vk = zoneMode && mep.show === 'none' ? vKeyOf(gid) : null;
+      const vk0 = zoneMode ? vKeyOf(gid) : null;
+      const vk = vk0 && (mep.show === 'none' || gid.startsWith('vanity-outlet:')) ? vk0 : null;
       if (vk) {
         const D0 = readVanity(doc, wall.id);
         const R0 = solve(D0);
@@ -567,7 +584,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       openSheet(`vo:${vo}`);
       return;
     }
-    if (!zoneMode && isDesign && mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))) {
+    if (!zoneMode && isDesign && (gid.startsWith('vanity-outlet:') || (mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))))) {
       location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'zone' });
       return;
     }
@@ -1061,6 +1078,30 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const pt = (k: PointKind, at: number, hgt: number) => () => newPoint(k, wall.id, st, at, hgt);
     const ptIcon = (k: PointKind) => itemIcon(newPoint(k, wall.id, 'existing', 0, 0));
     const group = (t: string, tiles: HTMLElement[]) => [h('h3', { class: 'add-group' }, t), h('div', { class: 'add-grid' }, tiles)];
+    // The vanity zone: the vanity's own pieces only (owner, Dec 22: "let's add vanity related items only ... bidet outlet
+    // and storage cabinet don't need to be options in the detail"). Each turns its piece on (or switches its kind) and
+    // opens its card; one already there just opens.
+    if (zoneMode) {
+      const piece = (label: string, ic: string, key: ObjKey, set: (D: VanityD) => void) =>
+        tile(label, namedIcon(ic), () => {
+          const D = zoneD();
+          set(D);
+          zoneChanged(D)(false);
+          openSheet(`vo:${key}`);
+        });
+      return h(
+        'div',
+        { class: 'stack' },
+        ...group('Vanity', [
+          piece('Mirror', 'mirror', 'mirror', (D) => void (D.mir = 'mirror')),
+          piece('Medicine cabinet', 'medicine-cabinet', 'mirror', (D) => void (D.mir = D.mir === 'rec' ? 'rec' : 'surf')),
+          piece('Light bar', 'lightBar', 'light', (D) => void (D.lt = 'bar')),
+          piece('Sconces', 'lightBar', 'sconce', (D) => void (D.lt = 'sconce')),
+          piece('Vanity outlet', 'outlet', 'outlet', (D) => void (D.rec = D.rec && D.rec !== 'none' ? D.rec : 'R')),
+          piece('Wall outlet', 'outlet', 'wallout', (D) => void (D.wo = 'yes')),
+        ]),
+      );
+    }
     return h(
       'div',
       { class: 'stack' },
@@ -1091,7 +1132,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, defaults: true }, heldZone) : null;
+    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, defaults: true }, heldZone) : null;
     const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
     const guide = !drag?.moved ? '' : drag.vk && drag.D && drag.R ? vGuide(drag.D, drag.R, drag.vk, drag.way) : dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60));

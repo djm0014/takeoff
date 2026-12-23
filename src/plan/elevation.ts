@@ -14,6 +14,7 @@ import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle, trimItem } from './library';
 import { syncVanityLooks, vanityExtras } from '../vanity/extras';
+import { readVanity, vanityItemOf, vanityOutletPoints } from '../vanity/bind';
 
 /** Default heights for things measured only along the wall so far. */
 export { EXISTING } from './standards';
@@ -114,7 +115,8 @@ export interface ExistingOpts {
   /** Each thing a tap target (`data-id`): Demo, and the Existing view (Dec 5, built like Design). */
   tap?: boolean;
   /** The one picked: outlined. */
-  active?: string | null;
+  /** What's picked: outlined. Several ids for a thing drawn in parts (the sconce pair). */
+  active?: string | string[] | null;
   /** Points shown: all (sheets, Demo), none (MEP off), or one trade (the plan's MEP button). */
   mep?: 'all' | 'none' | Trade;
   /** Heights up the left and the string along the floor (Dims, off to start). */
@@ -153,7 +155,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): in the design a vanity wall draws here
   // too, with the vanity builder's mirror or cabinet, light, sconces and built-in cabinet from the object library.
   if (opts.design) syncVanityLooks(doc);
-  const items = opts.design ? [...designOn(doc, wall), ...vanityExtras(doc, wall)] : existingOn(doc, wall);
+  // The vanity's outlets (vanity, bidet, wall) drawn on the wall too, now the old vanity builder is gone (Dec 22).
+  const items = opts.design ? [...designOn(doc, wall), ...vanityExtras(doc, wall), ...vanityOutletsOn(doc, wall)] : existingOn(doc, wall);
   let s = frame || (screen && opts.zone) ? wallFace(W, H, fs) : `<rect class="ex-wall" x="0" y="0" width="${r2(W)}" height="${r2(H)}"/>`;
   const R = (x: number, y: number, w: number, h: number, cls: string) =>
     `<rect class="${cls}" x="${r2(x)}" y="${r2(Y(y + h))}" width="${r2(Math.max(0, w))}" height="${r2(Math.max(0, h))}"/>`;
@@ -179,7 +182,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
   const wrap = (it: Item, at: number) => {
     const [a, b, lo, hi] = existingBox(it, fs * 0.9);
-    const on = opts.active === it.id ? R(a, lo, b - a, hi - lo, 'ex-sel') : '';
+    const on = (Array.isArray(opts.active) ? opts.active.includes(it.id) : opts.active === it.id) ? R(a, lo, b - a, hi - lo, 'ex-sel') : '';
     if (!tap) {
       s += on;
       return;
@@ -538,4 +541,14 @@ export function bulkheadLayer(doc: JobDoc, wall: Wall, H: number, fs: number, de
 /** The vanity drawing's centerlines and their names (CL, WC), copied to draw again on top. */
 export function centerlinesOf(svg: string): string {
   return (svg.match(/<path class="cl"[^>]*\/>|<text class="ct"[^>]*>[^<]*<\/text>/g) ?? []).join('');
+}
+
+/** The vanity's outlets on a vanity wall, as points (the vanity builder sets them; nothing on a wall without one). */
+function vanityOutletsOn(doc: JobDoc, wall: Wall): Item[] {
+  if (!vanityItemOf(doc, wall.id)) return [];
+  try {
+    return vanityOutletPoints(readVanity(doc, wall.id), wall.id);
+  } catch {
+    return [];
+  }
 }

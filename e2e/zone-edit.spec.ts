@@ -66,3 +66,40 @@ test('vanity zone: the vanity slides and types its spot, the mirror unlinks and 
   const m1 = (await page.locator('.ex-item[data-id^="vx-mirror"]').boundingBox())!;
   expect(m1.y).toBeLessThan(m0.y - 5);
 });
+
+test("vanity zone: + adds the vanity's own pieces only; the thing tapped is outlined", async ({ page }) => {
+  const { base, wall } = await jobWithVanity(page);
+  await page.goto(`${base}/wall/${wall}/zone`);
+  await page.reload();
+  await page.locator('button:has-text("Skip the rest")').tap();
+  await page.waitForTimeout(450);
+  await page.locator('.plan-tools button:has-text("Edit")').tap();
+  await page.waitForTimeout(400);
+  // The mirror tapped: outlined (owner, Dec 22: "just the selected object's outline").
+  await page.locator('.ex-item[data-id^="vx-mirror"]').tap();
+  await page.waitForTimeout(400);
+  await expect(page.locator('.plan-svg svg .ex-sel')).toHaveCount(1);
+  await rowButton(page, 'Done');
+  await page.waitForTimeout(450);
+  await expect(page.locator('.plan-svg svg .ex-sel')).toHaveCount(0);
+  // + : the vanity's pieces, no doors, no bidet outlet or storage cabinet (owner: "vanity related items only").
+  await page.locator('.build-bar .bar-add').tap();
+  await page.waitForTimeout(400);
+  const tiles = await page.locator('.edit-sheet .add-tile').allInnerTexts();
+  expect(tiles.map((t) => t.trim())).toEqual(['Mirror', 'Medicine cabinet', 'Light bar', 'Sconces', 'Vanity outlet', 'Wall outlet']);
+  // Sconces: the pair drawn, both outlined, their card open.
+  await page.locator('.edit-sheet .add-tile', { hasText: 'Sconces' }).tap();
+  await page.waitForTimeout(500);
+  await expect(page.locator('.edit-sheet .sheet-head h2, .head-tip')).toContainText(['Sconces']);
+  await expect(page.locator('.ex-item[data-id^="vx-sconce"]')).toHaveCount(2);
+  await expect(page.locator('.plan-svg svg .ex-sel')).toHaveCount(2);
+  await rowButton(page, 'Done');
+  await page.waitForTimeout(450);
+  // The wall outlet: drawn on the zone, outlined, its card open.
+  await page.locator('.build-bar .bar-add').tap();
+  await page.waitForTimeout(400);
+  await page.locator('.edit-sheet .add-tile', { hasText: 'Wall outlet' }).tap();
+  await page.waitForTimeout(500);
+  await expect(page.locator(`.ex-item[data-id="vanity-outlet:${wall}:wo"]`)).toHaveCount(1);
+  await expect(page.locator('.plan-svg svg .ex-sel')).toHaveCount(1);
+});

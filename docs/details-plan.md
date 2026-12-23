@@ -93,6 +93,13 @@ One PR each, testable on the phone.
      drag; the setup questions open on a new vanity's zone. The vanity builder screen is gone
      (`#/…/vanity` opens the zone). Owner: "so we can start removing the vanity drawing builder
      of old". Its drawing (`vanity/draw.ts`) stays for the E sheet until D-1 (step 5).
+   - [x] 3c (Dec 22), to finish the detail for now:
+     - [x] The zone's + adds the vanity's own pieces only: mirror, medicine cabinet, light bar, sconces, vanity
+       outlet, wall outlet (owner: "let's add vanity related items only. seeing as the detail view takes up a
+       limited wall space, bidet outlet and storage cabinet don't need to be options in the detail"). A light bar
+       or sconces, one or the other, as the vanity builder had it.
+     - [x] The thing tapped gets its outline ("then just the selected object's outline"), the sconce pair both.
+     - [x] The vanity, bidet and wall outlets drawn on the wall drawing (only the vanity builder drew them).
 4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.
