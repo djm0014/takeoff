@@ -19,7 +19,6 @@ import { popMenu, viewHead, type ViewHead } from './buildRail';
 import { topbar } from './shell';
 import { renderTileTab } from './tileTab';
 import { renderExistingTab } from './existingTab';
-import { renderVanityTab } from './vanityTab';
 import { wallName } from '../plan/wallNames';
 
 /** What a tab gets to work with. */
@@ -171,5 +170,6 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   if (which === 'tile') renderTileTab(ctx);
   else if (which === 'zone') renderExistingTab(ctx, 'design', { zone: true });
   else if (which === 'existing' || which === 'demo' || which === 'framing' || which === 'design') renderExistingTab(ctx, which);
-  else renderVanityTab(ctx);
+  // The old vanity builder's link (Dec 22: retired, step 3b): its vanity zone.
+  else renderExistingTab(ctx, 'design', { zone: true });
 }

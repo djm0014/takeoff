@@ -1,7 +1,7 @@
 /**
  * The valve and head on a vanity wall (owner, Dec 21: "looks like the points need to be marked ... in elevation with MEP
  * on for plumbing, everything needs to be greyed out or dimmed except for the points themselves"): Plumbing on marks
- * them on the vanity builder's drawing as on the other wall views, and dims the rest.
+ * them on the vanity wall as on the other wall views, and dims the rest.
  */
 import { expect, test } from '@playwright/test';
 import { enterBuild, newJobPlan, place } from './helpers';
@@ -26,7 +26,7 @@ test('vanity wall with the shower valve on it: the V and SH points with Plumbing
   await page.waitForTimeout(1000);
   const base = page.url().replace(/(#\/job\/[^/]+).*/, '$1');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), ['planMep:' + base.split('/job/')[1], 'plumbing']);
-  await page.goto(`${base}/wall/${wall}/vanity`);
+  await page.goto(`${base}/wall/${wall}/design`);
   await page.reload();
   await expect(page.locator('.plan-svg svg.mep-on')).toBeVisible();
   const tags = await page.$$eval('.plan-svg svg text.ex-tag', (ts) => ts.map((t) => t.textContent));

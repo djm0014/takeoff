@@ -117,8 +117,9 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 /** The vanity zone detail drawing: the one wall drawing (`drawExisting`) over the zone, with the wall views' Dims
  * (owner, Dec 22: "they should also match the style and color of the rest of the app and have the ability to project
  * the dashed line to the level ... put the named string on the left like the rest of the app"). */
-export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: ExistingOpts = {}): { svg: string; vb: string; zone: VanityZone } | null {
-  const z = vanityZone(doc, wall);
+/** `hold`: the frame to keep (while something drags, so the drawing doesn't jump under the finger). */
+export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: ExistingOpts = {}, hold: VanityZone | null = null): { svg: string; vb: string; zone: VanityZone } | null {
+  const z = hold ?? vanityZone(doc, wall);
   if (!z) return null;
   let R: VanityResult | null = null;
   try {

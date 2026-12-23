@@ -147,7 +147,7 @@ export function jobSteps(doc: JobDoc, slow = true): Step[] {
     icon: 'vanity',
     done: vanityWalls.length > 0 && laidOut === vanityWalls.length,
     status: !vanityWalls.length ? 'No vanity in the design yet' : `${laidOut} of ${plural(vanityWalls.length, 'wall')} laid out`,
-    link: vanityWalls.length ? href({ name: 'wall', jobId, wallId: vanityWalls[0]!.id, tab: 'vanity' }) : null,
+    link: vanityWalls.length ? href({ name: 'wall', jobId, wallId: vanityWalls[0]!.id, tab: 'zone' }) : null,
   });
 
   // Takeoff

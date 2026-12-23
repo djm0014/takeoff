@@ -451,8 +451,15 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     adjust the layout of the elevation, they should just tap the vanity in plan > open vanity viewer > unlock viewer >
     edit > lock or close out (locks automatically)". The vanity, mirror or cabinet, light, sconces and built-in
     cabinet open their cards on the zone; locked, read only with "Locked. Tap Edit to change it." and Edit.
-  - [ ] Step 3b, rest: the vanity checks under the zone; Unlink / Link again and Center between on its cards;
-    dragging the mirror and light; the vanity questions; then the vanity builder screen goes.
+  - [x] Owner, Dec 22: "I agree that the locked to the plan utility isn't much help. that may have been an idea
+    before the undo/redo combo came into the picture. so let's proceed with opening up edits in elevation for the
+    vanity. can we also do the last part ... so we can start removing the vanity drawing builder of old". Done: the
+    vanity and toilet slide on the zone with no Unlock; the vanity's card types its spot and width; the plan's
+    clearances show while it moves; checks with quick fixes, rough-in schedule, all settings and the setup questions
+    on the zone; Link/Center on the cards; mirror, light, sconces, cabinet drag. The old vanity builder screen is gone.
+    Tap check `e2e/zone-edit.spec.ts`.
+  - [ ] The other walls still lock floor-plan things (Unlock in the card) outside the zone. Same call there?
+  - [ ] Clean-up (step 7): the vanity builder's leftover CSS, `vanity/draw.ts` once D-1 replaces the E sheet.
   - [ ] The zone's bar unlocked is tight upright (Undo, Redo, Dims, Lines, MEP, More, +: "MEP" shortens to "ME…").
   - [x] Owner, Dec 22 (screenshots of the zone, Dims off and on): "I think it is just a matter of figuring out how to
     use the dimension string on the x axis most efficiently. maybe it moves directly under the floor and the text

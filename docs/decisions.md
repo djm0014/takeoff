@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 22, 2026
 
+- **No lock to the floor plan on the vanity zone** (owner: "the locked to the plan utility isn't much help. that may
+  have been an idea before the undo/redo combo came into the picture"). With Edit on, the vanity and toilet slide
+  side to side and type their spot; it's still the floor plan's vanity (a measurement lives in one place), so the
+  plan follows. Depth stays on the plan. The plan's clearance checks show on the zone.
+- **The old vanity builder screen is retired**: everything it did is on the vanity zone (owner: "so we can start
+  removing the vanity drawing builder of old"). Its links open the zone.
+
 - **The vanity zone is where the vanity wall is edited** (owner: "tap the vanity in plan > open vanity viewer >
   unlock viewer > edit > lock or close out (locks automatically)"). The vanity and its own things open their cards
   on the zone, not the vanity builder; locked, a card reads only and says Edit, not Build. Leaving the zone locks it.

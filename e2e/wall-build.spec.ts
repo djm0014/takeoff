@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   job = await jobWithVanity(page);
 });
 
-for (const view of ['existing', 'vanity'] as const) {
+for (const view of ['existing', 'zone'] as const) {
   test(`${view}: Build's top row holds the view's name and Exit, 40px, near the top`, async ({ page }) => {
     await wallBuild(page, job.base, job.wall, view);
     const l = await layout(page);
@@ -49,14 +49,23 @@ for (const view of ['existing', 'vanity'] as const) {
     await page.goBack();
     await page.waitForTimeout(500);
     const l = await layout(page);
-    expect(l.build).toBe(false);
+    // A detail keeps Build's layout, locked (design rule 14).
+    if (view === 'zone') expect(l.locked).toBe(true);
+    else expect(l.build).toBe(false);
     expect(l.sheet).toBeNull();
     expect(l.tip).toBeNull();
   });
 }
 
-test('vanity: a thing tapped opens its card in the top row, the same size as the add card', async ({ page }) => {
-  await wallBuild(page, job.base, job.wall, 'vanity');
+test('vanity zone: a thing tapped opens its card in the top row, the same size as the add card', async ({ page }) => {
+  // The vanity zone (the old vanity builder retired, Dec 22): its setup questions first, then Edit.
+  await page.goto(`${job.base}/wall/${job.wall}/zone`);
+  await page.reload();
+  await page.locator('button:has-text("Skip the rest")').tap();
+  await page.waitForTimeout(450);
+  await page.locator('.plan-tools button:has-text("Edit")').tap();
+  await expect(page.locator('html')).toHaveClass(/build-mode/);
+  await page.waitForTimeout(500);
   await page.locator('.build-bar .bar-add').tap();
   await page.waitForTimeout(500);
   const add = await layout(page);
@@ -91,7 +100,7 @@ test('existing: dragging an outlet shows its numbers in the top row, gone after'
   expect((await layout(page)).tip).toBeNull();
 });
 
-for (const view of ['existing', 'vanity'] as const) {
+for (const view of ['existing', 'design'] as const) {
   test(`${view}: Measure on the wall: top row, square off the floor, black and white, Done`, async ({ page }) => {
     await page.goto(`${job.base}/wall/${job.wall}/${view}`);
     await expect(page.locator('.plan-svg svg .face')).toBeVisible();

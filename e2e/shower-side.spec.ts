@@ -1,6 +1,6 @@
 /**
  * A shower on the next wall over (owner, Dec 21: "in elevation the shower wall with the shower head and valve and glass
- * panel and curb + pan do not show up. in section, they all show up"): the vanity wall's Design view shows the shower
+ * panel and curb + pan do not show up. in section, they all show up"): the vanity wall (the one wall drawing since Dec 22) shows the shower
  * from the side, its glass and its trim.
  */
 import { expect, test } from '@playwright/test';
@@ -22,7 +22,7 @@ test('vanity wall: the shower beside it, from the side, with its glass and valve
   await expect(page.locator('html')).not.toHaveClass(/build-mode/);
   await page.waitForTimeout(1000);
   const base = page.url().replace(/(#\/job\/[^/]+).*/, '$1');
-  await page.goto(`${base}/wall/${wall}/vanity`);
+  await page.goto(`${base}/wall/${wall}/design`);
   await expect(page.locator('.plan-svg svg')).toBeVisible();
   await page.waitForTimeout(600);
   // The glass's edge, 72″ tall, seen from the side.
