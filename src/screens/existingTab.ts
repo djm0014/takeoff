@@ -24,7 +24,9 @@ import { drawVanityZone, vanityZone } from '../plan/vanityZone';
 import { EXISTING, doorHead, drawExisting, designOn, elevFrame, existingBox, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { elevationTargets, elevationWords } from '../plan/measure';
 import { measureTool } from './measureTool';
-import { addVanity } from '../vanity/bind';
+import { addVanity, readVanity, writeVanity } from '../vanity/bind';
+import { objIcon, objOfExtra, objSheetBody, objTitle } from '../vanity/objSheet';
+import type { ObjKey } from '../vanity/objects';
 import { partialTile } from '../tile/group';
 import { TILE_LOOKS, newTileTop, tileLook } from '../plan/wetTile';
 import { tileBuilderOn } from '../settings/tileBuilder';
@@ -487,10 +489,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     // The vanity and the vanity builder's things on it, in the design: the vanity zone detail (Dec 22,
     // docs/details-plan.md step 2).
     const gid = g?.getAttribute('data-id') ?? tapped ?? '';
-    if (zoneMode && gid.startsWith('vx-')) {
-      // The mirror, light, sconces and built-in cabinet are set in the vanity builder for now.
-      if (build) location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
-      else toast('Tap Edit to change it');
+    // In the zone, the vanity and its own things open their sheet right here (owner, Dec 22: "unlock viewer > edit >
+    // lock"); locked, read only with Edit in it.
+    const vo = zoneMode ? objOfExtra(gid, it) : null;
+    if (vo) {
+      openSheet(`vo:${vo}`);
       return;
     }
     if (!zoneMode && isDesign && mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))) {
@@ -590,10 +593,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
             h(
               'div',
               { class: 'view-note' },
-              h('span', {}, kept ? 'Existing: it stays as it is. Change it in Existing.' : 'Viewing. Tap Build to change it.'),
+              h('span', {}, kept ? 'Existing: it stays as it is. Change it in Existing.' : zoneMode ? 'Locked. Tap Edit to change it.' : 'Viewing. Tap Build to change it.'),
               kept
                 ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'existing' }) }, 'Existing')
-                : h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, 'Build'),
+                : h('button', { class: 'btn small-btn', type: 'button', onclick: () => { build = true; paintBuild(); } }, zoneMode ? 'Edit' : 'Build'),
             ),
           ]
         : []),
@@ -608,6 +611,18 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     if (sheetKey.startsWith('tile:')) {
       const fx = itemById(sheetKey.slice(5));
       return fx ? sheetShell('Tile', '', tileSheet(fx)) : closeSheet();
+    }
+    if (sheetKey.startsWith('vo:')) {
+      // The vanity's own things (step 3b): the vanity builder's fields, saved to the vanity wall's settings.
+      const key = sheetKey.slice(3) as ObjKey;
+      const D = readVanity(doc, wall.id);
+      const changed = (structural: boolean) => {
+        writeVanity(doc, wall.id, D);
+        saver.schedule();
+        refresh();
+        if (structural) renderSheet();
+      };
+      return sheetShell(objTitle(key, D), namedIcon(objIcon(key)), objSheetBody({ jobId, wallId: wall.id, D, changed }, key));
     }
     const it = itemById(sheetKey);
     if (!it) return closeSheet();

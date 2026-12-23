@@ -11,6 +11,10 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 22, 2026
 
+- **The vanity zone is where the vanity wall is edited** (owner: "tap the vanity in plan > open vanity viewer >
+  unlock viewer > edit > lock or close out (locks automatically)"). The vanity and its own things open their cards
+  on the zone, not the vanity builder; locked, a card reads only and says Edit, not Build. Leaving the zone locks it.
+
 - **Details open in a detail mode: Build's layout, locked, with an Edit button** (owner: "a detail mode that is
   maximized and has an identical screen layout to build mode ... maybe there is a button in the detailed view mode
   that you can tap to allow building. the plus sign shows up etc."; "make the button say edit"). No separate Build to

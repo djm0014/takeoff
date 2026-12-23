@@ -445,8 +445,14 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   - [x] Owner, Dec 22: detail mode, "make the button say edit". Built (step 3a): the vanity zone opens in Build's
     layout, locked; Edit unlocks the +, drags, cards and Undo there; Wall goes back. Tap check
     `e2e/one-drawing.spec.ts`.
-  - [ ] Step 3b: the mirror, light, sconces, built-in cabinet, sink and faucet edited on the zone (they open the
-    vanity builder while editing for now); the vanity checks under it; then the vanity builder screen goes.
+  - [x] Owner, Dec 22: "when I tap the vanity in the detail view it wants me to go to build to change it ... when I
+    unlock edit and tap the medicine cabinet, it sends me back to the full wall view. so the workflow doesn't seem
+    nailed down yet. the vanity detail view is a zoomed in view of the vanity and immediate area. if one wants to
+    adjust the layout of the elevation, they should just tap the vanity in plan > open vanity viewer > unlock viewer >
+    edit > lock or close out (locks automatically)". The vanity, mirror or cabinet, light, sconces and built-in
+    cabinet open their cards on the zone; locked, read only with "Locked. Tap Edit to change it." and Edit.
+  - [ ] Step 3b, rest: the vanity checks under the zone; Unlink / Link again and Center between on its cards;
+    dragging the mirror and light; the vanity questions; then the vanity builder screen goes.
   - [ ] The zone's bar unlocked is tight upright (Undo, Redo, Dims, Lines, MEP, More, +: "MEP" shortens to "ME…").
   - [x] Owner, Dec 22 (screenshots of the zone, Dims off and on): "I think it is just a matter of figuring out how to
     use the dimension string on the x axis most efficiently. maybe it moves directly under the floor and the text

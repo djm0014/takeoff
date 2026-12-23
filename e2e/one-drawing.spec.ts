@@ -39,8 +39,26 @@ test('a vanity wall opens on the one wall drawing; tap the vanity for its zone d
   await page.locator('.plan-tools button:has-text("Edit")').tap();
   await expect(page.locator('.plan-tools button:has-text("Edit")')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.build-bar button[aria-label^="Add"]').first()).toBeVisible();
+  // Edit on: the mirror's own sheet right here (owner, Dec 22: "when I unlock edit and tap the medicine cabinet, it
+  // sends me back to the full wall view"), its fields to type in; the drawing follows.
+  await page.locator('.ex-item[data-id^="vx-mirror"]').tap();
+  await expect(page).toHaveURL(new RegExp(`/wall/${wall}/zone$`));
+  await expect(page.locator('.edit-sheet .sheet-head h2')).toHaveText(/Mirror|Medicine cabinet/);
+  await expect(page.locator('.edit-sheet')).not.toHaveClass(/viewing/);
+  await expect(page.locator('.edit-sheet .sheet-body input').first()).toBeVisible();
+  await page.locator('button:has-text("Done"):visible').first().tap();
+  await page.waitForTimeout(450);
   await page.locator('.plan-tools button:has-text("Edit")').tap();
   await expect(page.locator('.build-bar button[aria-label^="Add"]').first()).toBeHidden();
+  // Locked: the vanity's sheet, read only, says Edit (not Build); its Edit unlocks.
+  await page.locator('.ex-item[data-id^="vx-vanity-light"]').tap();
+  await expect(page.locator('.edit-sheet')).toHaveClass(/viewing/);
+  await expect(page.locator('.edit-sheet .view-note')).toContainText('Tap Edit');
+  await page.locator('.edit-sheet .view-note button:has-text("Edit")').tap();
+  await expect(page.locator('.edit-sheet')).not.toHaveClass(/viewing/);
+  await expect(page.locator('.plan-tools button:has-text("Edit")')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('button:has-text("Done"):visible').first().tap();
+  await page.waitForTimeout(450);
   // Wall: back to the whole wall.
   await page.locator('.plan-tools a:has-text("Wall")').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/design$`));
