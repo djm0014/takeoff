@@ -45,6 +45,7 @@ export function objOfExtra(id: string, it?: Item | null): ObjKey | null {
   if (id.startsWith('vx-vanity-light')) return 'light';
   if (id.startsWith('vx-sconce')) return 'sconce';
   if (id.startsWith('vx-storage-cabinet')) return 'cab';
+  if (id.startsWith('vanity-outlet:')) return id.endsWith(':wo') ? 'wallout' : id.endsWith(':bid') ? 'bidet' : 'outlet';
   return null;
 }
 

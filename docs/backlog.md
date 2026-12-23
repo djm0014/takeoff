@@ -458,7 +458,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     clearances show while it moves; checks with quick fixes, rough-in schedule, all settings and the setup questions
     on the zone; Link/Center on the cards; mirror, light, sconces, cabinet drag. The old vanity builder screen is gone.
     Tap check `e2e/zone-edit.spec.ts`.
-  - [ ] Owner, Dec 22, for tomorrow (step 3c): "the vanity detail build/edit view should have the ability to add all
+  - [x] Owner, Dec 22, step 3c (then: "let's add vanity related items only ... bidet outlet and storage cabinet don't
+    need to be options in the detail. then just the selected object's outline"). Built; tap check in `e2e/zone-edit.spec.ts`.
+    Was: "the vanity detail build/edit view should have the ability to add all
     vanity components. sconces and whatever else was in the old vanity builder as objects to add. 2. the objects
     selected should have an orange box like all other build tools."
   - [ ] The other walls still lock floor-plan things (Unlock in the card) outside the zone. Same call there?
