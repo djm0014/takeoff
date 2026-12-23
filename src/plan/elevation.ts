@@ -182,6 +182,10 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
   const wrap = (it: Item, at: number) => {
     const [a, b, lo, hi] = existingBox(it, fs * 0.9);
+    // A thing the zone's break line cuts through goes without its name (owner, Dec 22: "the objects that the cutoff
+    // line goes through still show"): only the part inside the zone shows, unlabeled.
+    const zc = opts.zone;
+    if (zc && (a < zc.from - 0.5 || b > zc.to + 0.5)) s = s.slice(0, at) + s.slice(at).replace(/<text\b[^>]*>[\s\S]*?<\/text>/g, '');
     const on = (Array.isArray(opts.active) ? opts.active.includes(it.id) : opts.active === it.id) ? R(a, lo, b - a, hi - lo, 'ex-sel') : '';
     if (!tap) {
       s += on;
@@ -376,6 +380,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   if (dims) {
     // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
     const col = R0 - fs * 1.2;
+    // In a zone the heights column stands outside the zone's stretch of wall: kept in its own group, so the zone can
+    // clip the wall to its stretch and still show the column (`drawVanityZone`).
+    if (zone) s += '<g class="dz-col">';
     s += `<line class="ex-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
     let last = -Infinity;
     const all = [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }]
@@ -390,6 +397,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       s += T(col - fs * 0.45, ty - fs * 0.2, formatInches(hgt.at, { mark: false }), 'ex-dimt', 'end', fs * 0.6);
       s += T(R0 + fs * 0.3, hgt.at + fs * 0.2, hgt.label, 'ex-h', 'start', fs * 0.45);
     }
+    if (zone) s += '</g>';
     left = fs * 4.2;
     // Along the floor: each thing's edges and centerlines, then the whole wall (or, in a zone, its sinks' centerlines).
     const xs = new Set<number>([R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
@@ -417,8 +425,10 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', size);
       });
     };
+    if (zone) s += '<g class="dz-col">';
     string(stops, y1, fs * 0.55);
     string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
+    if (zone) s += '</g>';
     below = zone ? fs * 3 : fs * 4.6;
   }
   if (!zone) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));

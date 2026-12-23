@@ -463,6 +463,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     Was: "the vanity detail build/edit view should have the ability to add all
     vanity components. sconces and whatever else was in the old vanity builder as objects to add. 2. the objects
     selected should have an orange box like all other build tools."
+  - [x] Owner, Dec 22 (screenshot, a door left of the vanity): "looks like the objects that the cutoff line goes
+    through still show though." The strip kept for the heights column showed the wall past the break line (the whole
+    door, its name, an outlet). The zone now clips to its own stretch of wall and draws the heights column and strings
+    on their own; a thing the break line cuts through goes without its name (idea 5 of Dec 22).
   - [ ] The other walls still lock floor-plan things (Unlock in the card) outside the zone. Same call there?
   - [ ] Clean-up (step 7): the vanity builder's leftover CSS, `vanity/draw.ts` once D-1 replaces the E sheet.
   - [ ] The zone's bar unlocked is tight upright (Undo, Redo, Dims, Lines, MEP, More, +: "MEP" shortens to "ME…").
