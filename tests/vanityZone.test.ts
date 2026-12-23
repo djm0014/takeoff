@@ -54,6 +54,23 @@ describe('the vanity zone (owner, Dec 22: "detail should go to the nearest objec
     expect(z.to).toBeCloseTo(z.right.at);
   });
 
+  it('a door cut by the break line: no name, and the wall past the break line hidden behind the heights column', () => {
+    // Owner, Dec 22 (screenshot): "the objects that the cutoff line goes through still show".
+    const { doc, w } = bath(50);
+    const d0 = newPlanItem('door', w[0]!.id, 'existing');
+    d0.position = 4;
+    doc.items.push(d0);
+    const z = vanityZone(doc, w[0]!)!;
+    expect(z.from).toBeGreaterThan(d0.position);
+    const d = drawVanityZone(doc, w[0]!, 96, { tap: true, dims: true })!;
+    expect(d.svg).not.toContain('>Door ');
+    // The zone clips to its own stretch of wall; the heights column draws on its own, unclipped.
+    const clip = d.svg.match(/<clipPath id="dzClip">(.*?)<\/clipPath>/)![1]!;
+    expect(clip.match(/<rect/g)!.length).toBe(1);
+    expect(Number(clip.match(/x="([-\d.]+)"/)![1])).toBeCloseTo(z.from, 1);
+    expect(d.svg).toMatch(/<\/g><g class="dz-col">/);
+  });
+
   it('draws the zone with its dimensions; a wall without a vanity has none', () => {
     const { doc, w } = bath(42);
     const d = drawVanityZone(doc, w[0]!, 96)!;
