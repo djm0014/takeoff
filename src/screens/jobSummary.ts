@@ -76,7 +76,7 @@ export function openChecks(doc: JobDoc): CheckGroup[] {
   walls.forEach((w, i) => {
     const vi = vanityItemOf(doc, w.id);
     if (!vi || vi.status === 'remove') return;
-    const link = to({ name: 'wall', jobId, wallId: w.id, tab: 'vanity' });
+    const link = to({ name: 'wall', jobId, wallId: w.id, tab: 'zone' });
     const title = `Vanity · wall ${i + 1}`;
     try {
       const D = readVanity(doc, w.id);

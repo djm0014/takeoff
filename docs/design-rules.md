@@ -319,7 +319,9 @@ A detail (the vanity zone; the shower valve wall next) opens full screen in Buil
 the view's name top left, **Wall** (back to the whole wall) and **Edit** (a lock) top right, the
 tool bar along the bottom with Dims, Lines, MEP and More. Taps show numbers read only. Edit unlocks
 building right there (the +, drags, cards with fields, Undo and Redo); tap it again to lock. It
-starts locked every time it opens. Owner: "make the button say edit".
+starts locked every time it opens. Owner: "make the button say edit". In a detail, floor-plan things
+(the vanity, the toilet) move with no Unlock step; Undo is the safety (Dec 22). A detail's first-time
+questions (the vanity setup) open over it and answer whether locked or not.
 
 ## How these are checked
 

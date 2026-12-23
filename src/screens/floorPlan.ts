@@ -1078,7 +1078,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     const n = STEPS.filter((st) => !st.show || st.show(D)).length;
     return h(
       'a',
-      { class: `btn ${done ? '' : 'primary '}open-elev vanity-go`, href: href({ name: 'wall', jobId, wallId: w.id, tab: done ? 'zone' : 'vanity' }) },
+      { class: `btn ${done ? '' : 'primary '}open-elev vanity-go`, href: href({ name: 'wall', jobId, wallId: w.id, tab: 'zone' }) },
       done ? 'Open the vanity zone' : `Lay out the vanity wall · ${n} questions`,
     );
   }

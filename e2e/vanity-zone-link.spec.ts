@@ -1,11 +1,11 @@
 /**
  * Owner, Dec 22 (screen recording): the vanity's "Open the vanity layout" on the plan went to the old vanity
  * builder, where the vanity didn't open the zone; only after going to the next wall and back did it. The plan's
- * vanity links now open the vanity zone once its questions are done.
+ * vanity links open the vanity zone; a vanity not set up yet opens with its questions there.
  */
 import { expect, test } from '@playwright/test';
 import { enterBuild, newJobPlan, place, tapFloor } from './helpers';
-test("the plan's vanity sheet opens the vanity zone once its questions are done", async ({ page }) => {
+test("the plan's vanity sheet opens the vanity zone; its setup questions open there", async ({ page }) => {
   await newJobPlan(page);
   await enterBuild(page);
   await place(page, 'Vanity', -0.005, 0.7);
@@ -15,10 +15,14 @@ test("the plan's vanity sheet opens the vanity zone once its questions are done"
   await page.locator('[aria-label="Exit build mode"]').tap();
   await page.waitForTimeout(1000);
   const base = page.url().replace(/(#\/job\/[^/]+).*/, '$1');
-  // Questions not done: the link asks them (on the vanity builder for now).
-  await page.goto(`${base}/wall/${wall}/vanity`);
+  // Questions not done: the zone opens with them (the old vanity builder retired, Dec 22).
+  await page.goto(`${base}/wall/${wall}/zone`);
   await page.reload();
+  await expect(page.locator('.edit-sheet .sheet-head h2')).toHaveText('Vanity setup');
+  await expect(page.locator('.edit-sheet')).not.toHaveClass(/viewing/);
   await page.locator('button:has-text("Skip the rest")').tap();
+  await expect(page.locator('.edit-sheet')).toBeHidden();
+  await page.waitForTimeout(1000);
   await page.waitForTimeout(1000);
   await page.goto(`${base}/plan/design`);
   await page.reload();

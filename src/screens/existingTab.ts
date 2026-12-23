@@ -24,9 +24,14 @@ import { drawVanityZone, vanityZone } from '../plan/vanityZone';
 import { EXISTING, doorHead, drawExisting, designOn, elevFrame, existingBox, existingOn, windowHead, windowSill } from '../plan/elevation';
 import { elevationTargets, elevationWords } from '../plan/measure';
 import { measureTool } from './measureTool';
-import { addVanity, readVanity, writeVanity } from '../vanity/bind';
-import { objIcon, objOfExtra, objSheetBody, objTitle } from '../vanity/objSheet';
+import { addVanity, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
+import { objIcon, objOfExtra, objSheetBody, objTitle, settingsBody, setupBody, setupSteps } from '../vanity/objSheet';
+import { schedule, solve, type Fix, type VanityResult } from '../vanity/solve';
+import { vDragTo, vDragWay, vGrip, vGuide, vReadout, type VKey } from '../vanity/drag';
+import { zoneChecks } from '../vanity/zoneChecks';
+import type { VanityZone } from '../plan/vanityZone';
 import type { ObjKey } from '../vanity/objects';
+import type { VanityD } from '../vanity/settings';
 import { partialTile } from '../tile/group';
 import { TILE_LOOKS, newTileTop, tileLook } from '../plan/wetTile';
 import { tileBuilderOn } from '../settings/tileBuilder';
@@ -39,7 +44,7 @@ import { startOf } from '../settings/myNumbers';
 import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
-import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX } from '../vanity/wallItems';
+import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX, wallItemRows, wallItemsOn } from '../vanity/wallItems';
 import { mirrorLine, pullPanel } from './pullPanel';
 import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
@@ -400,6 +405,27 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
 
   const itemById = (id: string) => doc.items.find((i) => i.id === id) ?? null;
 
+  /** The vanity setup question showing, and which of All vanity settings' sections are open. */
+  let setupAt = 0;
+  const settingsOpen = new Map<number, boolean>();
+  /** The vanity's settings, read fresh for a card. */
+  const zoneD = () => readVanity(doc, wall.id);
+  /**
+   * Save a card's vanity settings. Saving writes the vanity's and toilet's spot back to the floor plan, so it takes
+   * where they are now first: a drag or a typed spot since the card opened stays.
+   */
+  const PLACE_KEYS = ['vpos', 'voff', 'vside', 'vref', 'vw', 'vd', 'pw', 'pd', 'ohs', 'ohf', 'wcx', 'wcri'];
+  const zoneChanged = (D: VanityD) => (structural: boolean) => {
+    const now = readVanity(doc, wall.id);
+    for (const k of PLACE_KEYS) {
+      if (now[k] === undefined) delete D[k];
+      else D[k] = now[k]!;
+    }
+    writeVanity(doc, wall.id, D);
+    saver.schedule();
+    refresh();
+    if (structural) renderSheet();
+  };
   /** Things the floor plan owns that were unlocked here (owner, Dec 6): they drag side to side and show their place and width. */
   const unlocked = new Set<string>();
   /** What MEP lets you touch: with a trade on, only its points; off, everything drawn (as taps). */
@@ -408,7 +434,19 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   // Drag in Build (owner, Dec 6): touch and slide. Caught before the drawing's own pinch and pan, on the wrapper, so
   // the drawing can redraw under the moving finger without losing it. Nothing redraws on touch-down.
   const SLOP = 8;
-  let drag: { it: Item; way: DragWay; from: Grip; p0: DOMPoint; x: number; y: number; id: number; moved: boolean } | null = null;
+  let drag: { it: Item; way: DragWay; from: Grip; p0: DOMPoint; x: number; y: number; id: number; moved: boolean; vk?: VKey; D?: VanityD; R?: VanityResult } | null = null;
+  /** The zone's frame, held while dragging so the drawing doesn't jump under the finger; it refits on lift. */
+  let heldZone: VanityZone | null = null;
+  /** The vanity builder's thing a zone extra stands for, as it drags (`vanity/drag.ts`). */
+  const vKeyOf = (id: string): VKey | null =>
+    id.startsWith('vx-mirror') || id.startsWith('vx-medicine-cabinet') ? 'mirror' : id.startsWith('vx-vanity-light') ? 'light' : id.startsWith('vx-sconce') ? 'sconce' : id.startsWith('vx-storage-cabinet') ? 'cab' : null;
+  /** The floor plan's first open check on the vanity or toilet, while one moves (owner, Dec 22). */
+  const planWord = () => {
+    if (!zoneMode) return '';
+    const D0 = readVanity(doc, wall.id);
+    const first = zoneChecks(doc, wall, D0, solve(D0)).find(([lv]) => lv === 'bad' || lv === 'warn');
+    return first ? ` · ${first[1]}` : '';
+  };
   /** A tap on an item while dragging was possible: the click that follows may land on the wrapper. */
   let tapId: string | null = null;
   /** The click a drag's lift can fire is not a tap. */
@@ -422,14 +460,33 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     (e) => {
       if (!build || isDemo || isFraming || drag || mt.on) return;
       const g = (e.target as Element).closest('[data-id]');
-      const it = g && itemById(g.getAttribute('data-id') ?? '');
+      const gid = g?.getAttribute('data-id') ?? '';
+      // The zone's mirror, light, sconces and built-in cabinet: the vanity builder's drag (linked ones Unlink first).
+      const vk = zoneMode && mep.show === 'none' ? vKeyOf(gid) : null;
+      if (vk) {
+        const D0 = readVanity(doc, wall.id);
+        const R0 = solve(D0);
+        const way = vDragWay(D0, R0, vk, true);
+        const p0 = way && toWall(e);
+        if (!way || !p0) return;
+        e.stopPropagation();
+        e.preventDefault();
+        svgWrap.setPointerCapture(e.pointerId);
+        heldZone = vanityZone(doc, wall);
+        drag = { it: vanityItemOf(doc, wall.id)!, way, from: vGrip(D0, R0, vk), p0, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, vk, D: D0, R: R0 };
+        return;
+      }
+      const it = g && itemById(gid);
       if (!it || !touchable(it) || keeps(it)) return;
-      const way = dragWay(it, unlocked.has(it.id));
+      // In the zone the vanity and toilet slide side to side without unlocking (owner, Dec 22: "the locked to the plan
+      // utility isn't much help"); Undo is there.
+      const way = dragWay(it, unlocked.has(it.id) || zoneMode);
       const p0 = way && toWall(e);
       if (!way || !p0) return;
       e.stopPropagation();
       e.preventDefault();
       svgWrap.setPointerCapture(e.pointerId);
+      if (zoneMode) heldZone = vanityZone(doc, wall);
       drag = { it, way, from: grip(it), p0, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     },
     { capture: true },
@@ -443,13 +500,22 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       // The first move picks one direction for the whole drag (owner, Dec 6): no drift the other way.
       drag.moved = true;
       drag.way = lockAxis(drag.way, e.clientX - drag.x, e.clientY - drag.y);
-      if (drag.way) dragText(dragReadout(drag.it, drag.way));
     }
     // Dragged the way it doesn't go: it stays put for this drag.
     if (!drag.way) return;
+    if (drag.vk && drag.D && drag.R) {
+      // SVG y runs down; AFF runs up.
+      const ch = vDragTo(drag.D, drag.R, drag.vk, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, drag.way);
+      if (ch) writeVanity(doc, wall.id, drag.D);
+      drag.R = solve(drag.D);
+      dragText(vReadout(drag.D, drag.R, drag.vk, drag.way));
+      if (!ch && svgWrap.querySelector('.drag-guide')) return;
+      refresh();
+      return;
+    }
     // SVG y runs down; AFF runs up.
     const changed = dragTo(drag.it, drag.from, p.x - drag.p0.x, drag.p0.y - p.y, L, room.ceilingHeight, drag.way);
-    dragText(dragReadout(drag.it, drag.way));
+    dragText(dragReadout(drag.it, drag.way) + planWord());
     if (!changed && svgWrap.querySelector('.drag-guide')) return;
     refresh();
     for (const input of sheet.querySelectorAll<HTMLInputElement>('input[data-sync]')) input.dispatchEvent(new Event('sync'));
@@ -458,7 +524,12 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
+    heldZone = null;
     dragDone();
+    if (d.vk && !d.moved) {
+      if (e.type === 'pointerup') tapId = null;
+      return;
+    }
     if (d.moved) {
       saver.schedule();
       refresh(); // the guide line goes
@@ -576,7 +647,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const shown = sheetKey && !adding ? itemById(sheetKey) : null;
     // In Design, what was there stays as is: its numbers show, read only, with the way to Existing to change them.
     const kept = !!shown && keeps(shown);
-    const viewing = (!build || kept) && !adding;
+    // The vanity's setup questions answer whether locked or not.
+    const viewing = (!build || kept) && !adding && sheetKey !== 'setup';
     sheet.classList.toggle('viewing', viewing);
     sheet.replaceChildren(
       h('div', { class: 'sheet-grab', 'aria-hidden': 'true' }),
@@ -612,9 +684,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       const fx = itemById(sheetKey.slice(5));
       return fx ? sheetShell('Tile', '', tileSheet(fx)) : closeSheet();
     }
-    if (sheetKey.startsWith('vo:')) {
-      // The vanity's own things (step 3b): the vanity builder's fields, saved to the vanity wall's settings.
-      const key = sheetKey.slice(3) as ObjKey;
+    if (sheetKey === 'setup') {
+      // The vanity's setup questions (step 3b), here instead of the vanity builder; each answer shows on the wall.
       const D = readVanity(doc, wall.id);
       const changed = (structural: boolean) => {
         writeVanity(doc, wall.id, D);
@@ -622,7 +693,46 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
         refresh();
         if (structural) renderSheet();
       };
-      return sheetShell(objTitle(key, D), namedIcon(objIcon(key)), objSheetBody({ jobId, wallId: wall.id, D, changed }, key));
+      const go = (to: 'back' | 'next' | 'done') => {
+        if (to === 'back') setupAt = Math.max(0, setupAt - 1);
+        else if (to === 'next') setupAt = Math.min(setupSteps(D) - 1, setupAt + 1);
+        else D.qdone = '1';
+        writeVanity(doc, wall.id, D);
+        saver.schedule();
+        if (to === 'done') {
+          toast('Vanity set up. Tap anything to change it.');
+          return closeSheet();
+        }
+        refresh();
+        renderSheet();
+      };
+      return sheetShell('Vanity setup', namedIcon('vanity'), setupBody({ jobId, wallId: wall.id, D, changed }, setupAt, go));
+    }
+    if (sheetKey === 'vsettings') {
+      const D = zoneD();
+      return sheetShell('All vanity settings', namedIcon('vanity'), settingsBody({ jobId, wallId: wall.id, D, changed: zoneChanged(D) }, settingsOpen));
+    }
+    if (sheetKey.startsWith('vo:')) {
+      // The vanity's own things (step 3b): the vanity builder's fields, saved to the vanity wall's settings.
+      const key = sheetKey.slice(3) as ObjKey;
+      const D = zoneD();
+      const R = solve(D);
+      const body = objSheetBody({ jobId, wallId: wall.id, D, changed: zoneChanged(D), R, wallItems: wallItemsOn(doc, wall.id), build }, key);
+      // The vanity's spot and width, typed here (owner, Dec 22): the floor plan's vanity, so the plan moves too.
+      const v = key === 'vanity' ? vanityItemOf(doc, wall.id) : null;
+      if (v) {
+        sheetItem = v;
+        const keep = (x: number) => Math.min(Math.max(0, x), Math.max(0, L - v.width));
+        body.prepend(
+          h('div', { class: 'form-grid' },
+            numBox('From left', 'place', () => v.position, (x) => (v.position = keep(x))),
+            numBox('From right', 'place', () => L - v.position - v.width, (x) => (v.position = keep(L - x - v.width))),
+            numBox('Width', null, () => v.width, (x) => (v.width = Math.max(12, x))),
+            h('div', { class: 'field' }, h('span', {}, 'Depth'), h('div', { class: 'readonly' }, f(v.depth)), h('small', { class: 'muted' }, h('a', { href: href({ name: 'plan', jobId }) }, 'On the floor plan'))),
+          ),
+        );
+      }
+      return sheetShell(objTitle(key, D), namedIcon(objIcon(key)), body);
     }
     const it = itemById(sheetKey);
     if (!it) return closeSheet();
@@ -859,7 +969,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
           plan = fromPlan(`${f(it.width)} wide, ${f(it.position)} from the left corner`);
       }
       // Unlocked (Dec 6): the place and width boxes instead of the lock.
-      if (plan && unlocked.has(it.id) && !isDemo) plan = unlockedBoxes(it, boxes);
+      if (plan && (unlocked.has(it.id) || zoneMode) && !isDemo) plan = unlockedBoxes(it, boxes);
     }
     const snaps = snap
       ? h(
@@ -981,10 +1091,10 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, defaults: true }) : null;
+    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, defaults: true }, heldZone) : null;
     const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
-    const guide = drag?.moved ? dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60)) : '';
+    const guide = !drag?.moved ? '' : drag.vk && drag.D && drag.R ? vGuide(drag.D, drag.R, drag.vk, drag.way) : dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60));
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
     pz?.destroy();
     pz = null;
@@ -1066,7 +1176,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
               onclick: () => {
                 addVanity(doc, wall);
                 saver.schedule();
-                location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'vanity' });
+                location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'zone' });
               },
             }, 'Put a vanity here'),
             h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'tile' }) }, tileRun || wall.tileLayout ? 'Tile layout' : 'Tile this wall'),
@@ -1074,6 +1184,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
         : []),
     );
 
+    if (zoneMode) return paintZone();
     const list = planChanges(doc).list.filter((x) => x.wallId === wall.id);
     changesCard.replaceChildren(
       h('h2', {}, 'Changes on this wall'),
@@ -1107,6 +1218,83 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       h('i', { class: `dot ${first ? (first.action === 'reuse' ? 'ok' : first.action === 'check' ? 'bad' : first.action === 'new' ? 'ans' : 'warn') : 'ok'}` }),
       h('span', { class: 'cl-text' }, first ? first.text : 'No changes on this wall in the design'),
       ...(list.length > 1 ? [h('span', { class: 'cl-more' }, `+${list.length - 1} more`)] : []),
+      icon(ICONS.chevron),
+    );
+  }
+
+  /**
+   * The vanity zone, under the drawing (step 3b, owner Dec 22): the vanity's checks with their quick fixes and the
+   * floor plan's on the vanity and toilet, the rough-in schedule, all the vanity's settings and its setup questions.
+   * The line under the drawing leads with the first open check.
+   */
+  function paintZone() {
+    const D = zoneD();
+    const R = solve(D);
+    const ck = zoneChecks(doc, wall, D, R);
+    const open = ck.filter(([lv]) => lv !== 'good' && lv !== 'ans');
+    const fixBtn = ([label, fn]: Fix) =>
+      h('button', {
+        class: 'btn small-btn fix',
+        type: 'button',
+        onclick: () => {
+          if (!build) return toast('Tap Edit to change it');
+          const D1 = zoneD();
+          fn(D1);
+          writeVanity(doc, wall.id, D1);
+          saver.schedule();
+          refresh();
+          if (sheetKey) renderSheet();
+        },
+      }, label);
+    const rows = [...schedule(D, R), ...wallItemRows(wallItemsOn(doc, wall.id))];
+    const copy = async () => {
+      const text = [
+        `VANITY WALL ROUGH-IN — ${doc.job.name}, wall ${number}`,
+        `Wall ${f(R.Wd)}, ceiling ${f(R.H)}. From left = from the left end of the wall. AFF = above finished floor.`,
+        '',
+        ...rows.map((x) => `${x[0]}: ${x[1]}${x[2] ? ' · ' + x[2] + ' AFF' : ''}`),
+        '',
+        ...ck.filter((c) => c[0] !== 'good').map((c) => '! ' + c[1]),
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Rough-in schedule copied');
+      } catch {
+        toast('Could not copy on this device.', 'error');
+      }
+    };
+    changesCard.replaceChildren(
+      h('h2', {}, 'Vanity checks'),
+      h(
+        'ul',
+        { class: 'checks zone-checks' },
+        ck.map(([lv, text, fixes]) =>
+          h('li', { class: lv === 'ans' ? 'answer' : '' }, h('i', { class: `dot ${lv === 'good' ? 'ok' : lv === 'ans' ? 'ans' : lv}` }), h('span', {}, text, fixes?.length && lv !== 'good' ? h('span', { class: 'fixes' }, fixes.map(fixBtn)) : null)),
+        ),
+      ),
+      h('div', { class: 'row wrap' },
+        h('button', { class: 'btn small-btn', type: 'button', onclick: () => openSheet('vsettings') }, 'All vanity settings'),
+        h('button', { class: 'btn small-btn', type: 'button', onclick: () => { setupAt = 0; openSheet('setup'); } }, D.qdone === '1' ? 'Setup questions' : `Set up the vanity · ${setupSteps(D)} questions`),
+      ),
+      h('h2', {}, 'Rough-in schedule'),
+      h('table', { class: 'schedule' }, h('thead', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'From left'), h('th', {}, 'AFF'))), h('tbody', {}, rows.map((x) => h('tr', {}, x.map((c) => h('td', {}, c)))))),
+      h('button', { class: 'btn small-btn', type: 'button', onclick: () => void copy() }, 'Copy the rough-in schedule'),
+    );
+    lineTo = changesCard;
+    const first = open[0];
+    if (!first && nDefaults) {
+      lineTo = listCard;
+      statusLine.replaceChildren(
+        h('span', { class: 'def-ring', 'aria-hidden': 'true' }, icon(CHECK)),
+        h('span', { class: 'cl-text' }, `${nDefaults} default${nDefaults === 1 ? '' : 's'} to accept`),
+        icon(ICONS.chevron),
+      );
+      return;
+    }
+    statusLine.replaceChildren(
+      h('i', { class: `dot ${first ? first[0] : 'ok'}` }),
+      h('span', { class: 'cl-text' }, first ? String(first[1]) : 'All vanity checks pass'),
+      ...(open.length > 1 ? [h('span', { class: 'cl-more' }, `+${open.length - 1} more`)] : []),
       icon(ICONS.chevron),
     );
   }
@@ -1217,4 +1405,6 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   hist.reset();
   // Messages in the top row while building (design rule 13).
   row.takeMessages();
+  // A vanity not set up yet: its questions open over the zone (they were the vanity builder's first screen).
+  if (zoneMode && readVanity(doc, wall.id).qdone !== '1') openSheet('setup');
 }

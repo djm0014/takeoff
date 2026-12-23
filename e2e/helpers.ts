@@ -79,8 +79,11 @@ export async function layout(page: Page) {
       svg: box('.plan-svg')!,
       sheet: sheet.hidden ? null : box('.edit-sheet'),
       tip: tip.hidden ? null : tip.innerText.replace(/\s*\n\s*/g, ' | ').trim(),
-      exitShown: !!document.querySelector<HTMLElement>('[aria-label="Exit build mode"]')?.offsetParent,
+      // The way out of Build: Exit, or a detail's Edit (the vanity zone, design rule 14).
+      exitShown: !!document.querySelector<HTMLElement>('[aria-label="Exit build mode"]')?.offsetParent || !!document.querySelector<HTMLElement>('.plan-tools button.zone-keep[aria-pressed]')?.offsetParent,
       build: document.documentElement.classList.contains('build-mode'),
+      // A detail with Edit off: Build's layout, locked.
+      locked: document.documentElement.classList.contains('detail-locked'),
       // The card's icon: in the top row (Dec 20), else in the card's own head.
       icon: !!document.querySelector('.head-tip:not([hidden]) .tip-icon svg') || !!sheet.querySelector<HTMLElement>('.sheet-head .sheet-icon')?.offsetParent,
     };
@@ -105,10 +108,19 @@ export async function jobWithVanity(page: Page): Promise<{ base: string; wall: s
   return { base, wall };
 }
 
-/** A wall screen (existing, demo, framing, vanity) in Build. */
+/** A wall screen (existing, demo, framing, design) in Build, or the vanity zone with Edit on (its setup skipped). */
 export async function wallBuild(page: Page, base: string, wall: string, view: string) {
   await page.goto(`${base}/wall/${wall}/${view}`);
   await expect(page.locator('.plan-svg svg .face')).toBeVisible();
+  if (view === 'zone') {
+    const skip = page.locator('button:has-text("Skip the rest")');
+    if (await skip.isVisible()) await skip.tap();
+    await page.waitForTimeout(450);
+    await page.locator('.plan-tools button:has-text("Edit")').tap();
+    await expect(page.locator('.plan-tools button:has-text("Edit")')).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(500);
+    return;
+  }
   await page.locator('.plan-tools button:has-text("Build")').tap();
   await expect(page.locator('html')).toHaveClass(/build-mode/);
   await page.waitForTimeout(500);

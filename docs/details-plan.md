@@ -85,9 +85,14 @@ One PR each, testable on the phone.
      on the zone (`vanity/objSheet.ts`, the vanity builder's fields); locked they read only with
      Edit in them. Owner: "tap the vanity in plan > open vanity viewer > unlock viewer > edit > lock
      or close out (locks automatically)".
-   - [ ] 3b, rest: the vanity checks line under the drawing; Unlink / Link again and Center between
-     on the cards; dragging the mirror and light; the vanity questions. Then the vanity builder
-     screen goes away.
+   - [x] 3b, rest (Dec 22): the vanity slides side to side on the zone with no unlocking and its
+     card types From left / From right / Width (depth stays on the plan); the plan's checks on the
+     vanity and toilet show while it moves and with the vanity's checks (quick fixes) under the
+     zone (`vanity/zoneChecks.ts`); the rough-in schedule (Copy) and All vanity settings there;
+     Unlink / Link again and Center between on the cards; the mirror, light, sconces and cabinet
+     drag; the setup questions open on a new vanity's zone. The vanity builder screen is gone
+     (`#/…/vanity` opens the zone). Owner: "so we can start removing the vanity drawing builder
+     of old". Its drawing (`vanity/draw.ts`) stays for the E sheet until D-1 (step 5).
 4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.

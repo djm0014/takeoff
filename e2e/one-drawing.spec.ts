@@ -27,6 +27,9 @@ test('a vanity wall opens on the one wall drawing; tap the vanity for its zone d
   // Tap the vanity's mirror: the vanity zone detail (step 2), the shower on the right as its stop, dimensioned.
   await page.locator('.ex-item[data-id^="vx-mirror"]').tap();
   await expect(page).toHaveURL(new RegExp(`/wall/${wall}/zone$`));
+  // A new vanity: its setup questions open over the zone first (Dec 22, the old vanity builder retired).
+  await page.locator('button:has-text("Skip the rest")').tap();
+  await page.waitForTimeout(450);
   // The zone in Build's layout, locked (owner, Dec 22): Dims, Lines, MEP; no + or Undo until Edit.
   await expect(page.locator('.build-view')).toContainText('Vanity zone');
   await expect(page.locator('svg.ex-svg text.ex-h', { hasText: 'Faucet top' })).toHaveCount(1);
