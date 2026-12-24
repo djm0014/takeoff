@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { createJob } from '../src/data/model';
+import { drawExisting } from '../src/plan/elevation';
+import { newPlanItem } from '../src/plan/items';
+import { chainRows, mepDims } from '../src/plan/mepDims';
+import { defaultPoints, newPoint } from '../src/plan/points';
+import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
+
+/** 10′ × 8′ bath: a 30″ vanity at 20″ on wall 1 with its drain and supplies, a toilet at 70″ with its own. */
+function bath() {
+  const doc = createJob();
+  const room = ensureRoom(doc);
+  room.ceilingHeight = 96;
+  makeRectangle(doc, room.id, 120, 96);
+  const w = roomWalls(doc, room.id);
+  const v = newPlanItem('vanity', w[0]!.id, 'new');
+  v.position = 20;
+  v.width = 30;
+  const t = newPlanItem('toilet', w[0]!.id, 'new');
+  t.position = 70;
+  doc.items.push(v, t, ...defaultPoints(doc, v, 'new'), ...defaultPoints(doc, t, 'new'));
+  return { doc, w, v, t };
+}
+
+describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
+  it('plumbing: the sink and toilet centerlines from their own tape points, the drain and supplies off them', () => {
+    const { doc, w } = bath();
+    const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing']);
+    // The sink's ℄ at 35″ from the left corner; the toilet's ℄ from the right corner (it's nearer).
+    expect(d.chains).toContainEqual({ xs: [0, 35] });
+    expect(d.cls.map((c) => c.label)).toEqual(['℄ sink', '℄ toilet']);
+    // The supplies each side of the sink's ℄, the drain on it.
+    const off = d.chains.find((c) => c.xs.includes(35) && c.xs.length > 2)!;
+    expect(off.xs.length).toBe(3);
+    // Heights: only plumbing, short names.
+    expect([...new Set(d.heights.map((h) => h.label))].sort()).toEqual(['Drain', 'Supply', 'Toilet supply']);
+  });
+
+  it('electrical only: no plumbing; an outlet goes to the nearest corner, casing or side of the vanity', () => {
+    const { doc, w } = bath();
+    doc.items.push(newPoint('outlet', w[0]!.id, 'new', 56, 42));
+    const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['electrical']);
+    expect(d.heights.map((h) => h.label)).toEqual(['Outlet']);
+    expect(d.chains).toEqual([{ xs: [50, 56] }]);
+    expect(d.cls).toEqual([]);
+  });
+
+  it('a detail zoomed past the tape point says it in the centerline’s label', () => {
+    const { doc, w } = bath();
+    const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing'], 0, 60);
+    expect(d.cls[0]!.label).toBe('℄ sink');
+    const far = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing'], 20, 60);
+    expect(far.cls[0]!.label).toBe('℄ sink 35″ from left corner');
+  });
+
+  it('a shower’s valve centered on it says so; the head is off its centerline', () => {
+    const doc = createJob();
+    const room = ensureRoom(doc);
+    makeRectangle(doc, room.id, 120, 96);
+    const w = roomWalls(doc, room.id);
+    const sh = newPlanItem('shower', w[0]!.id, 'new');
+    sh.position = 0;
+    sh.width = 48;
+    doc.items.push(sh, ...defaultPoints(doc, sh, 'new'));
+    const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing']);
+    expect(d.cls[0]!.label).toBe('℄ valve centered on the shower');
+    expect(d.chains[0]).toEqual({ xs: [0, 24, 48] });
+  });
+
+  it('on the wall view: only the trade’s heights, no Ceiling, no labels beside the points; sheets keep it all', () => {
+    const { doc, w } = bath();
+    const on = drawExisting(doc, w[0]!, 96, { design: true, dims: true, mep: ['plumbing'] }).svg;
+    expect(on).not.toContain('>Ceiling<');
+    expect(on).not.toContain('>Vanity top<');
+    expect(on).toContain('>Supply<');
+    expect(on).not.toContain('℄ drain');
+    const sheet = drawExisting(doc, w[0]!, 96, { design: true, dims: true }).svg;
+    expect(sheet).toContain('>Ceiling<');
+  });
+
+  it('rows: a run goes on the first row it doesn’t overlap', () => {
+    const rows = chainRows([{ xs: [0, 35] }, { xs: [31, 35, 39] }, { xs: [87, 120] }], 1);
+    expect(rows.map((r) => r.length)).toEqual([2, 1]);
+  });
+});

@@ -76,6 +76,8 @@ export function drawValveZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exist
     mep: 'plumbing',
     plates: true,
     dims: true,
+    // Plumbing switched on on screen: its own dimensions, once the valve is placed (the usual spots have no points).
+    mepDims: o.mep !== undefined && !z.typical,
     ...o,
     design: true,
     fs,

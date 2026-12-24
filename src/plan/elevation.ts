@@ -9,7 +9,8 @@ import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
-import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, mepHas, type MepOn } from './points';
+import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, mepHas, mepTrades, type MepOn } from './points';
+import { chainRows, mepDims } from './mepDims';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle, trimItem } from './library';
@@ -142,6 +143,8 @@ export interface ExistingOpts {
   plumbLines?: boolean;
   /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
    * own heights and stops added, the second string through `cls` (the sinks' centerlines). */
+  /** MEP dimensions with a trade on (Dec 24); a detail's sheet keeps its own full set. Default on. */
+  mepDims?: boolean;
   zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[] };
 }
 
@@ -183,6 +186,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const tap = demo || !!opts.tap;
   const mep = opts.mep ?? 'all';
   const dims = !!opts.dims;
+  // A trade switched on with Dims (owner, Dec 24, docs/mep-dimensions.md): only that trade's dimensions, from the
+  // tape points a person would use. The sheets ('all') and MEP off keep the wall's own dimensions.
+  const mepMode = dims && mep !== 'all' && mep !== 'none' && opts.mepDims !== false;
   /** What Dims writes up the left: a height and what it's the height of. */
   const heights: { at: number; x: number; label: string }[] = [];
   /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
@@ -345,12 +351,12 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
     s += `<circle class="ex-pt ${color}${out(p)}" cx="${r2(p.position)}" cy="${r2(Y(y))}" r="${r2(r)}"/>`;
     s += T(p.position, y - r * 0.35, info.tag, 'ex-tag', 'middle', fs * 0.55);
-    if (info.place === 'wall' && (dims || !tap)) s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
+    if (info.place === 'wall' && (dims || !tap) && !mepMode) s += T(p.position + r * 1.4, y + r * 0.1, formatInches(y), 'ex-h', 'start', fs * 0.55);
     // The drain's centerline stops at the drain: the mirror and lights work off the sink centerline, not the drain
     // (owner, Nov 29). Its distance is written under the floor line.
     if (k === 'sinkDrain') {
       s += `<line class="ex-cl" x1="${r2(p.position)}" y1="${r2(Y(0))}" x2="${r2(p.position)}" y2="${r2(Y(y))}"/>`;
-      s += T(p.position, -fs * 0.95, `℄ drain ${formatInches(p.position)}`, 'ex-cll', 'middle', fs * 0.55);
+      if (!mepMode) s += T(p.position, -fs * 0.95, `℄ drain ${formatInches(p.position)}`, 'ex-cll', 'middle', fs * 0.55);
     }
     wrap(p, at);
     if (k === 'light') cls.push({ x: p.position, label: '℄ light' });
@@ -368,6 +374,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const zone = opts.zone;
   const R0 = zone ? zone.from : 0;
   const R1 = zone ? zone.to : W;
+  const md = mepMode ? mepDims(doc, wall, items, mepTrades(mep) ?? [], R0, R1) : null;
+  // MEP on: only the master centerlines, each saying where it's measured from when that's off the drawing.
+  if (md) cls.splice(0, cls.length, ...md.cls);
   const seen: number[] = [];
   let rows = 0;
   for (const c of cls.sort((a, b) => a.x - b.x)) {
@@ -379,7 +388,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const row = frame ? near % 2 : near;
     seen.push(c.x);
     rows = Math.max(rows, row + 1);
-    s += T(c.x, H + fs * (0.6 + row * (frame || zone ? 0.9 : 1.6)), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
+    s += T(c.x, H + fs * (0.6 + row * (frame || zone ? 0.9 : 1.6)), md ? c.label : `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
   }
   // A zone's frame fits what's drawn (owner, Dec 22: "the default size isn't maxed out"): no room kept for labels
   // that aren't there.
@@ -393,7 +402,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (zone) s += '<g class="dz-col">';
     s += `<line class="ex-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
     let last = -Infinity;
-    const all = [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }]
+    const all = (md ? md.heights : [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }])
       .filter((x) => !zone || (x.x >= R0 - 1 && x.x <= R1 + 1))
       .sort((a, b) => a.at - b.at)
       // Two things at one height share its line, both named (Dec 24: the outlet and the faucet top, both 42″).
@@ -416,8 +425,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (zone) s += '</g>';
     left = fs * 4.2;
     // Along the floor: each thing's edges and centerlines, then the whole wall (or, in a zone, its sinks' centerlines).
-    const xs = new Set<number>([R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
-    for (const it of items) {
+    const xs = new Set<number>(md ? [] : [R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
+    for (const it of md ? [] : items) {
       if (isPoint(it)) {
         if (pointInfo(it).place !== 'ceiling' && mepHas(mep, pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
         continue;
@@ -441,12 +450,33 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', size);
       });
     };
-    if (opts.plumbLines) for (const x of stops) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(y1))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
-    if (zone) s += '<g class="dz-col">';
-    string(stops, y1, fs * 0.55);
-    string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
-    if (zone) s += '</g>';
-    below = zone ? fs * 3 : fs * 4.6;
+    if (md) {
+      // MEP on: each run on the first row it fits, tape points and centerlines nearest the floor (Dec 24).
+      const clip = md.chains.map((c) => ({ xs: [...new Set(c.xs.filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).map((x) => Math.round(x * 16) / 16))].sort((a, b) => a - b) })).filter((c) => c.xs.length > 1);
+      const rows = chainRows(clip, fs * 0.6);
+      const step = zone || frame ? fs * 1.3 : fs * 1.6;
+      const runText = (xs2: number[], y: number) => {
+        s += `<line class="ex-dim" x1="${r2(xs2[0]!)}" y1="${r2(Y(y))}" x2="${r2(xs2[xs2.length - 1]!)}" y2="${r2(Y(y))}"/>`;
+        xs2.forEach((x, i) => {
+          s += tick(x, y);
+          const nx = xs2[i + 1];
+          // Every length written, small ones too (a supply 4″ off the sink's centerline).
+          if (nx !== undefined) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', nx - x >= fs * 1.4 ? fs * 0.55 : fs * 0.42);
+        });
+      };
+      if (opts.plumbLines) for (const x of new Set(clip.flatMap((c) => c.xs))) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(-step))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
+      if (zone) s += '<g class="dz-col">';
+      rows.forEach((row, i) => row.forEach((c) => runText(c.xs, -step * (i + 1))));
+      if (zone) s += '</g>';
+      below = step * Math.max(1, rows.length) + fs * 0.8;
+    } else {
+      if (opts.plumbLines) for (const x of stops) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(y1))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
+      if (zone) s += '<g class="dz-col">';
+      string(stops, y1, fs * 0.55);
+      string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
+      if (zone) s += '</g>';
+      below = zone ? fs * 3 : fs * 4.6;
+    }
   }
   // The end words go on screen ("the text 'corner' ... go away"); with Dims off, the wall's length under its right end.
   if (!zone && !frame) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
