@@ -509,6 +509,8 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     the buttons in the app"; "dims fills the space between the + and the rest of the bar. the same needs to happen for
     MEP instead of covering the + bar"; "center the words on their initial buttons. MEP doesn't look centered." Done.
   - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
+- [ ] MEP dimensions per `docs/mep-dimensions.md` (owner, Dec 24): build them trade by trade once the centerline tape
+  points are settled. Done so far: the exhaust fan's box field.
   - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).

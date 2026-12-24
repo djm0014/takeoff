@@ -1,0 +1,110 @@
+# MEP dimensioning rules
+
+The owner's rules for what gets dimensioned when a trade is switched on (Mechanical, Electrical, Plumbing), on the
+plan, the wall views, sections and details. Written by the owner Dec 24 ("the idea is that when one of these modes is
+selected in plan, elevation, section, detail etc the corresponding objects are dimensioned for ease of locating"),
+moved here from the repo's top folder the same day. The owner's wording is kept; answers from Dec 24 are under
+**Owner, Dec 24**. Read before any work on MEP dimensions.
+
+## Everywhere
+
+- **Plan X and Y** = to the two nearest walls, **to finished wall**, and the drawing says "to finished wall". (Owner:
+  "Plan X and Y is from the two nearest walls ... let's use finished face and specify 'to finished wall' on the
+  drawing.") The nearest wall may not be built yet (a pony wall); see Still open.
+- **Sections show heights AFF only.** The plan and the wall views carry the locations.
+- **No reflected ceiling plan yet.** Ceiling things (fans, registers, lights) are dimensioned on the floor plan with
+  their trade on. (Owner: "given that we can turn on electrical and see the lighting, I don't think we need it yet.")
+- Several trades can be on at once; each draws its own.
+
+## Centerlines and where the tape goes (owner, Dec 24)
+
+> "a few objects typically establish a centerline from which other objects get their location. that is the vanity and
+> the shower drain in the case of shower valves and shower heads/tub spouts usually. toilet flange centerline can help
+> establish grab bars, towel bars etc. so those centerlines guide most objects in a bathroom. but finding the
+> centerline is the challenge. so it needs a strong reference point. that is usually established by a corner nearby,
+> door casing, or the center between 2 objects ... in a zoomed in vanity detail if the corner that establishes the
+> vanity centerline isn't visible, we need to know 'CL from left corner' etc. ... these are practical places someone
+> would put a tape measure to establish the centerline."
+
+**Proposed (Claude, Dec 24; waiting on the owner):**
+
+1. **Master centerlines.** Three things set one: the **vanity** (the sink's ℄; a double vanity, each sink plus the
+   vanity's), the **toilet** (the flange's ℄), the **tub or shower** (the drain's ℄, which the valve normally sits on).
+2. **Each master centerline gets one tape point**, the place you hook the tape: a **corner** (finished wall), the
+   **edge of a door casing**, or **centered between** two things (two walls, a wall and a tub). It's dimensioned from
+   there once: "℄ sink 30″ from left corner".
+3. **Everything else on that fixture is dimensioned off its master centerline**, not off the corner: the sink's drain
+   and supplies, the mirror, sconces, light; the toilet's supply, grab bars, towel bars; the valve's head, handheld,
+   spout.
+4. **When the tape point is off the drawing** (a detail zoomed in past it), the centerline's label says it in words:
+   "℄ sink 30″ from left corner", "℄ toilet 18″ from door casing", "℄ sink centered between walls". Today the zone
+   says "℄ cabinet 14 1/2″" without saying from what; that's the fix.
+5. **Which tape point**, to start: the nearest corner of a wall that's there now (an existing wall, not one still to
+   be built). A door casing counts when it's nearer. The fixture's card gets "℄ measured from: Left corner / Right
+   corner / Door casing / Centered between" to change it.
+
+## Mechanical
+
+Dimension the locations of:
+
+1. Ceiling registers and returns for HVAC
+   - Plan X and Y locations for the center of the object
+2. Kitchen and Bath exhaust fans
+   - Plan X and Y locations for the center of the object. If rough-in is known and input, dimension the box shape and
+     locate it on the ceiling
+   - Built Dec 24: the box size in the fan's card (Detailed: box along the wall, box out from the wall), drawn to size
+     on the plan. Its dimensions come with the rest.
+3. Floor and wall registers (owner, Dec 24: "yes. include dimensions for all 3")
+   - Floor: plan X and Y. Wall: centerline and height AFF in elevation. (The app has floor registers only; ceiling
+     and wall ones get added.)
+
+## Plumbing
+
+Dimension the locations of:
+
+1. Toilet flange
+   - Center line in elevation. X and Y locations in plan
+2. Shower or tub drain
+   - Center line in elevation. X and Y locations in plan
+3. Toilet supply line
+   - Center line and height AFF in elevation
+4. Vanity waste line
+   - Center line and height AFF in elevation
+5. Vanity sink supply lines
+   - Height AFF and distance apart in elevation
+6. Shower head
+   - Center line and height AFF in elevation
+7. Shower valve
+   - Center line and height AFF in elevation
+8. Handheld shower head
+   - Center line and height AFF in elevation
+9. Wall mounted vanity faucet
+   - Center line and height AFF in elevation
+10. Tub spout (owner, Dec 24: "dimension tub spout like the valve")
+    - Center line and height AFF in elevation
+
+## Electrical
+
+Dimension the location of:
+
+1. Outlets
+   - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner,
+     door casing or side of vanity body
+2. Switches
+   - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner,
+     door casing or side of vanity body
+3. Recessed ceiling lights
+   - Plan X and Y locations for the center of the object.
+   - Several: the space between them dimensioned too (owner, Dec 24).
+4. Sconces
+   - Distance from vanity centerline and height AFF in elevation. Distance between each sconce.
+5. Vanity Light
+   - Center line and height AFF in elevation
+6. Ceiling lights and pendants (owner, Dec 24: "just like recessed lights")
+   - Plan X and Y locations for the center of the object; several, the space between.
+
+## Still open
+
+- The tape point proposal above (owner to read).
+- A pony wall or a wall not built yet as the nearest wall for plan X and Y: skip it for the next nearest that's there?
+- Bidet and the vanity's own outlets: likely as the toilet supply and outlets.

@@ -9,12 +9,13 @@
  */
 import type { Item } from '../data/model';
 import { kindOf, pointName, type PointKind } from './points';
+import { formatInches, parseInches } from '../lib/inches';
 
 export interface DetailField {
   key: string;
   label: string;
-  /** Choices, or 'number' for a typed number (fan CFM). */
-  options: [string, string][] | 'number';
+  /** Choices, 'number' for a typed number (fan CFM), or 'inches' for a length (the fan's box). */
+  options: [string, string][] | 'number' | 'inches';
   unit?: string;
 }
 
@@ -42,6 +43,10 @@ export const DETAIL_FIELDS: Partial<Record<PointKind, DetailField[]>> = {
   fan: [
     { key: 'cfm', label: 'CFM', options: 'number' },
     { key: 'duct', label: 'Duct', options: [['4', '4″'], ['6', '6″']] },
+    // The housing's rough opening (owner, Dec 24, docs/mep-dimensions.md: "if rough-in is known and input, dimension
+    // the box shape"): along its wall, and out from it.
+    { key: 'boxW', label: 'Box, along the wall', options: 'inches' },
+    { key: 'boxL', label: 'Box, out from the wall', options: 'inches' },
   ],
 };
 
@@ -66,6 +71,7 @@ export function setDetailed(it: Item, on: boolean): void {
 const label = (f: DetailField, v: string | undefined): string | null => {
   if (!v) return null;
   if (f.options === 'number') return `${v}${f.key === 'cfm' ? ' CFM' : ''}`;
+  if (f.options === 'inches') return `${v}″`;
   return f.options.find(([k]) => k === v)?.[1] ?? null;
 };
 
@@ -99,9 +105,24 @@ export function pointWords(it: Item): string {
     const pipe = [f('size'), f('material')].filter(Boolean).join(' ');
     return pipe ? `${name} · ${pipe}` : name;
   }
-  const rest = detailFields(it).map((x) => (x.key === 'duct' ? (f('duct') ? `${f('duct')} duct` : null) : f(x.key))).filter(Boolean);
+  const box = fanBox(it);
+  const rest = detailFields(it)
+    .filter((x) => x.key !== 'boxW' && x.key !== 'boxL')
+    .map((x) => (x.key === 'duct' ? (f('duct') ? `${f('duct')} duct` : null) : f(x.key)))
+    .concat(box ? [`${fmtIn(box.w)} × ${fmtIn(box.l)} box`] : [])
+    .filter(Boolean);
   return rest.length ? `${name} · ${rest.join(' · ')}` : name;
 }
+
+/** The exhaust fan's box (both sides typed, Detailed on), in inches: `w` along its wall, `l` out from it. */
+export function fanBox(it: Item): { w: number; l: number } | null {
+  if (kindOf(it) !== 'fan' || !isDetailed(it)) return null;
+  const d = detailOf(it);
+  const w = parseInches(d.boxW ?? '');
+  const l = parseInches(d.boxL ?? '');
+  return w && l && w > 0 && l > 0 ? { w, l } : null;
+}
+const fmtIn = (v: number) => formatInches(v);
 
 /** The last choice per view, so existing points can start simple and design points detailed. Kept on this phone. */
 const MODE_KEY = 'bathroom-tools:point-detail';

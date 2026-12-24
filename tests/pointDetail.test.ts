@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newPoint } from '../src/plan/points';
-import { hasDetails, isDetailed, pointWords, setDetail, setDetailed } from '../src/plan/pointDetail';
+import { fanBox, hasDetails, isDetailed, pointWords, setDetail, setDetailed } from '../src/plan/pointDetail';
 
 const pt = (kind: Parameters<typeof newPoint>[0], picks: Record<string, string> = {}, detailed = true) => {
   const p = newPoint(kind, 'w', 'new', 10, 42);
@@ -33,5 +33,13 @@ describe('simple or detailed points (owner, Dec 9)', () => {
     const p = pt('outlet', { gangs: '2' });
     setDetail(p, 'gangs', null);
     expect(pointWords(p)).toBe('Outlet');
+  });
+
+  it('the exhaust fan’s box (owner, Dec 24): typed both ways, in its words and drawn on the plan', () => {
+    const f = pt('fan', { cfm: '80', boxW: '8 1/4', boxL: '10' });
+    expect(fanBox(f)).toEqual({ w: 8.25, l: 10 });
+    expect(pointWords(f)).toBe('Exhaust fan · 80 CFM · 8 1/4″ × 10″ box');
+    expect(fanBox(pt('fan', { boxW: '8' }))).toBeNull();
+    expect(fanBox(pt('fan', { boxW: '8', boxL: '8' }, false))).toBeNull();
   });
 });

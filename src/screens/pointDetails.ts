@@ -7,6 +7,7 @@
 import type { Item } from '../data/model';
 import { h } from '../lib/dom';
 import { keypadAttrs } from '../lib/keypad';
+import { formatInches, parseInches } from '../lib/inches';
 import { detailFields, detailOf, hasDetails, isDetailed, pointWords, rememberMode, setDetail, setDetailed } from '../plan/pointDetail';
 
 export function pointDetailBox(it: Item, onChange: () => void): HTMLElement | null {
@@ -45,6 +46,20 @@ export function pointDetailBox(it: Item, onChange: () => void): HTMLElement | nu
     );
     const fields = on
       ? detailFields(it).map((f) => {
+          if (f.options === 'inches') {
+            const input = h('input', { type: 'text', autocomplete: 'off', value: d[f.key] ?? '', 'aria-label': f.label, placeholder: '8 1/4', ...keypadAttrs() });
+            input.addEventListener('change', () => {
+              const v = input.value.trim();
+              const n = v === '' ? null : parseInches(v);
+              const ok = v === '' || (n !== null && n > 0);
+              input.setAttribute('aria-invalid', String(!ok));
+              if (!ok) return;
+              setDetail(it, f.key, n === null ? null : formatInches(n, { mark: false }));
+              words.textContent = pointWords(it);
+              onChange();
+            });
+            return h('label', { class: 'field pd-num' }, h('span', {}, f.label), input);
+          }
           if (f.options === 'number') {
             const input = h('input', { type: 'text', autocomplete: 'off', value: d[f.key] ?? '', 'aria-label': f.label, placeholder: '80', ...keypadAttrs() });
             input.addEventListener('input', () => {

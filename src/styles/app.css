@@ -940,6 +940,8 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .plan-svg .pt .ptc { fill: var(--surface); stroke: #2f6fb4; stroke-width: 1.1; }
 .plan-svg .pt-e .ptc { stroke: #b07d12; }
 .plan-svg .pt-m .ptc { stroke: #2f8a57; }
+.plan-svg .pt .ptbox { fill: none; stroke: #2f8a57; stroke-width: 0.8; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.ppage .plan-svg .pt .ptbox { stroke: #111; stroke-width: var(--lw-l); }
 /* MEP button (Dec 4): the letters M E P, the trade showing lit in its color (the same colors as the points). */
 .pts-btn { display: inline-flex; align-items: center; gap: 6px; }
 .mep { display: inline-flex; gap: 1px; font: 700 15px var(--font-head); letter-spacing: 0.02em; }

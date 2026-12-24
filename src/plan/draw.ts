@@ -3,6 +3,7 @@
  * each wall's local frame, as in the old tool, so they work on walls at any
  * angle.
  */
+import { fanBox } from './pointDetail';
 import type { Item, SectionCut, Wall } from '../data/model';
 import { isPoint, kindOf, mepHas, mepTrades, pointInfo, type MepOn } from './points';
 import { controlsOf, isSwitch, legChain, legPath } from './switchLegs';
@@ -320,9 +321,12 @@ export function drawPlan(input: DrawInput): string {
       const capped = it.status === 'remove' && (view === 'design' || view === 'demo');
       const cls = ['drag', 'pt', info.trade === 'electrical' ? 'pt-e' : info.trade === 'mechanical' ? 'pt-m' : 'pt-p', stateCls(it), input.activeId === it.id ? 'on' : ''].filter(Boolean).join(' ');
       const x = capped ? `<path class="ptx" d="M${r2(it.position - r)} ${r2(v - r)}L${r2(it.position + r)} ${r2(v + r)}M${r2(it.position + r)} ${r2(v - r)}L${r2(it.position - r)} ${r2(v + r)}"/>` : '';
+      // The fan's box once its size is typed (owner, Dec 24): drawn to size around the point, dashed (it's above).
+      const fb = fanBox(it);
+      const boxSvg = fb ? `<rect class="ptbox" x="${r2(it.position - fb.w / 2)}" y="${r2(v - fb.l / 2)}" width="${r2(fb.w)}" height="${r2(fb.l)}"/>` : '';
       s += grp(
         w,
-        `<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad * 0.4)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${lightMark(kindOf(it), it.position, v, r)}${x}`,
+        `${boxSvg}<circle class="hit" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r + hitPad * 0.4)}"/><circle class="ptc" cx="${r2(it.position)}" cy="${r2(v)}" r="${r2(r)}"/>${lightMark(kindOf(it), it.position, v, r)}${x}`,
         cls,
         it.id,
       );
