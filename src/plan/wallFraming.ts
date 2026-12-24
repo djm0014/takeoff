@@ -124,8 +124,9 @@ export function drawWallFraming(doc: JobDoc, wall: Wall, ceiling: number, screen
     s += `<text class="fr-lbl" x="${r2(mb.x + mb.w / 2)}" y="${r2(Y(mb.y + mb.h) - fs * 0.3)}" font-size="${r2(fs * 0.6)}" text-anchor="middle">${mb.label}</text>`;
   }
   // On screen the corner labels sit under the floor, as on the other views; the sheets keep them on top.
-  const ly = frame ? H + fs * 1.4 : -fs * 0.8;
-  s += `<text class="fr-lbl" x="0" y="${r2(ly)}" font-size="${r2(fs * 0.6)}">Left corner</text><text class="fr-lbl" x="${r2(W)}" y="${r2(ly)}" font-size="${r2(fs * 0.6)}" text-anchor="end">${formatInches(wall.length)}</text>`;
+  // On screen, the wall's length only, tight under the floor (owner, Dec 23: the end words go).
+  const ly = frame ? H + fs * 1.1 : -fs * 0.8;
+  s += `${frame ? '' : `<text class="fr-lbl" x="0" y="${r2(ly)}" font-size="${r2(fs * 0.6)}">Left corner</text>`}<text class="fr-lbl" x="${r2(W)}" y="${r2(ly)}" font-size="${r2(fs * 0.6)}" text-anchor="end">${formatInches(wall.length)}</text>`;
   if (frame) return { vb: frame.vb, svg: s, todo: fr.todo };
   const pad = fs * 1.2;
   return { vb: `${r2(-pad)} ${r2(-fs * 2.2)} ${r2(W + 2 * pad)} ${r2(H + fs * 3.4)}`, svg: s, todo: fr.todo };

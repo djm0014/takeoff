@@ -9,6 +9,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 23, 2026
+
+- **Every wall view in the zone's tighter frame** (owner: "yes. proceed with 1 and 2. it works so far"). The frame
+  all four wall views share (`elevFrame`) leaves room for two rows of centerline labels, the heights column and the
+  two strings right under the floor; the "Left corner" word goes. Still one frame for all four views, so the wall
+  doesn't move between them. The floor plan keeps its own.
+
 ## Dec 22, 2026
 
 - **No lock to the floor plan on the vanity zone** (owner: "the locked to the plan utility isn't much help. that may
