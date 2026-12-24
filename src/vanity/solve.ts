@@ -380,15 +380,24 @@ export function checks(D: VanityD, R: VanityResult): VanityCheck[] {
     } else f.push(['Pull it back onto the wall', setX(Math.min(Math.max(R.x0, 0), R.Wd - R.vw))]);
     bad(`Vanity doesn’t fit: ${fmt(R.vw)} vanity on a ${fmt(R.Wd)} wall at that position.`, f);
   }
-  const side = Math.min(R.cls[0]!, R.Wd - R.cls[R.cls.length - 1]!);
+  // Each side to the corner, or to a tub, shower or another vanity nearer (step 4, Dec 24: "checks that used the
+  // wall's ends measure to the nearest thing in the zone instead"). Set by `readVanity`; blank = the wall's ends.
+  const sl = opt('sidel') ?? 0;
+  const sr = opt('sider') ?? R.Wd;
+  const dL = R.cls[0]! - sl;
+  const dR = sr - R.cls[R.cls.length - 1]!;
+  const side = Math.min(dL, dR);
+  const nearL = dL < dR;
+  const sideWhat = (nearL ? D.sidelw : D.siderw) || '';
+  const fits = (nx: number) => nx >= sl - 0.01 && nx + R.vw <= sr + 0.01;
   {
     const f: Fix[] = [];
+    const away = sideWhat ? `away from the ${sideWhat.toLowerCase()}` : 'away from the wall';
     if (side < 15 - 1e-6) {
       const need = 15 - side;
-      const nearL = R.cls[0]! < R.Wd - R.cls[R.cls.length - 1]!;
       const nx = nearL ? R.x0 + need : R.x0 - need;
-      if (nx >= -0.01 && nx + R.vw <= R.Wd + 0.01) f.push([`Shift the ${vn} ${fmt(need)} away from the wall`, setX(nx)]);
-      if (R.n === 1 && !R.ped && R.vw < 30 && (R.x0 < 0.5 || R.x1 > R.Wd - 0.5)) f.push(['Use a 30″ vanity', setW(30)]);
+      if (fits(nx)) f.push([`Shift the ${vn} ${fmt(need)} ${away}`, setX(nx)]);
+      if (R.n === 1 && !R.ped && R.vw < 30 && (R.x0 < sl + 0.5 || R.x1 > sr - 0.5)) f.push(['Use a 30″ vanity', setW(30)]);
       if (R.n === 2 && !opt('space'))
         f.push([
           'Pull the sinks closer to center',
@@ -399,13 +408,12 @@ export function checks(D: VanityD, R: VanityResult): VanityCheck[] {
     }
     if (side >= 15 - 1e-6 && side < 20 - 1e-6 && D.preset !== 'tight' && R.n === 1) {
       const need = 20 - side;
-      const nearL = R.cls[0]! < R.Wd - R.cls[0]!;
       const nx = nearL ? R.x0 + need : R.x0 - need;
       warn(
-        `Sink centerline is ${fmt(side)} from the side wall: meets code; 20″ is more comfortable.`,
-        nx >= -0.01 && nx + R.vw <= R.Wd + 0.01 ? [[`Shift the ${vn} ${fmt(need)} away from the wall`, setX(nx)]] : [],
+        `Sink centerline is ${fmt(side)} from the ${sideWhat ? sideWhat.toLowerCase() : 'side wall'}: meets code; 20″ is more comfortable.`,
+        fits(nx) ? [[`Shift the ${vn} ${fmt(need)} ${away}`, setX(nx)]] : [],
       );
-    } else (side < 15 - 1e-6 ? bad : ok)(`Sink centerline is ${fmt(side)} from the nearest side wall (15″ minimum).`, f);
+    } else (side < 15 - 1e-6 ? bad : ok)(`Sink centerline is ${fmt(side)} from the ${sideWhat ? sideWhat.toLowerCase() : 'nearest side wall'} (15″ minimum).`, f);
   }
   if (R.n === 2) {
     const cc = R.cls[1]! - R.cls[0]!;

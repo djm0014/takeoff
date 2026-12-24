@@ -396,7 +396,15 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const all = [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }]
       .filter((x) => !zone || (x.x >= R0 - 1 && x.x <= R1 + 1))
       .sort((a, b) => a.at - b.at)
-      .filter((x, i, a) => i === 0 || Math.abs(x.at - a[i - 1]!.at) > 0.05);
+      // Two things at one height share its line, both named (Dec 24: the outlet and the faucet top, both 42″).
+      .reduce<{ at: number; x: number; label: string }[]>((acc, x) => {
+        const last = acc[acc.length - 1];
+        if (last && Math.abs(x.at - last.at) <= 0.05) {
+          if (!last.label.split(' · ').includes(x.label)) last.label += ` · ${x.label}`;
+          last.x = Math.max(last.x, x.x);
+        } else acc.push({ ...x });
+        return acc;
+      }, []);
     for (const hgt of all) {
       const ty = Math.max(hgt.at, last + fs * 0.75);
       last = ty;

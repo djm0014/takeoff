@@ -17,6 +17,7 @@ import { formatInches, parseInches } from '../lib/inches';
 import { TOILET_REACH, newPlanItem, topOverhang } from '../plan/items';
 import { lastMode } from '../plan/pointDetail';
 import { STUD_DEPTH } from '../plan/room';
+import { sinkSides } from '../plan/sideStops';
 import { DEF, PRESETS, PRESET_KEYS, type VanityD } from './settings';
 import { solve } from './solve';
 import { vanityProps } from './draw';
@@ -25,7 +26,7 @@ const fmtN = (v: number) => formatInches(v, { mark: false });
 const num = (s: string | undefined): number | null => parseInches(String(s ?? ''));
 
 /** Keys whose values come from elsewhere on the record and aren't stored with the settings. */
-const DERIVED = ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud', 'wc', 'wcx', 'wcri', 'wcmove', 'wcseat', 'wct', 'wch', 'wcs', 'qtoilet', '_plan'];
+const DERIVED = ['wall', 'ceil', 'studd', 'wfin', 'wallc', 'stud', 'wc', 'wcx', 'wcri', 'wcmove', 'wcseat', 'wct', 'wch', 'wcs', 'qtoilet', '_plan', 'sidel', 'sidelw', 'sider', 'siderw'];
 
 /** Toilet heights kept on the toilet item, by setting key. */
 const TOILET_PROPS: Record<string, string> = { wcseat: 'seat', wct: 'tankTop', wch: 'supplyHeight', wcs: 'supplyOffset' };
@@ -122,6 +123,13 @@ export function readVanity(doc: JobDoc, wallId: Id): VanityD {
       D.ohs = fmtN(o.side);
       D.ohf = fmtN(o.front);
     }
+    // What the sink's 15″ is measured to each side (step 4, Dec 24): the corner, or a tub, shower or another
+    // vanity nearer, read fresh each time.
+    const sides = sinkSides(doc, wall, v.id, v.position, v.position + v.width);
+    D.sidel = fmtN(sides.left.at);
+    D.sidelw = sides.left.what;
+    D.sider = fmtN(sides.right.at);
+    D.siderw = sides.right.what;
     // Moved in the floor plan since: use that spot.
     const R = solve(D);
     if (Math.abs(R.x0 - v.position) > 1 / 32) {

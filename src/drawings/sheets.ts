@@ -15,6 +15,7 @@ import { cRv } from '../tile/solve';
 import { planChanges } from '../plan/changes';
 import { drawPlan } from '../plan/draw';
 import { bulkheadLayer, drawExisting, existingOn, wetTileSvg, wetFixturesSvg } from '../plan/elevation';
+import { drawVanityZone } from '../plan/vanityZone';
 import { tileBuilderOn } from '../settings/tileBuilder';
 import { framing } from '../plan/framing';
 import { isPoint, pointInfo } from '../plan/points';
@@ -43,7 +44,7 @@ export interface Sheet {
   wallId?: Id;
   /** Nothing on it yet (a plumbing plan with no plumbing): starts left out of the set. */
   empty?: boolean;
-  kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'mechanical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'section' | 'notes';
+  kind: 'plan' | 'demo' | 'plumbing' | 'electrical' | 'mechanical' | 'framing' | 'existing' | 'vanity' | 'tile' | 'section' | 'detail' | 'notes';
   /** A section's cut, for its key in the set. */
   sectionId?: Id;
   /** Where its notes are, and how they map onto the drawing. */
@@ -161,6 +162,22 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       out.push({ code: `S-${++sn}`, title: `${cut.name}–${cut.name} · ${word}`, sub: design ? 'Section as designed: what it cuts, and past the cut' : 'Section as found: what it cuts, and past the cut', svg, wrap: 'sc-wrap', kind: 'section', sectionId: `${cut.id}:${design ? 'design' : 'existing'}`, frame: { spot: { on: 'plan' } } });
     }
   }
+  // Details (owner, Dec 24: "the vanity and shower zone will be their own sheets as details. the E sheets show
+  // context and are still important"): D-n, the vanity zone of each vanity wall, fully dimensioned, at its own scale.
+  let dn = 0;
+  walls.forEach((w, k) => {
+    if (!vanityItemOf(doc, w.id)) return;
+    try {
+      const z = drawVanityZone(doc, w, room.ceilingHeight, { dims: true, lines: true });
+      if (!z) return;
+      const nm = wallName(doc, w);
+      const n = k + 1;
+      const svg = `<svg class="ex-svg" viewBox="${z.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} vanity zone">${z.svg}</svg>`;
+      out.push({ code: `D-${++dn}`, title: `${nm} · Vanity zone`, sub: `${nm === `Wall ${n}` ? '' : `Wall ${n} · `}Vanity detail: heights, centerlines, rough-in`, svg, wrap: 'ex-wrap', wallId: w.id, kind: 'detail', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
+    } catch {
+      /* a vanity that can't be worked out yet is left off */
+    }
+  });
   return out;
 }
 

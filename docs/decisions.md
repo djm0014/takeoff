@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 24, 2026
 
+- **Details are their own sheets; the E sheets stay** (owner: "the vanity and shower zone will be their own sheets as
+  details. the E sheets show context and are still important"). D-1, D-2… after the E sheets, one per vanity; the
+  shower valve wall's detail joins them in step 6.
+- **The sink's 15″ measures to the nearest thing** (details-plan step 4): the corner, a tub, a shower or another
+  vanity. A toilet has its own check; a door or window isn't in the way, so it doesn't count.
+
 - **MEP: each trade an on/off switch, no All** (owner: "I don't remember the reason to show all MEP at once anymore
   ... default is off. button opens with three options ... each trade is an on off switch"). Several trades can be on
   together. The button widens into the three switches (as Apple's Spatialize Stereo control) and stays open until a

@@ -492,6 +492,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     widen out of their button, open until a tap outside. MEP: Mechanical · Electrical · Plumbing, each on or off, no
     All ("I don't remember the reason to show all MEP at once anymore"). Dims on a wall: Dims · Level lines · Plumb
     lines (new, "we can test it"). Tap check `e2e/switches.spec.ts`.
+  - [x] Details-plan steps 4 and 5 (owner, Dec 24: "you can go ahead with 4 and 5"): the sink's 15″ to the nearest
+    tub, shower or vanity; D-1 vanity zone sheets. Two things at one height now share its line, both named
+    ("Outlet · Faucet top").
   - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
   - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows

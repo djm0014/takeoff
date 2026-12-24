@@ -11,8 +11,8 @@ import { readVanity, vanityItemOf } from '../vanity/bind';
 import { vanityExtras } from '../vanity/extras';
 import { solve, type VanityResult } from '../vanity/solve';
 import { designOn, drawExisting, type ExistingOpts } from './elevation';
-import { casingShown, outline, toiletCenter } from './items';
-import { endWall, isPoint } from './points';
+import { outline } from './items';
+import { wallObstacles as obstacles } from './sideStops';
 
 /** How far the zone reaches past the vanity's group when nothing is closer. */
 export const ZONE_REACH = 24;
@@ -34,51 +34,6 @@ export interface VanityZone {
   /** What the drawing shows along the wall: the zone, plus a little of a thing cut off at its edge. */
   from: number;
   to: number;
-}
-
-/** Things on the wall the zone stops at, [left, right] along it, with their names. */
-function obstacles(doc: JobDoc, wall: Wall, group: Set<string>): { a: number; b: number; what: string }[] {
-  const out: { a: number; b: number; what: string }[] = [];
-  for (const it of designOn(doc, wall)) {
-    if (group.has(it.id) || isPoint(it)) continue;
-    const x0 = it.position;
-    const x1 = it.position + it.width;
-    switch (it.type) {
-      case 'toilet': {
-        const c = toiletCenter(it);
-        out.push({ a: c - it.width / 2, b: c + it.width / 2, what: 'Toilet' });
-        break;
-      }
-      case 'tub':
-        out.push({ a: x0, b: x1, what: 'Tub' });
-        break;
-      case 'shower':
-        out.push({ a: x0, b: x1, what: 'Shower' });
-        break;
-      case 'door': {
-        const c = casingShown(it);
-        out.push({ a: x0 - c, b: x1 + c, what: c > 0 ? 'Door casing' : 'Door' });
-        break;
-      }
-      case 'window':
-        out.push({ a: x0, b: x1, what: 'Window' });
-        break;
-      case 'vanity':
-        out.push({ a: x0, b: x1, what: 'Vanity' });
-        break;
-      default:
-        break;
-    }
-  }
-  // A tub or shower on the next wall, seen from the side where it meets this one (Dec 21).
-  for (const it of doc.items) {
-    if ((it.type !== 'tub' && it.type !== 'shower') || it.status === 'remove' || it.wallId === wall.id) continue;
-    for (const side of ['left', 'right'] as const) {
-      const e = endWall(doc, it, side);
-      if (e?.wallId === wall.id) out.push({ a: e.at - it.depth / 2, b: e.at + it.depth / 2, what: it.type === 'tub' ? 'Tub' : 'Shower' });
-    }
-  }
-  return out;
 }
 
 /** The zone around a wall's vanity, or null when the wall has none. */
