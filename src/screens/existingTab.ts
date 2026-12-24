@@ -40,7 +40,7 @@ import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
-import { defaultPoints, HANDHELD_OFFSET, isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, mepTrades, VALVE_SET, type PointKind } from '../plan/points';
+import { defaultPoints, endSpan, HANDHELD_OFFSET, isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, mepTrades, VALVE_SET, type PointKind } from '../plan/points';
 import { drawValveZone, VALVE_NAMES, valveZone, type ValveZone } from '../plan/valveZone';
 import { startOf } from '../settings/myNumbers';
 import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
@@ -945,6 +945,33 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       if (info.place === 'wall') boxes.push(numBox('Height AFF', 'height', () => it.elevation ?? 0, (v) => (it.elevation = v)));
       else boxes.push(numBox('Out from the wall', 'out', () => it.depth, (v) => (it.depth = v)));
       snap = info.place === 'wall';
+      // Centered on its tub or shower (owner, Dec 24: "we need a way to center the valve between the curb and wall"):
+      // on an end wall, halfway between the back wall and the inside of the curb; on its own wall, between its ends.
+      // What's in line with it (head, handheld, spout) moves with it.
+      if (build && VALVE_SET.includes(kindOf(it))) {
+        const fx = doc.items.find((x) => x.id === it.props.of) ?? valveZone(doc, wall)?.fixture;
+        const end = fx && fx.wallId !== wall.id ? (['left', 'right'] as const).map((sd) => endSpan(doc, fx, sd)).find((e) => e?.wallId === wall.id) : null;
+        const at = fx ? (fx.wallId === wall.id ? fx.position + fx.width / 2 : end?.at) : undefined;
+        if (fx && at !== undefined) {
+          const word =
+            fx.wallId === wall.id
+              ? `Center on the ${fx.type} (${f(at)})`
+              : fx.type === 'shower' && fx.props.curb !== 'curbless'
+                ? `Center between the curb and the wall (${f(at)})`
+                : `Center on the ${fx.type}'s depth (${f(at)})`;
+          kinds = h('button', {
+            class: 'btn small-btn',
+            type: 'button',
+            onclick: () => {
+              const was = it.position;
+              for (const p of doc.items) if (p.id === it.id || (isPoint(p) && p.wallId === wall.id && VALVE_SET.includes(kindOf(p)) && Math.abs(p.position - was) < 0.5)) p.position = Math.round(at * 16) / 16;
+              saver.schedule();
+              refresh();
+              renderSheet();
+            },
+          }, word);
+        }
+      }
       // An outlet, switch or light box can turn into one of the others.
       if (info.trade === 'electrical') {
         kinds = h(

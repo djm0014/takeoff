@@ -10,7 +10,10 @@ moved here from the repo's top folder the same day. The owner's wording is kept;
 
 - **Plan X and Y** = to the two nearest walls, **to finished wall**, and the drawing says "to finished wall". (Owner:
   "Plan X and Y is from the two nearest walls ... let's use finished face and specify 'to finished wall' on the
-  drawing.") The nearest wall may not be built yet (a pony wall); see Still open.
+  drawing.")
+- **A pony wall counts**, built or not (owner, Dec 24: "the pony wall should be the point to measure from. the builder
+  will have to establish where it goes and pull a measurement from that theoretical point. it establishes a vanity
+  zone or a shower zone and should be thought of as such").
 - **Sections show heights AFF only.** The plan and the wall views carry the locations.
 - **No reflected ceiling plan yet.** Ceiling things (fans, registers, lights) are dimensioned on the floor plan with
   their trade on. (Owner: "given that we can turn on electrical and see the lighting, I don't think we need it yet.")
@@ -26,7 +29,11 @@ moved here from the repo's top folder the same day. The owner's wording is kept;
 > vanity centerline isn't visible, we need to know 'CL from left corner' etc. ... these are practical places someone
 > would put a tape measure to establish the centerline."
 
-**Proposed (Claude, Dec 24; waiting on the owner):**
+**Agreed Dec 24** (owner: "that centerline setup works"), with this made plain: **each centerline has its own tape
+point; they don't share one.** Owner: "if a vanity and shower valve are on the same wall, the vanity center may be
+found by measuring off the door casing off to the left. but because the shower will occupy its own zone it will
+probably find its centerline from right corner of the of the shower itself. or more than likely the distance between
+the edge of the curb on the left and the finished surface of the tiled wall to the right."
 
 1. **Master centerlines.** Three things set one: the **vanity** (the sink's ℄; a double vanity, each sink plus the
    vanity's), the **toilet** (the flange's ℄), the **tub or shower** (the drain's ℄, which the valve normally sits on).
@@ -39,9 +46,14 @@ moved here from the repo's top folder the same day. The owner's wording is kept;
 4. **When the tape point is off the drawing** (a detail zoomed in past it), the centerline's label says it in words:
    "℄ sink 30″ from left corner", "℄ toilet 18″ from door casing", "℄ sink centered between walls". Today the zone
    says "℄ cabinet 14 1/2″" without saying from what; that's the fix.
-5. **Which tape point**, to start: the nearest corner of a wall that's there now (an existing wall, not one still to
-   be built). A door casing counts when it's nearer. The fixture's card gets "℄ measured from: Left corner / Right
+5. **Which tape point**, to start: the nearest corner, a pony wall's included. A door casing counts when it's nearer.
+   A shower's valve: centered between the inside of the curb and the tiled wall ("℄ valve centered between curb and
+   wall"); on its own back wall, centered on the shower. The fixture's card gets "℄ measured from: Left corner / Right
    corner / Door casing / Centered between" to change it.
+6. **The shower's depth is wall to curb** (owner, Dec 24: "that shower pan rectangle if it has a curb, should start
+   from the curb to the wall. so the curb should probably get added to the outside of the rectangle"). Built Dec 24:
+   the curb is drawn past the rectangle, the drain sits at the pan's center, and the valve's card has "Center between
+   the curb and the wall" (on an end wall) or "Center on the shower" (on its own wall).
 
 ## Mechanical
 
@@ -105,6 +117,4 @@ Dimension the location of:
 
 ## Still open
 
-- The tape point proposal above (owner to read).
-- A pony wall or a wall not built yet as the nearest wall for plan X and Y: skip it for the next nearest that's there?
 - Bidet and the vanity's own outlets: likely as the toilet supply and outlets.

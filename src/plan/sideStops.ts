@@ -4,7 +4,7 @@
  */
 import type { JobDoc, Wall } from '../data/model';
 import { casingShown, toiletCenter } from './items';
-import { endWall, isPoint } from './points';
+import { endSpan, isPoint } from './points';
 
 /** Things on the wall the zone stops at, [left, right] along it, with their names. */
 export function wallObstacles(doc: JobDoc, wall: Wall, group: Set<string>): { a: number; b: number; what: string }[] {
@@ -44,8 +44,8 @@ export function wallObstacles(doc: JobDoc, wall: Wall, group: Set<string>): { a:
   for (const it of doc.items) {
     if ((it.type !== 'tub' && it.type !== 'shower') || it.status === 'remove' || it.wallId === wall.id) continue;
     for (const side of ['left', 'right'] as const) {
-      const e = endWall(doc, it, side);
-      if (e?.wallId === wall.id) out.push({ a: e.at - it.depth / 2, b: e.at + it.depth / 2, what: it.type === 'tub' ? 'Tub' : 'Shower' });
+      const e = endSpan(doc, it, side);
+      if (e?.wallId === wall.id) out.push({ a: e.a, b: e.b, what: it.type === 'tub' ? 'Tub' : 'Shower' });
     }
   }
   return out;

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { newId, type Item, type ItemStatus, type Wall } from '../src/data/model';
 import { runChecks } from '../src/plan/checks';
 import { buildRoom, rectangle, type WallInput } from '../src/plan/geometry';
-import { DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH } from '../src/plan/items';
+import { CURB_DEEP, DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH } from '../src/plan/items';
 import { KEY_DIMENSIONS } from '../src/data/keyDimensions';
 import { PLAN_RULES } from '../src/plan/rules';
 
@@ -80,8 +80,9 @@ export function fromOld(state: OldState) {
           props: { roughIn: n('ri') },
         };
       default:
-        // The old tool had no vanity top overhang (added Dec 11): none here, to compare.
-        return { ...base, width: n('wid'), depth: n('dep'), props: o.type === 'vanity' ? { topSide: 0, topFront: 0 } : {} };
+        // The old tool had no vanity top overhang (added Dec 11): none here, to compare. Its shower depth was the
+        // whole shower, curb included; ours is wall to curb with the curb past it (Dec 24).
+        return { ...base, width: n('wid'), depth: n('dep') - (o.type === 'shower' ? CURB_DEEP : 0), props: o.type === 'vanity' ? { topSide: 0, topFront: 0 } : {} };
     }
   });
   return { room: buildRoom(input), walls, items };

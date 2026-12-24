@@ -5,7 +5,7 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { drawExisting, type ExistingOpts } from './elevation';
-import { VALVE_SET, defaultPoints, endWall, isPoint, kindOf, pointsOf } from './points';
+import { VALVE_SET, defaultPoints, endSpan, isPoint, kindOf, pointsOf } from './points';
 import { zoneFrame, type ZoneStop } from './vanityZone';
 
 export interface ValveZone {
@@ -42,10 +42,10 @@ export function valveZone(doc: JobDoc, wall: Wall): ValveZone | null {
       a = it.position;
       b = it.position + it.width;
     } else {
-      const e = (['left', 'right'] as const).map((s) => endWall(doc, it, s)).find((x) => x?.wallId === wall.id);
+      const e = (['left', 'right'] as const).map((s) => endSpan(doc, it, s)).find((x) => x?.wallId === wall.id);
       if (!e) continue;
-      a = e.at - it.depth / 2;
-      b = e.at + it.depth / 2;
+      a = e.a;
+      b = e.b;
     }
     a = Math.max(0, a);
     b = Math.min(wall.length, b);

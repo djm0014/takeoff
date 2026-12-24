@@ -15,7 +15,7 @@ import type { Part } from '../parts/parts';
 import type { PunchItem } from '../parts/punch';
 import type { DrawNote } from '../drawings/notes';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type Id = string;
 
@@ -303,7 +303,20 @@ export function duplicateJobDoc(doc: JobDoc, name?: string): JobDoc {
  * JobDoc changes, and bump SCHEMA_VERSION.
  */
 const MIGRATIONS: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = {
-  // 1: (doc) => ({ ...doc, schemaVersion: 2, ... }),
+  // 1 → 2 (Dec 24): a shower's depth is its pan, wall to the inside of the curb, with the curb past it (owner: "that
+  // shower pan rectangle if it has a curb, should start from the curb to the wall"). Saved showers measured to the
+  // outside of the curb: take the curb off so they stay the same size in the room.
+  1: (doc) => ({
+    ...doc,
+    schemaVersion: 2,
+    items: Array.isArray(doc.items)
+      ? (doc.items as Record<string, unknown>[]).map((it) => {
+          const props = (it.props ?? {}) as Record<string, unknown>;
+          if (it.type !== 'shower' || props.curb === 'curbless' || typeof it.depth !== 'number') return it;
+          return { ...it, depth: Math.max(12, (it.depth as number) - 4) };
+        })
+      : doc.items,
+  }),
 };
 
 export class JobFormatError extends Error {}

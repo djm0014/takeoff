@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { jobSheets } from '../src/drawings/sheets';
-import { newPlanItem } from '../src/plan/items';
-import { defaultPoints } from '../src/plan/points';
+import { newPlanItem, span } from '../src/plan/items';
+import { defaultPoints, endSpan } from '../src/plan/points';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { drawValveZone, valveZone } from '../src/plan/valveZone';
 
@@ -51,4 +51,19 @@ describe('the shower valve wall detail (details-plan step 6)', () => {
     expect(ds.map((s) => s.code)).toEqual(['D-1']);
     expect(ds[0]!.title).toContain('Shower valve');
   });
+
+  it('a shower’s depth is wall to curb, the curb past it (owner, Dec 24): the drain and an end-wall valve center on the pan', () => {
+    const { doc, ws, it } = bath('shower', false);
+    it.depth = 32;
+    const pts = defaultPoints(doc, it, 'new');
+    expect(pts.find((p) => p.props.kind === 'showerDrain')!.depth).toBe(16);
+    // Its left end meets wall 4 at that wall's right corner: the pan 32″ out, the curb to 36″.
+    const e = endSpan(doc, it, 'left')!;
+    expect(e.at).toBe(ws[3]!.length - 16);
+    expect([ws[3]!.length - e.a, ws[3]!.length - e.b]).toEqual([36, 0]);
+    expect(span(it)[3]).toBe(36);
+    it.props.curb = 'curbless';
+    expect(span(it)[3]).toBe(32);
+  });
 });
+

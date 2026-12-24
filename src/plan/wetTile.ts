@@ -13,7 +13,7 @@
  */
 import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { endWall } from './points';
+import { endSpan } from './points';
 
 /** A tub's rim when not measured (as `EXISTING.tubRim` in elevation.ts). */
 const TUB_RIM = 15;
@@ -83,8 +83,8 @@ export function wetTileOn(doc: JobDoc, wall: Wall, ceiling: number, design = fal
     };
     if (fx.wallId === wall.id) add(fx.position, fx.position + fx.width);
     for (const side of ['left', 'right'] as const) {
-      const e = endWall(doc, fx, side);
-      if (e && e.wallId === wall.id) add(e.at - fx.depth / 2, e.at + fx.depth / 2);
+      const e = endSpan(doc, fx, side);
+      if (e && e.wallId === wall.id) add(e.a, e.b);
     }
   }
   return out;

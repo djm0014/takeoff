@@ -112,7 +112,7 @@ export const NUMBER_FIELDS: Record<PlanItemType, NumberField[]> = {
   ],
   window: [{ ...position, label: 'Opening from left corner' }, width('Opening width')],
   tub: [position, width('Length'), depth],
-  shower: [position, width('Width'), depth],
+  shower: [position, width('Width'), { ...depth, label: 'Depth (wall to curb)' }],
   toilet: [
     {
       key: 'center',
@@ -253,9 +253,22 @@ export function outline(it: Item, wallLength = Infinity): [number, number, numbe
   return [Math.max(Math.min(0, s[0]), s[0] - o.side), Math.min(Math.max(wallLength, s[1]), s[1] + o.side), 0, s[3] + o.front];
 }
 
-/** Footprint in wall-local coordinates: [u0, u1, v0, v1]. */
+/** A shower curb's depth (owner, Dec 18: "the curb is 4″ deep by 3″ tall"). */
+export const CURB_DEEP = 4;
+
+/**
+ * Past the shower's pan: its curb (owner, Dec 24: "that shower pan rectangle if it has a curb, should start from the
+ * curb to the wall. so the curb should probably get added to the outside of the rectangle"). A shower's depth is its
+ * pan, wall to the inside of the curb; the curb is outside it. Curbless and everything else: nothing.
+ */
+export const curbOut = (it: Item): number => (it.type === 'shower' && it.props.curb !== 'curbless' ? CURB_DEEP : 0);
+
+/** How far a thing reaches out from its wall: its depth, and a shower's curb past its pan. */
+export const reach = (it: Item): number => it.depth + curbOut(it);
+
+/** Footprint in wall-local coordinates: [u0, u1, v0, v1]. A shower's includes its curb. */
 export function span(it: Item): [number, number, number, number] {
-  return [it.position, it.position + it.width, 0, it.depth];
+  return [it.position, it.position + it.width, 0, reach(it)];
 }
 
 export function itemName(it: Item): string {
