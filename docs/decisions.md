@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 24, 2026
 
+- **With a trade on, a wall view or detail dimensions only that trade** (owner, screenshot of the vanity zone with
+  Plumbing on: "we wanted those views to be specific with their dimensions ... it seems a bit messy"). Heights up
+  the left are only the trade's points (short names: Drain, Supply, Valve); the floor runs are the master
+  centerlines from their own tape points (nearest corner or door casing, or centered on the tub or shower) and what
+  works off each; outlets and switches go to the nearest corner, casing or side of the vanity; no heights beside the
+  circles. MEP off and the printed sheets keep the wall's own dimensions. `src/plan/mepDims.ts`.
+
 - **A shower's depth is wall to curb; the curb sits past it** (owner: "that shower pan rectangle if it has a curb,
   should start from the curb to the wall. so the curb should probably get added to the outside of the rectangle.
   that affects where the default rectangle shower places the center for the drain"). The drain is at the pan's

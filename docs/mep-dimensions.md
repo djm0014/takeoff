@@ -115,6 +115,14 @@ Dimension the location of:
 6. Ceiling lights and pendants (owner, Dec 24: "just like recessed lights")
    - Plan X and Y locations for the center of the object; several, the space between.
 
+## Built (Dec 24)
+
+Wall views and details (the vanity zone, the valve wall), with Dims on and a trade switched on: `src/plan/mepDims.ts`.
+Plumbing: ℄ sink, ℄ toilet, ℄ valve (or drain) each from its tape point, the drain and supplies, toilet supply, head,
+handheld and spout off them. Electrical: outlets and switches to the nearest corner, door casing or vanity side;
+vanity light and sconces off the sink's ℄; heights AFF. Mechanical: wall registers to the nearest corner or casing.
+A detail zoomed past a tape point writes it in the label ("℄ sink 35″ from left corner"). Floor plan X and Y next.
+
 ## Still open
 
 - Bidet and the vanity's own outlets: likely as the toilet supply and outlets.

@@ -1,0 +1,216 @@
+/**
+ * MEP dimensions on a wall (owner, Dec 24, `docs/mep-dimensions.md`): with a trade switched on, the wall views and
+ * details dimension only that trade's things, the way someone in the room would find them with a tape.
+ *
+ * A few things set a master centerline: the sink (vanity), the toilet, the valve (or the drain) of a tub or shower.
+ * Each is measured once from its own tape point, the nearest corner or door casing, or centered on its tub or
+ * shower; the things that work off it (the sink's drain and supplies, sconces and light; the toilet's supply; the
+ * head, handheld and spout) are measured off the centerline. Outlets and switches go to the nearest corner, door
+ * casing or side of the vanity. Heights AFF up the left for the trade's things only.
+ */
+import type { Item, JobDoc, Wall } from '../data/model';
+import { formatInches } from '../lib/inches';
+import { casingShown, toiletCenter } from './items';
+import { VALVE_SET, endSpan, isPoint, kindOf, pointInfo, type PointKind, type Trade } from './points';
+
+/** A run of dimensions along the floor: its stops, left to right. */
+export interface Chain {
+  xs: number[];
+}
+
+/** A height up the left: AFF, where its dashed line goes, its name. */
+export interface MepHeight {
+  at: number;
+  x: number;
+  label: string;
+}
+
+/** A master centerline and its words: "℄ sink", and where it's measured from when that's off the drawing. */
+export interface MasterCl {
+  x: number;
+  label: string;
+}
+
+export interface MepDims {
+  heights: MepHeight[];
+  chains: Chain[];
+  cls: MasterCl[];
+}
+
+interface Ref {
+  at: number;
+  label: string;
+}
+
+/** The short names up the left (the column is narrow). */
+const SHORT: Partial<Record<PointKind, string>> = {
+  sinkDrain: 'Drain',
+  sinkHot: 'Supply',
+  sinkCold: 'Supply',
+  toiletSupply: 'Toilet supply',
+  valve: 'Valve',
+  head: 'Shower head',
+  handheld: 'Handheld',
+  spout: 'Tub spout',
+  outlet: 'Outlet',
+  switch: 'Switch',
+  light: 'Light box',
+  register: 'Register',
+};
+
+const q = (x: number) => Math.round(x * 16) / 16;
+const f = (x: number) => formatInches(q(x));
+
+/**
+ * The trade's dimensions on this wall. `items` are what the wall drawing draws (the design's things, the vanity's
+ * own pieces and outlets); `from`/`to` the stretch shown (a detail's zone, or the whole wall).
+ */
+export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly Trade[], from = 0, to = wall.length): MepDims {
+  const W = wall.length;
+  const on = (t: Trade) => trades.includes(t);
+  const inView = (x: number) => x >= from - 0.5 && x <= to + 0.5;
+  const heights: MepHeight[] = [];
+  const chains: Chain[] = [];
+  const cls: MasterCl[] = [];
+  const claimed = new Set<string>();
+  const pts = items.filter((it) => isPoint(it) && it.status !== 'remove' && pointInfo(it).place !== 'ceiling' && on(pointInfo(it).trade));
+
+  // Tape points: the corners and each door's casing (or jamb with casings hidden).
+  const refs: Ref[] = [
+    { at: 0, label: 'left corner' },
+    { at: W, label: 'right corner' },
+  ];
+  for (const d of items.filter((it) => it.type === 'door' && it.status !== 'remove')) {
+    const c = casingShown(d);
+    const word = c > 0 ? 'door casing' : 'door jamb';
+    refs.push({ at: d.position - c, label: word }, { at: d.position + d.width + c, label: word });
+  }
+  const nearest = (x: number, extra: Ref[] = []): Ref =>
+    [...refs, ...extra].filter((r) => r.at >= -0.01 && r.at <= W + 0.01).reduce((a, b) => (Math.abs(b.at - x) < Math.abs(a.at - x) ? b : a));
+
+  /** A master centerline from its tape point, and the things off it. */
+  const master = (x: number, name: string, ref: Ref | { a: Ref; b: Ref; words: string }, off: number[]) => {
+    if ('words' in ref) {
+      chains.push({ xs: [ref.a.at, x, ref.b.at] });
+      cls.push({ x, label: `℄ ${name} ${ref.words}` });
+    } else {
+      chains.push({ xs: [ref.at, x] });
+      // Off the drawing (a detail zoomed past it): the label says where the tape goes (owner, Dec 24).
+      cls.push({ x, label: inView(ref.at) ? `℄ ${name}` : `℄ ${name} ${f(Math.abs(x - ref.at))} from ${ref.label}` });
+    }
+    const xs = [...new Set([x, ...off].map(q))].sort((a, b) => a - b);
+    if (xs.length > 1) chains.push({ xs });
+  };
+  const height = (p: Item) => {
+    const info = pointInfo(p);
+    if (info.place === 'wall') heights.push({ at: p.elevation ?? 0, x: p.position, label: SHORT[kindOf(p)] ?? info.name });
+  };
+
+  // The vanity: the sink's centerline (each sink's), its drain and supplies; its light and sconces with Electrical.
+  for (const v of items.filter((it) => it.type === 'vanity' && it.status !== 'remove')) {
+    const x0 = v.position;
+    const x1 = v.position + v.width;
+    const at = Array.isArray(v.props.sinkAt) && v.props.sinkAt.length ? (v.props.sinkAt as number[]).map((a) => x0 + a) : [x0 + v.width / 2];
+    const mine = pts.filter((p) => (p.props.of === v.id || (p.position >= x0 - 0.5 && p.position <= x1 + 0.5)) && ['sinkDrain', 'sinkHot', 'sinkCold', 'light'].includes(kindOf(p)));
+    const lamps = on('electrical') ? items.filter((it) => ((it.type as string) === 'sconce' || (it.type as string) === 'vanity-light') && it.position + it.width / 2 >= x0 - 24 && it.position + it.width / 2 <= x1 + 24) : [];
+    const wallFaucet = on('plumbing') && v.props.faucetWall === true && typeof v.props.spout === 'number';
+    // With Plumbing on the sink's centerline shows even before its drain and supplies are placed.
+    if (!mine.length && !lamps.length && !wallFaucet && !on('plumbing')) continue;
+    for (const p of mine) {
+      claimed.add(p.id);
+      height(p);
+    }
+    for (const l of lamps) heights.push({ at: l.elevation ?? 0, x: l.position + l.width / 2, label: (l.type as string) === 'sconce' ? 'Sconce' : 'Light' });
+    if (wallFaucet) heights.push({ at: v.props.spout as number, x: at[0]!, label: 'Wall faucet' });
+    at.forEach((c, i) => {
+      const near = mine.filter((p) => at.length === 1 || Math.abs(p.position - c) <= Math.abs(p.position - (at[1 - i] ?? c)));
+      const lampsHere = i === 0 ? lamps : [];
+      master(c, at.length > 1 ? `sink ${i + 1}` : 'sink', nearest(c), [...near.map((p) => p.position), ...lampsHere.map((l) => l.position + l.width / 2)]);
+    });
+  }
+
+  // The toilet: its centerline (the flange's) and its supply.
+  if (on('plumbing')) {
+    for (const t of items.filter((it) => it.type === 'toilet' && it.status !== 'remove')) {
+      const c = toiletCenter(t);
+      const mine = pts.filter((p) => (p.props.of === t.id || Math.abs(p.position - c) <= t.width / 2 + 6) && (kindOf(p) === 'toiletSupply' || kindOf(p) === 'flange'));
+      for (const p of mine) {
+        claimed.add(p.id);
+        height(p);
+      }
+      master(c, 'toilet', nearest(c), mine.map((p) => p.position));
+    }
+  }
+
+  // A tub or shower: the valve's centerline (or the drain's), centered on it when it is, and the head, handheld and
+  // spout off it (owner, Dec 24: "the distance between the edge of the curb ... and the finished surface of the tiled
+  // wall").
+  if (on('plumbing')) {
+    for (const fx of doc.items.filter((it) => (it.type === 'tub' || it.type === 'shower') && it.status !== 'remove')) {
+      let a: number;
+      let b: number;
+      let curbSide: 'a' | 'b' | null = null;
+      if (fx.wallId === wall.id) {
+        a = fx.position;
+        b = fx.position + fx.width;
+      } else {
+        const e = (['left', 'right'] as const).map((sd) => ({ sd, e: endSpan(doc, fx, sd) })).find((x) => x.e?.wallId === wall.id);
+        if (!e?.e) continue;
+        a = e.e.a;
+        b = e.e.b;
+        // A left end meets this wall's right corner: the room side, the curb, is toward the left.
+        curbSide = e.sd === 'left' ? 'a' : 'b';
+      }
+      const mine = pts.filter((p) => !claimed.has(p.id) && (p.props.of === fx.id || (p.position >= a - 0.5 && p.position <= b + 0.5)) && (VALVE_SET.includes(kindOf(p)) || kindOf(p) === 'tubDrain' || kindOf(p) === 'showerDrain'));
+      if (!mine.length) continue;
+      for (const p of mine) {
+        claimed.add(p.id);
+        height(p);
+      }
+      const m = mine.find((p) => kindOf(p) === 'valve') ?? mine.find((p) => kindOf(p) === 'showerDrain' || kindOf(p) === 'tubDrain') ?? mine[0]!;
+      const x = m.position;
+      const what = kindOf(m) === 'valve' ? 'valve' : 'drain';
+      const end = fx.type === 'tub' ? 'tub end' : curbSide ? 'curb' : 'shower end';
+      const ea: Ref = { at: a, label: curbSide === 'a' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
+      const eb: Ref = { at: b, label: curbSide === 'b' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
+      const off = mine.filter((p) => p !== m).map((p) => p.position);
+      if (Math.abs(x - (a + b) / 2) < 0.5) {
+        const words = curbSide && fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'centered between curb and wall' : `centered on the ${fx.type}`;
+        master(x, what, { a: ea, b: eb, words }, off);
+      } else master(x, what, nearest(x, [ea, eb]), off);
+    }
+  }
+
+  // Everything else of the trade: to the nearest corner, door casing or side of the vanity (owner's rule for outlets
+  // and switches).
+  const sides: Ref[] = items.filter((it) => it.type === 'vanity' && it.status !== 'remove').flatMap((v) => [
+    { at: v.position, label: 'vanity side' },
+    { at: v.position + v.width, label: 'vanity side' },
+  ]);
+  for (const p of pts) {
+    if (claimed.has(p.id)) continue;
+    height(p);
+    const r = nearest(p.position, sides);
+    if (Math.abs(r.at - p.position) > 1 / 32) chains.push({ xs: [r.at, p.position].sort((x, y) => x - y) });
+  }
+
+  // A detail lists only what's inside its break lines.
+  return { heights: heights.filter((h) => inView(h.x)), chains, cls };
+}
+
+/** Rows for the chains along the floor: each goes in the first row it doesn't overlap (with a little room). */
+export function chainRows(chains: Chain[], gap: number): Chain[][] {
+  const rows: Chain[][] = [];
+  const span = (c: Chain) => [Math.min(...c.xs), Math.max(...c.xs)] as const;
+  // Short runs first (the tape points), so the offsets off a centerline land in the row under.
+  for (const c of [...chains].sort((x, y) => span(x)[0] - span(y)[0])) {
+    const [a, b] = span(c);
+    const row = rows.find((r) => r.every((o) => {
+      const [oa, ob] = span(o);
+      return b + gap <= oa || a - gap >= ob;
+    }));
+    if (row) row.push(c);
+    else rows.push([c]);
+  }
+  return rows;
+}

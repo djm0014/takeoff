@@ -98,6 +98,8 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
     mep: 'plumbing',
     plates: true,
     dims: true,
+    // The trade's own dimensions only when one is switched on on screen; the D sheet keeps the full set.
+    mepDims: o.mep !== undefined,
     ...o,
     design: true,
     fs,

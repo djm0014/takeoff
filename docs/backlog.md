@@ -516,7 +516,8 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   way up and cuts off the full wall elevation. a partition should show its width and height in the elevation of a
   full wall." Next PR.
 - [ ] MEP dimensions per `docs/mep-dimensions.md` (owner, Dec 24): build them trade by trade once the centerline tape
-  points are settled. Done so far: the exhaust fan's box field.
+  points are settled. Done so far: the exhaust fan's box field; wall views and details with a trade on (Dec 24,
+  "it seems a bit messy"). Next: the floor plan's X and Y "to finished wall", space between recessed lights.
   - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
