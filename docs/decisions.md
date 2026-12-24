@@ -9,6 +9,20 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 24, 2026
+
+- **MEP: each trade an on/off switch, no All** (owner: "I don't remember the reason to show all MEP at once anymore
+  ... default is off. button opens with three options ... each trade is an on off switch"). Several trades can be on
+  together. The button widens into the three switches (as Apple's Spatialize Stereo control) and stays open until a
+  tap outside. Jobs saved with All open with all three on.
+- **Dims on the walls the same way** (owner: "most times I just want to see for a second where things are ... leaving
+  the menu activated until a tap outside is ideal"): Dims · Level lines · Plumb lines. Plumb lines are new: dashed up
+  the wall from the floor string's marks ("perhaps we can add to the mix vertical lines for the dimension string ...
+  we can test it"). The zone's separate Lines button is gone.
+- **The top row stays above the drawing** (idea 3 of Dec 22, dropped; owner: "the moment you go to build mode that
+  space becomes an area where information is displayed ... zooming in and out to glance at a wall height or bulkhead
+  condition that is hidden behind the buttons would just be more sizing adjustments").
+
 ## Dec 23, 2026
 
 - **Every wall view in the zone's tighter frame** (owner: "yes. proceed with 1 and 2. it works so far"). The frame

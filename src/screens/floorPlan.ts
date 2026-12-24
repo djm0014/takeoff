@@ -390,8 +390,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
   const sizeBtn = h('button', { class: 'icon-btn size-btn', type: 'button' });
   // In Build the row is icons, like the column (Dec 4), so it fits beside the view badge in portrait.
   const dimsBtn = h('button', { type: 'button', class: 'tool-btn' }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
-  // MEP (owner, Dec 4: "instead of 'points' what if we change it to MEP for mechanical, electrical, plumbing"): one
-  // trade at a time, so the drawing is the mechanical, electrical or plumbing plan. Shared with the vanity wall.
+  // MEP (owner, Dec 4: "instead of 'points' what if we change it to MEP for mechanical, electrical, plumbing"): each
+  // trade switched on or off (Dec 24), so the drawing is the mechanical, electrical or plumbing plan, or several.
+  // Shared with the wall screens.
   const mep = mepTool(jobId, () => {
     paintCol();
     renderPlan();

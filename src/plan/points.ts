@@ -21,6 +21,16 @@ export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 's
 /** MEP (owner, Dec 4): mechanical, electrical, plumbing, as on traditional plans. */
 export type Trade = 'mechanical' | 'electrical' | 'plumbing';
 
+/**
+ * Which points a drawing shows: 'all' (the sheets, Demo), 'none' (MEP off), one trade, or the trades switched on
+ * (owner, Dec 24: "each trade is an on off switch").
+ */
+export type MepOn = 'all' | 'none' | Trade | readonly Trade[];
+/** True when this trade's points show. */
+export const mepHas = (m: MepOn, t: Trade): boolean => m === 'all' || m === t || (typeof m !== 'string' && m.includes(t));
+/** The trades switched on, or null for 'all' and 'none'. */
+export const mepTrades = (m: MepOn): Trade[] | null => (m === 'all' || m === 'none' ? null : typeof m === 'string' ? [m] : m.length ? [...m] : null);
+
 export interface PointInfo {
   name: string;
   /** One or two letters on the plan. */

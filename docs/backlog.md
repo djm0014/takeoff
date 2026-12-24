@@ -486,8 +486,14 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     Design; viewing and Build) share a tighter frame: two rows of centerline labels above, the strings right under
     the floor, no "Left corner" word (the wall's length stays under its right end with Dims off). The floor plan
     stays as is.
-  - [ ] Ideas 3–4 from Dec 22 still open: the top row over the drawing's empty corners, one Dims button (Off / Dims /
-    Dims + lines) to free a bar slot. And: hide the panel in a detail, or one thin line?
+  - [x] Idea 3 (the top row over the drawing) dropped, owner Dec 24: "I don't think it is worth it. the moment you go
+    to build mode that space becomes an area where information is displayed."
+  - [x] Idea 4, owner Dec 24 (screen recording of Apple's Spatialize Stereo control): MEP and Dims as switches that
+    widen out of their button, open until a tap outside. MEP: Mechanical · Electrical · Plumbing, each on or off, no
+    All ("I don't remember the reason to show all MEP at once anymore"). Dims on a wall: Dims · Level lines · Plumb
+    lines (new, "we can test it"). Tap check `e2e/switches.spec.ts`.
+  - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
+  - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
   - [ ] Owner, Dec 22: maximize the view "perhaps app wide as well at some point": the drawing as big as the screen

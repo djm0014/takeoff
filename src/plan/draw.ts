@@ -4,7 +4,7 @@
  * angle.
  */
 import type { Item, SectionCut, Wall } from '../data/model';
-import { isPoint, kindOf, pointInfo } from './points';
+import { isPoint, kindOf, mepHas, mepTrades, pointInfo, type MepOn } from './points';
 import { controlsOf, isSwitch, legChain, legPath } from './switchLegs';
 import { formatInches } from '../lib/inches';
 import { headingVector, headings, toPlan, wallMatrix, type Pt, type RoomGeom, type WallGeom } from './geometry';
@@ -36,7 +36,7 @@ export interface DrawInput {
   /** Design view: plumbing moves (existing point → where it goes) and new points, plan coordinates. */
   moves?: { from?: Pt; to?: Pt; kind: 'move' | 'new' }[];
   /** Which plumbing and electrical points to draw (default all): the plumbing and electrical plans, and the floor plan's Points button (owner, Dec 2). */
-  points?: 'all' | 'plumbing' | 'electrical' | 'mechanical' | 'none';
+  points?: MepOn;
   /** The "Wall N →" arrow for the next wall of an open room (default true); off once a room has been drawn (Dec 3). */
   nextWall?: boolean;
   /** Item names on the drawing (default true). Off on printed sheets: the sheet's name says what it shows (owner, Dec 2). */
@@ -303,7 +303,8 @@ export function drawPlan(input: DrawInput): string {
   const ptAt = (it: Item) => toPlan(geomOf(it), it.position, pointInfo(it).place !== 'wall' ? it.depth : fs * 0.55);
   const capOut = (it: Item) => it.status === 'remove' && (view === 'design' || view === 'demo');
   // Switch legs (owner, Dec 11): with Electrical on, a curved dashed line from each switch to what it turns on.
-  if (ptsOn === 'electrical') {
+  const ptsTrades = mepTrades(ptsOn);
+  if (ptsTrades?.includes('electrical')) {
     for (const sw of vis.filter((x) => isSwitch(x) && !capOut(x))) {
       const ids = new Set(controlsOf(sw));
       const to = vis.filter((x) => ids.has(x.id) && isPoint(x) && !capOut(x)).map(ptAt);
@@ -311,7 +312,7 @@ export function drawPlan(input: DrawInput): string {
     }
   }
   if ((!F || ptsOn !== 'all') && ptsOn !== 'none') {
-    for (const it of vis.filter((x) => isPoint(x) && (ptsOn === 'all' || pointInfo(x).trade === ptsOn))) {
+    for (const it of vis.filter((x) => isPoint(x) && mepHas(ptsOn, pointInfo(x).trade))) {
       const w = geomOf(it);
       const info = pointInfo(it);
       const v = info.place !== 'wall' ? it.depth : fs * 0.55;
@@ -381,7 +382,7 @@ export function drawPlan(input: DrawInput): string {
   }
 
   // MEP on: the points of that trade (not capped ones in Design) are what gets dimensioned.
-  const mepPts = !F && ptsOn !== 'all' && ptsOn !== 'none' ? vis.filter((x) => isPoint(x) && pointInfo(x).trade === ptsOn && !(view === 'design' && x.status === 'remove')) : null;
+  const mepPts = !F && ptsTrades ? vis.filter((x) => isPoint(x) && ptsTrades.includes(pointInfo(x).trade) && !(view === 'design' && x.status === 'remove')) : null;
   // Floor and ceiling points (flange, drains, fan, register): how far out from the wall, to the center.
   if (mepPts && dims) {
     for (const it of mepPts) {

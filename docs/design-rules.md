@@ -317,11 +317,21 @@ tool goes in the shared part first, then shows up on every screen; a screen neve
 
 A detail (the vanity zone; the shower valve wall next) opens full screen in Build's layout, locked:
 the view's name top left, **Wall** (back to the whole wall) and **Edit** (a lock) top right, the
-tool bar along the bottom with Dims, Lines, MEP and More. Taps show numbers read only. Edit unlocks
+tool bar along the bottom with Dims, MEP and More. Taps show numbers read only. Edit unlocks
 building right there (the +, drags, cards with fields, Undo and Redo); tap it again to lock. It
 starts locked every time it opens. Owner: "make the button say edit". In a detail, floor-plan things
 (the vanity, the toilet) move with no Unlock step; Undo is the safety (Dec 22). A detail's first-time
 questions (the vanity setup) open over it and answer whether locked or not.
+
+## 15. Switches that widen out of their button (owner, Dec 24)
+
+A button with several on/off choices (MEP, Dims on the walls) widens in place into one row of switches, as the
+phone's own headphone controls do (owner: "I like how apple handles the options for their spatialized stereo").
+Each choice is its own on/off switch. The row stays open while you tap ("usually a quick on, check the height,
+off"); a tap anywhere outside closes it and does nothing else. At rest the button shows what's on (MEP: the
+letters lit in their trades' colors). MEP: Mechanical · Electrical · Plumbing, off to start, no All. Dims on a
+wall: Dims · Level lines · Plumb lines; the lines need Dims, and switching one on turns Dims on. The floor plan's
+Dims is one switch, so it stays one tap.
 
 ## How these are checked
 
