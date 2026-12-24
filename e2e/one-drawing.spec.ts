@@ -35,9 +35,13 @@ test('a vanity wall opens on the one wall drawing; tap the vanity for its zone d
   await expect(page.locator('svg.ex-svg text.ex-h', { hasText: 'Faucet top' })).toHaveCount(1);
   await expect(page.locator('.build-bar .bar-add, .build-bar button[aria-label^="Add"]').first()).toBeHidden();
   await expect(page.locator('svg.ex-svg .ex-lead').first()).toBeAttached();
-  await page.locator('.build-bar button:has-text("Lines")').tap();
+  // Lines are a switch in Dims (owner, Dec 24).
+  await page.locator('.build-bar button:has-text("Dims")').tap();
+  await page.locator('.sw-pill button:has-text("Level lines")').tap();
   await expect(page.locator('svg.ex-svg .ex-lead')).toHaveCount(0);
-  await page.locator('.build-bar button:has-text("Lines")').tap();
+  await page.locator('.sw-pill button:has-text("Level lines")').tap();
+  await page.locator('.build-view').tap();
+  await expect(page.locator('.sw-pill')).toHaveCount(0);
   // Edit: building right here, the + shows; the mirror (set in the vanity builder for now) opens it.
   await page.locator('.plan-tools button:has-text("Edit")').tap();
   await expect(page.locator('.plan-tools button:has-text("Edit")')).toHaveAttribute('aria-pressed', 'true');

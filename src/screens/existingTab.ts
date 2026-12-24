@@ -40,14 +40,14 @@ import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
-import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, type PointKind } from '../plan/points';
+import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, mepTrades, type PointKind } from '../plan/points';
 import { startOf } from '../settings/myNumbers';
 import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
 import { href } from '../router';
 import { ACCESSORIES, ACCESSORY_KINDS, accessoryKind, aff, centerX, isAccessory, isDevice, newAccessory, setCenterX, wallItemRows, wallItemsOn } from '../vanity/wallItems';
 import { mirrorLine, pullPanel } from './pullPanel';
-import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, rail, undoTools } from './buildRail';
+import { buildBar, colBtn, mepShows, mepTool, mirrorBtn, moreMenu, openSwitches, rail, undoTools } from './buildRail';
 import { fitOn, setFit, startView } from './wallFit';
 import { boxHead, CHECK, defaultChip } from './defaultMark';
 import type { WallCtx } from './wallScreen';
@@ -181,56 +181,72 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     refresh();
     if (sheetKey) renderSheet();
   }, 'elevation');
-  // Dims: heights up the left and the string along the floor, off to start; one setting with Design's.
-  let dims = (() => {
+  // Dims (owner, Dec 24: "dims should behave the same way" as MEP): three switches in a row that widens out of the
+  // button. Dims: the heights up the left and the strings along the floor, off to start on the walls, on in the zone.
+  // Level lines: dashed across to the heights (on to start). Plumb lines: dashed up from the floor string, to pinpoint
+  // where something is with both on ("we can test it"). The lines need Dims; switching one on turns Dims on too.
+  const pref = (key: string, start: boolean) => {
     try {
-      return zoneMode ? localStorage.getItem('zoneDims') !== 'off' : localStorage.getItem(`elevDims:${jobId}`) === 'on';
+      const v = localStorage.getItem(key);
+      return v === null ? start : v === 'on';
     } catch {
-      return false;
+      return start;
     }
-  })();
-  const toggleDims = () => {
-    dims = !dims;
+  };
+  const keep = (key: string, v: boolean) => {
     try {
-      localStorage.setItem(zoneMode ? 'zoneDims' : `elevDims:${jobId}`, dims ? 'on' : 'off');
+      localStorage.setItem(key, v ? 'on' : 'off');
     } catch {
       /* fine without */
     }
+  };
+  const DIMS_KEY = zoneMode ? 'zoneDims' : `elevDims:${jobId}`;
+  const LINES_KEY = zoneMode ? 'zoneLines' : 'elevLines';
+  const PLUMB_KEY = zoneMode ? 'zonePlumb' : 'elevPlumb';
+  let dims = pref(DIMS_KEY, zoneMode);
+  let lines = pref(LINES_KEY, true);
+  let plumbLines = pref(PLUMB_KEY, false);
+  const setDims = (v: boolean) => {
+    dims = v;
+    keep(DIMS_KEY, dims);
     vb = null;
     paintDims();
     refresh();
   };
-  const dimsBtn = h('button', { type: 'button', class: 'tool-btn', onclick: toggleDims }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
-  const colDims = colBtn(ICONS.tape, 'Dims', toggleDims);
-  let lines = (() => {
-    try {
-      return localStorage.getItem('zoneLines') !== 'off';
-    } catch {
-      return true;
-    }
-  })();
-  const linesBtn = h('button', {
-    type: 'button',
-    class: 'tool-btn',
-    'aria-pressed': String(lines),
-    'aria-label': 'Dashed lines to the heights',
-    onclick: () => {
-      lines = !lines;
-      linesBtn.setAttribute('aria-pressed', String(lines));
-      try {
-        localStorage.setItem('zoneLines', lines ? 'on' : 'off');
-      } catch {
-        /* this time only */
-      }
-      refresh();
-    },
-  }, 'Lines') as HTMLButtonElement;
+  const dimSwitches = (anchor: HTMLElement) =>
+    openSwitches(anchor, 'Dimensions', [
+      { label: 'Dims', on: () => dims, toggle: () => setDims(!dims) },
+      {
+        label: 'Level lines',
+        on: () => lines,
+        faint: () => !dims,
+        toggle: () => {
+          lines = !lines;
+          keep(LINES_KEY, lines);
+          if (lines && !dims) setDims(true);
+          else refresh();
+        },
+      },
+      {
+        label: 'Plumb lines',
+        on: () => plumbLines,
+        faint: () => !dims,
+        toggle: () => {
+          plumbLines = !plumbLines;
+          keep(PLUMB_KEY, plumbLines);
+          if (plumbLines && !dims) setDims(true);
+          else refresh();
+        },
+      },
+    ]);
+  const dimsBtn = h('button', { type: 'button', class: 'tool-btn', 'aria-haspopup': 'true', onclick: () => dimSwitches(dimsBtn) }, h('span', { class: 'tb-icon' }, icon(ICONS.tape)), h('span', { class: 'tb-word' }, 'Dims'));
+  const colDims = colBtn(ICONS.tape, 'Dims', () => dimSwitches(colDims.b));
   // Back to the whole wall, from the zone (its Build layout has no top bar).
   const wallBtn = h('a', { class: 'tool-btn zone-back zone-keep', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'design' }), 'aria-label': 'Back to the whole wall' }, icon(ICONS.back), h('span', {}, 'Wall'));
   function paintDims() {
     for (const b of [dimsBtn, colDims.b]) {
       b.setAttribute('aria-pressed', String(dims));
-      b.setAttribute('aria-label', dims ? 'Hide dimensions' : 'Show dimensions');
+      b.setAttribute('aria-label', `Dimensions ${dims ? 'on' : 'off'}. Tap to switch Dims and lines on or off`);
     }
   }
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
@@ -252,7 +268,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   const colWall = zoneMode ? colBtn(ICONS.back, 'Wall', () => wallBtn.click()).b : null;
   const sideRail = rail([...(colWall ? [colWall] : []), colExit.b, ut.colUndo.b, ut.colRedo.b, colDims.b, mep.col.b, more.col.b, colSize.b], { label: 'Add what is on this wall', run: () => openSheet('add') });
   // Upright Build: the bar along the bottom (owner, Dec 15). Demo has no + (marks are taps), as the column.
-  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims'), zoneMode ? mirrorBtn(linesBtn, 'Lines') : null, mep.bar, more.bar].filter((b): b is HTMLButtonElement => !!b), { label: 'Add what is on this wall', run: () => openSheet('add') });
+  const bbar = buildBar([ut.barUndo, ut.barRedo, mirrorBtn(dimsBtn, 'Dims', dimSwitches), mep.bar, more.bar].filter((b): b is HTMLButtonElement => !!b), { label: 'Add what is on this wall', run: () => openSheet('add') });
   /** The numbers while dragging (owner, Dec 6): read them as it moves; nothing else on the drawing changes. */
   const dragRead = h('div', { class: 'drag-read', hidden: true, 'aria-live': 'polite' });
   /*
@@ -1132,9 +1148,9 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, defaults: true }, heldZone) : null;
-    const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), defaults: true, design: isDesign, tile: tileRun });
-    const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on mep-${mep.show}` : '';
+    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, plumbLines, defaults: true }, heldZone) : null;
+    const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, defaults: true, design: isDesign, tile: tileRun });
+    const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on${(mepTrades(mep.show) ?? []).map((x) => ` mep-${x}`).join('')}` : '';
     const guide = !drag?.moved ? '' : drag.vk && drag.D && drag.R ? vGuide(drag.D, drag.R, drag.vk, drag.way) : dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60));
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;
     pz?.destroy();

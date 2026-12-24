@@ -9,7 +9,7 @@ import type { Item, JobDoc, Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
-import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, type Trade } from './points';
+import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, mepHas, type MepOn } from './points';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { libraryOf, restyle, trimItem } from './library';
@@ -120,8 +120,8 @@ export interface ExistingOpts {
   /** The one picked: outlined. */
   /** What's picked: outlined. Several ids for a thing drawn in parts (the sconce pair). */
   active?: string | string[] | null;
-  /** Points shown: all (sheets, Demo), none (MEP off), or one trade (the plan's MEP button). */
-  mep?: 'all' | 'none' | Trade;
+  /** Points shown: all (sheets, Demo), none (MEP off), or the trades switched on (the MEP button). */
+  mep?: MepOn;
   /** Heights up the left and the string along the floor (Dims, off to start). */
   dims?: boolean;
   /** Outlets, switches and light boxes drawn as the devices (MEP off does this too; Demo always). */
@@ -137,6 +137,9 @@ export interface ExistingOpts {
   /** Dims: the dashed line from each height over to its thing (on to start; owner, Dec 22: "project the dashed line
    * to the level"). */
   lines?: boolean;
+  /** With Dims: dashed lines up the wall from the floor string's marks (owner, Dec 24: "vertical lines for the
+   * dimension string so one can pinpoint where something is"). */
+  plumbLines?: boolean;
   /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
    * own heights and stops added, the second string through `cls` (the sinks' centerlines). */
   zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[] };
@@ -313,7 +316,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     // trim, the head, the handheld and the spout drawn as the things themselves with MEP off, under their points with
     // Plumbing (or All) on.
     const trim = trimItem(p);
-    const trimShown = mep === 'none' || mep === 'plumbing' || mep === 'all';
+    const trimShown = mep === 'none' || mepHas(mep, 'plumbing');
     if (trim && trimShown) {
       if (mep === 'none') {
         s += front(trim, out(p), 'ex-dev');
@@ -325,7 +328,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     }
     // Owner, Dec 5: "by default the elevation ... should show outlets and switches in their rendered form ... it is
     // important to see at a glance where existing outlets and switches are." MEP on electrical shows them as points.
-    if ((mep === 'none' || opts.plates) && mep !== 'electrical' && isDevice(p)) {
+    if ((mep === 'none' || opts.plates) && !(mep !== 'all' && mepHas(mep, 'electrical')) && isDevice(p)) {
       if (k === 'light' && !demo) {
         // Existing draws the light fixture itself, as Design does; Demo and Framing just the box (owner, Dec 5).
         const y0 = p.elevation ?? 0;
@@ -336,7 +339,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       wrap(p, at);
       continue;
     }
-    if (mep !== 'all' && mep !== info.trade) continue;
+    if (!mepHas(mep, info.trade)) continue;
     const y = info.place === 'floor' ? 0 : (p.elevation ?? 0);
     const r = fs * 0.5;
     const color = info.trade === 'electrical' ? 'ex-pe' : info.trade === 'mechanical' ? 'ex-pm' : 'ex-pp';
@@ -408,7 +411,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     const xs = new Set<number>([R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
     for (const it of items) {
       if (isPoint(it)) {
-        if (pointInfo(it).place !== 'ceiling' && (mep === 'all' || mep === pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
+        if (pointInfo(it).place !== 'ceiling' && mepHas(mep, pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
         continue;
       }
       if (it.type === 'toilet') xs.add(toiletCenter(it));
@@ -430,6 +433,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', size);
       });
     };
+    if (opts.plumbLines) for (const x of stops) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(y1))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
     if (zone) s += '<g class="dz-col">';
     string(stops, y1, fs * 0.55);
     string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
@@ -472,9 +476,9 @@ export function existingRows(doc: JobDoc, wall: Wall): [string, string, string][
  *   itself as tap targets: the vanity builder, the job home's walls, the sheets).
  * In wall inches, y down from the ceiling at H. MEP off draws the trim as the things; Plumbing or All, light.
  */
-export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boolean, o: { mep?: 'all' | 'none' | Trade; demo?: boolean; placed?: boolean; fs?: number } = {}): string {
+export function wetFixturesSvg(doc: JobDoc, wall: Wall, H: number, design: boolean, o: { mep?: MepOn; demo?: boolean; placed?: boolean; fs?: number } = {}): string {
   const mep = o.mep ?? 'none';
-  const trimShown = mep === 'none' || mep === 'plumbing' || mep === 'all';
+  const trimShown = mep === 'none' || mepHas(mep, 'plumbing');
   const main = mep === 'none' ? 'ex-dev' : 'ex-fx';
   const gone = (it: Item) => (o.demo && it.status === 'remove' ? ' ex-out' : '');
   const at = (svg: string, x: number, flip: boolean) => `<g transform="matrix(${flip ? -1 : 1} 0 0 1 ${r2(x)} ${r2(H)})">${svg}</g>`;

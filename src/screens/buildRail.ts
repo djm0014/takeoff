@@ -14,6 +14,7 @@
  */
 import { h, icon, ICONS } from '../lib/dom';
 import type { Undo } from '../lib/undo';
+import { mepHas, type MepOn, type Trade } from '../plan/points';
 
 export interface ColBtn {
   b: HTMLButtonElement;
@@ -127,13 +128,13 @@ export function undoTools(hist: Undo, run: (redo: boolean) => void) {
 }
 
 /** What MEP shows: off, one trade (owner, Dec 4), or all of them (owner, Dec 15). */
-export type MepShow = 'none' | 'all' | 'mechanical' | 'electrical' | 'plumbing';
-export const MEP_ORDER: MepShow[] = ['none', 'all', 'mechanical', 'electrical', 'plumbing'];
-const MEP_NAME: Record<MepShow, string> = { none: 'Off', all: 'All', mechanical: 'Mechanical', electrical: 'Electrical', plumbing: 'Plumbing' };
-const MEP_SHORT: Record<MepShow, string> = { none: 'Off', all: 'All', mechanical: 'Mech', electrical: 'Elec', plumbing: 'Plumb' };
+/** What the MEP button shows: off, or the trades switched on (owner, Dec 24: "each trade is an on off switch"). */
+export type MepShow = MepOn;
+const TRADES: Trade[] = ['mechanical', 'electrical', 'plumbing'];
+const TRADE_NAME: Record<Trade, string> = { mechanical: 'Mechanical', electrical: 'Electrical', plumbing: 'Plumbing' };
 
-/** True when MEP shows this trade's points (one trade, or All). */
-export const mepShows = (show: MepShow, trade: string): boolean => show === 'all' || show === trade;
+/** True when MEP shows this trade's points. */
+export const mepShows = (show: MepShow, trade: string): boolean => TRADES.includes(trade as Trade) && mepHas(show, trade as Trade);
 
 export interface MenuItem {
   label: string;
@@ -149,6 +150,7 @@ export interface MenuItem {
  */
 export function popMenu(anchor: HTMLElement, title: string, items: MenuItem[]): void {
   document.querySelector('.pop-menu')?.remove();
+  document.querySelector('.sw-pill')?.remove();
   const menu = h('div', { class: 'pop-menu', role: 'menu', 'aria-label': title }, h('div', { class: 'pm-title' }, title));
   const close = () => {
     menu.remove();
@@ -190,6 +192,91 @@ export function popMenu(anchor: HTMLElement, title: string, items: MenuItem[]): 
   }, 0);
 }
 
+/** One switch in a row of them. */
+export interface Switch {
+  label: string;
+  on: () => boolean;
+  toggle: () => void;
+  /** Its own look when on (a trade's color). */
+  cls?: string;
+  /** On but not showing (a line while Dims is off): drawn faint. */
+  faint?: () => boolean;
+}
+
+/**
+ * A row of on/off switches that widens out of the button that opened it (owner, Dec 24, from the phone's own
+ * headphone controls: "I like how apple handles the options for their spatialized stereo"). It stays open while you
+ * tap ("most times I just want to see for a second where things are"); a tap anywhere outside it closes it and does
+ * nothing else, the button that opened it included.
+ */
+export function openSwitches(anchor: HTMLElement, title: string, items: Switch[], onClose?: () => void): void {
+  document.querySelector('.sw-pill')?.remove();
+  document.querySelector('.pop-menu')?.remove();
+  const pill = h('div', { class: 'sw-pill', role: 'group', 'aria-label': title });
+  const segs = items.map((it) => {
+    const b = h('button', { type: 'button', class: `sw-seg${it.cls ? ` ${it.cls}` : ''}` }, it.label) as HTMLButtonElement;
+    b.addEventListener('click', () => {
+      it.toggle();
+      paint();
+    });
+    return b;
+  });
+  const paint = () =>
+    items.forEach((it, i) => {
+      segs[i]!.setAttribute('aria-pressed', String(it.on()));
+      segs[i]!.classList.toggle('faint', !!it.faint?.());
+    });
+  pill.append(...segs);
+  paint();
+  document.body.append(pill);
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const ht = Math.max(r.height, 46);
+  const w = Math.min(vw - 16, Math.max(r.width, items.length * 104));
+  // From a button in the right-hand column it grows to the left; else it widens both ways, kept on the screen.
+  const left = r.left > vw * 0.75 && r.height < 80 ? Math.max(8, r.right - w) : Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
+  const top = r.top + r.height / 2 - ht / 2;
+  const at = (x: number, y: number, ww: number, hh: number) => Object.assign(pill.style, { left: `${x}px`, top: `${y}px`, width: `${ww}px`, height: `${hh}px` });
+  at(r.left, r.top, r.width, r.height);
+  pill.classList.add('opening');
+  void pill.offsetWidth;
+  pill.classList.remove('opening');
+  at(left, top, w, ht);
+  anchor.setAttribute('aria-expanded', 'true');
+  let swallow = 0;
+  const eat = (e: Event) => {
+    if (Date.now() < swallow) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    swallow = 0;
+    document.removeEventListener('click', eat, true);
+  };
+  const close = () => {
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', onKey);
+    anchor.setAttribute('aria-expanded', 'false');
+    const a = anchor.getBoundingClientRect();
+    pill.classList.add('closing');
+    at(a.left, a.top, a.width, a.height);
+    setTimeout(() => pill.remove(), 160);
+    onClose?.();
+  };
+  const outside = (e: Event) => {
+    if (pill.contains(e.target as Node)) return;
+    // Only closes: the drawing under the finger doesn't take the tap.
+    e.stopPropagation();
+    swallow = Date.now() + 700;
+    document.addEventListener('click', eat, true);
+    close();
+  };
+  const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+  setTimeout(() => {
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', onKey);
+  }, 0);
+}
+
 export interface MepTool {
   /** The button on the drawing's tool row. */
   row: HTMLButtonElement;
@@ -198,72 +285,102 @@ export interface MepTool {
   /** The button in the portrait Build bar. */
   bar: HTMLButtonElement;
   readonly show: MepShow;
-  /** Change it (kept for the job, shared by the floor plan and the wall screens), then `onChange`. */
+  /** 'none' turns every trade off; a trade turns it on (kept for the job, shared by the floor plan and the wall screens), then `onChange`. */
   set(v: MepShow): void;
   paint(): void;
 }
 
 /**
- * The MEP button: tap it for the picker, Off, All, or one trade (owner, Dec 15: "add an option for 'All'"; it
- * used to step off → mechanical → electrical → plumbing). The floor plan and the wall screens share it and
- * what it's set to (Dec 5: "have it behave identical to the plan MEP mode").
+ * The MEP button (owner, Dec 24): Mechanical, Electrical and Plumbing, each an on/off switch in a row that widens out
+ * of the button ("default is off ... selecting plumbing turns it on. the button stays highlighted with the P in
+ * focus"). No All: switch on all three. The floor plan and the wall screens share it and what's on (Dec 5: "have it
+ * behave identical to the plan MEP mode").
  */
 export function mepTool(jobId: string, onChange: () => void, what = 'plan'): MepTool {
   const KEY = `planMep:${jobId}`;
-  let show: MepShow = (() => {
+  const on = new Set<Trade>(
+    (() => {
+      try {
+        const v = localStorage.getItem(KEY) ?? 'none';
+        // 'all' (the old All) is all three on.
+        return v === 'all' ? TRADES : (v.split(',').filter((x) => TRADES.includes(x as Trade)) as Trade[]);
+      } catch {
+        return [];
+      }
+    })(),
+  );
+  const current = (): MepShow => (on.size ? TRADES.filter((x) => on.has(x)) : 'none');
+  const save = () => {
     try {
-      const v = localStorage.getItem(KEY) as MepShow | null;
-      return v && MEP_ORDER.includes(v) ? v : 'none';
+      localStorage.setItem(KEY, on.size ? TRADES.filter((x) => on.has(x)).join(',') : 'none');
     } catch {
-      return 'none';
+      /* fine without */
     }
-  })();
-  /** The letters M E P, the ones showing lit in their trade's color. */
+  };
+  /** The letters M E P, the ones on lit in their trade's color. */
   const mark = () =>
     h(
       'span',
-      { class: `mep mep-${show}`, 'aria-hidden': 'true' },
-      h('b', { class: mepShows(show, 'mechanical') ? 'on' : '' }, 'M'),
-      h('b', { class: mepShows(show, 'electrical') ? 'on' : '' }, 'E'),
-      h('b', { class: mepShows(show, 'plumbing') ? 'on' : '' }, 'P'),
+      { class: `mep${on.size ? '' : ' mep-none'}`, 'aria-hidden': 'true' },
+      h('b', { class: on.has('mechanical') ? 'on m' : '' }, 'M'),
+      h('b', { class: on.has('electrical') ? 'on e' : '' }, 'E'),
+      h('b', { class: on.has('plumbing') ? 'on p' : '' }, 'P'),
     );
+  const changed = () => {
+    save();
+    t.paint();
+    onChange();
+  };
   const pick = (anchor: HTMLElement) =>
-    popMenu(anchor, 'Show MEP', MEP_ORDER.map((v) => ({ label: MEP_NAME[v], current: v === show, run: () => t.set(v) })));
-  const row = h('button', { type: 'button', class: 'tool-btn pts-btn', 'aria-haspopup': 'menu' }) as HTMLButtonElement;
+    openSwitches(
+      anchor,
+      'Show MEP',
+      TRADES.map((tr) => ({
+        label: TRADE_NAME[tr],
+        cls: `sw-${tr}`,
+        on: () => on.has(tr),
+        toggle: () => {
+          if (on.has(tr)) on.delete(tr);
+          else on.add(tr);
+          changed();
+        },
+      })),
+    );
+  const row = h('button', { type: 'button', class: 'tool-btn pts-btn', 'aria-haspopup': 'true' }) as HTMLButtonElement;
   row.addEventListener('click', () => pick(row));
   const col = colBtn(ICONS.pointRing, 'MEP', () => pick(col.b));
-  col.b.setAttribute('aria-haspopup', 'menu');
-  const bar = h('button', { type: 'button', class: 'bar-btn', 'aria-haspopup': 'menu' }) as HTMLButtonElement;
+  col.b.setAttribute('aria-haspopup', 'true');
+  const bar = h('button', { type: 'button', class: 'bar-btn pts-btn', 'aria-haspopup': 'true' }) as HTMLButtonElement;
   bar.addEventListener('click', () => pick(bar));
   const t: MepTool = {
     row,
     col,
     bar,
     get show() {
-      return show;
+      return current();
     },
     set(v: MepShow) {
-      show = v;
-      try {
-        localStorage.setItem(KEY, show);
-      } catch {
-        /* fine without */
+      // 'none' turns them all off; a trade (tapping one of its points, adding one) turns it on with the others.
+      if (v === 'none') on.clear();
+      else if (v === 'all') TRADES.forEach((x) => on.add(x));
+      else if (typeof v === 'string') on.add(v);
+      else {
+        on.clear();
+        v.forEach((x) => on.add(x));
       }
-      t.paint();
-      onChange();
+      changed();
     },
     paint() {
-      const label = `MEP: ${MEP_NAME[show].toLowerCase()} on the ${what}. Tap to pick`;
-      row.replaceChildren(mark(), ...(show === 'none' ? [] : [h('span', { class: 'tb-word' }, MEP_NAME[show])]));
-      row.setAttribute('aria-pressed', String(show !== 'none'));
-      row.setAttribute('aria-label', label);
-      col.word.textContent = `${MEP_SHORT[show]} ▾`;
+      const names = TRADES.filter((x) => on.has(x)).map((x) => TRADE_NAME[x].toLowerCase());
+      const label = `MEP: ${names.length ? names.join(', ') : 'off'} on the ${what}. Tap to switch trades on or off`;
+      for (const b of [row, col.b, bar]) {
+        b.setAttribute('aria-pressed', String(on.size > 0));
+        b.setAttribute('aria-label', label);
+      }
+      row.replaceChildren(mark());
+      col.word.textContent = 'MEP';
       col.b.replaceChildren(mark(), col.word);
-      col.b.setAttribute('aria-pressed', String(show !== 'none'));
-      col.b.setAttribute('aria-label', label);
-      bar.textContent = show === 'none' ? 'MEP ▾' : `${MEP_SHORT[show]} ▾`;
-      bar.setAttribute('aria-pressed', String(show !== 'none'));
-      bar.setAttribute('aria-label', label);
+      bar.replaceChildren(mark());
     },
   };
   t.paint();
@@ -287,8 +404,9 @@ export function moreMenu(items: () => MenuItem[], none = false): More {
 }
 
 /** A bar button that presses another (the drawing's own Dims, say) and shows what it shows. */
-export function mirrorBtn(source: HTMLButtonElement, word: string): HTMLButtonElement {
-  const b = h('button', { type: 'button', class: 'bar-btn', onclick: () => source.click() }, word) as HTMLButtonElement;
+export function mirrorBtn(source: HTMLButtonElement, word: string, open?: (anchor: HTMLElement) => void): HTMLButtonElement {
+  // `open`: a button that opens switches opens them from this one, by the thumb.
+  const b = h('button', { type: 'button', class: 'bar-btn', onclick: () => (open ? open(b) : source.click()) }, word) as HTMLButtonElement;
   const sync = () => {
     b.setAttribute('aria-pressed', source.getAttribute('aria-pressed') ?? 'false');
     b.disabled = source.disabled;
