@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 24, 2026
 
+- **MEP dimensioning rules written down** (owner's file, moved to `docs/mep-dimensions.md`): what each trade
+  dimensions on every drawing. Plan X and Y go to the two nearest walls, "to finished wall", and the drawing says so;
+  sections show heights AFF only; no reflected ceiling plan yet; the tub spout like the valve; ceiling lights and
+  pendants like recessed lights, several with the space between; registers on the ceiling, floor and wall. The
+  centerline tape points are proposed in that file, waiting on the owner.
+- **The exhaust fan's box** (owner: "add the exhaust fan box field"): typed in the fan's card (Detailed), drawn to
+  size on the plan.
 - **Details are their own sheets; the E sheets stay** (owner: "the vanity and shower zone will be their own sheets as
   details. the E sheets show context and are still important"). D-1, D-2… after the E sheets, one per vanity; the
   shower valve wall's detail joins them in step 6.

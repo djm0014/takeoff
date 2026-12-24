@@ -9,6 +9,7 @@ remodeling carpenter who tests every change on an iPhone in the field.
 Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check items off as they ship), `docs/focus.md` (what we're working on now: the basic app first, add-ons parked, Dec 7),
 `docs/design-rules.md` (look and behavior rules; **read before any screen change**),
 `docs/decisions.md` (what the owner decided and why, newest first; add entries the same day),
+`docs/mep-dimensions.md` (the owner's rules for what each MEP trade dimensions on every drawing, Dec 24; read before MEP dimension work),
 `docs/details-plan.md` (one drawing for every wall, the vanity zone and shower valve wall details; steps, Dec 22),
 `docs/combined-app-plan.md` (goals, scope, milestones),
 `docs/backlog.md` (what's left, field-test notes), `README.md` (status).
