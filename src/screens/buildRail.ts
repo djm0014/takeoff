@@ -234,14 +234,25 @@ export function openSwitches(anchor: HTMLElement, title: string, items: Switch[]
   const ht = Math.max(r.height, 46);
   const w = Math.min(vw - 16, Math.max(r.width, items.length * 104));
   // From a button in the right-hand column it grows to the left; else it widens both ways, kept on the screen.
-  const left = r.left > vw * 0.75 && r.height < 80 ? Math.max(8, r.right - w) : Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
+  let left = r.left > vw * 0.75 && r.height < 80 ? Math.max(8, r.right - w) : Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
+  let width = w;
+  // From the Build bar it fills the bar up to the + and leaves the + showing (owner, Dec 24: "dims fills the space
+  // between the + and the rest of the bar. the same needs to happen for MEP instead of covering the + bar").
+  const bar = anchor.closest('.build-bar');
+  if (bar) {
+    const rs = [...bar.children].filter((c) => !c.classList.contains('bar-add')).map((c) => c.getBoundingClientRect()).filter((b) => b.width > 0);
+    if (rs.length) {
+      left = Math.min(...rs.map((b) => b.left));
+      width = Math.max(...rs.map((b) => b.right)) - left;
+    }
+  }
   const top = r.top + r.height / 2 - ht / 2;
   const at = (x: number, y: number, ww: number, hh: number) => Object.assign(pill.style, { left: `${x}px`, top: `${y}px`, width: `${ww}px`, height: `${hh}px` });
   at(r.left, r.top, r.width, r.height);
   pill.classList.add('opening');
   void pill.offsetWidth;
   pill.classList.remove('opening');
-  at(left, top, w, ht);
+  at(left, top, width, ht);
   anchor.setAttribute('aria-expanded', 'true');
   let swallow = 0;
   const eat = (e: Event) => {

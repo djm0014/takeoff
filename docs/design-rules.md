@@ -327,7 +327,7 @@ questions (the vanity setup) open over it and answer whether locked or not.
 
 A button with several on/off choices (MEP, Dims on the walls) widens in place into one row of switches, as the
 phone's own headphone controls do (owner: "I like how apple handles the options for their spatialized stereo").
-Each choice is its own on/off switch. The row stays open while you tap ("usually a quick on, check the height,
+In the Build bar the row fills the bar up to the + and leaves the + showing; its corners match the app's buttons, not the phone's round ones (owner, Dec 24). Each choice is its own on/off switch. The row stays open while you tap ("usually a quick on, check the height,
 off"); a tap anywhere outside closes it and does nothing else. At rest the button shows what's on (MEP: the
 letters lit in their trades' colors). MEP: Mechanical · Electrical · Plumbing, off to start, no All. Dims on a
 wall: Dims · Level lines · Plumb lines; the lines need Dims, and switching one on turns Dims on. The floor plan's

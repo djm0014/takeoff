@@ -949,12 +949,13 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .mep b.on.m { background: #2f8a57; }
 .mep b.on.e { background: #b07d12; }
 .mep b.on.p { background: #2f6fb4; }
-/* Switches that widen out of their button (owner, Dec 24, as the phone's headphone controls): MEP's trades, Dims. */
-.sw-pill { position: fixed; z-index: 76; display: flex; gap: 4px; padding: 4px; box-sizing: border-box; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; box-shadow: 0 8px 26px rgb(0 0 0 / 28%); transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease, opacity 0.18s ease; }
+/* Switches that widen out of their button (owner, Dec 24, as the phone's headphone controls): MEP's trades, Dims.
+   Corners as the app's buttons, not the phone's round ones (owner: "they should match the radius of the buttons"). */
+.sw-pill { position: fixed; z-index: 76; display: flex; gap: 4px; padding: 4px; box-sizing: border-box; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 8px 26px rgb(0 0 0 / 28%); transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease, opacity 0.18s ease; }
 .sw-pill.opening, .sw-pill.closing { opacity: 0.4; }
 .sw-pill.opening { transition: none; }
 .sw-pill.opening .sw-seg, .sw-pill.closing .sw-seg { opacity: 0; }
-.sw-seg { flex: 1 1 0; min-width: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 14px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; cursor: pointer; transition: opacity 0.12s ease 0.08s, background 0.12s; }
+.sw-seg { flex: 1 1 0; min-width: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 600 14px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; cursor: pointer; transition: opacity 0.12s ease 0.08s, background 0.12s; }
 .sw-seg[aria-pressed='true'] { background: var(--accent); color: #fff; }
 .sw-seg.sw-mechanical[aria-pressed='true'] { background: #2f8a57; }
 .sw-seg.sw-electrical[aria-pressed='true'] { background: #b07d12; }
@@ -963,6 +964,7 @@ a.group-wall[aria-current='page'] { background: var(--accent); border-color: var
 .pts-btn[aria-pressed='true'] { background: var(--surface); border-color: var(--line-2); }
 .col-btn .mep { font-size: 14px; }
 .bar-btn .mep { font-size: 14px; }
+.bar-btn.pts-btn { justify-content: center; } /* MEP centered on its button like the other words (owner, Dec 24) */
 .plan-svg .pt.new .ptc { fill: var(--newfill); stroke: var(--accent); }
 .plan-svg .pt.rem .ptc { stroke: var(--ink-2); stroke-dasharray: 2 2; }
 .plan-svg .pt .ptx { stroke: var(--bad); stroke-width: 1.1; }

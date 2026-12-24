@@ -505,6 +505,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     with screens changed faster than a person taps; watch for a back swipe that lands somewhere odd.
   - [ ] Owner to check on paper: the D sheets (vanity zone, valve wall) printed (owner, Dec 24: "I'll test with some
     print outs tomorrow for the zone details").
+  - [x] Owner, Dec 24 (screenshots): "don't make the corners as rounded like in iOS. they should match the radius of
+    the buttons in the app"; "dims fills the space between the + and the rest of the bar. the same needs to happen for
+    MEP instead of covering the + bar"; "center the words on their initial buttons. MEP doesn't look centered." Done.
   - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
   - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
