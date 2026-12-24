@@ -42,9 +42,14 @@ describe('a job’s sheets', () => {
     doc.items.push(newAccessory('towelBar', w.id, w.length));
     doc.items.push(newPoint('flange', w.id, 'existing', 75, 12), newPoint('outlet', w.id, 'new', 30, 42));
     const sheets = jobSheets(doc);
-    // Plan, existing and demo, plumbing, electrical, framing; then wall 2 as found (the toilet) and its vanity wall.
-    expect(sheets.map((s) => s.code)).toEqual(['P-1', 'P-2', 'P-3', 'P-4', 'P-5', 'E-1', 'E-2']);
-    expect(sheets.map((s) => s.kind)).toEqual(['plan', 'demo', 'plumbing', 'electrical', 'framing', 'existing', 'vanity']);
+    // Plan, existing and demo, plumbing, electrical, framing; then wall 2 as found (the toilet) and its vanity wall;
+    // then the vanity zone as a detail (owner, Dec 24: "the vanity and shower zone will be their own sheets").
+    expect(sheets.map((s) => s.code)).toEqual(['P-1', 'P-2', 'P-3', 'P-4', 'P-5', 'E-1', 'E-2', 'D-1']);
+    expect(sheets.map((s) => s.kind)).toEqual(['plan', 'demo', 'plumbing', 'electrical', 'framing', 'existing', 'vanity', 'detail']);
+    expect(sheets[7]!.title).toBe('Vanity and toilet wall · Vanity zone');
+    expect(sheets[7]!.svg).toContain('Vanity top');
+    expect(sheets[7]!.svg).toMatch(/Outlet · Faucet top|Faucet top · Outlet/);
+    expect(sheets[7]!.svg).toContain('dzClip');
     expect(sheets[6]!.title).toBe('Vanity and toilet wall · Vanity layout');
     expect(sheets[6]!.svg).toContain('class="wi'); // the towel bar is on it
     // The floor plan has no points and no names; the plumbing plan has only plumbing points.

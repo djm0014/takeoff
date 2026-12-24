@@ -100,11 +100,14 @@ One PR each, testable on the phone.
        or sconces, one or the other, as the vanity builder had it.
      - [x] The thing tapped gets its outline ("then just the selected object's outline"), the sconce pair both.
      - [x] The vanity, bidet and wall outlets drawn on the wall drawing (only the vanity builder drew them).
-4. [ ] **Checks see the zone.** Checks that used the wall's ends (sink centerline to the side wall,
+4. [x] **Checks see the zone.** (Built Dec 24: the sink centerline's 15″ measures to the corner, or to a tub, shower
+   or another vanity nearer, `plan/sideStops.ts` `sinkSides`; a toilet has its own check, a door or window doesn't
+   count. The only check that used the wall's ends.) Checks that used the wall's ends (sink centerline to the side wall,
    space beside the vanity) measure to the nearest thing in the zone instead. The recorded
    fixtures still pass for a wall with nothing else on it.
-5. [ ] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
-   wall's E sheet.
+5. [x] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
+   wall's E sheet. (Built Dec 24, after the E sheets; owner: "the vanity and shower zone will be their own sheets as
+   details. the E sheets show context and are still important.")
 6. [ ] **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
    shower's width on that wall; valve, head, handheld, spout (AFF, from the corner and off the
    valve's centerline), niche, curb, glass. Opened by tapping the valve or the tub/shower on the
