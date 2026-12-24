@@ -103,20 +103,26 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
     fs,
     zone: { from: z.from, to: z.to, heights, stops: [z.left.at, z.right.at, ...cls], cls: [z.left.at, ...cls, z.right.at].filter((x, i, a) => i === 0 || x > a[i - 1]! + 0.01) },
   });
+  return { ...zoneFrame(base, z, wall.length, H, fs), zone: z };
+}
+
+/**
+ * A zone's frame (Dec 22–24, shared by the vanity and valve zones): only its stretch of wall shows, top to bottom with
+ * the strings under it; the heights column, left of it, drawn on its own so the wall past the break line doesn't show
+ * through it; a break line where the zone cuts through the wall (not at a corner).
+ */
+export function zoneFrame(base: { svg: string; vb: string }, z: { from: number; to: number }, L: number, H: number, fs: number): { svg: string; vb: string } {
   const [vx, vy, vw, vh] = base.vb.split(' ').map(Number) as [number, number, number, number];
-  // Only the zone shows: its stretch of wall top to bottom (with the strings under it). The heights column, left of
-  // it, is drawn on its own: the wall past the break line doesn't show through it (owner, Dec 22).
   const colRe = /<g class="dz-col">[\s\S]*?<\/g>/g;
   const col = (base.svg.match(colRe) ?? []).join('');
   const body = base.svg.replace(colRe, '');
   // At a corner the wall's end line shows whole; at a break line nothing past it.
   const x0 = z.from > 0.05 ? z.from : z.from - fs * 0.4;
-  const x1 = z.to < wall.length - 0.05 ? z.to : z.to + fs * 0.4;
+  const x1 = z.to < L - 0.05 ? z.to : z.to + fs * 0.4;
   const clip = `<clipPath id="dzClip"><rect x="${r2(x0)}" y="${r2(vy)}" width="${r2(x1 - x0)}" height="${r2(vh)}"/></clipPath>`;
-  // A break line where the zone cuts through the wall (not at a corner).
   const brk = (x: number) => `<path class="dz-brk" d="M${r2(x)} ${r2(-fs * 0.4)}V${r2(H * 0.45)}l${r2(fs * 0.4)} ${r2(fs * 0.4)}l${r2(-fs * 0.8)} ${r2(fs * 0.5)}l${r2(fs * 0.4)} ${r2(fs * 0.4)}V${r2(H + fs * 0.4)}"/>`;
   let edges = '';
   if (z.from > 0.05) edges += brk(z.from);
-  if (z.to < wall.length - 0.05) edges += brk(z.to);
-  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${body}</g>${col}${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 0.6))} ${r2(vh)}`, zone: z };
+  if (z.to < L - 0.05) edges += brk(z.to);
+  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${body}</g>${col}${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 0.6))} ${r2(vh)}` };
 }

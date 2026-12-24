@@ -36,6 +36,6 @@ describe('line weights (owner, Dec 11)', () => {
     expect(pages.length).toBe(3);
     expect(pensPage(STANDARD)).toContain('HEAVY · 0.50 mm');
     expect(pages[1]).toContain('P-1  FLOOR PLAN');
-    expect(pages[2]).toContain('VANITY LAYOUT');
+    expect(pages[2]).toContain('VANITY WALL · DESIGN');
   });
 });

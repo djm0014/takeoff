@@ -14,6 +14,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 - **Details are their own sheets; the E sheets stay** (owner: "the vanity and shower zone will be their own sheets as
   details. the E sheets show context and are still important"). D-1, D-2… after the E sheets, one per vanity; the
   shower valve wall's detail joins them in step 6.
+- **The valve wall gets its own detail, like the vanity zone** (owner: "let's finish up with the shower valve/head
+  zone detail"; details-plan step 6). The zone is the tub or shower's width on that wall (on a tub's end wall, its
+  depth). Before the valve is placed it shows where the valve, head and spout usually go, marked "not placed yet";
+  Edit and + places them. Tapping the valve or head on the wall opens it; the shower itself still opens its tile
+  card, which has a "Valve wall detail" button.
+- **The vanity builder's own drawing is retired** (step 7, the owner's "leftovers of when the vanity builder had its
+  own way of drawing things"): the vanity wall's E sheet is now the same wall drawing as every other wall.
 - **The sink's 15″ measures to the nearest thing** (details-plan step 4): the corner, a tub, a shower or another
   vanity. A toilet has its own check; a door or window isn't in the way, so it doesn't count.
 

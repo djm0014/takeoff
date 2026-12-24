@@ -29,8 +29,6 @@ import { optOf, vOf, type VanityResult } from './solve';
 export type VKey = 'mirror' | 'light' | 'outlet' | 'bidet' | 'wallout' | 'cab' | 'vanity' | 'toilet' | 'lightbox' | 'drain' | 'supply' | 'sconce' | 'sconceL';
 const KEYS: string[] = ['mirror', 'light', 'outlet', 'bidet', 'wallout', 'cab', 'vanity', 'toilet', 'lightbox', 'drain', 'supply', 'sconce', 'sconceL'];
 const isSconce = (k: VKey) => k === 'sconce' || k === 'sconceL';
-/** Things that live on the floor plan and are locked until unlocked in their sheet. */
-const PLAN_OWNED: VKey[] = ['vanity', 'toilet', 'lightbox', 'drain'];
 export const isVKey = (k: string | null): k is VKey => !!k && KEYS.includes(k);
 
 const fmtN = (v: number) => formatInches(Math.round(v * 16) / 16, { mark: false });
@@ -82,8 +80,6 @@ export function vDragWay(D: VanityD, R: VanityResult, k: VKey, unlocked = false)
   return linkedTo(D, R, k) ? null : 'xy';
 }
 
-/** Locked to the floor plan until unlocked (the vanity, toilet, and a light box or drain measured there). */
-export const planOwned = (k: VKey) => PLAN_OWNED.includes(k);
 
 /** Where it is: x along the wall (center; the cabinet's left edge), y AFF (mirror and cabinet: bottom; light: box). */
 export function vGrip(D: VanityD, R: VanityResult, k: VKey): Grip {

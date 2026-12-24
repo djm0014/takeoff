@@ -197,7 +197,7 @@ export function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId
 export const pointHeightLabel = (it: Item) => (pointInfo(it).place !== 'wall' ? 'Out from the wall' : 'Height AFF');
 
 /** The valve, spout, shower head and handheld: what moves when the valve goes to another wall. */
-const VALVE_SET: PointKind[] = ['valve', 'spout', 'head', 'handheld'];
+export const VALVE_SET: PointKind[] = ['valve', 'spout', 'head', 'handheld'];
 
 export interface ValveSpot {
   key: 'back' | 'left' | 'right';

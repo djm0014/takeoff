@@ -14,8 +14,9 @@ import type { Frame } from './notes';
 import { cRv } from '../tile/solve';
 import { planChanges } from '../plan/changes';
 import { drawPlan } from '../plan/draw';
-import { bulkheadLayer, drawExisting, existingOn, wetTileSvg, wetFixturesSvg } from '../plan/elevation';
+import { drawExisting, existingOn } from '../plan/elevation';
 import { drawVanityZone } from '../plan/vanityZone';
+import { drawValveZone } from '../plan/valveZone';
 import { tileBuilderOn } from '../settings/tileBuilder';
 import { framing } from '../plan/framing';
 import { isPoint, pointInfo } from '../plan/points';
@@ -24,11 +25,8 @@ import { STEPS as TILE_STEPS } from '../tile/fields';
 import { readTile } from '../tile/bind';
 import { drawTile } from '../tile/draw';
 import { layout } from '../tile/solve';
-import { readVanity, vanityItemOf } from '../vanity/bind';
-import { drawElevation } from '../vanity/draw';
-import { solve } from '../vanity/solve';
+import { vanityItemOf } from '../vanity/bind';
 import { drawSection, sectionsOf } from '../plan/sections';
-import { drawWallItems, wallItemsOn, wallPts } from '../vanity/wallItems';
 import { syncVanityLooks } from '../vanity/extras';
 
 export interface Sheet {
@@ -124,14 +122,14 @@ export function jobSheets(doc: JobDoc): Sheet[] {
         /* left off */
       }
     }
+    // A vanity wall as designed: the one wall drawing, whole, with its heights (Dec 24, details-plan step 7: the
+    // vanity builder's own drawing retired). The vanity zone's D sheet carries the full set of numbers; this one is
+    // the context (owner: "the E sheets show context and are still important").
     if (vanityItemOf(doc, w.id)) {
       try {
-        const D = readVanity(doc, w.id);
-        const R = solve(D);
-        const wi = wallItemsOn(doc, w.id);
-        const base = drawElevation(D, R, 'elev', { pts: wallPts(wi), under: wetTileSvg(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true).svg + wetFixturesSvg(doc, w, R.H, true, { placed: true }) });
-        const svg = base.replace('</svg>', `${drawWallItems(wi, R.H, Math.max(R.Wd, R.H) / 26)}${bulkheadLayer(doc, w, R.H, Math.max(R.Wd, R.H) / 26, true, false, base)}</svg>`);
-        out.push({ code: `E-${++e}`, title: `${nm} · Vanity layout`, sub: sub('Elevation and rough-in heights'), svg, wrap: 'elev-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: R.H } });
+        const d = drawExisting(doc, w, room.ceilingHeight, { design: true, dims: true, plates: true });
+        const svg = `<svg class="ex-svg" viewBox="${d.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} design">${d.svg}</svg>`;
+        out.push({ code: `E-${++e}`, title: `${nm} · Design`, sub: sub('As designed, with its heights'), svg, wrap: 'ex-wrap', wallId: w.id, kind: 'vanity', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
       } catch {
         /* a vanity wall that can't be drawn yet is left off */
       }
@@ -176,6 +174,21 @@ export function jobSheets(doc: JobDoc): Sheet[] {
       out.push({ code: `D-${++dn}`, title: `${nm} · Vanity zone`, sub: `${nm === `Wall ${n}` ? '' : `Wall ${n} · `}Vanity detail: heights, centerlines, rough-in`, svg, wrap: 'ex-wrap', wallId: w.id, kind: 'detail', frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
     } catch {
       /* a vanity that can't be worked out yet is left off */
+    }
+  });
+  // The shower valve wall of each tub or shower (Dec 24, details-plan step 6): valve, head, handheld, spout.
+  walls.forEach((w, k) => {
+    try {
+      const z = drawValveZone(doc, w, room.ceilingHeight, { dims: true, lines: true });
+      if (!z) return;
+      const nm = wallName(doc, w);
+      const n = k + 1;
+      const what = z.zone.fixture.type === 'tub' ? 'Tub' : 'Shower';
+      const svg = `<svg class="ex-svg" viewBox="${z.vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall ${n} ${what.toLowerCase()} valve">${z.svg}</svg>`;
+      out.push({ code: `D-${++dn}`, title: `${nm} · ${what} valve`, sub: `${nm === `Wall ${n}` ? '' : `Wall ${n} · `}Valve detail: valve, head, spout, AFF and off the valve${z.zone.typical ? ' (usual spots, not placed yet)' : ''}`, svg, wrap: 'ex-wrap', wallId: w.id, kind: 'detail', sectionId: `valve:${w.id}`, // its own key in the set (a wall can have both details)
+         frame: { spot: { on: 'wall', wallId: w.id }, H: room.ceilingHeight } });
+    } catch {
+      /* left off */
     }
   });
   return out;

@@ -39,13 +39,6 @@ export const OBJECTS: Record<ObjKey, ObjDef> = {
   cab: { title: () => 'Storage cabinet', icon: 'medicine-cabinet', locked: [], fields: ['cabsnap', 'cabx', 'cabw', 'cabh', 'cabb'], more: ['cabface', 'cabd', 'cabn'] },
 };
 
-/** The rough-in pieces and their trade (shown and tapped with MEP, Dec 5); fixtures are null. */
-export function objTrade(k: ObjKey): Trade | null {
-  if (k === 'plumb') return 'plumbing';
-  if (k === 'outlet' || k === 'bidet' || k === 'wallout' || k === 'lightbox') return 'electrical';
-  return null;
-}
-
 /**
  * What's at a point on the drawing: x from the left end of the wall, aff above
  * the floor, both in inches. `pad` widens small targets (about a fingertip).
