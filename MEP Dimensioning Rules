@@ -34,4 +34,9 @@ Specific Dimensioning in Specific Modes
           - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner, door casing or side of vanity body
         2. Switches
           - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner, door casing or side of vanity body
-  
+        3. Recessed ceiling lights
+          - Plan X and Y locations for the center of the object.
+        4. Sconces
+          - Distance from vanity centerline and height AFF in elevation. Distance between each sconce. 
+        5. Vanity Light
+          - Center line and height AFF in elevation 
