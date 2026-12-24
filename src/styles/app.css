@@ -659,54 +659,9 @@ details.sec > .form-grid { padding: 0 16px 16px; }
 .checks .dot.ans { background: var(--accent); }
 .checks li.answer { font-weight: 600; }
 
-.elev-svg, .ex-svg { --face: #f1f3f2; --glass: #dbe7ea; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .elev-svg, :root:not([data-theme='light']) .ex-svg { --face: #222a28; --glass: #2c3b3f; } }
-:root[data-theme='dark'] .elev-svg, :root[data-theme='dark'] .ex-svg { --face: #222a28; --glass: #2c3b3f; }
-.plan-svg .elev-svg * { vector-effect: non-scaling-stroke; }
-.elev-svg .face { fill: var(--face); stroke: none; }
-.elev-svg .edge { fill: none; stroke: var(--ink); stroke-width: 0.6; }
-.elev-svg .side { fill: var(--wallc); }
-.elev-svg .stud { fill: none; stroke: var(--ink-2); stroke-width: 0.6; stroke-dasharray: 3 3; }
-.elev-svg .ob { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
-.elev-svg .ob2 { fill: none; stroke: var(--ink); stroke-width: 0.7; }
-.elev-svg .hid { fill: none; stroke: var(--ink-2); stroke-width: 0.8; stroke-dasharray: 4 3; }
-.elev-svg .glass { fill: var(--glass); stroke: var(--ink); stroke-width: 1.2; }
-.elev-svg .ro { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 5 3; }
-.elev-svg .gok { fill: none; stroke: var(--ok); stroke-width: 1; stroke-dasharray: 4 3; }
-.elev-svg .gbad { fill: var(--bad); fill-opacity: 0.12; stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 3; }
-.elev-svg .cl { stroke: var(--accent); stroke-width: 0.8; stroke-dasharray: 12 3 2 3; fill: none; }
-.elev-svg .mk { fill: none; stroke: var(--accent); stroke-width: 1.3; }
-.elev-svg .dim { stroke: var(--ink); stroke-width: 0.6; fill: none; }
-.elev-svg .dt { fill: var(--ink); font-family: var(--font-text); font-weight: 500; }
-.elev-svg .dl { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
-.elev-svg .ct { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
-.elev-svg text { pointer-events: none; }
-.elev-svg .lead { fill: none; stroke: var(--ink-2); stroke-width: 0.6; stroke-dasharray: 4 3; }
-/* MEP on the elevation (Dec 5), as the plan's: everything but the trade's points light, no fill. */
-.elev-svg.mep-plumbing { --mepc: #2f6fb4; }
-.elev-svg.mep-electrical { --mepc: #b07d12; }
-.elev-svg.mep-mechanical { --mepc: #2f8a57; }
-.elev-svg.mep-on .ob:not(.mp), .elev-svg.mep-on .ob2, .elev-svg.mep-on .glass, .elev-svg.mep-on .hid:not(.mp),
-.elev-svg.mep-on .wi:not(.mp) { fill: none; stroke: var(--ink-3); stroke-width: 0.6; }
-.elev-svg.mep-on .gok, .elev-svg.mep-on .gbad { display: none; }
-/* The cabinet's rough opening keeps its own look with MEP on (owner, Dec 19: "it should just stay"). */
-.elev-svg.mep-on .mk, .elev-svg.mep-on .mp { stroke: var(--mepc); stroke-width: 1.8; }
-.elev-svg.mep-on .mp.wi-on { stroke: var(--accent); }
-/* Presentation: black on white, like a printed sheet, in either theme. */
-.elev-svg.pres .sheet { fill: #fff; }
-.elev-svg.pres .stud, .elev-svg.pres .hid, .elev-svg.pres .mk, .elev-svg.pres .cl, .elev-svg.pres .ct,
-.elev-svg.pres .ro, .elev-svg.pres .gok, .elev-svg.pres .gbad, .elev-svg.pres .tech { display: none; }
-.elev-svg.pres .face { fill: #fff; }
-.elev-svg.pres .side { fill: #c9c9c9; }
-.elev-svg.pres .ob { fill: #fff; stroke: #111; }
-.elev-svg.pres .ob2 { stroke: #111; }
-.elev-svg.pres .glass { fill: #e8edef; stroke: #111; }
-.elev-svg.pres .dim { stroke: #111; }
-.elev-svg.pres .dt { fill: #111; }
-.elev-svg.pres .dl { fill: #555; }
-.elev-svg .fig { fill: #6d7371; fill-opacity: 0.5; }
-.elev-svg .figl { fill: none; stroke: #6d7371; stroke-opacity: 0.5; stroke-linecap: round; vector-effect: none !important; }
-.elev-svg .eye { fill: none; stroke: #111; stroke-width: 0.7; stroke-dasharray: 3 3; }
+.ex-svg { --face: #f1f3f2; --glass: #dbe7ea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ex-svg { --face: #222a28; --glass: #2c3b3f; } }
+:root[data-theme='dark'] .ex-svg { --face: #222a28; --glass: #2c3b3f; }
 
 /* ---------- Tile and niche (colors and drawing styles from the old Niche Rough-In Planner) ---------- */
 
@@ -1153,13 +1108,8 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg.mep-on .ex-fx, .ex-svg.mep-on .ex-mir, .ex-svg.mep-on .ex-open, .ex-svg.mep-on .ex-ln, .ex-svg.mep-on .wi { opacity: 0.35; }
 /* MEP on (owner, Dec 21: "everything needs to be greyed out or dimmed except for the points themselves"): the trim,
    the tile, the glass, bulkheads, devices and labels go dim on the wall views and the vanity builder's drawing alike. */
-.ex-svg.mep-on .ex-dev, .ex-svg.mep-on .ex-casing, .ex-svg.mep-on .ex-wet, .ex-svg.mep-on .ex-lbl,
-.ex-svg.mep-on [class^="bh"], .elev-svg.mep-on [class^="bh"],
-.elev-svg.mep-on .ex-fx, .elev-svg.mep-on .ex-dev, .elev-svg.mep-on .ex-ln, .elev-svg.mep-on .ex-wet { opacity: 0.35; }
-.elev-svg .ex-pt { fill: var(--surface); stroke-width: 0.6; }
-.elev-svg .ex-pp { stroke: #2f6fb4; }
-.elev-svg .ex-tag { fill: var(--ink); font-family: var(--font-text); font-weight: 700; }
-.plan-svg .elev-svg .ex-pt { stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.ex-svg.mep-on .ex-dev, .ex-svg.mep-on .ex-casing, .ex-svg.mep-on .ex-wet, .ex-svg.mep-on .ex-lbl, .ex-svg.mep-on [class^="bh"] { opacity: 0.35; }
+
 .ex-svg .ex-item { cursor: pointer; }
 .ex-rows { display: flex; flex-direction: column; }
 .ex-row {
@@ -1656,12 +1606,7 @@ main.parts-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); gap:
 /* Build: what you change by tapping the drawing steps aside (floor plan, vanity wall alike, Dec 4). */
 .build-mode .build-hide { display: none !important; }
 .vanity-card .add-fab { bottom: 10px; right: 10px; }
-.elev-svg .wi { fill: var(--surface); stroke: var(--accent); stroke-width: 1.2; }
-.elev-svg .wi-ex { stroke: var(--ink-2); stroke-dasharray: 3 2; }
-.elev-svg .wi-on { stroke-width: 2.4; }
-.elev-svg .wi-t { fill: var(--accent); }
-.elev-svg.pres .wi { stroke: #111; fill: #fff; }
-.elev-svg.pres .wi-t { display: none; }
+
 /* The sheet: short boxes and small chips, the way the floor plan's is. */
 .vanity-sheet .form-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px 10px; }
 .vanity-sheet .form-grid .field.wide { grid-column: 1 / -1; }
@@ -1714,7 +1659,7 @@ main.dw-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   color-scheme: light;
 }
 /* On paper the drawings keep their light colors, whatever the phone's theme. */
-.ppage .elev-svg { --face: #f1f3f2 !important; --glass: #dbe7ea !important; }
+
 .ppage .tile-svg {
   --tile: #ffffff !important; --tile-cut: #dbe5e8 !important; --grout: #5f6a66 !important; --recess: #3f4945 !important; --border-tile: #a9c4d4 !important;
   --warn-fill: #f3cf8a !important; --bad-fill: #ee9a8f !important; --wall: #dfe4e2 !important; --tub: #f7f8f8 !important; --wood: #ebd7ad !important; --block: #cf8f45 !important; --marble: #ebe8e1 !important;
@@ -1733,8 +1678,6 @@ main.dw-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .note-num.big { min-width: 30px; height: 30px; border-radius: 15px; font-size: 15px; margin-right: 2px; }
 .note-sheet textarea { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: 17px/1.4 var(--font-text); resize: vertical; }
 .note-sheet .sheet-head { gap: 8px; }
-/* Zoomed in, lines stay thin and sharp; the drawing gets bigger, not the pen (Dec 2). */
-.dw-screen .elev-svg * { vector-effect: non-scaling-stroke; }
 
 /* ---------- First five minutes (UX review, Dec 2) ---------- */
 /* An empty job: just the room entry, at the top. The drawing shows up once there's a room. */
@@ -1948,7 +1891,6 @@ main.plan-main.walking { padding-bottom: 24px; }
 .check-line .def-ring { width: 18px; height: 18px; }
 .def-badge circle { fill: var(--surface); stroke: var(--accent); stroke-width: 0.5; vector-effect: none; }
 .def-badge path { fill: none; stroke: var(--accent); stroke-width: 0.55; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
-.plan-svg .elev-svg .def-badge * { vector-effect: none; }
 
 /* The numbers while dragging on a wall (owner, Dec 6). */
 .drag-read { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 16px); box-sizing: border-box; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 600 14px var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -2275,22 +2217,12 @@ html:not(.build-mode) .pinned[data-small='true'] .size-btn { display: none; }
 /* Heavy: walls cut on the plan, a wall's outline in elevation. */
 .ppage .wall-edge { stroke: #111; stroke-width: var(--lw-h); stroke-linejoin: miter; }
 .ppage .plan-svg .cut { stroke: #fff; stroke-width: calc(var(--lw-h) + 1px); }
-.ppage .elev-svg .face, .ppage .ex-svg .face, .ppage .elev-svg .side, .ppage .ex-svg .side { stroke: #111; stroke-width: var(--lw-h); }
-.ppage .ex-svg .edge, .ppage .elev-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
+.ppage .ex-svg .face, .ppage .ex-svg .side { stroke: #111; stroke-width: var(--lw-h); }
+.ppage .ex-svg .edge, .ppage .ex-svg .ex-wall, .ppage .fr-wall { stroke-width: var(--lw-h); }
 /* Medium: fixtures, cabinets, doors, windows. */
-.ppage .plan-svg .fx, .ppage .plan-svg .leaf, .ppage .plan-svg .ln, .ppage .plan-svg .plate, .ppage .plan-svg .tagc,
-.ppage .plan-svg .pt .ptc, .ppage .plan-svg .pt .lm, .ppage .plan-svg .mvto, .ppage .plan-svg .mk,
-.ppage .elev-svg .ob, .ppage .elev-svg .glass, .ppage .elev-svg .wi, .ppage .elev-svg .mk,
-.ppage .ex-svg .ob, .ppage .ex-svg .glass, .ppage .ex-svg .wi, .ppage .ex-svg .mk,
-.ppage .tile-svg .tub, .ppage .tile-svg .wood, .ppage .tile-svg .block, .ppage .tile-svg .marble { stroke-width: var(--lw-m); }
+.ppage .plan-svg .fx, .ppage .plan-svg .leaf, .ppage .plan-svg .ln, .ppage .plan-svg .plate, .ppage .plan-svg .tagc, .ppage .plan-svg .pt .ptc, .ppage .plan-svg .pt .lm, .ppage .plan-svg .mvto, .ppage .plan-svg .mk, .ppage .ex-svg .ob, .ppage .ex-svg .glass, .ppage .ex-svg .wi, .ppage .ex-svg .mk, .ppage .tile-svg .tub, .ppage .tile-svg .wood, .ppage .tile-svg .block, .ppage .tile-svg .marble { stroke-width: var(--lw-m); }
 /* Light: dimensions, hidden and dashed lines, studs, leaders, swings, grout. */
-.ppage .plan-svg .casing, .ppage .ex-svg .ex-casing, .ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr,
-.ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx, .ppage .plan-svg .leg,
-.ppage .elev-svg .dim, .ppage .elev-svg .ob2, .ppage .elev-svg .hid, .ppage .elev-svg .stud, .ppage .elev-svg .lead,
-.ppage .elev-svg .cl, .ppage .elev-svg .ro, .ppage .elev-svg .eye,
-.ppage .ex-svg .dim, .ppage .ex-svg .ex-dim, .ppage .ex-svg .ob2, .ppage .ex-svg .hid, .ppage .ex-svg .stud,
-.ppage .ex-svg .ex-lead, .ppage .ex-svg .lead, .ppage .ex-svg .ex-cl, .ppage .ex-svg .cl, .ppage .ex-svg .ex-hatchln,
-.ppage .tile-svg .dim, .ppage .tile-svg rect[class^='p-'], .ppage .tile-svg .filler { stroke-width: var(--lw-l); }
+.ppage .plan-svg .casing, .ppage .ex-svg .ex-casing, .ppage .plan-svg .dim, .ppage .plan-svg .arc, .ppage .plan-svg .fx2, .ppage .plan-svg .face, .ppage .plan-svg .hdr, .ppage .plan-svg .infill, .ppage .plan-svg .mv, .ppage .plan-svg .pt .ptx, .ppage .plan-svg .leg, .ppage .ex-svg .dim, .ppage .ex-svg .ex-dim, .ppage .ex-svg .ob2, .ppage .ex-svg .hid, .ppage .ex-svg .stud, .ppage .ex-svg .ex-lead, .ppage .ex-svg .lead, .ppage .ex-svg .ex-cl, .ppage .ex-svg .cl, .ppage .ex-svg .ex-hatchln, .ppage .tile-svg .dim, .ppage .tile-svg rect[class^='p-'], .ppage .tile-svg .filler { stroke-width: var(--lw-l); }
 .lw-list { display: flex; flex-direction: column; gap: 10px; }
 .lw-row { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
 .lw-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; }
@@ -2416,7 +2348,6 @@ button.nav-row { width: 100%; align-items: flex-start; text-align: left; backgro
    enlarged screen"): an orange outline around the drawing card. Outline, so nothing moves. */
 .build-mode .plan-card { outline: 2px solid var(--accent); outline-offset: -1px; }
 
-
 /* ---------- Viewing, phone upright: the panel along the bottom (owner, Dec 16; like a map app) ---------- */
 .panel-peek { display: none; }
 html.plan-panel body { overflow: hidden; }
@@ -2485,9 +2416,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .ppage .plan-svg .bh-fx { stroke: #111; stroke-width: var(--lw-l); }
 .ppage .bh { fill: #fff; stroke: #111; stroke-width: var(--lw-m); }
 /* Bulkheads are solid on every elevation (owner, Dec 18). */
-.elev-svg .bh { fill: var(--bg); stroke: var(--ink); stroke-width: 0.8; }
-.elev-svg .bh-l { fill: var(--ink-2); font-family: var(--font-text); font-weight: 600; }
-.ppage .elev-svg .bh { fill: #fff; }
+
 .bh-tile { pointer-events: none; }
 /* A bulkhead's outline as it's tapped (owner, Dec 17): the first corner ringed, to close on; the last side typed. */
 .plan-svg .outline-draw .first { fill: none; stroke: var(--accent); stroke-width: 2; }
@@ -2547,23 +2476,7 @@ html.plan-panel .plan-side > .check-line { display: none !important; }
 .lib-sizes li { display: contents; }
 .lib-sizes li span { color: var(--ink-2); }
 .sc-svg .sc-farln { fill: none; }
-/* The tub and shower from the side and their trim on the vanity builder's drawing too (Dec 21). */
-.elev-svg .ex-fx { fill: var(--bg); stroke: var(--ink); stroke-width: 0.7; }
-.elev-svg .ex-dev { fill: var(--surface); stroke: var(--ink); stroke-width: 0.45; }
-.elev-svg .ex-ln { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
-.plan-svg .elev-svg .ex-fx, .plan-svg .elev-svg .ex-dev { stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.plan-svg .elev-svg .ex-ln { stroke-width: 0.7; vector-effect: non-scaling-stroke; }
-.ppage .elev-svg .ex-fx, .ppage .elev-svg .ex-dev { stroke: #111; stroke-width: var(--lw-m); }
-.ppage .elev-svg .ex-ln { stroke: #111; stroke-width: var(--lw-l); }
-/* The tile around a shower or tub on the vanity builder's drawing too (Dec 18). */
-.elev-svg .ex-tilel { fill: var(--accent); font-family: var(--font-text); font-weight: 700; }
-.elev-svg .ex-wetz { fill: var(--surface); stroke: var(--ink-2); stroke-width: 0.6; }
-.elev-svg .ex-wetg { fill: none; stroke: var(--ink-3); stroke-width: 0.35; }
-.plan-svg .elev-svg .ex-wetz, .plan-svg .elev-svg .ex-wetg { vector-effect: non-scaling-stroke; }
-.plan-svg .elev-svg .ex-wetz { stroke-width: 1; }
-.plan-svg .elev-svg .ex-wetg { stroke-width: 0.6; }
-.ppage .elev-svg .ex-wetg { stroke-width: var(--lw-l); }
-.ppage .elev-svg .ex-wetz { stroke-width: var(--lw-m); }
+
 .sc-svg .sc-jamb { fill: none; stroke: var(--ink); stroke-width: 0.8; }
 .ppage .sc-svg .sc-jamb { stroke: #111; stroke-width: var(--lw-m); }
 /* The crosshair while drawing a bulkhead outline (owner, Dec 18): lines out to the walls, the distance to the nearer one. */

@@ -40,7 +40,8 @@ import { itemIcon, namedIcon, VIEW_ICONS } from '../plan/icons';
 import { drawWallFraming } from '../plan/wallFraming';
 import { dragGuide, dragReadout, dragTo, dragWay, grip, lockAxis, type DragWay, type Grip } from '../plan/wallDrag';
 import { DOOR_JAMBS, doorSize, itemName, newPlanItem, roughIn, toiletCenter } from '../plan/items';
-import { isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, mepTrades, type PointKind } from '../plan/points';
+import { defaultPoints, HANDHELD_OFFSET, isPoint, kindOf, newPoint, pointInfo, POINTS, TYPICAL, mepTrades, VALVE_SET, type PointKind } from '../plan/points';
+import { drawValveZone, VALVE_NAMES, valveZone, type ValveZone } from '../plan/valveZone';
 import { startOf } from '../settings/myNumbers';
 import { tileDemoLines, tileOut, tileTop } from '../plan/wetTile';
 import { pointDetailBox } from './pointDetails';
@@ -101,7 +102,7 @@ const WALL_DEMO: [string, string][] = [
  * spot and size, status line and cards. Demo marks what comes out (Build); Framing is for looking (Build and Dims
  * greyed out, not dropped).
  */
-export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { zone?: boolean } = {}): void {
+export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { zone?: boolean | 'valve' } = {}): void {
   const { doc, wall, number, jobId, bar, saver } = c;
   const isDemo = view === 'demo';
   const isFraming = view === 'framing';
@@ -116,13 +117,21 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
    * Build's layout from the start, as big as the screen allows. Locked to start: taps show numbers, Dims, Lines and MEP
    * work; Edit unlocks building there (the + , drags, cards with fields), no separate Build to go into.
    */
-  const zoneMode = !!o.zone && isDesign && !!vanityZone(doc, wall);
+  /** Which detail: the vanity zone, or the shower valve wall (Dec 24, details-plan step 6). Both are zone mode. */
+  const zoneKind: 'vanity' | 'valve' | null = !o.zone || !isDesign ? null : o.zone === 'valve' ? (valveZone(doc, wall) ? 'valve' : null) : vanityZone(doc, wall) ? 'vanity' : null;
+  const zoneMode = !!zoneKind;
+  const vz = zoneKind === 'vanity';
+  const valveMode = zoneKind === 'valve';
   const main = c.body;
   const room = doc.rooms.find((r) => r.id === wall.roomId) ?? doc.rooms[0]!;
   const L = wall.length;
   /** Where something added goes along the wall: the middle of the wall, or of the vanity zone. */
   const zoneMid = () => {
-    const z = zoneMode ? vanityZone(doc, wall) : null;
+    if (valveMode) {
+      const z = valveZone(doc, wall);
+      return z ? (z.set.find((p) => kindOf(p) === 'valve')?.position ?? (z.from + z.to) / 2) : L / 2;
+    }
+    const z = vz ? vanityZone(doc, wall) : null;
     return z ? (z.a + z.b) / 2 : L / 2;
   };
   // Build is building; the rest is viewing (Dec 3), the same as Design and the floor plan.
@@ -251,7 +260,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   }
   const buildBadge = h('div', { class: 'build-view', 'aria-hidden': 'true' });
   buildBadge.innerHTML = VIEW_ICONS[view];
-  buildBadge.append(h('span', { class: 'bv-word' }, zoneMode ? 'Vanity zone' : VIEW_WORD[view]));
+  buildBadge.append(h('span', { class: 'bv-word' }, valveMode ? 'Valve wall' : zoneMode ? 'Vanity zone' : VIEW_WORD[view]));
   // Minimize, as the floor plan's (owner, Dec 10); while small, no MEP or Dims.
   const small = () => !build && !zoneMode && !landscape.matches && wallSmall();
   const minB = wallMinButton(() => {
@@ -468,13 +477,14 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   let drag: { it: Item; way: DragWay; from: Grip; p0: DOMPoint; x: number; y: number; id: number; moved: boolean; vk?: VKey; D?: VanityD; R?: VanityResult } | null = null;
   /** The zone's frame, held while dragging so the drawing doesn't jump under the finger; it refits on lift. */
   let heldZone: VanityZone | null = null;
+  let heldValve: ValveZone | null = null;
   /** The vanity builder's thing a zone extra stands for, as it drags (`vanity/drag.ts`). */
   const vKeyOf = (id: string): VKey | null =>
     id.startsWith('vx-mirror') || id.startsWith('vx-medicine-cabinet') ? 'mirror' : id.startsWith('vx-vanity-light') ? 'light' : id.startsWith('vx-sconce') ? 'sconce' : id.startsWith('vx-storage-cabinet') ? 'cab'
       : id.startsWith('vanity-outlet:') ? (id.endsWith(':wo') ? 'wallout' : id.endsWith(':bid') ? 'bidet' : 'outlet') : null;
   /** The floor plan's first open check on the vanity or toilet, while one moves (owner, Dec 22). */
   const planWord = () => {
-    if (!zoneMode) return '';
+    if (!vz) return '';
     const D0 = readVanity(doc, wall.id);
     const first = zoneChecks(doc, wall, D0, solve(D0)).find(([lv]) => lv === 'bad' || lv === 'warn');
     return first ? ` · ${first[1]}` : '';
@@ -494,7 +504,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       const g = (e.target as Element).closest('[data-id]');
       const gid = g?.getAttribute('data-id') ?? '';
       // The zone's mirror, light, sconces and built-in cabinet: the vanity builder's drag (linked ones Unlink first).
-      const vk0 = zoneMode ? vKeyOf(gid) : null;
+      const vk0 = vz ? vKeyOf(gid) : null;
       const vk = vk0 && (mep.show === 'none' || gid.startsWith('vanity-outlet:')) ? vk0 : null;
       if (vk) {
         const D0 = readVanity(doc, wall.id);
@@ -519,7 +529,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       e.stopPropagation();
       e.preventDefault();
       svgWrap.setPointerCapture(e.pointerId);
-      if (zoneMode) heldZone = vanityZone(doc, wall);
+      if (vz) heldZone = vanityZone(doc, wall);
+      if (valveMode) heldValve = valveZone(doc, wall);
       drag = { it, way, from: grip(it), p0, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     },
     { capture: true },
@@ -558,6 +569,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const d = drag;
     drag = null;
     heldZone = null;
+    heldValve = null;
     dragDone();
     if (d.vk && !d.moved) {
       if (e.type === 'pointerup') tapId = null;
@@ -595,13 +607,28 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const gid = g?.getAttribute('data-id') ?? tapped ?? '';
     // In the zone, the vanity and its own things open their sheet right here (owner, Dec 22: "unlock viewer > edit >
     // lock"); locked, read only with Edit in it.
-    const vo = zoneMode ? objOfExtra(gid, it) : null;
+    const vo = vz ? objOfExtra(gid, it) : null;
     if (vo) {
       openSheet(`vo:${vo}`);
       return;
     }
     if (!zoneMode && isDesign && (gid.startsWith('vanity-outlet:') || (mep.show === 'none' && (gid.startsWith('vx-') || (it?.type === 'vanity' && it.status !== 'remove'))))) {
       location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'zone' });
+      return;
+    }
+    // The valve, head, handheld or spout, or its tub or shower, on the wall with the valve: the valve wall detail
+    // (Dec 24, details-plan step 6: "opened by tapping the valve or the tub/shower on the wall"). While viewing; in
+    // Build they open their own cards.
+    if (!zoneMode && isDesign && !build) {
+      const vzn = valveZone(doc, wall);
+      if (vzn && it && (it.id === vzn.fixture.id || vzn.set.some((p) => p.id === it.id))) {
+        location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'valve' });
+        return;
+      }
+    }
+    // The valve trim at its usual spots, before its points are placed: the valve wall too.
+    if (!zoneMode && isDesign && !build && (e.target as Element).closest('[data-valve]') && valveZone(doc, wall)) {
+      location.hash = href({ name: 'wall', jobId, wallId: wall.id, tab: 'valve' });
       return;
     }
     // The tile run on a part-tiled wall, or the tile around a tub or shower in the design: its layout.
@@ -811,6 +838,8 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
       h('h3', { class: 'add-group' }, 'Look'),
       looks,
       tileBuilderOn() ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: fx.wallId, tab: 'tile' }) }, 'Tile builder (preview)') : null,
+      // The valve wall detail, from the tile around the tub or shower (Dec 24): the tile takes the tap over the fixture.
+      valveZone(doc, wall)?.fixture.id === fx.id ? h('a', { class: 'btn small-btn', href: href({ name: 'wall', jobId, wallId: wall.id, tab: 'valve' }) }, 'Valve wall detail') : null,
     );
   }
 
@@ -1097,7 +1126,33 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     // The vanity zone: the vanity's own pieces only (owner, Dec 22: "let's add vanity related items only ... bidet outlet
     // and storage cabinet don't need to be options in the detail"). Each turns its piece on (or switches its kind) and
     // opens its card; one already there just opens.
-    if (zoneMode) {
+    if (valveMode) {
+      // The valve wall: its valve set only. None placed yet: the usual spots go in first, then the one tapped opens.
+      const vzn = valveZone(doc, wall);
+      if (vzn) {
+        const fx = vzn.fixture;
+        const piece = (label: string, k: PointKind) =>
+          tile(label, ptIcon(k), () => {
+            if (vzn.typical) {
+              doc.items.push(...defaultPoints(doc, fx, 'new').filter((p) => VALVE_SET.includes(kindOf(p))).map((p) => markDefaults(p)));
+              saver.schedule();
+            }
+            const z2 = valveZone(doc, wall);
+            const have = z2?.set.find((p) => kindOf(p) === k && doc.items.includes(p));
+            if (have) return openSheet(have.id);
+            const at = zoneMid() + (k === 'handheld' ? HANDHELD_OFFSET : 0);
+            const hgt = k === 'valve' ? (fx.type === 'tub' ? TYPICAL.tubValve : TYPICAL.showerValve) : k === 'spout' ? (typeof fx.height === 'number' ? fx.height : 15) + TYPICAL.spoutOverRim : TYPICAL.head;
+            add(() => newPoint(k, wall.id, 'new', at, hgt, fx.id))();
+          });
+        return h(
+          'div',
+          { class: 'stack' },
+          ...group(fx.type === 'tub' ? 'Tub valve' : 'Shower valve', [piece('Valve', 'valve'), piece('Shower head', 'head'), piece('Handheld', 'handheld'), ...(fx.type === 'tub' ? [piece('Tub spout', 'spout')] : [])]),
+          h('p', { class: 'small muted', style: 'margin:0' }, vzn.typical ? 'None placed yet: the first one you add puts the valve and head at their usual spots.' : 'One already there opens its card.'),
+        );
+      }
+    }
+    if (vz) {
       const piece = (label: string, ic: string, key: ObjKey, set: (D: VanityD) => void) =>
         tile(label, namedIcon(ic), () => {
           const D = zoneD();
@@ -1148,7 +1203,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     const active = sheetKey && sheetKey !== 'add' ? sheetKey : null;
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
-    const zd = zoneMode ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, plumbLines, defaults: true }, heldZone) : null;
+    const zd = vz
+      ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, plumbLines, defaults: true }, heldZone)
+      : valveMode
+        ? drawValveZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, plumbLines, defaults: true }, heldValve)
+        : null;
     const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, defaults: true, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on${(mepTrades(mep.show) ?? []).map((x) => ` mep-${x}`).join('')}` : '';
     const guide = !drag?.moved ? '' : drag.vk && drag.D && drag.R ? vGuide(drag.D, drag.R, drag.vk, drag.way) : dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60));
@@ -1241,6 +1300,7 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
         : []),
     );
 
+    if (valveMode) return paintValveZone();
     if (zoneMode) return paintZone();
     const list = planChanges(doc).list.filter((x) => x.wallId === wall.id);
     changesCard.replaceChildren(
@@ -1356,6 +1416,48 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     );
   }
 
+  /**
+   * The valve wall, under the drawing (Dec 24, details-plan step 6): the valve set's rough-in, AFF, from the left
+   * corner and off the valve's centerline, with Copy.
+   */
+  function paintValveZone() {
+    const z = valveZone(doc, wall);
+    if (!z) return;
+    const valve = z.set.find((p) => kindOf(p) === 'valve');
+    const order = ['valve', 'spout', 'handheld', 'head'];
+    const set = [...z.set].sort((a, b) => order.indexOf(kindOf(a)) - order.indexOf(kindOf(b)));
+    const off = (p: Item) => (!valve || p === valve ? '' : Math.abs(p.position - valve.position) < 1 / 32 ? 'in line' : `${f(Math.abs(p.position - valve.position))} ${p.position < valve.position ? 'left' : 'right'}`);
+    const rows = set.map((p) => [VALVE_NAMES[kindOf(p)] ?? nameOf(p), f(p.position), f(p.elevation ?? 0), off(p)]);
+    const what = z.fixture.type === 'tub' ? 'Tub' : 'Shower';
+    const copy = async () => {
+      const text = [
+        `${what.toUpperCase()} VALVE ROUGH-IN — ${doc.job.name}, wall ${number}`,
+        'From left = from the left corner of the wall. AFF = above finished floor.',
+        ...(z.typical ? ['Not placed yet: the usual spots.'] : []),
+        '',
+        ...rows.map((x) => `${x[0]}: ${x[1]} from left · ${x[2]} AFF${x[3] ? ` · ${x[3]} of the valve` : ''}`),
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Rough-in copied');
+      } catch {
+        toast('Could not copy on this device.', 'error');
+      }
+    };
+    changesCard.replaceChildren(
+      h('h2', {}, `${what} valve rough-in`),
+      ...(z.typical ? [h('p', { class: 'small muted', style: 'margin:0' }, 'Not placed yet: these are the usual spots. Tap Edit, then + to place them.')] : []),
+      h('table', { class: 'schedule' }, h('thead', {}, h('tr', {}, h('th', {}, 'Item'), h('th', {}, 'From left'), h('th', {}, 'AFF'), h('th', {}, 'Off the valve'))), h('tbody', {}, rows.map((x) => h('tr', {}, x.map((c) => h('td', {}, c)))))),
+      h('button', { class: 'btn small-btn', type: 'button', onclick: () => void copy() }, 'Copy the rough-in'),
+    );
+    lineTo = changesCard;
+    statusLine.replaceChildren(
+      h('i', { class: `dot ${z.typical ? 'warn' : 'ok'}` }),
+      h('span', { class: 'cl-text' }, z.typical ? `${what} valve not placed yet: the usual spots shown` : `Valve ${f(valve?.elevation ?? 0)} AFF, ${f(valve?.position ?? 0)} from the left corner`),
+      icon(ICONS.chevron),
+    );
+  }
+
   /** Demo, under the drawing: what comes out on this wall. */
   function paintDemo() {
     lineTo = null;
@@ -1463,5 +1565,5 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
   // Messages in the top row while building (design rule 13).
   row.takeMessages();
   // A vanity not set up yet: its questions open over the zone (they were the vanity builder's first screen).
-  if (zoneMode && readVanity(doc, wall.id).qdone !== '1') openSheet('setup');
+  if (vz && readVanity(doc, wall.id).qdone !== '1') openSheet('setup');
 }

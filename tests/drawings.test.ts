@@ -50,7 +50,7 @@ describe('a job’s sheets', () => {
     expect(sheets[7]!.svg).toContain('Vanity top');
     expect(sheets[7]!.svg).toMatch(/Outlet · Faucet top|Faucet top · Outlet/);
     expect(sheets[7]!.svg).toContain('dzClip');
-    expect(sheets[6]!.title).toBe('Vanity and toilet wall · Vanity layout');
+    expect(sheets[6]!.title).toBe('Vanity and toilet wall · Design'); // the one wall drawing (Dec 24, details-plan step 7)
     expect(sheets[6]!.svg).toContain('class="wi'); // the towel bar is on it
     // The floor plan has no points and no names; the plumbing plan has only plumbing points.
     expect(sheets[0]!.svg).not.toContain('class="drag pt');

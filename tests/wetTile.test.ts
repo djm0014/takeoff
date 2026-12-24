@@ -116,19 +116,6 @@ describe('placeholder tile (owner, Dec 18)', () => {
     expect(tileJoints(TILE_LOOKS[0]!, 0, 12, 0, 6)).toBe('M0 3H12M6 0V3M3 3V6M9 3V6');
   });
 
-  it('the vanity builder draws it under everything on a wall by a shower', async () => {
-    const { drawElevation } = await import('../src/vanity/draw');
-    const { readVanity } = await import('../src/vanity/bind');
-    const { solve } = await import('../src/vanity/solve');
-    const { wetTileSvg } = await import('../src/plan/elevation');
-    const { doc, w, tub } = bath();
-    tub.status = 'new';
-    const D = readVanity(doc, w[1]!.id);
-    const R = solve(D);
-    const svg = drawElevation(D, R, 'elev', { under: wetTileSvg(doc, w[1]!, R.H, 4, true).svg });
-    expect(svg).toContain('New tile');
-  });
-
   it('the tile builder stays out of the way: tub and shower walls open on the wall itself', async () => {
     const { defaultTab } = await import('../src/screens/wallTab');
     const { doc, w } = bath();

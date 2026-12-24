@@ -108,13 +108,17 @@ One PR each, testable on the phone.
 5. [x] **Detail sheets.** D-1 Vanity zone (one per vanity) in Drawings, its own scale, beside the
    wall's E sheet. (Built Dec 24, after the E sheets; owner: "the vanity and shower zone will be their own sheets as
    details. the E sheets show context and are still important.")
-6. [ ] **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
+6. [x] **Shower valve wall detail.** The same for the wall with the valve: the zone is the tub or
    shower's width on that wall; valve, head, handheld, spout (AFF, from the corner and off the
    valve's centerline), niche, curb, glass. Opened by tapping the valve or the tub/shower on the
-   wall; a D sheet.
-7. [ ] **Clean-up.** The vanity builder's own drawing (`vanity/draw.ts` `drawElevation`) is used only
+   wall; a D sheet. (Built Dec 24: `plan/valveZone.ts`, route `valve`. The valve, head, handheld and spout with
+   their heights and a rough-in table (from left, AFF, off the valve); the usual spots shown until placed, + places
+   them. Opened by tapping the valve trim or its tile card's "Valve wall detail". Niche, curb and glass not on it
+   yet: on the backlog.)
+7. [x] **Clean-up.** The vanity builder's own drawing (`vanity/draw.ts` `drawElevation`) is used only
    for the detail, or not at all once the detail draws from the one drawing; the leftovers listed
-   above come out.
+   above come out. (Dec 24: gone. The vanity wall's E sheet draws with `drawExisting`; `vanity/draw.ts` keeps only
+   `vanityProps`; its styles and unused helpers removed.)
 
 ## Still to decide (ask before the step)
 

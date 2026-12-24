@@ -5,14 +5,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
-import { bulkheadLayer, centerlinesOf } from '../src/plan/elevation';
 import { newPlanItem } from '../src/plan/items';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { addSection, drawSection } from '../src/plan/sections';
 import { vanityExtras } from '../src/vanity/extras';
 import { addVanity, readVanity, writeVanity } from '../src/vanity/bind';
-import { drawElevation } from '../src/vanity/draw';
-import { solve } from '../src/vanity/solve';
 
 /** 8′ × 5′ bath, a new vanity with a recessed medicine cabinet on wall 1, a bulkhead along wall 1. */
 function bath(mir = 'rec') {
@@ -30,7 +27,7 @@ describe('vanity wall extras (owner, Dec 19)', () => {
   it('the rough opening keeps its own look with MEP on', () => {
     const css = readFileSync('src/styles/app.css', 'utf8');
     const mepRules = css.split('\n').filter((l) => l.includes('.mep-on') && l.includes('stroke: var(--mepc)'));
-    expect(mepRules.length).toBeGreaterThan(0);
+    // The old vanity drawing's MEP rules went with it (Dec 24); any that come back must leave the rough opening alone.
     for (const l of mepRules) expect(l).not.toMatch(/\.ro\b/);
   });
 
@@ -50,26 +47,6 @@ describe('vanity wall extras (owner, Dec 19)', () => {
     const m = newPlanItem('medicine-cabinet', w[0]!.id, 'new');
     doc.items.push(m);
     expect(vanityExtras(doc, w[0]!).some((i) => i.type === 'mirror' || i.type === 'medicine-cabinet')).toBe(false);
-  });
-
-  it('the centerlines are drawn again over a bulkhead', () => {
-    const { doc, w } = bath();
-    const b = newPlanItem('bulkhead', w[0]!.id, 'new');
-    b.elevation = 76;
-    doc.items.push(b);
-    const D = readVanity(doc, w[0]!.id);
-    const R = solve(D);
-    const base = drawElevation(D, R, 'elev', { dims: false, mep: 'none' });
-    const cls = centerlinesOf(base);
-    expect(cls).toContain('class="cl"');
-    expect(cls).toContain('>CL<');
-    const layer = bulkheadLayer(doc, w[0]!, R.H, 4, true, false, base);
-    // The bulkhead first, the centerlines after it (on top).
-    expect(layer.indexOf('class="cl"')).toBeGreaterThan(0);
-    expect(layer.endsWith(cls)).toBe(true);
-    // No bulkhead: nothing added.
-    const plain = bath();
-    expect(bulkheadLayer(plain.doc, plain.w[0]!, R.H, 4, true, false, base)).toBe('');
   });
 });
 

@@ -94,7 +94,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   // Linked like the floor plan (owner, Dec 5): Existing, Demo, Framing, Design along the bottom; Design is the vanity
   // drawing (Tile from its tool row) or, on a wall with no vanity, the tile. The arrows and the key plan go from wall to wall in the same view.
   const walls = roomWalls(doc, wall.roomId);
-  const design = which === 'vanity' || which === 'tile' || which === 'design' || which === 'zone';
+  const design = which === 'vanity' || which === 'tile' || which === 'design' || which === 'zone' || which === 'valve';
   const view: WallView = design ? 'design' : (which as WallView);
   const tabFor = (w: Wall, v: WallView): WallTab => (v === 'design' ? designPart(doc, w) : v);
   const prev = walls[(number - 2 + walls.length) % walls.length]!;
@@ -169,6 +169,7 @@ export async function renderWallScreen(root: HTMLElement, jobId: string, wallId:
   const ctx: WallCtx = { root, doc, wall, number, jobId, bar, body, saver, store, rerender: () => renderWallScreen(root, jobId, wallId, which), viewHead: vh, startBuild: takeBuild() };
   if (which === 'tile') renderTileTab(ctx);
   else if (which === 'zone') renderExistingTab(ctx, 'design', { zone: true });
+  else if (which === 'valve') renderExistingTab(ctx, 'design', { zone: 'valve' });
   else if (which === 'existing' || which === 'demo' || which === 'framing' || which === 'design') renderExistingTab(ctx, which);
   // The old vanity builder's link (Dec 22: retired, step 3b): its vanity zone.
   else renderExistingTab(ctx, 'design', { zone: true });

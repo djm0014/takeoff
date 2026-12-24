@@ -495,6 +495,16 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   - [x] Details-plan steps 4 and 5 (owner, Dec 24: "you can go ahead with 4 and 5"): the sink's 15″ to the nearest
     tub, shower or vanity; D-1 vanity zone sheets. Two things at one height now share its line, both named
     ("Outlet · Faucet top").
+  - [x] Details-plan steps 6 and 7 (owner, Dec 24: "let's finish up with the shower valve/head zone detail and any
+    cleanup after that"): the shower or tub valve wall detail (tap the valve or head on the wall, or "Valve wall
+    detail" in the tile card), a D sheet for it; the vanity builder's own drawing retired (the vanity wall's E sheet
+    is the one wall drawing now). Tap check `e2e/valve-zone.spec.ts`.
+  - [ ] Valve wall detail, next: the niche, the curb and the glass on it (the plan named them; not drawn there yet).
+  - [ ] Found in testing, Dec 24: a detail (vanity zone, valve wall) counts as Build and adds a step to the phone's
+    history; jumping to another screen before it lands can send the phone's back to the wrong screen. Only seen
+    with screens changed faster than a person taps; watch for a back swipe that lands somewhere odd.
+  - [ ] Owner to check on paper: the D sheets (vanity zone, valve wall) printed (owner, Dec 24: "I'll test with some
+    print outs tomorrow for the zone details").
   - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
   - [ ] Hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
