@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { drawExisting, elevFrame } from '../src/plan/elevation';
+import { newPlanItem } from '../src/plan/items';
 import { newPoint } from '../src/plan/points';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 import { drawWallFraming } from '../src/plan/wallFraming';
 import { fitView } from '../src/screens/wallFit';
-import { drawElevation } from '../src/vanity/draw';
-import { DEF, type VanityD } from '../src/vanity/settings';
-import { solve } from '../src/vanity/solve';
 
 // Design rule 1 (Dec 5): the wall lands in the same spot at the same size in all four views, whatever is on it.
 function job() {
@@ -32,15 +30,14 @@ describe('one frame for the four wall views', () => {
     expect(drawWallFraming(doc, wall, 96, true).vb).toBe(want);
   });
 
-  it('Design (the vanity, on screen) uses the same frame', () => {
-    const D = { ...DEF, wc: 'keep', rec: 'R' } as VanityD;
-    const R = solve(D);
-    const want = elevFrame(R.Wd, R.H).vb;
-    for (const dims of [false, true]) {
-      const svg = drawElevation(D, R, 'elev', { dims, mep: 'none', compact: true });
-      const got = /viewBox="([^"]+)"/.exec(svg)![1]!.split(' ').map(Number);
-      want.split(' ').map(Number).forEach((v, i) => expect(got[i]).toBeCloseTo(v, 1));
-    }
+  it('Design (a vanity wall too, on screen) uses the same frame', () => {
+    const { doc, wall } = job();
+    const v = newPlanItem('vanity', wall.id, 'new');
+    v.position = 10;
+    v.width = 30;
+    doc.items.push(v);
+    const want = elevFrame(wall.length, 96).vb;
+    for (const dims of [false, true]) expect(drawExisting(doc, wall, 96, { tap: true, dims, mep: 'none', design: true }).vb).toBe(want);
   });
 
   it('the wall is drawn the same way: its face, the ends as single lines (owner, Dec 11)', () => {

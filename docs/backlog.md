@@ -482,9 +482,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     vanity zone" and goes there (the vanity questions still ask first when not done); the plan's other vanity links
     too. Tap check `e2e/vanity-zone-link.spec.ts`. Owner: "we need to tighten up the current detail view" before
     applying it elsewhere.
-  - [ ] If 1 and 2 test well on the zone: the same on Build for the plan and walls. Ideas 3–5 from Dec 22 still open:
-    the top row over the drawing's empty corners, one Dims button (Off / Dims / Dims + lines) to free a bar slot,
-    the cut edge drawn clean. And: hide the panel in a detail, or one thin line?
+  - [x] Owner, Dec 23: "yes. proceed with 1 and 2. it works so far." The wall views (Existing, Demo, Framing,
+    Design; viewing and Build) share a tighter frame: two rows of centerline labels above, the strings right under
+    the floor, no "Left corner" word (the wall's length stays under its right end with Dims off). The floor plan
+    stays as is.
+  - [ ] Ideas 3–4 from Dec 22 still open: the top row over the drawing's empty corners, one Dims button (Off / Dims /
+    Dims + lines) to free a bar slot. And: hide the panel in a detail, or one thin line?
   - [ ] Owner, Dec 22: "I'll figure out the key dimensions at some point." Which dimensions the vanity zone shows
     (the drain, supplies and outlets off the ℄ came off with the clutter; mirror and light widths too).
   - [ ] Owner, Dec 22: maximize the view "perhaps app wide as well at some point": the drawing as big as the screen

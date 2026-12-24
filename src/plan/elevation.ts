@@ -40,10 +40,13 @@ export const windowHead = (it: Item): number => (it.height ? windowSill(it) + it
  */
 export function elevFrame(W: number, H: number): { fs: number; vb: string } {
   const fs = Math.max(W, H) / 26;
-  const left = fs * 5;
-  const right = fs * 2.5;
-  const top = fs * 3.6;
-  const bottom = fs * 6.2;
+  // Tight to what's drawn (owner, Dec 23, from the vanity zone: "proceed with 1 and 2. it works so far"): two rows of
+  // centerline labels above, the heights column at the left, the two strings right under the floor. The same for
+  // every view of a wall, so the wall doesn't move between them (design rule 1).
+  const left = fs * 3.6;
+  const right = fs * 1.2;
+  const top = fs * 2.4;
+  const bottom = fs * 3.3;
   return { fs, vb: `${r2(-left)} ${r2(-top)} ${r2(W + left + right)} ${r2(H + top + bottom)}` };
 }
 
@@ -368,7 +371,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
     // A zone labels only the centerlines inside it (a thing cut off at its edge goes without).
     if (zone && (c.x < R0 + 0.5 || c.x > R1 - 0.5)) continue;
-    const row = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
+    // Two rows at most on screen, alternating, inside the frame's room above the wall.
+    const near = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
+    const row = frame ? near % 2 : near;
     seen.push(c.x);
     rows = Math.max(rows, row + 1);
     s += T(c.x, H + fs * (0.6 + row * (frame || zone ? 0.9 : 1.6)), `${c.label} ${formatInches(c.x)}`, 'ex-cll', 'middle', fs * 0.6);
@@ -414,8 +419,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     }
     const stops = [...xs].filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).sort((a, b) => a - b);
     // A zone's strings sit tight under the floor (owner, Dec 22: "maybe it moves directly under the floor").
-    const y1 = zone ? -fs * 1.3 : -fs * 2.2;
-    const y2 = zone ? -fs * 2.6 : -fs * 3.8;
+    const y1 = zone || frame ? -fs * 1.3 : -fs * 2.2;
+    const y2 = zone || frame ? -fs * 2.6 : -fs * 3.8;
     const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.25)}" y1="${r2(Y(y) + fs * 0.25)}" x2="${r2(x + fs * 0.25)}" y2="${r2(Y(y) - fs * 0.25)}"/>`;
     const string = (xs2: number[], y: number, size: number) => {
       s += `<line class="ex-dim" x1="${r2(xs2[0]!)}" y1="${r2(Y(y))}" x2="${r2(xs2[xs2.length - 1]!)}" y2="${r2(Y(y))}"/>`;
@@ -431,7 +436,9 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (zone) s += '</g>';
     below = zone ? fs * 3 : fs * 4.6;
   }
-  if (!zone) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6) + (dims ? '' : T(W, -fs * 1.4, `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6));
+  // The end words go on screen ("the text 'corner' ... go away"); with Dims off, the wall's length under its right end.
+  if (!zone && !frame) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
+  if (!zone && !dims) s += T(W, -fs * (frame ? 1.1 : 1.4), `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
   const pad = fs * 1.2;
   const top = zone ? fs * (0.9 + rows * 0.9) : fs * (0.6 + 3 * 1.6) + pad;
   if (frame) return { vb: frame.vb, svg: s };
