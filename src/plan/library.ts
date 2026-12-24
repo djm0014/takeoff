@@ -15,7 +15,7 @@ import type { Item } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { startOf } from '../settings/myNumbers';
 import { EXISTING } from './standards';
-import { DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, roughIn, topOverhang, type PlanItemType } from './items';
+import { CURB_DEEP, DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, reach, roughIn, topOverhang, type PlanItemType } from './items';
 
 export interface LibSize {
   label: string;
@@ -60,7 +60,7 @@ export const STD = {
   tubLip: 2.5,
   // Owner, Dec 18: "pan is 1″ (really depends on what each person uses) and the curb is 4″ deep by 3″ tall".
   showerPan: 1,
-  curbDeep: 4,
+  curbDeep: CURB_DEEP,
   curbHigh: 3,
   mirrorThick: 1,
   cabinetRecess: 3.5,
@@ -305,9 +305,10 @@ export function showerSetup(it: Item) {
   const right = it.props.doorSide !== 'left';
   const x0 = it.position;
   const w = it.width;
+  /** The pan, wall to the inside of the curb; the curb is past it (Dec 24). */
   const d = it.depth;
-  /** Out from the wall to the glass's line. */
-  const gy = curbless ? d - 0.5 : d - STD.curbDeep / 2;
+  /** Out from the wall to the glass's line: the curb's center, or the pan's edge when curbless. */
+  const gy = curbless ? d - 0.5 : d + STD.curbDeep / 2;
   /** The glass's bottom and top, AFF. */
   const base = curbless ? 0 : STD.curbHigh;
   const top = base + GLASS.high;
@@ -323,19 +324,19 @@ const shower: LibEntry = {
   name: 'Shower',
   sizes: [
     { label: 'Width', value: 36 },
-    { label: 'Depth', value: 36 },
+    { label: 'Depth', value: 36, note: 'wall to curb' },
     { label: 'Pan', value: STD.showerPan, note: 'thick' },
-    { label: 'Curb', value: STD.curbDeep, note: `deep, ${formatInches(STD.curbHigh)} tall (or curbless)` },
+    { label: 'Curb', value: STD.curbDeep, note: `deep past the pan, ${formatInches(STD.curbHigh)} tall (or curbless)` },
     { label: 'Glass', value: GLASS.high, note: 'tall, on the curb' },
     { label: 'Hinged door', value: GLASS.door, note: 'wide, the fixed panel the rest' },
   ],
   sample: () => newPlanItem('shower', '', 'new'),
   top(it) {
-    // The pan with its drain, the curb along the open side (curbless: the floor runs out to the room).
+    // The pan with its drain, the curb past it along the open side (curbless: the floor runs out to the room).
     const g = showerSetup(it);
     const { x0, w, d, gy } = g;
-    const p = g.curbless ? d : d - STD.curbDeep;
-    let s = tbox(x0, 0, w, d) + (g.curbless ? '' : path(`M${x0} ${p}H${x0 + w}`, 'lb')) + path(`M${x0} 0L${x0 + w} ${p}M${x0 + w} 0L${x0} ${p}`) + `<circle class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
+    const p = d;
+    let s = tbox(x0, 0, w, reach(it)) + (g.curbless ? '' : path(`M${x0} ${p}H${x0 + w}`, 'lb')) + path(`M${x0} 0L${x0 + w} ${p}M${x0 + w} 0L${x0} ${p}`) + `<circle class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
     if (g.glass === 'hinged') {
       // The fixed panel; the door open into the room off its wall, with its swing.
       const hx = g.right ? x0 + w : x0;
@@ -376,7 +377,7 @@ const shower: LibEntry = {
     // The pan from the wall to the curb, the curb at the front, the glass on it.
     const g = showerSetup(it);
     const d = it.depth;
-    let s = g.curbless ? box(0, d, 0, STD.showerPan) : box(0, d - STD.curbDeep, 0, STD.showerPan) + box(d - STD.curbDeep, STD.curbDeep, 0, STD.curbHigh);
+    let s = g.curbless ? box(0, d, 0, STD.showerPan) : box(0, d, 0, STD.showerPan) + box(d, STD.curbDeep, 0, STD.curbHigh);
     if (g.glass === 'hinged') s += box(g.gy - 0.2, 0.4, g.base, g.top, 'lb');
     else if (g.glass === 'sliding') s += box(g.gy - 1, 2, g.top - GLASS.rail, g.top, 'lb') + box(g.gy - 0.7, 0.4, g.base, g.top - GLASS.rail, 'lb') + box(g.gy + 0.3, 0.4, g.base, g.top - GLASS.rail, 'lb');
     return s;
@@ -895,7 +896,7 @@ export function libraryView(e: LibEntry, view: 'top' | 'front' | 'side', scale =
     x0 = it.position - (it.type === 'door' || it.type === 'window' ? 14 : 3);
     x1 = it.position + it.width + (it.type === 'door' || it.type === 'window' ? 14 : 3);
     y0 = -STD.wall - 1;
-    y1 = Math.max(it.depth, it.type === 'door' ? it.width : 2, it.type === 'shower' && showerSetup(it).glass === 'hinged' ? showerSetup(it).gy + showerSetup(it).door : 0) + 3;
+    y1 = Math.max(reach(it), it.type === 'door' ? it.width : 2, it.type === 'shower' && showerSetup(it).glass === 'hinged' ? showerSetup(it).gy + showerSetup(it).door : 0) + 3;
     if (it.type !== 'door' && it.type !== 'window') ref = `<rect class="lb-wall" x="${r2(x0)}" y="${r2(-STD.wall)}" width="${r2(x1 - x0)}" height="${STD.wall}"/>`;
   } else if (view === 'front') {
     x0 = it.position - 4;
@@ -905,7 +906,7 @@ export function libraryView(e: LibEntry, view: 'top' | 'front' | 'side', scale =
     ref = `<path class="lb-floor" d="M${r2(x0)} 0H${r2(x1)}"/>`;
   } else {
     x0 = -STD.wall - 2;
-    x1 = Math.max(it.depth + (it.type === 'vanity' ? 2 : 0), 8) + 4;
+    x1 = Math.max(reach(it) + (it.type === 'vanity' ? 2 : 0), 8) + 4;
     y0 = -top;
     y1 = 1;
     ref = (it.type === 'door' || it.type === 'window' ? '' : `<rect class="lb-wall" x="${r2(-STD.wall)}" y="${r2(-top)}" width="${STD.wall}" height="${r2(top)}"/>`) + `<path class="lb-floor" d="M${r2(x0)} 0H${r2(x1)}"/>`;

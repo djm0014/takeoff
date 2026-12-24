@@ -51,7 +51,7 @@ describe('measure on the plan (owner, Dec 15)', () => {
     const shower = newPlanItem('shower', w[1]!.id, 'existing');
     shower.position = 0;
     shower.width = 36;
-    shower.depth = 36;
+    shower.depth = 32; // the pan; its 4″ curb takes the edge to 36″ (Dec 24)
     doc.items.push(shower);
     const t = measureTargets(g, w, doc.items, 'existing');
     const w1 = g.walls[1]!;

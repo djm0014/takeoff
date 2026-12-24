@@ -11,6 +11,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 24, 2026
 
+- **A shower's depth is wall to curb; the curb sits past it** (owner: "that shower pan rectangle if it has a curb,
+  should start from the curb to the wall. so the curb should probably get added to the outside of the rectangle.
+  that affects where the default rectangle shower places the center for the drain"). The drain is at the pan's
+  center; a valve on an end wall centers between the curb and the wall, and its card can put it back there. Saved
+  jobs: each curbed shower's depth loses 4″ once, so it stays the same size in the room.
+- **Each centerline has its own tape point; a pony wall counts** (owner: "the centerline for all of these isn't
+  established from the same point"; "the pony wall should be the point to measure from"). In `docs/mep-dimensions.md`.
 - **MEP dimensioning rules written down** (owner's file, moved to `docs/mep-dimensions.md`): what each trade
   dimensions on every drawing. Plan X and Y go to the two nearest walls, "to finished wall", and the drawing says so;
   sections show heights AFF only; no reflected ceiling plan yet; the tub spout like the valve; ceiling lights and

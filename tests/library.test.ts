@@ -49,7 +49,7 @@ describe('object library (owner, Dec 18)', () => {
   it('owner, Dec 18: the shower pan 1″, the curb 4″ deep and 3″ tall', () => {
     const sh = libraryOf('shower')!;
     const it = sh.sample();
-    expect(sh.side(it)).toMatch(/^<rect class="lb" x="0" y="-1" width="32" height="1"\/><rect class="lb" x="32" y="-3" width="4" height="3"\/>/);
+    expect(sh.side(it)).toMatch(/^<rect class="lb" x="0" y="-1" width="36" height="1"\/><rect class="lb" x="36" y="-3" width="4" height="3"\/>/);
     expect(sh.front(it)).toContain('height="3"');
   });
 
@@ -85,8 +85,8 @@ describe('object library (owner, Dec 18)', () => {
     t.position = 30;
     doc.items.push(sh, t);
     const plan = drawPlan({ room: geometry(doc, room.id), walls: w, items: doc.items, view: 'existing', zones: [] });
-    // The curb line across the shower, 4″ in from its open side.
-    expect(plan).toContain('M0 32H36');
+    // The curb line across the shower at the pan's edge, the curb past it (Dec 24: depth is wall to curb).
+    expect(plan).toContain('M0 36H36');
     // The shower's curb on its wall, 3″ tall.
     expect(drawExisting(doc, w[1]!, 96, { tap: true }).svg).toContain('<rect class="ex-fx" x="0" y="-3" width="36" height="3"/>');
     // A cut across the toilet: its side, the bowl curving down to the base.

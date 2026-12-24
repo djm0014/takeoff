@@ -68,6 +68,17 @@ describe('job record', () => {
     expect(doc.rooms[0]!.jobId).toBe(doc.job.id);
   });
 
+  it('format 1 → 2 (Dec 24): a curbed shower’s depth loses its curb, so it stays the same size in the room', () => {
+    const old = { ...sampleJob(), schemaVersion: 1 } as Record<string, unknown>;
+    const items = old.items as Record<string, unknown>[];
+    items.push({ ...items[0], id: 'sh1', type: 'shower', depth: 36, props: { curb: 'curb' } });
+    items.push({ ...items[0], id: 'sh2', type: 'shower', depth: 36, props: { curb: 'curbless' } });
+    const doc = migrate(old);
+    expect(doc.schemaVersion).toBe(2);
+    expect(doc.items.find((i) => i.id === 'sh1')!.depth).toBe(32);
+    expect(doc.items.find((i) => i.id === 'sh2')!.depth).toBe(36);
+  });
+
   it('rejects records it cannot read', () => {
     expect(() => migrate(null)).toThrow(JobFormatError);
     expect(() => migrate({})).toThrow(/version/);

@@ -14,7 +14,7 @@
 import { DETAIL_FIELDS, lastMode } from './pointDetail';
 import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
 import { geometry, roomWalls } from './room';
-import { roughIn, toiletCenter } from './items';
+import { curbOut, roughIn, toiletCenter } from './items';
 
 export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch' | 'fan' | 'register' | 'ceilingLight' | 'recessed' | 'pendant';
 
@@ -191,6 +191,20 @@ export function endWall(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId
   if (it.position + it.width < wall.length - 1 || wg.rightCorner !== 'inside') return null;
   const w = walls[wg.rightNeighbor];
   return w ? { wallId: w.id, at: it.depth / 2 } : null;
+}
+
+/**
+ * Where a tub or shower meets its end wall, along that wall: from the corner out past the curb (a shower's pan is
+ * centered on `at`, its curb beyond, Dec 24).
+ */
+export function endSpan(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId: Id; at: number; a: number; b: number } | null {
+  const e = endWall(doc, it, side);
+  if (!e) return null;
+  const a = e.at - it.depth / 2;
+  const b = e.at + it.depth / 2;
+  const c = curbOut(it);
+  // A left end meets the wall's right corner, so the room side runs toward its left.
+  return side === 'left' ? { ...e, a: a - c, b } : { ...e, a, b: b + c };
 }
 
 /** Where a point is, in words: "18″ AFF" or "12″ from the wall". */

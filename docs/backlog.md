@@ -509,6 +509,12 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
     the buttons in the app"; "dims fills the space between the + and the rest of the bar. the same needs to happen for
     MEP instead of covering the + bar"; "center the words on their initial buttons. MEP doesn't look centered." Done.
   - [ ] Plumb lines: see if they help in the field (owner: "we can test it").
+- [x] Owner, Dec 24: "that shower pan rectangle if it has a curb, should start from the curb to the wall ... we need
+  a way to center the valve between the curb and wall." Built: the curb past the pan, the drain at the pan's center,
+  "Center between the curb and the wall" in the valve's card.
+- [ ] Owner, Dec 24: "we need a way to specify the height of the pony wall. right now, a partition wall goes all the
+  way up and cuts off the full wall elevation. a partition should show its width and height in the elevation of a
+  full wall." Next PR.
 - [ ] MEP dimensions per `docs/mep-dimensions.md` (owner, Dec 24): build them trade by trade once the centerline tape
   points are settled. Done so far: the exhaust fan's box field.
   - [ ] Hide the panel in a detail, or one thin line?

@@ -53,6 +53,8 @@ test('tap the valve trim on the shower wall: the valve wall detail; Edit and + p
   await page.waitForTimeout(450);
   // Placed: the valve's card opens; the rough-in no longer says usual spots.
   await expect(page.locator('.edit-sheet')).toBeVisible();
+  // Centered on its shower (owner, Dec 24: "we need a way to center the valve between the curb and wall").
+  await expect(page.locator('.edit-sheet button:has-text("Center on the shower")')).toBeVisible();
   await page.locator('button:has-text("Done"):visible').first().tap();
   await page.waitForTimeout(450);
   await expect(page.locator('text=Not placed yet')).toHaveCount(0);
