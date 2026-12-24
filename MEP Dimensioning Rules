@@ -1,0 +1,37 @@
+Specific Dimensioning in Specific Modes
+  MEP
+    Mechanical
+      Dimension the locations of:
+        1. Ceiling registers and returns for HVAC
+          - Plan X and Y locations for the center of the object
+        2. Kitchen and Bath exhaust fans
+          - Plan X and Y locations for the center of the object. If rough-in is known and input, dimension the box shape and locate it on the ceiling
+
+    Plumbing
+      Dimension the locations of:
+        1. Toilet flange
+          - Center line in elevation. X and Y locations in plan
+        2. Shower or tub drain
+          - Center line in elevation. X and Y locations in plan
+        3. Toilet supply line
+          - Center line and height AFF in elevation
+        4. Vanity waste line
+          - Center line and height AFF in elevation
+        5. Vanity sink supply lines
+          - Height AFF and distance apart in elevation
+        6. Shower head
+          - Center line and height AFF in elevation
+        7. Shower valve
+          - Center line and height AFF in elevation
+        8. Handheld shower head
+          - Center line and height AFF in elevation 
+        9. Wall mounted vanity faucet
+          - Center line and height AFF in elevation
+
+    Electrical
+      Dimension the location of:
+        1. Outlets
+          - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner, door casing or side of vanity body
+        2. Switches
+          - Center line and height AFF in elevation. Show location in plan by using distance along wall to nearest corner, door casing or side of vanity body
+  
