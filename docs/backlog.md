@@ -515,7 +515,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 24: "we need a way to specify the height of the pony wall. right now, a partition wall goes all the
   way up and cuts off the full wall elevation. a partition should show its width and height in the elevation of a
   full wall." Built Dec 25: Height in the partition's card; the whole wall on each back wall's elevation.
-  - [ ] Pony wall: a cap (its top) on the plan and elevations; glass on top; the floor plan doesn't show it's short.
+  - [ ] Pony wall: a cap (its top) on the plan and elevations; glass on top.
+  - [x] Owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony wall." Fixed:
+    sections show it only as tall; the plan draws it lighter with its height.
   - [x] Owner, Dec 25: "the curb then becomes the width of the opening like a threshold." Built: the curb's start and
     length in the shower's card, Fit curb to the opening, Curb full width.
 - [ ] MEP dimensions per `docs/mep-dimensions.md` (owner, Dec 24): build them trade by trade once the centerline tape

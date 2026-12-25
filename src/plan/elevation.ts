@@ -144,6 +144,8 @@ export interface ExistingOpts {
   plumbLines?: boolean;
   /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
    * own heights and stops added, the second string through `cls` (the sinks' centerlines). */
+  /** A pony wall's back wall: draw the pony and the rest of the wall beside it (on to start; sections draw their own). */
+  ponyBeside?: boolean;
   /** Only what's on the wall, no wall face (the rest of a pony wall's back wall, drawn beside this one). */
   noFace?: boolean;
   /** MEP dimensions with a trade on (Dec 24); a detail's sheet keeps its own full set. Default on. */
@@ -516,7 +518,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // The end words go on screen ("the text 'corner' ... go away"); with Dims off, the wall's length under its right end.
   if (!zone && !frame && !opts.noFace) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
   if (!zone && !dims && !opts.noFace) s += T(W, -fs * (frame ? 1.1 : 1.4), `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
-  if (pony && !pony.side) s += ponyBeside(doc, wall, H, fs, pony, !!opts.design, opts.mep ?? 'all');
+  if (pony && !pony.side && opts.ponyBeside !== false) s += ponyBeside(doc, wall, H, fs, pony, !!opts.design, opts.mep ?? 'all');
   const pad = fs * 1.2;
   const top = zone ? fs * (0.9 + rows * 0.9) : fs * (0.6 + 3 * 1.6) + pad;
   if (frame) return { vb: frame.vb, svg: s };

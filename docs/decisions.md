@@ -11,6 +11,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 25, 2026
 
+- **A pony wall reads as short everywhere** (owner, screenshots of sections S-2 and S-4 and the plan: "in some views
+  the app can recognize a pony wall but in others it doesn't seem to do so ... the sections are showing a full height
+  wall but a line at the top of the pony wall"). Sections: past the cut, its side or end covers only up to its height,
+  the wall behind showing above it; a back wall runs on behind the pony above it, with no corner line there. Floor
+  plan: drawn lighter, "Pony 48″" past its end (P sheets too).
+
 - **A shower's curb can run only part of its front** (owner: "in this current bathroom, the pony wall creates the
   shower entrance as it starts on one wall and extends to the opposite wall leaving a gap for a shower door. the curb
   then becomes the width of the opening like a threshold. so the curb needs to be perhaps its own object or

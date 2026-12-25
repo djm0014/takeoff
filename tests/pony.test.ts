@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { drawExisting } from '../src/plan/elevation';
+import { drawPlan } from '../src/plan/draw';
+import { addSection, drawSection } from '../src/plan/sections';
+import { geometry } from '../src/plan/room';
 import { newPlanItem } from '../src/plan/items';
 import { addPartition, ensureRoom, findPartition, makeRectangle, ponyOf, roomWalls, setPartition } from '../src/plan/room';
 
@@ -53,5 +56,25 @@ describe('pony walls (owner, Dec 24: "we need a way to specify the height of the
     const side = drawExisting(doc, walls[1]!, 96, { design: true, dims: true, tap: true, mep: 'none' }).svg;
     expect(side).toContain('class="ex-lead ex-ceil"');
     expect(side).toContain('>Pony wall<');
+  });
+
+  it('the floor plan draws it lighter, its height past its end (owner, Dec 25: "in some views the app can recognize a pony wall but in others it doesn’t")', () => {
+    const { doc, walls } = bath();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42);
+    const room = doc.rooms[0]!;
+    const svg = drawPlan({ room: geometry(doc, room.id), walls: roomWalls(doc, room.id), items: doc.items, view: 'design', zones: [] });
+    expect(svg).toContain('class="wall pony"');
+    expect(svg).toContain('Pony 42″');
+  });
+
+  it('a section past it: its side covers only up to its height, the wall behind shows above', () => {
+    const { doc, walls } = bath();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42);
+    // Off wall 2 (the 96″ right wall as walked), looking at the back walls and the pony's end (it reaches 30″ out).
+    const ws = roomWalls(doc, doc.rooms[0]!.id);
+    const cut = addSection(doc, ws.find((w) => Math.abs(w.length - 96) < 0.1)!.id, 60);
+    const d = [drawSection(doc, cut, true), drawSection(doc, { ...cut, look: 'right' }, true)].map((x) => x!.svg).join('');
+    // A clip only as tall as the pony, not floor to ceiling.
+    expect(d).toMatch(/<clipPath id="[^"]+"><rect [^>]*height="42"\/>/);
   });
 });

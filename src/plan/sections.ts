@@ -16,7 +16,7 @@ import { toLocal, toPlan, type Pt, type RoomGeom } from './geometry';
 import { bulkheadPoly, isBulkhead } from './bulkheads';
 import { libraryOf, restyle, topOf } from './library';
 import { isFixture, itemName } from './items';
-import { geometry, roomWalls, wallThickness } from './room';
+import { geometry, ponyOf, roomWalls, wallThickness } from './room';
 import { syncVanityLooks, vanityExtras } from '../vanity/extras';
 
 export const sectionsOf = (doc: JobDoc): SectionCut[] => doc.sections ?? [];
@@ -190,8 +190,15 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
   const facing = new Set<number>();
   for (const wg of g.walls) {
     if (wg.length <= 0 || wg.dirV.x * c.look.x + wg.dirV.y * c.look.y > -0.9) continue;
-    const p0 = toPlan(wg, 0, 0);
-    const p1 = toPlan(wg, wg.length, 0);
+    // A pony wall (owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony
+    // wall"): its side or end covers only up to its height, what's behind shows above it; a back wall runs on behind
+    // the pony, above it, with no corner there.
+    const pony = ponyOf(doc, walls[wg.index]!, H);
+    const tall = pony?.side ? pony.h : H;
+    const toL = pony && !pony.side && pony.offL > 0 ? pony.p.thickness : 0;
+    const toR = pony && !pony.side && pony.extR > 0 ? pony.p.thickness : 0;
+    const p0 = toPlan(wg, -toL, 0);
+    const p1 = toPlan(wg, wg.length + toR, 0);
     const d = Math.min(depthOf(p0), depthOf(p1));
     if (d < 0.5) continue;
     const xa = xOf(p0);
@@ -200,13 +207,17 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     const hi = clamp(Math.max(xa, xb));
     if (hi - lo < 0.25) continue;
     facing.add(wg.index);
-    const e = drawExisting(doc, walls[wg.index]!, H, { design, plates: true, mep: 'none' });
+    const e = drawExisting(doc, walls[wg.index]!, H, { design, plates: true, mep: 'none', ponyBeside: false });
     for (const x of extras) if (x.wallId === walls[wg.index]!.id) e.svg += frontOf(x, H, wg.length);
     const id = `scc${uid}w${wg.index}`;
-    let w = `<clipPath id="${id}"><rect x="${r2(lo)}" y="0" width="${r2(hi - lo)}" height="${r2(H)}"/></clipPath>`;
-    w += `<g clip-path="url(#${id})">${rect(lo, hi, 0, H, 'sc-cover')}<g class="ex-svg sc-beyond" transform="matrix(${xb >= xa ? 1 : -1} 0 0 1 ${r2(xa)} 0)">${e.svg}</g></g>`;
-    // Its corners, where another wall turns toward you.
-    for (const x of [xa, xb]) if (x > 0.25 && x < L - 0.25) w += `<path class="sc-far" d="M${r2(x)} 0V${r2(H)}"/>`;
+    // The wall's own start along the section (it may reach on behind a pony wall).
+    const x0w = xOf(toPlan(wg, 0, 0));
+    let w = `<clipPath id="${id}"><rect x="${r2(lo)}" y="${r2(Y(tall))}" width="${r2(hi - lo)}" height="${r2(tall)}"/></clipPath>`;
+    w += `<g clip-path="url(#${id})">${rect(lo, hi, 0, tall, 'sc-cover')}<g class="ex-svg sc-beyond" transform="matrix(${xb >= xa ? 1 : -1} 0 0 1 ${r2(x0w)} 0)">${e.svg}</g></g>`;
+    // Its corners, where another wall turns toward you: a pony wall's only as tall; none where a back wall runs on.
+    const ends: [number, boolean][] = [[xa, toL > 0], [xb, toR > 0]];
+    for (const [x, runsOn] of ends) if (!runsOn && x > 0.25 && x < L - 0.25) w += `<path class="sc-far" d="M${r2(x)} ${r2(Y(tall))}V${r2(H)}"/>`;
+    if (pony?.side) w += `<path class="sc-far" d="M${r2(lo)} ${r2(Y(tall))}H${r2(hi)}"/>`;
     far.push({ depth: d, svg: w });
   }
   for (const it of items) {
