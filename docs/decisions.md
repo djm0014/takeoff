@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 25, 2026
 
+- **A shower's curb can run only part of its front** (owner: "in this current bathroom, the pony wall creates the
+  shower entrance as it starts on one wall and extends to the opposite wall leaving a gap for a shower door. the curb
+  then becomes the width of the opening like a threshold. so the curb needs to be perhaps its own object or
+  adjustable in width when attached to the shower pan"). Kept on the shower, not its own object: "Curb from shower
+  left" and "Curb length" in its card (full width to start), "Fit curb to the opening" (finds the pony wall or
+  partition standing along the front and takes the gap), "Curb full width". The glass stands on the curb, so it
+  moves into the opening; an end wall the pony covers gets no curb past the pan. `curbRun` in `items.ts`,
+  `src/plan/curb.ts`.
+
 - **A partition can be a pony wall** (owner, Dec 24: "we need a way to specify the height of the pony wall. right
   now, a partition wall goes all the way up and cuts off the full wall elevation. a partition should show its width
   and height in the elevation of a full wall"; Dec 25: "let's move to pony walls"). Height in the partition's card,

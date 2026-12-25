@@ -6,6 +6,7 @@
  * length and the turn to the next. Everything is stored on the shared job
  * record, so the wall screens see the same walls and items.
  */
+import { fitCurb, fullCurb } from '../plan/curb';
 import { onLeaveBuild } from '../lib/buildHistory';
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
@@ -34,6 +35,7 @@ import { pointInPolygon, toLocal, toPlan, type Pt, type RoomGeom } from '../plan
 import { autoSwitch, controlsOf, isSwitched, switchesFor, toggleControl } from '../plan/switchLegs';
 import {
   CHOICE_FIELDS,
+  curbRun,
   ITEM_NAMES,
   NUMBER_FIELDS,
   doorSize,
@@ -2444,6 +2446,32 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
               ? h('button', { type: 'button', 'data-snap': 'fit', onclick: () => { fitWallToWall(doc, room.id, it); syncBoxes(it); changed(true); } }, '⇤ Wall to wall ⇥')
               : null,
           );
+    // A shower's curb (owner, Dec 25: "the curb then becomes the width of the opening like a threshold"): where it
+    // starts along the front and how long; fit to the opening a pony wall leaves, or back to the full width.
+    const run = it.type === 'shower' ? curbRun(it) : null;
+    const curbRow = run
+      ? h(
+          'div',
+          { class: 'stack curb-box', style: 'gap:6px' },
+          h(
+            'div',
+            { class: 'num-grid' },
+            (gets.set('curbAt', () => curbRun(it)!.a - it.position), numBox(it, 'curbAt', 'Curb from shower left', () => curbRun(it)!.a - it.position, (v) => (it.props.curbAt = v))),
+            (gets.set('curbW', () => { const r = curbRun(it)!; return r.b - r.a; }), numBox(it, 'curbW', 'Curb length', () => { const r = curbRun(it)!; return r.b - r.a; }, (v) => (it.props.curbW = v))),
+          ),
+          h(
+            'div',
+            { class: 'snap-row two', role: 'group', 'aria-label': `${name}: curb` },
+            h('button', { type: 'button', onclick: () => {
+              if (!fitCurb(doc, it)) return toast('No pony wall across the front of this shower.', 'error');
+              syncBoxes(it);
+              changed(true);
+              toast('Curb fit to the opening.');
+            } }, 'Fit curb to the opening'),
+            h('button', { type: 'button', onclick: () => { fullCurb(it); syncBoxes(it); changed(true); } }, 'Curb full width'),
+          ),
+        )
+      : null;
     // Out to the far wall: a beam bulkhead across the room (owner, Dec 17: "the option to fill wall to wall in either direction").
     // An outline: draw it again, or back to a rectangle along its wall.
     const outlineRow =
@@ -2598,6 +2626,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       farRow,
       outlineRow,
       h('div', { class: 'num-grid' }, boxes),
+      curbRow,
       it.type === 'bulkhead' ? bulkheadNote(it) : null,
       valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,

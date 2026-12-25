@@ -85,8 +85,8 @@ describe('object library (owner, Dec 18)', () => {
     t.position = 30;
     doc.items.push(sh, t);
     const plan = drawPlan({ room: geometry(doc, room.id), walls: w, items: doc.items, view: 'existing', zones: [] });
-    // The curb line across the shower at the pan's edge, the curb past it (Dec 24: depth is wall to curb).
-    expect(plan).toContain('M0 36H36');
+    // The curb past the pan (Dec 24: depth is wall to curb), drawn as its own box along its run (Dec 25).
+    expect(plan).toContain('x="0" y="36" width="36" height="4"');
     // The shower's curb on its wall, 3″ tall.
     expect(drawExisting(doc, w[1]!, 96, { tap: true }).svg).toContain('<rect class="ex-fx" x="0" y="-3" width="36" height="3"/>');
     // A cut across the toilet: its side, the bowl curving down to the base.
