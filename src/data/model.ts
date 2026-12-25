@@ -132,6 +132,11 @@ export interface Wall {
    * drywall length (the tape plus the tile); see src/plan/toTile.ts.
    */
   toTile?: { ends: 1 | 2; each: number } | null;
+  /**
+   * A pony wall's height (owner, Dec 24: "we need a way to specify the height of the pony wall"): on a partition's
+   * two sides and its end; blank = to the ceiling. See `ponyOf` in src/plan/room.ts.
+   */
+  height?: number | null;
 }
 
 export type ItemType =

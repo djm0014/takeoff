@@ -11,6 +11,14 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 25, 2026
 
+- **A partition can be a pony wall** (owner, Dec 24: "we need a way to specify the height of the pony wall. right
+  now, a partition wall goes all the way up and cuts off the full wall elevation. a partition should show its width
+  and height in the elevation of a full wall"; Dec 25: "let's move to pony walls"). Height in the partition's card,
+  blank = to the ceiling. Each back wall's elevation shows the whole wall corner to corner: the pony end on at its
+  width and height ("Pony 4 1/2″ × 42″"), the other back wall light beside it (edited on its own screen), the
+  string under the floor across the whole wall. The pony's sides are drawn only as tall as it is, the tile stopping at
+  its top; a section through it stops there too. `ponyOf` in `src/plan/room.ts`, `Wall.height`.
+
 - **The floor plan's MEP dimensions go to the finished wall** (owner, Dec 24: "Plan X and Y is from the two nearest
   walls ... let's use finished face and specify 'to finished wall' on the drawing"; Dec 25: "go ahead with the floor
   plan to finished wall"). With a trade on, a floor or ceiling thing gets X and Y square to the room, to the nearer

@@ -20,6 +20,7 @@ import { readVanity, vanityItemOf, vanityOutletPoints } from '../vanity/bind';
 /** Default heights for things measured only along the wall so far. */
 export { EXISTING } from './standards';
 import { EXISTING } from './standards';
+import { ponyOf } from './room';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const ACCESSORY_LABEL = (it: Item): string => {
@@ -143,6 +144,8 @@ export interface ExistingOpts {
   plumbLines?: boolean;
   /** Dims over part of the wall (the vanity zone, Dec 22): the heights up its left, the string along its floor, its
    * own heights and stops added, the second string through `cls` (the sinks' centerlines). */
+  /** Only what's on the wall, no wall face (the rest of a pony wall's back wall, drawn beside this one). */
+  noFace?: boolean;
   /** MEP dimensions with a trade on (Dec 24); a detail's sheet keeps its own full set. Default on. */
   mepDims?: boolean;
   zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[] };
@@ -158,7 +161,13 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const H = Math.max(ceiling, 60);
   // On screen (tap): the shared frame's scale and look (design rules 1 and 5); the sheets keep the old drawing.
   const screen = !!opts.tap || !!opts.demo;
-  const frame = screen && !opts.zone ? elevFrame(W, H) : null;
+  // A pony wall (owner, Dec 24: "a partition should show its width and height in the elevation of a full wall"): a
+  // back wall shows the whole wall corner to corner, the rest of it beside this one; the pony's sides only as tall.
+  const pony = opts.zone || opts.noFace ? null : ponyOf(doc, wall, H);
+  const offL = pony && !pony.side ? pony.offL : 0;
+  const extR = pony && !pony.side ? pony.extR : 0;
+  const frame0 = screen && !opts.zone ? elevFrame(W + offL + extR, H) : null;
+  const frame = frame0 && offL ? { fs: frame0.fs, vb: frame0.vb.replace(/^(-?[\d.]+)/, (m) => String(r2(Number(m) - offL))) } : frame0;
   const fs = opts.fs ?? (frame ? frame.fs : Math.max(W, H) * 0.03);
   const Y = (y: number) => H - y;
   // One drawing for every wall (owner, Dec 22, docs/details-plan.md step 1): in the design a vanity wall draws here
@@ -191,6 +200,22 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   const mepMode = dims && mep !== 'all' && mep !== 'none' && opts.mepDims !== false;
   /** What Dims writes up the left: a height and what it's the height of. */
   const heights: { at: number; x: number; label: string }[] = [];
+  if (opts.noFace) s = '';
+  if (pony) {
+    const h = pony.h;
+    const face = frame || (screen && opts.zone) ? 'face' : 'ex-wall';
+    if (pony.side) {
+      // The pony's side or end: the wall only as tall as it is, the ceiling a light line above.
+      s = `<rect class="${face}" x="0" y="${r2(Y(h))}" width="${r2(W)}" height="${r2(h)}"/><path class="edge" d="M0 ${r2(Y(0))}V${r2(Y(h))}H${r2(W)}V${r2(Y(0))}"/><path class="ex-lead ex-ceil" d="M0 0H${r2(W)}"/>`;
+      heights.push({ at: h, x: 0, label: 'Pony wall' });
+    } else {
+      // The whole back wall, corner to corner.
+      const x0 = -offL;
+      const x1 = W + extR;
+      s = `<rect class="${face}" x="${r2(x0)}" y="0" width="${r2(x1 - x0)}" height="${r2(H)}"/><path class="edge" d="M${r2(x0)} 0V${r2(H)}H${r2(x1)}V0Z"/>`;
+      heights.push({ at: h, x: wall.id === pony.p.leftBack.id ? W : 0, label: 'Pony wall' });
+    }
+  }
   /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
   const wrap = (it: Item, at: number) => {
     const [a, b, lo, hi] = existingBox(it, fs * 0.9);
@@ -229,8 +254,15 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // (Build) to mark it coming out; in Existing it opens the fixture. In the design, the new tile (Dec 18).
   {
     const wt = wetTileSvg(doc, wall, H, fs, !!opts.design, demo);
-    s += wt.svg;
-    heights.push(...wt.heights);
+    if (pony?.side) {
+      // On a pony wall's side the tile stops at its top (Dec 25).
+      const id = `pony${wall.id.replace(/\W/g, '')}`;
+      s += `<clipPath id="${id}"><rect x="-1" y="${r2(Y(pony.h))}" width="${r2(W + 2)}" height="${r2(pony.h)}"/></clipPath><g clip-path="url(#${id})">${wt.svg}</g>`;
+      heights.push(...wt.heights.filter((x) => x.at <= pony.h + 0.05));
+    } else {
+      s += wt.svg;
+      heights.push(...wt.heights);
+    }
   }
 
   for (const it of items) {
@@ -383,6 +415,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     s += `<line class="ex-cl" x1="${r2(c.x)}" y1="${r2(Y(0))}" x2="${r2(c.x)}" y2="${r2(Y(H))}"/>`;
     // A zone labels only the centerlines inside it (a thing cut off at its edge goes without).
     if (zone && (c.x < R0 + 0.5 || c.x > R1 - 0.5)) continue;
+    if (opts.noFace) continue;
     // Two rows at most on screen, alternating, inside the frame's room above the wall.
     const near = seen.filter((x) => Math.abs(x - c.x) < fs * 4).length;
     const row = frame ? near % 2 : near;
@@ -396,7 +429,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   let below = zone ? fs * 0.8 : fs * 2.4;
   if (dims) {
     // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
-    const col = R0 - fs * 1.2;
+    const col = R0 - offL - fs * 1.2;
     // In a zone the heights column stands outside the zone's stretch of wall: kept in its own group, so the zone can
     // clip the wall to its stretch and still show the column (`drawVanityZone`).
     if (zone) s += '<g class="dz-col">';
@@ -473,18 +506,39 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       if (opts.plumbLines) for (const x of stops) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(y1))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
       if (zone) s += '<g class="dz-col">';
       string(stops, y1, fs * 0.55);
-      string(zone ? [R0, ...(zone.cls ?? []), R1] : [0, W], y2, fs * 0.6);
+      // A pony wall's back wall: the whole wall, the pony's width in it (Dec 25).
+      const ponyRun = pony && !pony.side ? (offL ? [-offL, -pony.p.thickness, 0, W] : [0, W, W + pony.p.thickness, W + extR]) : [0, W];
+      string(zone ? [R0, ...(zone.cls ?? []), R1] : ponyRun, y2, fs * 0.6);
       if (zone) s += '</g>';
       below = zone ? fs * 3 : fs * 4.6;
     }
   }
   // The end words go on screen ("the text 'corner' ... go away"); with Dims off, the wall's length under its right end.
-  if (!zone && !frame) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
-  if (!zone && !dims) s += T(W, -fs * (frame ? 1.1 : 1.4), `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
+  if (!zone && !frame && !opts.noFace) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
+  if (!zone && !dims && !opts.noFace) s += T(W, -fs * (frame ? 1.1 : 1.4), `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
+  if (pony && !pony.side) s += ponyBeside(doc, wall, H, fs, pony, !!opts.design, opts.mep ?? 'all');
   const pad = fs * 1.2;
   const top = zone ? fs * (0.9 + rows * 0.9) : fs * (0.6 + 3 * 1.6) + pad;
   if (frame) return { vb: frame.vb, svg: s };
-  return { vb: `${r2(R0 - left)} ${r2(-top)} ${r2(R1 - R0 + left + pad)} ${r2(H + top + below)}`, svg: s };
+  return { vb: `${r2(R0 - offL - left)} ${r2(-top)} ${r2(R1 - R0 + offL + extR + left + pad)} ${r2(H + top + below)}`, svg: s };
+}
+
+/**
+ * Beside a pony wall's back wall: the pony seen end on, at its width and height, and the rest of the back wall past
+ * it with what's on it, light (it's the other wall's to edit). Dec 25.
+ */
+function ponyBeside(doc: JobDoc, wall: Wall, H: number, fs: number, pony: NonNullable<ReturnType<typeof ponyOf>>, design: boolean, mep: MepOn): string {
+  const { p, h } = pony;
+  const left = wall.id === p.leftBack.id;
+  const px = left ? wall.length : -p.thickness;
+  const other = left ? p.rightBack : p.leftBack;
+  const dx = left ? wall.length + p.thickness : -(p.fromLeft + p.thickness);
+  const r = (x: number, y: number, w: number, hh: number, cls: string) => `<rect class="${cls}" x="${r2(x)}" y="${r2(H - y - hh)}" width="${r2(w)}" height="${r2(hh)}"/>`;
+  const rest = drawExisting(doc, other, H, { design, plates: true, mep: mep === 'all' ? 'none' : mep, fs, noFace: true }).svg;
+  let s = `<g class="ex-ctx" transform="translate(${r2(dx)} 0)">${rest}</g>`;
+  s += `<g class="ex-pony" data-pony="1">${r(px, 0, p.thickness, h, 'ex-ponyf')}`;
+  s += `<text class="ex-h" x="${r2(px + p.thickness / 2)}" y="${r2(H - h - fs * 0.35)}" font-size="${r2(fs * 0.5)}" text-anchor="middle">Pony ${esc(formatInches(p.thickness))} × ${esc(formatInches(h))}</text></g>`;
+  return s;
 }
 
 /** The measurements on the wall as found, as text rows: name, along the wall, height. */

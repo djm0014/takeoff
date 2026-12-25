@@ -512,9 +512,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 24: "that shower pan rectangle if it has a curb, should start from the curb to the wall ... we need
   a way to center the valve between the curb and wall." Built: the curb past the pan, the drain at the pan's center,
   "Center between the curb and the wall" in the valve's card.
-- [ ] Owner, Dec 24: "we need a way to specify the height of the pony wall. right now, a partition wall goes all the
+- [x] Owner, Dec 24: "we need a way to specify the height of the pony wall. right now, a partition wall goes all the
   way up and cuts off the full wall elevation. a partition should show its width and height in the elevation of a
-  full wall." Next PR.
+  full wall." Built Dec 25: Height in the partition's card; the whole wall on each back wall's elevation.
+  - [ ] Pony wall: a cap (its top) on the plan and elevations; glass on top; the floor plan doesn't show it's short.
 - [ ] MEP dimensions per `docs/mep-dimensions.md` (owner, Dec 24): build them trade by trade once the centerline tape
   points are settled. Done so far: the exhaust fan's box field; wall views and details with a trade on (Dec 24,
   "it seems a bit messy"). The floor plan's X and Y "to finished wall" and the space between lights (Dec 25). Next: ceiling and wall
