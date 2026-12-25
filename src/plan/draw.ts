@@ -184,8 +184,21 @@ export function drawPlan(input: DrawInput): string {
       // Demo marks: gutted to the studs, or the wall comes out (shown in Demo, and dashed in Design).
       const dm = walls[w.index]?.demo;
       const demoCls = dm === 'remove' && (view === 'demo' || view === 'design') ? ' demo-wall' : dm === 'gut' && view === 'demo' ? ' gut' : '';
-      s += `<polygon class="${F ? 'face' : 'wall'}${demoCls}${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" points="${pts(w.body)}"/>`;
+      // A pony wall (owner, Dec 25: "in some views the app can recognize a pony wall but in others it doesn't"):
+      // lighter, so it reads as a short wall.
+      const pony = (walls[w.index]?.height ?? 0) > 0 ? ' pony' : '';
+      s += `<polygon class="${F ? 'face' : 'wall'}${pony}${demoCls}${input.highlightWall === w.index ? ' hl' : ''}" data-wall-index="${w.index}" points="${pts(w.body)}"/>`;
     }
+  }
+  const extra: Box[] = [];
+  // Its height past its end: "Pony 48″".
+  for (const w of room.walls) {
+    const h = walls[w.index]?.height ?? 0;
+    if (!(h > 0) || !(w.length < 8)) continue;
+    // The end faces into the room past the tip: the label there.
+    const c = toPlan(w, w.length / 2, fs * 1.1);
+    s += `<text class="lbl pony-lbl" font-size="${r2(fs * 0.55)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">Pony ${esc(formatInches(h))}</text>`;
+    extra.push({ x0: c.x - fs * 2, y0: c.y - fs * 0.4, x1: c.x + fs * 2, y1: c.y + fs * 0.4 });
   }
   // The walls' two faces as lines, drawn only on paper (heavy line weight, Dec 11).
   if (room.closed && room.walls.length) s += `<path class="wall-edge" d="M${pts(room.inner).replace(/ /g, 'L')}ZM${room.walls.map((w) => `${r2(w.body[3]!.x)},${r2(w.body[3]!.y)}`).join('L')}Z"/>`;
@@ -204,7 +217,6 @@ export function drawPlan(input: DrawInput): string {
       s += grp(w, g);
     }
   }
-  const extra: Box[] = [];
   if (!room.closed && room.walls.length) {
     const last = room.walls[room.walls.length - 1]!;
     s += `<path class="gapline" d="M${r2(last.end.x)} ${r2(last.end.y)}L0 0"/><circle class="startpt" cx="0" cy="0" r="${r2(fs * 0.3)}"/>`;

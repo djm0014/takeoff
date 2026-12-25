@@ -523,6 +523,8 @@ table.schedule th { border-top: 0; font-size: 13px; text-transform: uppercase; l
 .plan-svg svg * { vector-effect: non-scaling-stroke; }
 .plan-svg .floor { fill: var(--surface); }
 .plan-svg .wall { fill: var(--wallc); }
+/* A pony wall: lighter, a short wall (Dec 25). */
+.plan-svg .wall.pony { fill: var(--wallc); fill-opacity: 0.45; stroke: var(--wallc); stroke-width: 0.6; }
 .plan-svg .cut { fill: var(--surface); }
 .plan-svg .infill { fill: var(--wallc); stroke: var(--ink); stroke-width: 0.7; stroke-dasharray: 3 2; }
 .plan-svg .fx { fill: var(--surface); stroke: var(--ink); stroke-width: 1.3; }
