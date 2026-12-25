@@ -13,6 +13,7 @@ import type { Zone } from './checks';
 import { DRYWALL, type Framing } from './framing';
 import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
 import { sectionMarks } from './sections';
+import { nearestRef, planXY } from './mepPlan';
 import { libraryOf, restyle } from './library';
 import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
@@ -387,22 +388,26 @@ export function drawPlan(input: DrawInput): string {
 
   // MEP on: the points of that trade (not capped ones in Design) are what gets dimensioned.
   const mepPts = !F && ptsTrades ? vis.filter((x) => isPoint(x) && ptsTrades.includes(pointInfo(x).trade) && !(view === 'design' && x.status === 'remove')) : null;
-  // Floor and ceiling points (flange, drains, fan, register): how far out from the wall, to the center.
-  if (mepPts && dims) {
-    for (const it of mepPts) {
-      if (pointInfo(it).place === 'wall' || !(it.depth > 0)) continue;
-      const w = geomOf(it);
-      if (!w) continue;
-      const a = toPlan(w, it.position, 0);
-      const b = toPlan(w, it.position, it.depth);
-      const tk = fs * 0.32;
-      const ux = (b.x - a.x) / it.depth;
-      const uy = (b.y - a.y) / it.depth;
+  // Floor and ceiling points (flange, drains, fan, registers, lights): X and Y to the two nearest walls, square to the
+  // room, to the finished face; lights in a line, the space between them (owner, Dec 24, docs/mep-dimensions.md).
+  let toFinished = false;
+  if (mepPts && dims && room.closed) {
+    const spots = mepPts
+      .filter((it) => pointInfo(it).place !== 'wall' && it.depth > 0)
+      .map((it) => ({ p: toPlan(geomOf(it), it.position, it.depth), light: ['ceilingLight', 'recessed', 'pendant'].includes(kindOf(it)) }));
+    const tk = fs * 0.32;
+    for (const d of planXY(room, spots)) {
+      const ux = (d.b.x - d.a.x) / d.len;
+      const uy = (d.b.y - d.a.y) / d.len;
       const nx = -uy * tk;
       const ny = ux * tk;
-      s += `<path class="dim" d="M${r2(a.x)} ${r2(a.y)}L${r2(b.x)} ${r2(b.y)}M${r2(a.x - nx)} ${r2(a.y - ny)}L${r2(a.x + nx)} ${r2(a.y + ny)}"/>`;
-      const m = { x: (a.x + b.x) / 2 + -uy * fs * 0.7, y: (a.y + b.y) / 2 + ux * fs * 0.7 };
-      s += `<text class="dt" font-size="${r2(fs * 0.72)}" text-anchor="middle" dominant-baseline="central" x="${r2(m.x)}" y="${r2(m.y)}">${esc(dimText(it.depth))}</text>`;
+      // Ticks at both ends (slashes, like the walls' strings).
+      const sl = (p: Pt) => `M${r2(p.x - nx - ux * tk)} ${r2(p.y - ny - uy * tk)}L${r2(p.x + nx + ux * tk)} ${r2(p.y + ny + uy * tk)}`;
+      s += `<path class="dim mep-xy" d="M${r2(d.a.x)} ${r2(d.a.y)}L${r2(d.b.x)} ${r2(d.b.y)}${sl(d.a)}${sl(d.b)}"/>`;
+      // The length beside the line's middle, upright.
+      const m = { x: (d.a.x + d.b.x) / 2 - uy * fs * 0.55, y: (d.a.y + d.b.y) / 2 + ux * fs * 0.55 };
+      s += `<text class="dt mep-xy" font-size="${r2(fs * 0.62)}" text-anchor="middle" dominant-baseline="central" x="${r2(m.x)}" y="${r2(m.y)}">${esc(dimText(d.len))}</text>`;
+      toFinished = true;
     }
   }
 
@@ -452,7 +457,22 @@ export function drawPlan(input: DrawInput): string {
     } else if (mepPts) {
       // MEP on (owner, Dec 4): only the points are dimensioned, to their centerlines ("their centerlines are what
       // matters. sometimes they get put in place before objects go in").
-      us = [0, w.length, ...mepPts.filter((it) => geomOf(it) === w).map((it) => it.position)];
+      // Since Dec 24 (docs/mep-dimensions.md): outlets, switches and wall registers to the nearest corner, door
+      // casing or side of the vanity; floor and ceiling things have their X and Y; plumbing on a wall is dimensioned
+      // on the wall views.
+      const refs = [0, w.length];
+      for (const it of vis) {
+        if (geomOf(it) !== w || (view === 'design' && it.status === 'remove')) continue;
+        if (it.type === 'door') {
+          const c = casingShown(it);
+          refs.push(it.position - c, it.position + it.width + c);
+        } else if (it.type === 'vanity') refs.push(it.position, it.position + it.width);
+      }
+      us = [0, w.length];
+      for (const it of mepPts.filter((x) => geomOf(x) === w && pointInfo(x).place === 'wall' && pointInfo(x).trade !== 'plumbing')) {
+        us.push(it.position, nearestRef(it.position, refs));
+        toFinished = true;
+      }
       us = us.filter((u) => u >= -0.01 && u <= w.length + 0.01);
       overall = [0, w.length];
     } else {
@@ -539,6 +559,12 @@ export function drawPlan(input: DrawInput): string {
         y1: Math.max(b.maxY, ...boxes.map((q) => q.y1)) + pad,
       }
     : { x0: b.minX - maxT - pad, y0: b.minY - maxT - pad, x1: b.maxX + maxT + pad, y1: b.maxY + maxT + pad };
+  // Says what the MEP dimensions measure to (owner, Dec 24: "specify 'to finished wall' on the drawing").
+  if (toFinished) {
+    const nfs = fs * 0.62;
+    s += `<text class="dt mep-note" font-size="${r2(nfs)}" text-anchor="middle" x="${r2((fit.x0 + fit.x1) / 2)}" y="${r2(fit.y1 + nfs)}">MEP dimensions to finished wall</text>`;
+    fit.y1 += nfs * 1.5;
+  }
   const vb = [fit.x0, fit.y0, fit.x1 - fit.x0, fit.y1 - fit.y0].map(r2).join(' ');
   const label = view === 'existing' ? 'Existing conditions plan' : view === 'demo' ? 'Demolition plan' : view === 'framing' ? 'Framing plan' : 'Design plan';
   return `<svg id="plan" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">${s}</svg>`;

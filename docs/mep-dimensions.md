@@ -121,7 +121,13 @@ Wall views and details (the vanity zone, the valve wall), with Dims on and a tra
 Plumbing: ℄ sink, ℄ toilet, ℄ valve (or drain) each from its tape point, the drain and supplies, toilet supply, head,
 handheld and spout off them. Electrical: outlets and switches to the nearest corner, door casing or vanity side;
 vanity light and sconces off the sink's ℄; heights AFF. Mechanical: wall registers to the nearest corner or casing.
-A detail zoomed past a tape point writes it in the label ("℄ sink 35″ from left corner"). Floor plan X and Y next.
+A detail zoomed past a tape point writes it in the label ("℄ sink 35″ from left corner").
+
+Floor plan (Dec 25), with a trade on: X and Y to the nearer finished wall each way for the flange, drains, fan,
+registers and overhead lights; lights in a line, the space between; outlets, switches and wall registers along the
+wall to the nearest corner, door casing or vanity side; "MEP dimensions to finished wall" under the plan
+(`src/plan/mepPlan.ts`). Not yet: ceiling and wall registers as their own points, the fan box's own size dimensions,
+the "℄ measured from" choice in a card.
 
 ## Still open
 
