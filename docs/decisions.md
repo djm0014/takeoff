@@ -9,6 +9,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 25, 2026
+
+- **The floor plan's MEP dimensions go to the finished wall** (owner, Dec 24: "Plan X and Y is from the two nearest
+  walls ... let's use finished face and specify 'to finished wall' on the drawing"; Dec 25: "go ahead with the floor
+  plan to finished wall"). With a trade on, a floor or ceiling thing gets X and Y square to the room, to the nearer
+  wall each way; lights in a line get one to the wall and the space between each; outlets, switches and wall
+  registers go along their wall to the nearest corner, door casing or vanity side; plumbing on a wall is left to the
+  wall views. One note under the plan: "MEP dimensions to finished wall". `src/plan/mepPlan.ts`.
+
 ## Dec 24, 2026
 
 - **With a trade on, a wall view or detail dimensions only that trade** (owner, screenshot of the vanity zone with
