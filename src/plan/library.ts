@@ -15,7 +15,7 @@ import type { Item } from '../data/model';
 import { formatInches } from '../lib/inches';
 import { startOf } from '../settings/myNumbers';
 import { EXISTING } from './standards';
-import { CURB_DEEP, DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, reach, roughIn, topOverhang, type PlanItemType } from './items';
+import { CURB_DEEP, curbRun, DOOR_JAMBS, TOILET_REACH, TOILET_WIDTH, newPlanItem, reach, roughIn, topOverhang, type PlanItemType } from './items';
 
 export interface LibSize {
   label: string;
@@ -303,8 +303,10 @@ export function showerSetup(it: Item) {
   const curbless = it.props.curb === 'curbless';
   const glass: 'hinged' | 'sliding' | 'none' = it.props.glass === 'hinged' || it.props.glass === 'sliding' ? it.props.glass : 'none';
   const right = it.props.doorSide !== 'left';
-  const x0 = it.position;
-  const w = it.width;
+  // The glass stands on the curb: across the opening when the curb is only part of the front (Dec 25).
+  const run = curbRun(it);
+  const x0 = run ? run.a : it.position;
+  const w = run ? run.b - run.a : it.width;
   /** The pan, wall to the inside of the curb; the curb is past it (Dec 24). */
   const d = it.depth;
   /** Out from the wall to the glass's line: the curb's center, or the pan's edge when curbless. */
@@ -336,7 +338,11 @@ const shower: LibEntry = {
     const g = showerSetup(it);
     const { x0, w, d, gy } = g;
     const p = d;
-    let s = tbox(x0, 0, w, reach(it)) + (g.curbless ? '' : path(`M${x0} ${p}H${x0 + w}`, 'lb')) + path(`M${x0} 0L${x0 + w} ${p}M${x0 + w} 0L${x0} ${p}`) + `<circle class="lb2" cx="${r2(x0 + w / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
+    // The pan the shower's full width, the curb only along its run (a pony wall can take the rest, Dec 25).
+    const sx = it.position;
+    const sw = it.width;
+    const run = curbRun(it);
+    let s = tbox(sx, 0, sw, p) + (run ? tbox(run.a, p, run.b - run.a, reach(it) - p) : '') + path(`M${sx} 0L${sx + sw} ${p}M${sx + sw} 0L${sx} ${p}`) + `<circle class="lb2" cx="${r2(sx + sw / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
     if (g.glass === 'hinged') {
       // The fixed panel; the door open into the room off its wall, with its swing.
       const hx = g.right ? x0 + w : x0;

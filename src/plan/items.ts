@@ -263,6 +263,19 @@ export const CURB_DEEP = 4;
  */
 export const curbOut = (it: Item): number => (it.type === 'shower' && it.props.curb !== 'curbless' ? CURB_DEEP : 0);
 
+/**
+ * A shower's curb along its front, from its left (owner, Dec 25: "the pony wall creates the shower entrance ... the
+ * curb then becomes the width of the opening like a threshold"): `props.curbAt` from the shower's left edge,
+ * `props.curbW` its length; full width to start. Null when curbless.
+ */
+export function curbRun(it: Item): { a: number; b: number } | null {
+  if (curbOut(it) === 0) return null;
+  const at = Math.max(0, Math.min(num(it.props.curbAt, 0), it.width - 1));
+  const len = num(it.props.curbW, 0) > 0 ? num(it.props.curbW, 0) : it.width - at;
+  const a = it.position + at;
+  return { a, b: Math.min(it.position + it.width, a + len) };
+}
+
 /** How far a thing reaches out from its wall: its depth, and a shower's curb past its pan. */
 export const reach = (it: Item): number => it.depth + curbOut(it);
 

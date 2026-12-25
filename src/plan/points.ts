@@ -14,7 +14,7 @@
 import { DETAIL_FIELDS, lastMode } from './pointDetail';
 import { newId, type Id, type Item, type ItemStatus, type JobDoc } from '../data/model';
 import { geometry, roomWalls } from './room';
-import { curbOut, roughIn, toiletCenter } from './items';
+import { curbOut, curbRun, roughIn, toiletCenter } from './items';
 
 export type PointKind = 'flange' | 'toiletSupply' | 'sinkDrain' | 'sinkHot' | 'sinkCold' | 'tubDrain' | 'showerDrain' | 'valve' | 'head' | 'handheld' | 'spout' | 'light' | 'outlet' | 'switch' | 'fan' | 'register' | 'ceilingLight' | 'recessed' | 'pendant';
 
@@ -202,7 +202,10 @@ export function endSpan(doc: JobDoc, it: Item, side: 'left' | 'right'): { wallId
   if (!e) return null;
   const a = e.at - it.depth / 2;
   const b = e.at + it.depth / 2;
-  const c = curbOut(it);
+  // The curb reaches this end wall only if its run does (a pony wall can take that end, Dec 25).
+  const run = curbRun(it);
+  const reaches = !run || (side === 'left' ? run.a <= it.position + 0.5 : run.b >= it.position + it.width - 0.5);
+  const c = reaches ? curbOut(it) : 0;
   // A left end meets the wall's right corner, so the room side runs toward its left.
   return side === 'left' ? { ...e, a: a - c, b } : { ...e, a, b: b + c };
 }
