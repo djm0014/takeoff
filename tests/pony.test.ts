@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { createJob } from '../src/data/model';
+import { drawExisting } from '../src/plan/elevation';
+import { newPlanItem } from '../src/plan/items';
+import { addPartition, ensureRoom, findPartition, makeRectangle, ponyOf, roomWalls, setPartition } from '../src/plan/room';
+
+/** 10′ × 8′ bath, a 4 1/2″ partition 36″ off wall 1's left corner, 30″ into the room. */
+function bath() {
+  const doc = createJob();
+  const room = ensureRoom(doc);
+  room.ceilingHeight = 96;
+  makeRectangle(doc, room.id, 120, 96);
+  const w = roomWalls(doc, room.id);
+  const v = newPlanItem('vanity', w[0]!.id, 'new');
+  v.position = 60;
+  v.width = 30;
+  doc.items.push(v);
+  const r = addPartition(doc, w[0]!.id, 36, 30) as { walls: ReturnType<typeof roomWalls> };
+  return { doc, walls: r.walls };
+}
+
+describe('pony walls (owner, Dec 24: "we need a way to specify the height of the pony wall")', () => {
+  it('a partition is full height until a height is typed; blank takes it back', () => {
+    const { doc, walls } = bath();
+    expect(findPartition(doc, walls[0]!.id)!.height).toBeNull();
+    expect(ponyOf(doc, walls[0]!, 96)).toBeNull();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42);
+    expect([walls[1], walls[2], walls[3]].map((w) => w!.height)).toEqual([42, 42, 42]);
+    expect(ponyOf(doc, walls[0]!, 96)).toMatchObject({ h: 42, side: false, offL: 0 });
+    expect(ponyOf(doc, walls[4]!, 96)).toMatchObject({ offL: 40.5, extR: 0 });
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, null);
+    expect(ponyOf(doc, walls[0]!, 96)).toBeNull();
+  });
+
+  it('the back wall shows the whole wall: the pony end on at its size, the rest of the wall beside it', () => {
+    const { doc, walls } = bath();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42);
+    const left = drawExisting(doc, walls[0]!, 96, { design: true, dims: true, tap: true, mep: 'none' });
+    expect(left.svg).toContain('class="ex-ponyf"');
+    expect(left.svg).toContain('Pony 4 1/2″ × 42″');
+    // The vanity is on the other back wall: drawn light beside this one.
+    expect(left.svg).toMatch(/class="ex-ctx"[^>]*>[\s\S]*Vanity/);
+    // The view is as wide as the whole wall.
+    const full = drawExisting(doc, walls[0]!, 96, { design: true, tap: true, mep: 'none' });
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, null);
+    const alone = drawExisting(doc, walls[0]!, 96, { design: true, tap: true, mep: 'none' });
+    expect(Number(full.vb.split(' ')[2])).toBeGreaterThan(Number(alone.vb.split(' ')[2]) + 60);
+  });
+
+  it('its side is drawn only as tall as it is', () => {
+    const { doc, walls } = bath();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42);
+    const side = drawExisting(doc, walls[1]!, 96, { design: true, dims: true, tap: true, mep: 'none' }).svg;
+    expect(side).toContain('class="ex-lead ex-ceil"');
+    expect(side).toContain('>Pony wall<');
+  });
+});

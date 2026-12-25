@@ -68,7 +68,7 @@ Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check item
   straight, number pad for each length, Undo, ✓ Close); `Room.startHeading`
   keeps wall 1's drawn direction (geometry starts from it); `rotateRoom` in `plan/room.ts`
   turns the plan 90° (heading + plan-pinned notes; owner, Dec 7). `addPartition` splits a wall into
-  five real walls (back, side, end, side, back; owner Dec 9), from the + grid (Partition, tap the wall; `partitionSpot`) or the wall's sheet in Build; `findPartition`/`setPartition`/`removePartition` change or take it out (Dec 11); `minorWall`
+  five real walls (back, side, end, side, back; owner Dec 9), from the + grid (Partition, tap the wall; `partitionSpot`) or the wall's sheet in Build; `findPartition`/`setPartition`/`removePartition` change or take it out (Dec 11); a pony wall (Dec 25): `Wall.height` on its sides and end, Height in the card, `ponyOf` → `drawExisting` draws the whole back wall corner to corner (the pony end on, the other back wall light via `noFace`, `ponyBeside`), its sides only as tall, sections stop at it; `minorWall`
   (under 8″, nothing on it: a partition's end) is left out of the Elevations row and the sheets.
 - `src/vanity/` — the vanity's numbers and rules (the old Vanity Wall Solver's logic; drawn by the one wall drawing,
   `drawExisting`, since Dec 24): `settings.ts`, `solve.ts` (checks, quick fixes, schedule), `bind.ts` (record ↔

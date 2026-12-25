@@ -245,8 +245,11 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     const x1 = x0 + dir * t;
     outer.push(x1);
     const open = items.find((it) => it.wallId === w.id && (it.type === 'door' || it.type === 'window') && u > it.position && u < it.position + it.width);
+    // A pony wall stops at its height (Dec 25).
+    const top = w.height && w.height > 0 && w.height < H ? w.height : H;
+    if (top < H) heights.push({ at: top, label: 'Pony wall' });
     if (!open) {
-      s += rect(x0, x1, 0, H, 'sc-cut');
+      s += rect(x0, x1, 0, top, 'sc-cut');
       return;
     }
     const head = Math.min(open.type === 'door' ? doorHead(open) : windowHead(open), H);

@@ -251,6 +251,23 @@ export interface Partition {
   thickness: number;
   /** The back wall's whole length, both back walls and the partition. */
   total: number;
+  /** A pony wall's height; null = to the ceiling. */
+  height: number | null;
+}
+
+/**
+ * A partition shorter than the ceiling (a pony wall), for the wall drawings: its height, and, for a back wall, how
+ * far the rest of the whole wall runs past this one each way (owner, Dec 24: "a partition should show its width and
+ * height in the elevation of a full wall").
+ */
+export function ponyOf(doc: JobDoc, wall: Wall, ceiling: number): { p: Partition; h: number; side: boolean; offL: number; extR: number } | null {
+  const p = findPartition(doc, wall.id);
+  if (!p || !(p.height && p.height > 0 && p.height < ceiling - 0.5)) return null;
+  const side = wall.id === p.sideL.id || wall.id === p.end.id || wall.id === p.sideR.id;
+  if (side) return { p, h: p.height, side, offL: 0, extR: 0 };
+  return wall.id === p.leftBack.id
+    ? { p, h: p.height, side, offL: 0, extR: p.thickness + p.rightBack.length }
+    : { p, h: p.height, side, offL: p.fromLeft + p.thickness, extR: 0 };
 }
 
 const near90 = (t: number, want: number) => Math.abs(t - want) < 0.5;
@@ -278,13 +295,13 @@ export function findPartition(doc: JobDoc, wallId: Id): Partition | null {
     if (!(near90(a.turn, s * 90) && near90(b.turn, -s * 90) && near90(c.turn, -s * 90) && near90(d.turn, s * 90))) continue;
     // Walk order is [leftBack, sideL, end, sideR, rightBack] walked clockwise, reversed the other way.
     const [leftBack, sideL, sideR, rightBack] = g.clockwise ? [a, b, d, e] : [e, d, b, a];
-    found.push({ leftBack, sideL, end: c, sideR, rightBack, fromLeft: leftBack.length, depth: b.length, thickness: c.length, total: leftBack.length + c.length + rightBack.length });
+    found.push({ leftBack, sideL, end: c, sideR, rightBack, fromLeft: leftBack.length, depth: b.length, thickness: c.length, total: leftBack.length + c.length + rightBack.length, height: b.height ?? null });
   }
   return found.find((p) => [p.leftBack, p.sideL, p.end, p.sideR, p.rightBack].some((w) => w.id === wallId)) ?? null;
 }
 
 /** Change a partition's place, depth or thickness. Things on the back walls stay where they are in the room. */
-export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth: number, thickness: number): { error: string } | null {
+export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth: number, thickness: number, height?: number | null): { error: string } | null {
   if (!(depth >= 1)) return { error: 'Enter how far it comes into the room.' };
   if (!(thickness >= 1 && thickness < 8)) return { error: 'Enter its thickness (under 8″).' };
   if (!(fromLeft >= 1) || fromLeft + thickness > p.total - 1) return { error: `It has to fit on the ${formatInches(p.total)} wall with wall on both sides.` };
@@ -303,6 +320,8 @@ export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth:
   p.end.length = thickness;
   const st = thickness >= 6.5 ? '2x6' : '2x4';
   for (const w of [p.sideL, p.end, p.sideR]) {
+    // A pony wall's height (Dec 25); blank or 0 = to the ceiling. Left as it was when not given.
+    if (height !== undefined) w.height = height && height > 0 ? height : null;
     w.studSize = st;
     w.finishThickness = Math.max(0, (thickness - STUD_DEPTH[st]) / 2);
   }

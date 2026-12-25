@@ -1087,6 +1087,11 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .face { fill: var(--face); stroke: none; }
 .ex-svg .side { fill: var(--wallc); stroke: none; }
 .ex-svg .edge { fill: none; stroke: var(--ink); stroke-width: 0.6; }
+/* A pony wall (Dec 25): the rest of its back wall light beside this one, the pony end on, the ceiling over its sides. */
+.ex-svg .ex-ctx { opacity: 0.45; pointer-events: none; }
+.ex-svg .ex-ponyf { fill: var(--surface); stroke: var(--ink); stroke-width: 0.8; }
+.ex-svg .ex-ceil { stroke-dasharray: none; opacity: 0.5; }
+.ppage .ex-svg .ex-ponyf { stroke-width: var(--lw-h); }
 .plan-svg .ex-svg .ex-fx, .plan-svg .ex-svg .ex-mir, .plan-svg .ex-svg .ex-open, .plan-svg .ex-svg .wi, .plan-svg .ex-svg .ex-dev { stroke-width: 1.2; }
 .plan-svg .ex-svg .ex-ln { stroke-width: 0.7; }
 .plan-svg .ex-svg .ex-cl { stroke-width: 0.8; }

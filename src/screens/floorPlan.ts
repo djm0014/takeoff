@@ -1667,6 +1667,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     let from = p.fromLeft;
     let deep = p.depth;
     let thick = p.thickness;
+    let tall = p.height ?? 0;
     const thickIn = h('input', { type: 'text', autocomplete: 'off', value: formatInches(p.thickness, { mark: false }), 'aria-label': 'Partition thickness', ...keypadAttrs() });
     const thickRead = h('span', { class: 'len-read small muted' }, '');
     const readThick = () => {
@@ -1688,7 +1689,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         lengthField('From left corner', p.fromLeft, (v) => (from = v)),
         lengthField('Into the room', p.depth, (v) => (deep = v)),
         h('label', { class: 'field len-field' }, h('span', {}, 'Thickness'), thickIn, thickRead),
+        // A pony wall (owner, Dec 24): blank = to the ceiling.
+        lengthField('Height (pony wall)', p.height ?? 0, (v) => (tall = v)),
       ),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Height: leave blank for a full-height wall.'),
       h('p', { class: 'small muted', style: 'margin:0' }, `From wall ${p.leftBack.number}'s left corner as you face it to the near face of the partition. Things on the back walls stay where they are.`),
       h(
         'div',
@@ -1699,7 +1703,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             class: 'btn primary',
             type: 'button',
             onclick: () => {
-              const e = setPartition(doc, p, from, deep, thick);
+              const e = setPartition(doc, p, from, deep, thick, tall > 0 ? tall : null);
               if (e) return toast(e.error, 'error');
               toast('Partition changed.');
               changed(true);
