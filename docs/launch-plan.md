@@ -27,6 +27,12 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 
 **Already in hand:** the Mac and the LLC.
 
+**Dec 27: Apple delayed again** (owner: "apple has again delayed the account creation until december 31st. so I
+don't know when that will get done"). The Apple account now opens Dec 31; the developer enrollment (and the D-U-N-S
+number, if Apple asks for it) comes after. Everything below that needs the account slides with it. The work that
+doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
+text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
+
 ## Week 1 · Dec 14–20 · Set up
 
 **Owner**

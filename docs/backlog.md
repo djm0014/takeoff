@@ -518,8 +518,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   - [x] Pony wall: a cap (its top) on the plan and elevations; glass on top. Built Dec 27: Cap None / Tile / Stone,
     Fixed glass with its top AFF, in the partition's card.
   - [x] The shower's glass and the pony glass as one enclosure: pictures in the shower's card (Dec 27).
-  - [ ] Glass, next: clamps or channel; glass stopping short of the pony's end; a return panel on a curb that turns
-    a corner; the glass numbers (door width, 72″, cap sizes) in My numbers.
+  - [ ] Glass, next: clamps or channel; glass stopping short of the pony's end; the glass numbers (door width, 72″,
+    cap sizes) in My numbers.
+  - [ ] Later (owner, Dec 27: "let's add a shower that turns a corner to our list of things to do later"): a shower
+    open on two sides, the curb turning the corner, with a return panel (or door) on the second side.
   - [x] Owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony wall." Fixed:
     sections show it only as tall; the plan draws it lighter with its height.
   - [x] Owner, Dec 25: "the curb then becomes the width of the opening like a threshold." Built: the curb's start and
