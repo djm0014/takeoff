@@ -11,6 +11,15 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 27, 2026
 
+- **The iPhone project, and the app is DraftThat everywhere** (owner: "yes lets go ahead and start with the iPhone
+  project. I suppose we'll need an app icon design"). Capacitor 8 (9 needs a newer Node than the project and CI run),
+  Swift Package Manager (no CocoaPods), bundle id `app.draftthat`, **iPhone only** at launch (iPad would mean iPad
+  screenshots and review on iPad). The app's build has no service worker (`__NATIVE__`). Icon: the website's mark
+  (option A, the orange square with the drafted D) so the store, the site and the app match; B (drafting sheet) and C
+  (paper) drawn as options. The few places the app still said "Plumb" (page title, home-screen name, file messages)
+  now say DraftThat, and the web app's icon matches; backup and job files keep their old kind so old backups still
+  restore. Guide: `docs/phone-build.md`.
+
 - **The shower's glass is one enclosure, picked from pictures in the shower's card** (owner: "do you think the shower
   enclosure should be its own setup? or a selection of options via the object itself? I don't know what the best
   answer is. I just want this to be something anyone can figure out. and while it is detailed, these details are

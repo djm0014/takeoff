@@ -1,6 +1,6 @@
 # Plumb (bathroom tools) — notes for Claude
 
-The app is called **Plumb** (owner, Dec 12: "like plum, with a b"); icon: an orange plumb bob over a tile grid (`public/icons/`).
+The app is called **DraftThat** (owner, Dec 19–20; the App Store name, draftthat.app); it was Plumb from Dec 12 and the code and docs still say Plumb in places. Icon: the website's mark, an orange square with a drafted D (`public/icons/`, `assets/icon/`).
 
 A phone-first field app for bathroom remodel layout, replacing four separate
 tools (Claude artifacts) with one app on a shared job record. The owner is a
@@ -34,6 +34,7 @@ Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check item
 - Vite + TypeScript, no framework (`h()` in `src/lib/dom.ts`). PWA, works
   offline. Hash routes (`src/router.ts`): `#/`, `#/job/:id`, `#/job/:id/parts`, `#/parts`, `#/job/:id/punch`, `#/job/:id/drawings[/P-1|S-1]`, `#/job/:id/plan[/existing|demo|framing|design]`,
   `#/job/:id/wall/:wallId[/existing|demo|framing|design|vanity|tile|zone|valve]`, `#/settings[/title-block|paper|weights|bath|objects]`.
+- The iPhone app (Dec 27, `docs/phone-build.md`): Capacitor 8, `capacitor.config.ts` (bundle id `app.draftthat`, iPhone only), the Xcode project in `ios/` (Swift Package Manager; `ios/App/App/public` is the copied build, not kept); `npm run ios` builds with `NATIVE=1` (`__NATIVE__`: no service worker, `dist/legacy` left out) and copies it in; `npm run ios:open` opens Xcode on the Mac. Icon and launch screen in `ios/App/App/Assets.xcassets`, sources in `assets/icon/`.
 - `npm test` (Vitest), `npm run build` (tsc + vite), `npm run test:e2e` (tap checks, owner Dec 19: Playwright,
   `e2e/*.spec.ts`, Chromium on an iPhone 13 screen; builds and serves on port 4318; helpers in `e2e/helpers.ts`).
   CI runs all three on every push; `main` deploys. A bug the owner finds by tapping gets a tap check here.

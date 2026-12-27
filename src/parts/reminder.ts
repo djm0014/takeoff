@@ -75,7 +75,7 @@ export function reminderIcs(r: Reminder, appUrl: string, now = new Date()): stri
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Plumb//Parts reminder//EN',
+    'PRODID:-//DraftThat//Parts reminder//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:parts-reminder-${stamp(now)}@bathroom-tools`,

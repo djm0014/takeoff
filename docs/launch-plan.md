@@ -38,7 +38,8 @@ text) can be done now so the first phone build is ready the day the account is. 
 **Owner**
 
 - [ ] Apple Developer Program, enrolled as the LLC ($99/year). Look up or request the D-U-N-S
-  number first (free from Dun & Bradstreet; can take days to two weeks). **On hold** (owner, Dec 20: "I won't have an
+  number first (free from Dun & Bradstreet; can take days to two weeks). Owner, Dec 27: "my llc does have a DUNS
+  number. it exists in the DUNS system. so I'll request that". **On hold** (owner, Dec 20: "I won't have an
   apple account where I'll then open a developer account until the 23rd. Apple is making me wait 5 days"): the Apple
   account opens Dec 23, then the developer enrollment; the iPhone-build steps that need it wait until then.
 - [ ] Install Xcode from the Mac App Store (large download).
@@ -50,9 +51,9 @@ text) can be done now so the first phone build is ready the day the account is. 
 
 **Claude**
 
-- [ ] The iPhone project (Capacitor) in the repo, one-step build script.
-- [ ] "Make a phone build" guide for the owner (`docs/phone-build.md`).
-- [ ] App icon and splash screen at Apple's sizes.
+- [x] The iPhone project (Capacitor) in the repo, one-step build script (Dec 27: Capacitor 8, `ios/`, `npm run ios`; iPhone only, bundle id `app.draftthat`).
+- [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
+- [x] App icon and splash screen at Apple's sizes (Dec 27: the website's mark, option A; B and C in `assets/icon/` to pick from).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
 - [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
 

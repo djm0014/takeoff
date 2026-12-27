@@ -26,8 +26,8 @@ describe('backup', () => {
   });
 
   it('turns away other files', () => {
-    expect(() => readRestorable('{"kind":"other"}')).toThrow(/not a Plumb/);
-    expect(() => readRestorable('nope')).toThrow(/not a Plumb/);
+    expect(() => readRestorable('{"kind":"other"}')).toThrow(/not a DraftThat/);
+    expect(() => readRestorable('nope')).toThrow(/not a DraftThat/);
   });
 
   it('adds new jobs, the newer copy wins', () => {

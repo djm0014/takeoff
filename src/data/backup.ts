@@ -42,11 +42,11 @@ export function readRestorable(text: string): Restorable {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new JobFormatError('That file is not a Plumb backup or job file.');
+    throw new JobFormatError('That file is not a DraftThat backup or job file.');
   }
   const kind = (parsed as { kind?: unknown } | null)?.kind;
   if (kind === FILE_KIND) return { jobs: [fromJobFile(text)], phone: {}, backup: false };
-  if (kind !== BACKUP_KIND) throw new JobFormatError('That file is not a Plumb backup or job file.');
+  if (kind !== BACKUP_KIND) throw new JobFormatError('That file is not a DraftThat backup or job file.');
   const file = parsed as Partial<BackupFile>;
   const jobs: JobDoc[] = [];
   for (const raw of Array.isArray(file.jobs) ? file.jobs : []) {

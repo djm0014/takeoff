@@ -15,19 +15,24 @@ function buildInfo(): string {
   return JSON.stringify({ at: new Date().toISOString(), sha });
 }
 
+/** The iPhone app's build (`npm run ios`): see capacitor.config.ts and docs/phone-build.md. */
+const native = process.env.NATIVE === '1';
+
 export default defineConfig({
   // Relative base so the app works both at the custom domain root and at
   // djm0014.github.io/takeoff/ before the domain is pointed at it.
   base: './',
-  define: { __BUILD__: buildInfo() },
+  define: { __BUILD__: buildInfo(), __NATIVE__: JSON.stringify(native) },
   plugins: [
     VitePWA({
+      // No service worker in the iPhone app: its files are on the phone, and updates come through the App Store.
+      disable: native,
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        // Plumb (owner, Dec 12: "plumb is a good name. 'like plum, with a b'").
-        name: 'Plumb',
-        short_name: 'Plumb',
+        // DraftThat (owner, Dec 19–20; it was Plumb from Dec 12), the App Store name and draftthat.app.
+        name: 'DraftThat',
+        short_name: 'DraftThat',
         description: 'Field layout tools for bathroom remodels.',
         start_url: './',
         scope: './',
