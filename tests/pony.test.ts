@@ -77,4 +77,35 @@ describe('pony walls (owner, Dec 24: "we need a way to specify the height of the
     // A clip only as tall as the pony, not floor to ceiling.
     expect(d).toMatch(/<clipPath id="[^"]+"><rect [^>]*height="42"\/>/);
   });
+
+  it('a cap and glass on top (owner, Dec 27): kept on the pony, drawn on the plan, its sides, its back wall and sections', () => {
+    const { doc, walls } = bath();
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, 42, { cap: 'stone', glassTop: 75 });
+    const p = findPartition(doc, walls[0]!.id)!;
+    expect([p.cap, p.glassTop]).toEqual(['stone', 75]);
+    const room = doc.rooms[0]!;
+    const plan = drawPlan({ room: geometry(doc, room.id), walls: roomWalls(doc, room.id), items: doc.items, view: 'design', zones: [] });
+    expect(plan).toContain('class="pony-cap"');
+    expect(plan).toContain('class="pony-glass"');
+    expect(plan).toContain('stone cap, glass to 75″');
+    // The side: the cap ¾″ on top of 42″, past the tip by ½″; the glass from the cap to 75″ across it.
+    const side = drawExisting(doc, p.sideL, 96, { design: true }).svg;
+    expect(side).toMatch(/class="ex-cap" x="(-0\.5|0)" y="53\.25" width="30\.5" height="0\.75"/);
+    expect(side).toContain('class="ex-pglass" x="0" y="21" width="30" height="32.25"');
+    expect(side).toContain('Fixed glass');
+    // The back wall: end on, the cap 4 1/2″ + ½″ each side, the glass ⅜″ on its center.
+    const back = drawExisting(doc, p.leftBack, 96, { design: true }).svg;
+    expect(back).toContain('class="ex-cap" x="35.5" y="53.25" width="5.5"');
+    expect(back).toMatch(/class="ex-pglass" x="38\.06" [^>]*width="0\.38"/);
+    const ws = roomWalls(doc, room.id);
+    const cut = addSection(doc, ws.find((w) => Math.abs(w.length - 96) < 0.1)!.id, 60);
+    const sec = [drawSection(doc, cut, true), drawSection(doc, { ...cut, look: 'right' }, true)].map((x) => x!.svg).join('');
+    expect(sec).toContain('sc-glass');
+    // Taken off: none drawn.
+    setPartition(doc, p, 36, 30, 4.5, 42, { cap: null, glassTop: null });
+    expect(drawExisting(doc, p.sideL, 96, { design: true }).svg).not.toContain('ex-pglass');
+    // Full height again: no cap or glass kept.
+    setPartition(doc, findPartition(doc, walls[0]!.id)!, 36, 30, 4.5, null, { cap: 'tile', glassTop: 75 });
+    expect(findPartition(doc, walls[0]!.id)!.cap).toBeNull();
+  });
 });

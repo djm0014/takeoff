@@ -524,6 +524,8 @@ table.schedule th { border-top: 0; font-size: 13px; text-transform: uppercase; l
 .plan-svg .floor { fill: var(--surface); }
 .plan-svg .wall { fill: var(--wallc); }
 /* A pony wall: lighter, a short wall (Dec 25). */
+.plan-svg .pony-cap { fill: none; stroke: var(--ink); stroke-width: 0.5; pointer-events: none; }
+.plan-svg .pony-glass { fill: #9cc3cf; stroke: #4e8797; stroke-width: 0.25; pointer-events: none; }
 .plan-svg .wall.pony { fill: var(--wallc); fill-opacity: 0.45; stroke: var(--wallc); stroke-width: 0.6; }
 .plan-svg .cut { fill: var(--surface); }
 .plan-svg .infill { fill: var(--wallc); stroke: var(--ink); stroke-width: 0.7; stroke-dasharray: 3 2; }
@@ -1091,6 +1093,11 @@ button.wall-num { background: var(--surface); color: var(--ink); padding: 0; cur
 .ex-svg .edge { fill: none; stroke: var(--ink); stroke-width: 0.6; }
 /* A pony wall (Dec 25): the rest of its back wall light beside this one, the pony end on, the ceiling over its sides. */
 .ex-svg .ex-ctx { opacity: 0.45; pointer-events: none; }
+.sc-svg .sc-glass { fill: #9cc3cf; fill-opacity: 0.45; stroke: #4e8797; stroke-width: 0.5; }
+.sc-svg .sc-cover.sc-capf { stroke: var(--ink); stroke-width: 0.5; }
+.ex-svg .ex-cap { fill: var(--surface); stroke: var(--ink); stroke-width: 0.6; }
+.ex-svg .ex-pglass { fill: var(--glass); fill-opacity: 0.55; stroke: #4e8797; stroke-width: 0.5; }
+.ppage .ex-svg .ex-cap, .ppage .ex-svg .ex-pglass { stroke-width: var(--lw-m); }
 .ex-svg .ex-ponyf { fill: var(--surface); stroke: var(--ink); stroke-width: 0.8; }
 .ex-svg .ex-ceil { stroke-dasharray: none; opacity: 0.5; }
 .ppage .ex-svg .ex-ponyf { stroke-width: var(--lw-h); }

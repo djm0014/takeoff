@@ -515,7 +515,11 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
 - [x] Owner, Dec 24: "we need a way to specify the height of the pony wall. right now, a partition wall goes all the
   way up and cuts off the full wall elevation. a partition should show its width and height in the elevation of a
   full wall." Built Dec 25: Height in the partition's card; the whole wall on each back wall's elevation.
-  - [ ] Pony wall: a cap (its top) on the plan and elevations; glass on top.
+  - [x] Pony wall: a cap (its top) on the plan and elevations; glass on top. Built Dec 27: Cap None / Tile / Stone,
+    Fixed glass with its top AFF, in the partition's card.
+  - [ ] Pony glass, next: the glass's clamps or channel; glass stopping short of the pony's end; a glass panel
+    meeting the shower door (today the shower's own hinged panel is still drawn in the opening; pick Glass None or
+    Sliding on the shower if the pony glass is the panel); the cap's numbers in My numbers.
   - [x] Owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony wall." Fixed:
     sections show it only as tall; the plan draws it lighter with its height.
   - [x] Owner, Dec 25: "the curb then becomes the width of the opening like a threshold." Built: the curb's start and

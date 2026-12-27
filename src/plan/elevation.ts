@@ -20,7 +20,8 @@ import { readVanity, vanityItemOf, vanityOutletPoints } from '../vanity/bind';
 /** Default heights for things measured only along the wall so far. */
 export { EXISTING } from './standards';
 import { EXISTING } from './standards';
-import { ponyOf } from './room';
+import { ponyOf, ponyTipEnds } from './room';
+import { PONY_GLASS, ponyTop, type PonyTop } from './ponyCap';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const ACCESSORY_LABEL = (it: Item): string => {
@@ -210,12 +211,16 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
       // The pony's side or end: the wall only as tall as it is, the ceiling a light line above.
       s = `<rect class="${face}" x="0" y="${r2(Y(h))}" width="${r2(W)}" height="${r2(h)}"/><path class="edge" d="M0 ${r2(Y(0))}V${r2(Y(h))}H${r2(W)}V${r2(Y(0))}"/><path class="ex-lead ex-ceil" d="M0 0H${r2(W)}"/>`;
       heights.push({ at: h, x: 0, label: 'Pony wall' });
+      const pt = ponyTop(pony.p.sideL);
+      if (pt?.glassTop) heights.push({ at: pt.glassTop, x: 0, label: 'Glass' });
     } else {
       // The whole back wall, corner to corner.
       const x0 = -offL;
       const x1 = W + extR;
       s = `<rect class="${face}" x="${r2(x0)}" y="0" width="${r2(x1 - x0)}" height="${r2(H)}"/><path class="edge" d="M${r2(x0)} 0V${r2(H)}H${r2(x1)}V0Z"/>`;
       heights.push({ at: h, x: wall.id === pony.p.leftBack.id ? W : 0, label: 'Pony wall' });
+      const pt = ponyTop(pony.p.sideL);
+      if (pt?.glassTop) heights.push({ at: pt.glassTop, x: wall.id === pony.p.leftBack.id ? W : 0, label: 'Glass' });
     }
   }
   /** Wrap what was just drawn for one item in its tap target (hatched in Demo if it comes out, outlined if picked). */
@@ -518,6 +523,15 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // The end words go on screen ("the text 'corner' ... go away"); with Dims off, the wall's length under its right end.
   if (!zone && !frame && !opts.noFace) s += T(0, -fs * 1.4, 'Left corner', 'ex-h', 'start', fs * 0.6);
   if (!zone && !dims && !opts.noFace) s += T(W, -fs * (frame ? 1.1 : 1.4), `${formatInches(wall.length)}`, 'ex-h', 'end', fs * 0.6);
+  // Its cap and the glass on top (Dec 27): the side seen flat, the glass across it; the end seen end on.
+  if (pony?.side) {
+    const pt = ponyTop(pony.p.sideL);
+    if (pt) {
+      const tip = ponyTipEnds(doc, pony.p, wall);
+      const endOn = wall.id === pony.p.end.id;
+      s += ponyTopSvg(pt, 0, W, tip, endOn, H, fs);
+    }
+  }
   if (pony && !pony.side && opts.ponyBeside !== false) s += ponyBeside(doc, wall, H, fs, pony, !!opts.design, opts.mep ?? 'all');
   const pad = fs * 1.2;
   const top = zone ? fs * (0.9 + rows * 0.9) : fs * (0.6 + 3 * 1.6) + pad;
@@ -539,7 +553,33 @@ function ponyBeside(doc: JobDoc, wall: Wall, H: number, fs: number, pony: NonNul
   const rest = drawExisting(doc, other, H, { design, plates: true, mep: mep === 'all' ? 'none' : mep, fs, noFace: true }).svg;
   let s = `<g class="ex-ctx" transform="translate(${r2(dx)} 0)">${rest}</g>`;
   s += `<g class="ex-pony" data-pony="1">${r(px, 0, p.thickness, h, 'ex-ponyf')}`;
-  s += `<text class="ex-h" x="${r2(px + p.thickness / 2)}" y="${r2(H - h - fs * 0.35)}" font-size="${r2(fs * 0.5)}" text-anchor="middle">Pony ${esc(formatInches(p.thickness))} × ${esc(formatInches(h))}</text></g>`;
+  const pt = ponyTop(p.sideL);
+  if (pt) s += ponyTopSvg(pt, px, px + p.thickness, { left: true, right: true }, true, H, fs);
+  const over = pt?.glassTop ?? pt?.capTop ?? h;
+  s += `<text class="ex-h" x="${r2(px + p.thickness / 2)}" y="${r2(H - over - fs * 0.35)}" font-size="${r2(fs * 0.5)}" text-anchor="middle">Pony ${esc(formatInches(p.thickness))} × ${esc(formatInches(h))}</text></g>`;
+  return s;
+}
+
+/**
+ * A pony wall's cap and glass in elevation (owner, Dec 27), over the wall from x0 to x1: the cap a band on top, past
+ * the tip end(s) by its overhang; the glass standing on it, across the side seen flat, or ⅜″ wide on its center end
+ * on. Named small on the glass.
+ */
+export function ponyTopSvg(pt: PonyTop, x0: number, x1: number, tip: { left: boolean; right: boolean }, endOn: boolean, H: number, fs: number): string {
+  const Y = (y: number) => H - y;
+  let s = '';
+  if (pt.cap) {
+    const a = x0 - (tip.left ? pt.cap.over : 0);
+    const b = x1 + (tip.right ? pt.cap.over : 0);
+    s += `<rect class="ex-cap" x="${r2(a)}" y="${r2(Y(pt.capTop))}" width="${r2(b - a)}" height="${r2(pt.cap.thick)}"/>`;
+  }
+  if (pt.glassTop) {
+    const m = (x0 + x1) / 2;
+    const [a, b] = endOn ? [m - PONY_GLASS / 2, m + PONY_GLASS / 2] : [x0, x1];
+    s += `<rect class="ex-pglass" x="${r2(a)}" y="${r2(Y(pt.glassTop))}" width="${r2(b - a)}" height="${r2(pt.glassTop - pt.capTop)}"/>`;
+    if (!endOn && b - a > fs * 3) s += `<text class="ex-h" x="${r2(m)}" y="${r2(Y((pt.capTop + pt.glassTop) / 2))}" font-size="${r2(fs * 0.5)}" text-anchor="middle">Fixed glass</text>`;
+  }
+  if (pt.cap && !endOn && x1 - x0 > fs * 3) s += `<text class="ex-h" x="${r2((x0 + x1) / 2)}" y="${r2(Y(pt.capTop) - fs * 0.25)}" font-size="${r2(fs * 0.45)}" text-anchor="middle">${esc(pt.cap.name)} cap</text>`;
   return s;
 }
 

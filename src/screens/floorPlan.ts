@@ -63,6 +63,7 @@ import { startOf } from '../settings/myNumbers';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
+import { glassTopStart } from '../plan/ponyCap';
 import { addPartition, deleteWall, ensureRoom, findPartition, geometry, insertWall, makeRectangle, partitionSpot, removePartition, roomWalls, rotateRoom, setPartition, squareGap, type Partition } from '../plan/room';
 import { href } from '../router';
 import { autoWallName, wallName } from '../plan/wallNames';
@@ -1670,6 +1671,27 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     let deep = p.depth;
     let thick = p.thickness;
     let tall = p.height ?? 0;
+    // A pony wall's cap and the glass on top (owner, Dec 27).
+    let cap = p.cap;
+    let glassOn = !!p.glassTop;
+    let glassTop = p.glassTop ?? glassTopStart();
+    const capSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Cap' });
+    const glassSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Glass on top' });
+    const glassField = lengthField('Glass top AFF', glassTop, (v) => (glassTop = v));
+    const paintTop = () => {
+      capSeg.replaceChildren(
+        ...([[null, 'None'], ['tile', 'Tile'], ['stone', 'Stone']] as const).map(([v, label]) =>
+          h('button', { type: 'button', 'aria-pressed': String(cap === v), onclick: () => { cap = v; paintTop(); } }, label),
+        ),
+      );
+      glassSeg.replaceChildren(
+        ...([[false, 'None'], [true, 'Fixed glass']] as const).map(([v, label]) =>
+          h('button', { type: 'button', 'aria-pressed': String(glassOn === v), onclick: () => { glassOn = v; paintTop(); } }, label),
+        ),
+      );
+      glassField.hidden = !glassOn;
+    };
+    paintTop();
     const thickIn = h('input', { type: 'text', autocomplete: 'off', value: formatInches(p.thickness, { mark: false }), 'aria-label': 'Partition thickness', ...keypadAttrs() });
     const thickRead = h('span', { class: 'len-read small muted' }, '');
     const readThick = () => {
@@ -1695,6 +1717,14 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         lengthField('Height (pony wall)', p.height ?? 0, (v) => (tall = v)),
       ),
       h('p', { class: 'small muted', style: 'margin:0' }, 'Height: leave blank for a full-height wall.'),
+      h('div', { class: 'stack pony-top' },
+        h('span', { class: 'small' }, 'Cap (pony wall)'),
+        capSeg,
+        h('span', { class: 'small' }, 'Glass on top'),
+        glassSeg,
+        glassField,
+        h('p', { class: 'small muted', style: 'margin:0' }, 'Tile cap ⅜″, flush with the sides. Stone cap ¾″, ½″ past the sides and end. The glass stands on the cap\'s center, the pony\'s whole length; its top starts level with the shower door.'),
+      ),
       h('p', { class: 'small muted', style: 'margin:0' }, `From wall ${p.leftBack.number}'s left corner as you face it to the near face of the partition. Things on the back walls stay where they are.`),
       h(
         'div',
@@ -1705,7 +1735,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             class: 'btn primary',
             type: 'button',
             onclick: () => {
-              const e = setPartition(doc, p, from, deep, thick, tall > 0 ? tall : null);
+              const e = setPartition(doc, p, from, deep, thick, tall > 0 ? tall : null, { cap, glassTop: glassOn ? glassTop : null });
               if (e) return toast(e.error, 'error');
               toast('Partition changed.');
               changed(true);
