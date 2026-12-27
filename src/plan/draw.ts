@@ -14,7 +14,7 @@ import { DRYWALL, type Framing } from './framing';
 import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
 import { sectionMarks } from './sections';
 import { nearestRef, planXY } from './mepPlan';
-import { PONY_GLASS, ponyTop } from './ponyCap';
+import { PONY_GLASS, ponyShower, ponyTop } from './ponyCap';
 import { libraryOf, restyle } from './library';
 import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
@@ -196,7 +196,7 @@ export function drawPlan(input: DrawInput): string {
   for (const w of room.walls) {
     const h = walls[w.index]?.height ?? 0;
     if (!(h > 0) || !(w.length < 8)) continue;
-    const top = ponyTop(walls[w.index]!);
+    const top = ponyTop(walls[w.index]!, ponyShower(room, walls, items, w.index));
     // Its cap and glass (owner, Dec 27): the pony's axis from the back wall to its tip, off the sides beside the end.
     const n = room.walls.length;
     const sa = room.walls[(w.index - 1 + n) % n];
