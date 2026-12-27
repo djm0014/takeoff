@@ -17,7 +17,8 @@ import { bulkheadPoly, isBulkhead } from './bulkheads';
 import { libraryOf, restyle, topOf } from './library';
 import { isFixture, itemName } from './items';
 import { geometry, ponyOf, roomWalls, wallThickness } from './room';
-import { PONY_GLASS, ponyTop } from './ponyCap';
+import { PONY_GLASS, ponyTopOf } from './ponyCap';
+import { findPartition } from './room';
 import { syncVanityLooks, vanityExtras } from '../vanity/extras';
 
 export const sectionsOf = (doc: JobDoc): SectionCut[] => doc.sections ?? [];
@@ -220,7 +221,7 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     for (const [x, runsOn] of ends) if (!runsOn && x > 0.25 && x < L - 0.25) w += `<path class="sc-far" d="M${r2(x)} ${r2(Y(tall))}V${r2(H)}"/>`;
     if (pony?.side) w += `<path class="sc-far" d="M${r2(lo)} ${r2(Y(tall))}H${r2(hi)}"/>`;
     // Its cap and the glass on top, seen (Dec 27): the glass across a side seen flat, on the end's center end on.
-    const pt = pony?.side ? ponyTop(walls[wg.index]!) : null;
+    const pt = pony?.side ? ponyTopOf(doc, pony.p) : null;
     if (pt) {
       const endOn = walls[wg.index]!.id === pony!.p.end.id;
       if (pt.cap) {
@@ -276,7 +277,8 @@ export function drawSection(doc: JobDoc, cut: SectionCut, design = true): Sectio
     if (!open) {
       s += rect(x0, x1, 0, top, 'sc-cut');
       // Its cap and the glass on it, cut (Dec 27).
-      const pt = top < H ? ponyTop(w) : null;
+      const wp = top < H ? findPartition(doc, w.id) : null;
+      const pt = wp ? ponyTopOf(doc, wp) : null;
       if (pt?.cap) s += rect(Math.min(x0, x1) - pt.cap.over, Math.max(x0, x1) + pt.cap.over, top, pt.capTop, 'sc-cut sc-cap');
       if (pt?.glassTop) {
         const m = (x0 + x1) / 2;

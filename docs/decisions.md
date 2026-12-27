@@ -11,6 +11,19 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 27, 2026
 
+- **The shower's glass is one enclosure, picked from pictures in the shower's card** (owner: "do you think the shower
+  enclosure should be its own setup? or a selection of options via the object itself? I don't know what the best
+  answer is. I just want this to be something anyone can figure out. and while it is detailed, these details are
+  important to establish when making a drawing even if just to show to a client." → recommended on the shower, owner:
+  "yes. proceed with this method"). Six small plans: None, Fixed panel (walk-in, 24″ opening to start), Hinged door
+  (fills the opening), Door + panel (24″ door), Sliding doors, Door + pony glass (the door in the opening the pony
+  leaves, the whole opening up to 36″; picking it fits the curb to the opening). Under them only Door on the (or
+  Opening on the) Left / Right and one Glass top AFF for every piece (75″ to start); Door width / Opening width under
+  More. With a shower across a pony wall, the pony's glass is the shower's (on with Door + pony glass, at its glass
+  top); the partition's card keeps only the cap and says so. With no shower there, the partition keeps its own
+  Glass on top (e.g. a pony beside a vanity). `SHOWER_GLASS`/`showerSetup` in `library.ts`, `ponyShower`/`ponyTopOf`
+  in `ponyCap.ts`.
+
 - **A pony wall can have a cap and glass on top** (owner: "we can proceed with the options for the capped pony wall
   and glass on top"). In the partition's card: Cap None / Tile / Stone, Glass on top None / Fixed glass with Glass
   top AFF. Typical numbers for now: tile cap ⅜″ thick, flush with the sides; stone cap ¾″, ½″ past the sides and the

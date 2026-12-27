@@ -298,10 +298,30 @@ const tub: LibEntry = {
  */
 export const GLASS = { high: 72, door: 24, minPanel: 6, overlap: 2, rail: 1.5, track: 0.75, handle: 8, handleAt: 42, bar: 12 };
 
-/** A shower's entry and glass, from its props: curb (the default) or curbless; hinged, sliding or none. */
+/**
+ * The shower's glass, one enclosure (owner, Dec 27: "I just want this to be something anyone can figure out"), picked
+ * from pictures in its card: none, a fixed panel only (walk-in), a hinged door, a hinged door + panel, sliding doors,
+ * or a door with glass on the pony wall across the front. The app places the pieces from the room.
+ */
+export type ShowerGlass = 'none' | 'panel' | 'door' | 'hinged' | 'sliding' | 'pony';
+export const SHOWER_GLASS: [ShowerGlass, string][] = [
+  ['none', 'None'],
+  ['panel', 'Fixed panel'],
+  ['door', 'Hinged door'],
+  ['hinged', 'Door + panel'],
+  ['sliding', 'Sliding doors'],
+  ['pony', 'Door + pony glass'],
+];
+/** A door wider than this on its own gets a fixed panel beside it (the door the usual width). */
+export const DOOR_ALONE_MAX = 36;
+/** A walk-in panel's opening to start. */
+export const WALK_IN_OPEN = 24;
+
+/** A shower's entry and glass, from its props: curb (the default) or curbless; the glass as picked. */
 export function showerSetup(it: Item) {
   const curbless = it.props.curb === 'curbless';
-  const glass: 'hinged' | 'sliding' | 'none' = it.props.glass === 'hinged' || it.props.glass === 'sliding' ? it.props.glass : 'none';
+  const g0 = it.props.glass;
+  const glass: ShowerGlass = SHOWER_GLASS.some(([k]) => k === g0) ? (g0 as ShowerGlass) : 'none';
   const right = it.props.doorSide !== 'left';
   // The glass stands on the curb: across the opening when the curb is only part of the front (Dec 25).
   const run = curbRun(it);
@@ -313,12 +333,23 @@ export function showerSetup(it: Item) {
   const gy = curbless ? d - 0.5 : d + STD.curbDeep / 2;
   /** The glass's bottom and top, AFF. */
   const base = curbless ? 0 : STD.curbHigh;
-  const top = base + GLASS.high;
-  // The door, and the fixed panel beside it (none when the opening is too narrow for both).
-  const door = w - GLASS.door < GLASS.minPanel ? w : GLASS.door;
+  // One top for every piece (Dec 27): typed in the card, or 72″ of glass.
+  const typedTop = Number(it.props.glassTop);
+  const top = typedTop > base + 12 ? typedTop : base + GLASS.high;
+  const doorW = Number(it.props.doorW) > 0 ? Number(it.props.doorW) : GLASS.door;
+  // The door and the fixed panel beside it, by what was picked.
+  let door = 0;
+  let panel = 0;
+  if (glass === 'door') door = w;
+  else if (glass === 'hinged') door = w - doorW < GLASS.minPanel ? w : doorW;
+  else if (glass === 'pony') door = w <= DOOR_ALONE_MAX || w - doorW < GLASS.minPanel ? w : doorW;
+  if (glass === 'door' || glass === 'hinged' || glass === 'pony') panel = w - door;
+  // A walk-in panel: the opening on the "door" side, the panel the rest.
+  const open = glass === 'panel' ? Math.min(Number(it.props.doorW) > 0 ? Number(it.props.doorW) : WALK_IN_OPEN, Math.max(0, w - GLASS.minPanel)) : 0;
+  if (glass === 'panel') panel = w - open;
   const dx0 = right ? x0 + w - door : x0;
-  const px0 = right ? x0 : x0 + door;
-  return { curbless, glass, right, x0, w, d, gy, base, top, door, dx0, px0, panel: w - door };
+  const px0 = glass === 'panel' ? (right ? x0 : x0 + open) : right ? x0 : x0 + door;
+  return { curbless, glass, right, x0, w, d, gy, base, top, door, dx0, px0, panel, open };
 }
 
 const shower: LibEntry = {
@@ -343,13 +374,15 @@ const shower: LibEntry = {
     const sw = it.width;
     const run = curbRun(it);
     let s = tbox(sx, 0, sw, p) + (run ? tbox(run.a, p, run.b - run.a, reach(it) - p) : '') + path(`M${sx} 0L${sx + sw} ${p}M${sx + sw} 0L${sx} ${p}`) + `<circle class="lb2" cx="${r2(sx + sw / 2)}" cy="${r2(p / 2)}" r="1.6"/>`;
-    if (g.glass === 'hinged') {
+    if (g.glass !== 'sliding') {
       // The fixed panel; the door open into the room off its wall, with its swing.
-      const hx = g.right ? x0 + w : x0;
-      const tip = g.right ? g.dx0 : g.dx0 + g.door;
       if (g.panel > 0) s += path(`M${r2(g.px0)} ${r2(gy)}H${r2(g.px0 + g.panel)}`, 'lb');
-      s += path(`M${r2(hx)} ${r2(gy)}V${r2(gy + g.door)}`, 'lb') + path(`M${r2(tip)} ${r2(gy)}A${r2(g.door)} ${r2(g.door)} 0 0 ${g.right ? 0 : 1} ${r2(hx)} ${r2(gy + g.door)}`, 'lb2 lb-dash');
-    } else if (g.glass === 'sliding') {
+      if (g.door > 0) {
+        const hx = g.right ? x0 + w : x0;
+        const tip = g.right ? g.dx0 : g.dx0 + g.door;
+        s += path(`M${r2(hx)} ${r2(gy)}V${r2(gy + g.door)}`, 'lb') + path(`M${r2(tip)} ${r2(gy)}A${r2(g.door)} ${r2(g.door)} 0 0 ${g.right ? 0 : 1} ${r2(hx)} ${r2(gy + g.door)}`, 'lb2 lb-dash');
+      }
+    } else {
       // Two doors on two tracks, overlapping in the middle.
       const m = x0 + w / 2;
       s += path(`M${r2(x0)} ${r2(gy - 0.5)}H${r2(m + GLASS.overlap / 2)}M${r2(m - GLASS.overlap / 2)} ${r2(gy + 0.5)}H${r2(x0 + w)}`, 'lb');
@@ -362,14 +395,16 @@ const shower: LibEntry = {
     const { x0, w, base, top } = g;
     let s = g.curbless ? '' : box(x0, w, 0, STD.curbHigh);
     const bar = (x: number, len: number) => box(x - 0.4, 0.8, GLASS.handleAt - len / 2, GLASS.handleAt + len / 2, 'lb', 0.4);
-    if (g.glass === 'hinged') {
+    if (g.glass !== 'sliding') {
       if (g.panel > 0) s += box(g.px0, g.panel, base, top, 'lb2');
-      s += box(g.dx0, g.door, base, top, 'lb2');
-      // Hinges on the wall side, the handle at the free edge.
-      const hx = g.right ? g.dx0 + g.door - 1.25 : g.dx0 + 0.25;
-      s += box(hx, 1, top - 13, top - 10, 'lb') + box(hx, 1, base + 10, base + 13, 'lb');
-      s += bar(g.right ? g.dx0 + 2.5 : g.dx0 + g.door - 2.5, GLASS.handle);
-    } else if (g.glass === 'sliding') {
+      if (g.door > 0) {
+        s += box(g.dx0, g.door, base, top, 'lb2');
+        // Hinges on the wall side, the handle at the free edge.
+        const hx = g.right ? g.dx0 + g.door - 1.25 : g.dx0 + 0.25;
+        s += box(hx, 1, top - 13, top - 10, 'lb') + box(hx, 1, base + 10, base + 13, 'lb');
+        s += bar(g.right ? g.dx0 + 2.5 : g.dx0 + g.door - 2.5, GLASS.handle);
+      }
+    } else {
       const m = x0 + w / 2;
       const o = GLASS.overlap / 2;
       s += box(x0, w, top - GLASS.rail, top, 'lb') + box(x0, w, base, base + GLASS.track, 'lb');
@@ -384,7 +419,7 @@ const shower: LibEntry = {
     const g = showerSetup(it);
     const d = it.depth;
     let s = g.curbless ? box(0, d, 0, STD.showerPan) : box(0, d, 0, STD.showerPan) + box(d, STD.curbDeep, 0, STD.curbHigh);
-    if (g.glass === 'hinged') s += box(g.gy - 0.2, 0.4, g.base, g.top, 'lb');
+    if (g.glass !== 'sliding' && g.door + g.panel > 0) s += box(g.gy - 0.2, 0.4, g.base, g.top, 'lb');
     else if (g.glass === 'sliding') s += box(g.gy - 1, 2, g.top - GLASS.rail, g.top, 'lb') + box(g.gy - 0.7, 0.4, g.base, g.top - GLASS.rail, 'lb') + box(g.gy + 0.3, 0.4, g.base, g.top - GLASS.rail, 'lb');
     return s;
   },
@@ -902,7 +937,7 @@ export function libraryView(e: LibEntry, view: 'top' | 'front' | 'side', scale =
     x0 = it.position - (it.type === 'door' || it.type === 'window' ? 14 : 3);
     x1 = it.position + it.width + (it.type === 'door' || it.type === 'window' ? 14 : 3);
     y0 = -STD.wall - 1;
-    y1 = Math.max(reach(it), it.type === 'door' ? it.width : 2, it.type === 'shower' && showerSetup(it).glass === 'hinged' ? showerSetup(it).gy + showerSetup(it).door : 0) + 3;
+    y1 = Math.max(reach(it), it.type === 'door' ? it.width : 2, it.type === 'shower' && showerSetup(it).door > 0 ? showerSetup(it).gy + showerSetup(it).door : 0) + 3;
     if (it.type !== 'door' && it.type !== 'window') ref = `<rect class="lb-wall" x="${r2(x0)}" y="${r2(-STD.wall)}" width="${r2(x1 - x0)}" height="${STD.wall}"/>`;
   } else if (view === 'front') {
     x0 = it.position - 4;

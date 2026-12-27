@@ -517,9 +517,9 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   full wall." Built Dec 25: Height in the partition's card; the whole wall on each back wall's elevation.
   - [x] Pony wall: a cap (its top) on the plan and elevations; glass on top. Built Dec 27: Cap None / Tile / Stone,
     Fixed glass with its top AFF, in the partition's card.
-  - [ ] Pony glass, next: the glass's clamps or channel; glass stopping short of the pony's end; a glass panel
-    meeting the shower door (today the shower's own hinged panel is still drawn in the opening; pick Glass None or
-    Sliding on the shower if the pony glass is the panel); the cap's numbers in My numbers.
+  - [x] The shower's glass and the pony glass as one enclosure: pictures in the shower's card (Dec 27).
+  - [ ] Glass, next: clamps or channel; glass stopping short of the pony's end; a return panel on a curb that turns
+    a corner; the glass numbers (door width, 72″, cap sizes) in My numbers.
   - [x] Owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony wall." Fixed:
     sections show it only as tall; the plan draws it lighter with its height.
   - [x] Owner, Dec 25: "the curb then becomes the width of the opening like a threshold." Built: the curb's start and

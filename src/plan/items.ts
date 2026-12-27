@@ -167,8 +167,7 @@ export const CHOICE_FIELDS: Record<PlanItemType, ChoiceField[]> = {
   // hinged glass door with an accompanying fixed glass panel" (`showerSetup` in src/plan/library.ts).
   shower: [
     prop('curb', 'Entry', [['curb', 'Curb'], ['curbless', 'Curbless']], 'curb'),
-    prop('glass', 'Glass', [['hinged', 'Hinged door + panel'], ['sliding', 'Sliding doors'], ['none', 'None']], 'none'),
-    { ...prop('doorSide', 'Door on the', [['left', 'Left'], ['right', 'Right']], 'right'), shown: (it) => it.props.glass === 'hinged' },
+    // The glass, door side and glass top: the picture row in the shower's card (Dec 27, `glassRow` in floorPlan.ts).
   ],
   toilet: [],
   vanity: [],

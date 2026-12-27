@@ -6,7 +6,8 @@
  * length and the turn to the next. Everything is stored on the shared job
  * record, so the wall screens see the same walls and items.
  */
-import { fitCurb, fullCurb } from '../plan/curb';
+import { curbOpening, fitCurb, fullCurb } from '../plan/curb';
+import { SHOWER_GLASS, showerSetup, type ShowerGlass } from '../plan/library';
 import { onLeaveBuild } from '../lib/buildHistory';
 import { demoList, demoText } from '../plan/demo';
 import { VIEW_ICONS, itemIcon, namedIcon } from '../plan/icons';
@@ -63,7 +64,7 @@ import { startOf } from '../settings/myNumbers';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
 import { takeHandoff } from './handoff';
-import { glassTopStart } from '../plan/ponyCap';
+import { glassTopStart, partitionShower } from '../plan/ponyCap';
 import { addPartition, deleteWall, ensureRoom, findPartition, geometry, insertWall, makeRectangle, partitionSpot, removePartition, roomWalls, rotateRoom, setPartition, squareGap, type Partition } from '../plan/room';
 import { href } from '../router';
 import { autoWallName, wallName } from '../plan/wallNames';
@@ -152,6 +153,20 @@ function chips<T extends string | number>(
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === current), onclick: () => onPick(v) }, text),
     ),
   );
+}
+
+/** A small plan of each shower glass choice, for its button (Dec 27): walls, the front, the glass and the door's swing. */
+function glassPic(v: ShowerGlass): string {
+  const gl = (d: string) => `<path class="gp-glass" d="${d}"/>`;
+  const sw = (d: string) => `<path class="gp-swing" d="${d}"/>`;
+  let s = '<path class="gp-wall" d="M2 20V3H38V20"/>';
+  if (v === 'none') s += '<path class="gp-open" d="M2 20H38"/>';
+  else if (v === 'panel') s += gl('M2 20H24');
+  else if (v === 'door') s += gl('M38 20L12.5 45.5') + sw('M2 20A36 36 0 0 0 12.5 45.5');
+  else if (v === 'hinged') s += gl('M2 20H22M38 20V36') + sw('M22 20A16 16 0 0 0 38 36');
+  else if (v === 'sliding') s += gl('M2 19H21M19 21H38');
+  else s += '<rect class="gp-pony" x="2" y="18" width="20" height="4"/>' + gl('M2 20H22M38 20V36') + sw('M22 20A16 16 0 0 0 38 36');
+  return `<svg viewBox="0 0 40 48" aria-hidden="true">${s}</svg>`;
 }
 
 const inchText = (v: number) => (v ? formatInches(v, { mark: false }) : '');
@@ -1720,9 +1735,10 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       h('div', { class: 'stack pony-top' },
         h('span', { class: 'small' }, 'Cap (pony wall)'),
         capSeg,
-        h('span', { class: 'small' }, 'Glass on top'),
-        glassSeg,
-        glassField,
+        // With a shower across it, the glass is the shower's (owner, Dec 27): one enclosure, picked in its card.
+        ...(partitionShower(doc, p)
+          ? [h('p', { class: 'small muted pony-glass-note', style: 'margin:0' }, 'Glass on top: set in the shower\'s card (Glass → Door + pony glass).')]
+          : [h('span', { class: 'small' }, 'Glass on top'), glassSeg, glassField]),
         h('p', { class: 'small muted', style: 'margin:0' }, 'Tile cap ⅜″, flush with the sides. Stone cap ¾″, ½″ past the sides and end. The glass stands on the cap\'s center, the pony\'s whole length; its top starts level with the shower door.'),
       ),
       h('p', { class: 'small muted', style: 'margin:0' }, `From wall ${p.leftBack.number}'s left corner as you face it to the near face of the partition. Things on the back walls stay where they are.`),
@@ -1735,7 +1751,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
             class: 'btn primary',
             type: 'button',
             onclick: () => {
-              const e = setPartition(doc, p, from, deep, thick, tall > 0 ? tall : null, { cap, glassTop: glassOn ? glassTop : null });
+              const e = setPartition(doc, p, from, deep, thick, tall > 0 ? tall : null, { cap, glassTop: glassOn && !partitionShower(doc, p) ? glassTop : null });
               if (e) return toast(e.error, 'error');
               toast('Partition changed.');
               changed(true);
@@ -2502,6 +2518,62 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
           ),
         )
       : null;
+    // The shower's glass, one enclosure picked from pictures (owner, Dec 27: "I just want this to be something anyone
+    // can figure out"): the app places the pieces from the room; the door side and one glass top under it.
+    let glassMore: HTMLElement | null = null;
+    let glassRow: HTMLElement | null = null;
+    if (it.type === 'shower') {
+      const g = showerSetup(it);
+      const pick = (v: ShowerGlass) => {
+        it.props.glass = v;
+        // Glass on the pony: the door goes in the opening it leaves.
+        if (v === 'pony') {
+          const r = curbRun(it);
+          if (r && r.a <= it.position + 0.01 && r.b >= it.position + it.width - 0.01) fitCurb(doc, it);
+        }
+        changed(true);
+        renderSheet();
+      };
+      const pics = h(
+        'div',
+        { class: 'glass-pics', role: 'radiogroup', 'aria-label': `${name}: glass` },
+        SHOWER_GLASS.map(([v, label]) => {
+          const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(g.glass === v), 'data-glass': v, onclick: () => pick(v) });
+          b.innerHTML = `${glassPic(v)}<span>${label}</span>`;
+          return b;
+        }),
+      );
+      const doorKinds = g.glass === 'door' || g.glass === 'hinged' || g.glass === 'pony' || g.glass === 'panel';
+      const noPony = g.glass === 'pony' && !curbOpening(doc, it);
+      glassRow = h(
+        'div',
+        { class: 'stack glass-box', style: 'gap:6px' },
+        h('span', { class: 'small' }, 'Glass'),
+        pics,
+        noPony ? h('p', { class: 'small muted', style: 'margin:0' }, 'No pony wall across the front of this shower yet: add a partition along the front and give it a height.') : null,
+        doorKinds
+          ? h(
+              'div',
+              { class: 'field' },
+              h('span', {}, g.glass === 'panel' ? 'Opening on the' : 'Door on the'),
+              chips(`${name}: door side`, [['left', 'Left'], ['right', 'Right']], g.right ? 'right' : 'left', (v) => {
+                it.props.doorSide = v;
+                changed(true);
+                renderSheet();
+              }),
+            )
+          : null,
+        g.glass !== 'none'
+          ? h('div', { class: 'num-grid' }, (gets.set('glassTop', () => showerSetup(it).top), numBox(it, 'glassTop', 'Glass top AFF', () => showerSetup(it).top, (v) => (it.props.glassTop = v))))
+          : null,
+      );
+      if (g.glass === 'hinged' || g.glass === 'pony' || g.glass === 'panel') {
+        const label = g.glass === 'panel' ? 'Opening width' : 'Door width';
+        const get = () => (showerSetup(it).glass === 'panel' ? showerSetup(it).open : showerSetup(it).door);
+        gets.set('doorW', get);
+        glassMore = h('div', { class: 'num-grid' }, numBox(it, 'doorW', label, get, (v) => (it.props.doorW = v)));
+      }
+    }
     // Out to the far wall: a beam bulkhead across the room (owner, Dec 17: "the option to fill wall to wall in either direction").
     // An outline: draw it again, or back to a rectangle along its wall.
     const outlineRow =
@@ -2584,6 +2656,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         'div',
         { class: 'stack' },
         choiceFields.length ? h('div', { class: 'form-grid' }, choiceFields) : null,
+        glassMore,
         h(
           'div',
           { class: 'row', style: 'flex-wrap:wrap;gap:6px' },
@@ -2657,6 +2730,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       outlineRow,
       h('div', { class: 'num-grid' }, boxes),
       curbRow,
+      glassRow,
       it.type === 'bulkhead' ? bulkheadNote(it) : null,
       valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,
