@@ -5,7 +5,7 @@
  */
 import { newId, type Id, type JobDoc, type Room, type StudSize, type Wall } from '../data/model';
 import { formatInches } from '../lib/inches';
-import { buildRoom, rectangle, solveLastTwo, type RoomGeom } from './geometry';
+import { buildRoom, rectangle, solveLastTwo, toPlan, type RoomGeom } from './geometry';
 
 export const STUD_DEPTH: Record<StudSize, number> = {
   '2x3': 2.5,
@@ -253,6 +253,9 @@ export interface Partition {
   total: number;
   /** A pony wall's height; null = to the ceiling. */
   height: number | null;
+  /** Its cap and the glass on top (Dec 27). */
+  cap: 'tile' | 'stone' | null;
+  glassTop: number | null;
 }
 
 /**
@@ -268,6 +271,24 @@ export function ponyOf(doc: JobDoc, wall: Wall, ceiling: number): { p: Partition
   return wall.id === p.leftBack.id
     ? { p, h: p.height, side, offL: 0, extR: p.thickness + p.rightBack.length }
     : { p, h: p.height, side, offL: p.fromLeft + p.thickness, extR: 0 };
+}
+
+/**
+ * Which end of a pony wall's side reaches its tip, along the side as drawn (0 = its left corner): the cap runs past it
+ * there (Dec 27). The end wall's tip is both ends.
+ */
+export function ponyTipEnds(doc: JobDoc, p: Partition, wall: Wall): { left: boolean; right: boolean } {
+  if (wall.id === p.end.id) return { left: true, right: true };
+  const g = geometry(doc, wall.roomId);
+  const ws = roomWalls(doc, wall.roomId);
+  const wg = g.walls[ws.findIndex((w) => w.id === wall.id)];
+  const eg = g.walls[ws.findIndex((w) => w.id === p.end.id)];
+  if (!wg || !eg) return { left: false, right: false };
+  const a = toPlan(wg, 0, 0);
+  const e0 = toPlan(eg, 0, 0);
+  const e1 = toPlan(eg, eg.length, 0);
+  const d = Math.min(Math.hypot(a.x - e0.x, a.y - e0.y), Math.hypot(a.x - e1.x, a.y - e1.y));
+  return d < 0.5 ? { left: true, right: false } : { left: false, right: true };
 }
 
 const near90 = (t: number, want: number) => Math.abs(t - want) < 0.5;
@@ -295,13 +316,13 @@ export function findPartition(doc: JobDoc, wallId: Id): Partition | null {
     if (!(near90(a.turn, s * 90) && near90(b.turn, -s * 90) && near90(c.turn, -s * 90) && near90(d.turn, s * 90))) continue;
     // Walk order is [leftBack, sideL, end, sideR, rightBack] walked clockwise, reversed the other way.
     const [leftBack, sideL, sideR, rightBack] = g.clockwise ? [a, b, d, e] : [e, d, b, a];
-    found.push({ leftBack, sideL, end: c, sideR, rightBack, fromLeft: leftBack.length, depth: b.length, thickness: c.length, total: leftBack.length + c.length + rightBack.length, height: b.height ?? null });
+    found.push({ leftBack, sideL, end: c, sideR, rightBack, fromLeft: leftBack.length, depth: b.length, thickness: c.length, total: leftBack.length + c.length + rightBack.length, height: b.height ?? null, cap: b.cap ?? null, glassTop: b.glassTop ?? null });
   }
   return found.find((p) => [p.leftBack, p.sideL, p.end, p.sideR, p.rightBack].some((w) => w.id === wallId)) ?? null;
 }
 
 /** Change a partition's place, depth or thickness. Things on the back walls stay where they are in the room. */
-export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth: number, thickness: number, height?: number | null): { error: string } | null {
+export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth: number, thickness: number, height?: number | null, top?: { cap: 'tile' | 'stone' | null; glassTop: number | null }): { error: string } | null {
   if (!(depth >= 1)) return { error: 'Enter how far it comes into the room.' };
   if (!(thickness >= 1 && thickness < 8)) return { error: 'Enter its thickness (under 8″).' };
   if (!(fromLeft >= 1) || fromLeft + thickness > p.total - 1) return { error: `It has to fit on the ${formatInches(p.total)} wall with wall on both sides.` };
@@ -322,6 +343,11 @@ export function setPartition(doc: JobDoc, p: Partition, fromLeft: number, depth:
   for (const w of [p.sideL, p.end, p.sideR]) {
     // A pony wall's height (Dec 25); blank or 0 = to the ceiling. Left as it was when not given.
     if (height !== undefined) w.height = height && height > 0 ? height : null;
+    // Its cap and glass (Dec 27): only on a pony wall.
+    if (top) {
+      w.cap = w.height ? top.cap : null;
+      w.glassTop = w.height && top.glassTop && top.glassTop > 0 ? top.glassTop : null;
+    }
     w.studSize = st;
     w.finishThickness = Math.max(0, (thickness - STUD_DEPTH[st]) / 2);
   }

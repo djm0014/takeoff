@@ -31,3 +31,25 @@ test('a partition gets a height; its back wall shows the whole wall with the pon
   }
   expect(seen).toBe(true);
 });
+
+// Owner, Dec 27: "we can proceed with the options for the capped pony wall and glass on top".
+test('a pony wall gets a stone cap and fixed glass in its card; the plan shows them', async ({ page }) => {
+  await newJobPlan(page);
+  await enterBuild(page);
+  await place(page, 'Partition', -0.005, 0.5);
+  const box = page.locator('.partition-box');
+  const height = box.locator('input[aria-label="Height (pony wall)"]');
+  await height.fill('42');
+  await height.dispatchEvent('input');
+  await expect(box.locator('input[aria-label="Glass top AFF"]')).toBeHidden();
+  await box.locator('[aria-label="Cap"] button:has-text("Stone")').tap();
+  await box.locator('[aria-label="Glass on top"] button:has-text("Fixed glass")').tap();
+  const glass = box.locator('input[aria-label="Glass top AFF"]');
+  await expect(glass).toBeVisible();
+  await expect(glass).toHaveValue(/6' 3/);
+  await box.locator('button:has-text("Update")').tap();
+  await expect(page.locator('.toast, [role="status"]').filter({ hasText: 'Partition changed' }).first()).toBeVisible();
+  await expect(page.locator('.plan-svg svg .pony-cap')).toHaveCount(1);
+  await expect(page.locator('.plan-svg svg .pony-glass')).toHaveCount(1);
+  await expect(page.locator('.plan-svg svg text', { hasText: 'stone cap, glass to 75″' })).toHaveCount(1);
+});

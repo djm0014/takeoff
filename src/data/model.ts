@@ -137,6 +137,10 @@ export interface Wall {
    * two sides and its end; blank = to the ceiling. See `ponyOf` in src/plan/room.ts.
    */
   height?: number | null;
+  /** A pony wall's cap (owner, Dec 27): tile or stone; none when blank. See src/plan/ponyCap.ts. */
+  cap?: 'tile' | 'stone' | null;
+  /** Glass standing on a pony wall: its top AFF; none when blank. */
+  glassTop?: number | null;
 }
 
 export type ItemType =

@@ -9,6 +9,16 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 27, 2026
+
+- **A pony wall can have a cap and glass on top** (owner: "we can proceed with the options for the capped pony wall
+  and glass on top"). In the partition's card: Cap None / Tile / Stone, Glass on top None / Fixed glass with Glass
+  top AFF. Typical numbers for now: tile cap ⅜″ thick, flush with the sides; stone cap ¾″, ½″ past the sides and the
+  end; ⅜″ glass on the cap's center the pony's whole length, its top starting level with the shower door (curb 3″ +
+  72″ = 75″). Drawn on the plan (the stone cap's outline, the glass as a blue line, "stone cap, glass to 75″" under
+  "Pony 48″"), the pony's sides (cap band, glass across with "Fixed glass"), its back wall end on, and sections (cut
+  or seen); Glass in the heights. `src/plan/ponyCap.ts`.
+
 ## Dec 25, 2026
 
 - **A pony wall reads as short everywhere** (owner, screenshots of sections S-2 and S-4 and the plan: "in some views

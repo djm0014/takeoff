@@ -14,6 +14,7 @@ import { DRYWALL, type Framing } from './framing';
 import { bulkheadPoly, labelSpot, shapeOf } from './bulkheads';
 import { sectionMarks } from './sections';
 import { nearestRef, planXY } from './mepPlan';
+import { PONY_GLASS, ponyTop } from './ponyCap';
 import { libraryOf, restyle } from './library';
 import { CASING_THICK, casingShown, doorSize, isFixture, isOpening, isWallHung, itemName, span, toiletCenter } from './items';
 
@@ -195,9 +196,41 @@ export function drawPlan(input: DrawInput): string {
   for (const w of room.walls) {
     const h = walls[w.index]?.height ?? 0;
     if (!(h > 0) || !(w.length < 8)) continue;
+    const top = ponyTop(walls[w.index]!);
+    // Its cap and glass (owner, Dec 27): the pony's axis from the back wall to its tip, off the sides beside the end.
+    const n = room.walls.length;
+    const sa = room.walls[(w.index - 1 + n) % n];
+    const sb = room.walls[(w.index + 1) % n];
+    if (top && sa && sb) {
+      const t0 = toPlan(w, 0, 0);
+      const t1 = toPlan(w, w.length, 0);
+      const b0 = toPlan(sa, 0, 0);
+      const b1 = toPlan(sb, sb.length, 0);
+      const tip = { x: (t0.x + t1.x) / 2, y: (t0.y + t1.y) / 2 };
+      const back = { x: (b0.x + b1.x) / 2, y: (b0.y + b1.y) / 2 };
+      const len = Math.hypot(tip.x - back.x, tip.y - back.y) || 1;
+      const u = { x: (tip.x - back.x) / len, y: (tip.y - back.y) / len };
+      const nv = { x: -u.y, y: u.x };
+      const at = (p: Pt, along: number, off: number) => `${r2(p.x + u.x * along + nv.x * off)},${r2(p.y + u.y * along + nv.y * off)}`;
+      if (top.cap && top.cap.over > 0) {
+        const half = w.length / 2 + top.cap.over;
+        s += `<polygon class="pony-cap" points="${at(back, 0, -half)} ${at(tip, top.cap.over, -half)} ${at(tip, top.cap.over, half)} ${at(back, 0, half)}"/>`;
+      }
+      if (top.glassTop) {
+        const g = PONY_GLASS / 2;
+        s += `<polygon class="pony-glass" points="${at(back, 0, -g)} ${at(tip, 0, -g)} ${at(tip, 0, g)} ${at(back, 0, g)}"/>`;
+      }
+    }
     // The end faces into the room past the tip: the label there.
     const c = toPlan(w, w.length / 2, fs * 1.1);
+    const more = top ? [top.cap ? `${top.cap.name.toLowerCase()} cap` : '', top.glassTop ? `glass to ${formatInches(top.glassTop)}` : ''].filter(Boolean).join(', ') : '';
     s += `<text class="lbl pony-lbl" font-size="${r2(fs * 0.55)}" text-anchor="middle" dominant-baseline="central" x="${r2(c.x)}" y="${r2(c.y)}">Pony ${esc(formatInches(h))}</text>`;
+    if (more) {
+      // Under the first line, as read.
+      const c2 = { x: c.x, y: c.y + fs * 0.6 };
+      s += `<text class="lbl pony-lbl" font-size="${r2(fs * 0.45)}" text-anchor="middle" dominant-baseline="central" x="${r2(c2.x)}" y="${r2(c2.y)}">${esc(more)}</text>`;
+      extra.push({ x0: c2.x - fs * 3, y0: c2.y - fs * 0.4, x1: c2.x + fs * 3, y1: c2.y + fs * 0.4 });
+    }
     extra.push({ x0: c.x - fs * 2, y0: c.y - fs * 0.4, x1: c.x + fs * 2, y1: c.y + fs * 0.4 });
   }
   // The walls' two faces as lines, drawn only on paper (heavy line weight, Dec 11).
