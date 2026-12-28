@@ -173,14 +173,30 @@ export function downloadText(fileName: string, text: string, type = 'application
 }
 
 /** Ask the user to pick a file and return its text, or null if they cancel. */
-export function pickTextFile(accept = '.json,application/json'): Promise<string | null> {
+export function pickTextFile(accept = '.json,application/json,text/plain'): Promise<string | null> {
   return new Promise((resolve) => {
-    const input = h('input', { type: 'file', accept });
-    input.addEventListener('change', async () => {
+    // On the page, not floating loose: iPhone (home-screen app especially) can drop a file field
+    // that isn't on the page before the file comes back, and the pick then does nothing (owner, Dec 28).
+    const input = h('input', { type: 'file', accept, style: 'position:fixed; left:-9999px; opacity:0' });
+    document.body.append(input);
+    let settled = false;
+    const finish = (text: string | null) => {
+      if (settled) return;
+      settled = true;
+      input.remove();
+      resolve(text);
+    };
+    const read = () => {
       const file = input.files?.[0];
-      resolve(file ? await file.text() : null);
-    });
-    input.addEventListener('cancel', () => resolve(null));
+      if (!file) return finish(null);
+      // FileReader as well as file.text(): older iPhones read with it only.
+      const r = new FileReader();
+      r.onload = () => finish(typeof r.result === 'string' ? r.result : null);
+      r.onerror = () => finish(null);
+      r.readAsText(file);
+    };
+    input.addEventListener('change', read);
+    input.addEventListener('cancel', () => finish(null));
     input.click();
   });
 }

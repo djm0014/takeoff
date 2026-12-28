@@ -201,6 +201,13 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Restore from a file, Dec 28, 2026
+
+- [x] Owner: "I backed up before reinstalling and can see the backup file. but when I press "restore from a file"
+  and select the backup, nothing loads". Fix: the file field is put on the page while the picker is open (iPhone,
+  the home-screen app especially, can drop a loose one before the file comes back), read with FileReader too, and
+  `text/plain` accepted. Tap check `e2e/backup-restore.spec.ts`. Not checked on an iPhone here.
+
 ## Pricing tiers after launch, Dec 28, 2026
 
 Owner asked about kitchen + bath as a tier, tile as an add-on, and crew access "an additional $5 per month for each
