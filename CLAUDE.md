@@ -1,6 +1,6 @@
 # Plumb (bathroom tools) — notes for Claude
 
-The app is called **DraftThat** (owner, Dec 19–20; the App Store name, draftthat.app); it was Plumb from Dec 12 and the code and docs still say Plumb in places. Icon: the website's mark, an orange square with a drafted D (`public/icons/`, `assets/icon/`).
+The app is called **DraftThat** (owner, Dec 19–20; the App Store name, draftthat.app); it was Plumb from Dec 12 and the code and docs still say Plumb in places. Icon: the owner's logo (Dec 28), a solid stroke and a dashed bow on orange #C2501A; light, dark and tinted (`public/icons/`, `assets/icon/`).
 
 A phone-first field app for bathroom remodel layout, replacing four separate
 tools (Claude artifacts) with one app on a shared job record. The owner is a

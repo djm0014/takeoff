@@ -53,7 +53,7 @@ text) can be done now so the first phone build is ready the day the account is. 
 
 - [x] The iPhone project (Capacitor) in the repo, one-step build script (Dec 27: Capacitor 8, `ios/`, `npm run ios`; iPhone only, bundle id `app.draftthat`).
 - [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
-- [x] App icon and splash screen at Apple's sizes (Dec 27: the website's mark, option A; B and C in `assets/icon/` to pick from).
+- [x] App icon and splash screen at Apple's sizes (Dec 28: the owner's logo, light, dark and tinted, in `assets/icon/`).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
 - [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
 

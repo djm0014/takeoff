@@ -78,5 +78,5 @@ TestFlight testers. Each new build needs a higher **Build** number (App target â
 | App name on the phone | DraftThat |
 | Bundle id | `app.draftthat` (can't change once the app is set up in App Store Connect) |
 | Phones | iPhone only for now (no iPad: the store would ask for iPad screenshots and review it there too) |
-| Icon | `assets/icon/a-site-mark.svg`, the website's mark; options B and C are in the same folder |
+| Icon | Yours (Dec 28), in `assets/icon/`: light, dark and tinted, for each look of the iPhone's home screen |
 | Project files | `capacitor.config.ts`, `ios/` (the Xcode project) |
