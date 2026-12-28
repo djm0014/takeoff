@@ -201,6 +201,20 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Pricing tiers after launch, Dec 28, 2026
+
+Owner asked about kitchen + bath as a tier, tile as an add-on, and crew access "an additional $5 per month for each
+user". Plan: **you pay for the rooms you draw and the people who edit**; everything else comes with the tier.
+
+- [ ] **Free:** the sample job + one job; PDFs marked as free (launch).
+- [ ] **Bath Pro** (launch, ~$14.99/mo or ~$119.99/yr, 14-day trial; price still the owner's call).
+- [ ] **Kitchen Pro** and **Kitchen + Bath** (~$19.99–$24.99/mo) when kitchens are built; Bath Pro subscribers keep
+  their price and get the upgrade offered (one Apple subscription group, moves prorated).
+- [ ] **Crew** (with accounts and sync): extra editing seats (~$5/mo each) or Team tiers (up to 3, up to 5), easier
+  through Apple than per seat. Viewers free (plumber, client, inspector: drawings and notes). Roles: Owner
+  (everything, billing), Crew (edits jobs they're added to, punch, parts), Viewer.
+- Not doing: tile (or other features) as paid add-ons; tile is part of a bathroom.
+
 ## New tile in the design, Dec 18, 2026
 
 Owner, Dec 18: "the tile builder and vanity builder I believe are behind in terms of UI. I plan to release the tile
