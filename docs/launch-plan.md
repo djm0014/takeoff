@@ -27,12 +27,36 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 
 **Already in hand:** the Mac and the LLC.
 
+**Dec 27: Apple delayed again** (owner: "apple has again delayed the account creation until december 31st. so I
+don't know when that will get done"). The Apple account now opens Dec 31; the developer enrollment (and the D-U-N-S
+number, if Apple asks for it) comes after. Everything below that needs the account slides with it. The work that
+doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
+text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
+
+## The pitch, for the store page (owner, Dec 28)
+
+In the owner's words: "I see this as a tool that can help fill a gap for the smaller businesses that can't afford
+full drafting software but honestly don't even need it. but who also don't have the time to sit down and make a
+drawing on paper. the only reason people make them on paper is because they can't do it quickly on a computer or a
+phone. drawings help everyone communicate better by having something to look at and point to."
+
+Draft lines from it:
+- The drawing that wasn't getting made: DraftThat makes it in the time it takes to measure the room.
+- Not CAD on your phone. Built by a remodeler, in trade language, for people who work off a tape and a pencil.
+- Something for the plumber, the electrician, the tile setter and the client to look at and point to.
+- For: one- to ten-person remodeling and tile outfits, handymen moving into baths (and kitchens later), kitchen and
+  bath salespeople.
+
+Reaching people (owner, Dec 28, "all imaginary at the moment"): parts list links straight to Home Depot items; a
+demo table at a store's Pro Desk if a manager allows it; affiliate programs; the free mark on PDFs.
+
 ## Week 1 · Dec 14–20 · Set up
 
 **Owner**
 
 - [ ] Apple Developer Program, enrolled as the LLC ($99/year). Look up or request the D-U-N-S
-  number first (free from Dun & Bradstreet; can take days to two weeks). **On hold** (owner, Dec 20: "I won't have an
+  number first (free from Dun & Bradstreet; can take days to two weeks). Owner, Dec 27: "my llc does have a DUNS
+  number. it exists in the DUNS system. so I'll request that". **On hold** (owner, Dec 20: "I won't have an
   apple account where I'll then open a developer account until the 23rd. Apple is making me wait 5 days"): the Apple
   account opens Dec 23, then the developer enrollment; the iPhone-build steps that need it wait until then.
 - [ ] Install Xcode from the Mac App Store (large download).
@@ -44,9 +68,9 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 
 **Claude**
 
-- [ ] The iPhone project (Capacitor) in the repo, one-step build script.
-- [ ] "Make a phone build" guide for the owner (`docs/phone-build.md`).
-- [ ] App icon and splash screen at Apple's sizes.
+- [x] The iPhone project (Capacitor) in the repo, one-step build script (Dec 27: Capacitor 8, `ios/`, `npm run ios`; iPhone only, bundle id `app.draftthat`).
+- [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
+- [x] App icon and splash screen at Apple's sizes (Dec 28: the owner's logo, light, dark and tinted, in `assets/icon/`).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
 - [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
 
@@ -79,13 +103,24 @@ fixes if Apple sends it back, so the February goal holds with time to spare.
 - [ ] Fix what testers find.
 - [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
 - [ ] Draft the store description and keywords; screenshots of the main screens.
+- [ ] **DraftThat Pro** (owner, Dec 28): Apple's in-app subscription with a free trial (RevenueCat or StoreKit
+  directly), no accounts needed; the free mark on PDFs and prints; one job of your own free (the sample doesn't
+  count). Testers on TestFlight never pay.
+- [ ] **Sample job on first open** (owner, Dec 28): a finished "Sample bath" on Home (plan, fixtures, walls, MEP
+  points, a set of drawings) so people see what the app makes before measuring anything, and Apple's reviewer
+  sees the drawings without measuring a room. Can be deleted like any job.
+- [ ] **First-time tips** (owner, Dec 28): one line the first time, gone once used (e.g. "Tap + to add a door, tub or
+  toilet" on the first empty plan). A handful, on the floor plan and the walls. No tutorial slideshow.
 
 ## Week 4 · Jan 4–10 · Ready for the store
 
 **Owner**
 
 - [ ] Tester feedback: ready or not.
-- [ ] Free or paid.
+- [ ] Free or paid. **Plan (owner, Dec 28):** free to try, pay to deliver. Free: the sample job and one job of
+  your own, every drawing on screen, PDFs marked "Made with DraftThat (free)". DraftThat Pro, a subscription with a
+  free trial: clean PDFs and prints, unlimited jobs; sync, sharing, kitchens and more join Pro later. Price to pick
+  (Dec 28 look around: single-person drawing apps mostly $10–$20 a month or $60–$130 a year).
 - [ ] Submit for review.
 
 **Claude**

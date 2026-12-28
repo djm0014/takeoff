@@ -9,7 +9,29 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 28, 2026
+
+- **Launch with a sample job and first-time tips, no tutorial; photos after launch; room scanning maybe one day**
+  (owner: "add sample job and first time tips. photos on the backlog. I'm not that interested in room scanning as I
+  have seen other apps and the accuracy just isn't there"). No accounts at launch still stands (Dec 14).
+
+- **Free to try, pay to deliver** (owner: "you'll have to convince me on free forever with all the tools to draw the
+  bathroom, print, make PDFs ... I guess I don't understand how that is a good idea for the sake of the app as a way
+  to make money"). Free: the sample job and one job, every drawing on screen, PDFs marked as free. DraftThat Pro (a
+  subscription with a free trial, from launch): clean PDFs and prints, unlimited jobs, and later sync, sharing and
+  kitchens. On deleting a job to start another free one: "the second they want to work on a new bathroom while
+  still editing an existing one, they'll probably pay"; the PDF mark is the real line either way.
+
 ## Dec 27, 2026
+
+- **The iPhone project, and the app is DraftThat everywhere** (owner: "yes lets go ahead and start with the iPhone
+  project. I suppose we'll need an app icon design"). Capacitor 8 (9 needs a newer Node than the project and CI run),
+  Swift Package Manager (no CocoaPods), bundle id `app.draftthat`, **iPhone only** at launch (iPad would mean iPad
+  screenshots and review on iPad). The app's build has no service worker (`__NATIVE__`). Icon: the owner's own logo (Dec 28: "I've got a logo I want to use and app icon"), a solid stroke and a dashed bow
+  on orange #C2501A, with its dark and tinted versions for the iPhone's dark and tinted home screens; it replaces the
+  first try (the website's older mark). The few places the app still said "Plumb" (page title, home-screen name, file
+  messages) now say DraftThat, and the web app's icon matches; backup and job files keep their old kind so old backups
+  still restore. Guide: `docs/phone-build.md`.
 
 - **The shower's glass is one enclosure, picked from pictures in the shower's card** (owner: "do you think the shower
   enclosure should be its own setup? or a selection of options via the object itself? I don't know what the best

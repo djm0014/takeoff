@@ -201,6 +201,20 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## Pricing tiers after launch, Dec 28, 2026
+
+Owner asked about kitchen + bath as a tier, tile as an add-on, and crew access "an additional $5 per month for each
+user". Plan: **you pay for the rooms you draw and the people who edit**; everything else comes with the tier.
+
+- [ ] **Free:** the sample job + one job; PDFs marked as free (launch).
+- [ ] **Bath Pro** (launch, ~$14.99/mo or ~$119.99/yr, 14-day trial; price still the owner's call).
+- [ ] **Kitchen Pro** and **Kitchen + Bath** (~$19.99–$24.99/mo) when kitchens are built; Bath Pro subscribers keep
+  their price and get the upgrade offered (one Apple subscription group, moves prorated).
+- [ ] **Crew** (with accounts and sync): extra editing seats (~$5/mo each) or Team tiers (up to 3, up to 5), easier
+  through Apple than per seat. Viewers free (plumber, client, inspector: drawings and notes). Roles: Owner
+  (everything, billing), Crew (edits jobs they're added to, punch, parts), Viewer.
+- Not doing: tile (or other features) as paid add-ons; tile is part of a bathroom.
+
 ## New tile in the design, Dec 18, 2026
 
 Owner, Dec 18: "the tile builder and vanity builder I believe are behind in terms of UI. I plan to release the tile
@@ -518,8 +532,10 @@ take advantage of that bar in build mode while a tool is in use or elsewhere in 
   - [x] Pony wall: a cap (its top) on the plan and elevations; glass on top. Built Dec 27: Cap None / Tile / Stone,
     Fixed glass with its top AFF, in the partition's card.
   - [x] The shower's glass and the pony glass as one enclosure: pictures in the shower's card (Dec 27).
-  - [ ] Glass, next: clamps or channel; glass stopping short of the pony's end; a return panel on a curb that turns
-    a corner; the glass numbers (door width, 72″, cap sizes) in My numbers.
+  - [ ] Glass, next: clamps or channel; glass stopping short of the pony's end; the glass numbers (door width, 72″,
+    cap sizes) in My numbers.
+  - [ ] Later (owner, Dec 27: "let's add a shower that turns a corner to our list of things to do later"): a shower
+    open on two sides, the curb turning the corner, with a return panel (or door) on the second side.
   - [x] Owner, Dec 25: "the sections are showing a full height wall but a line at the top of the pony wall." Fixed:
     sections show it only as tall; the plan draws it lighter with its height.
   - [x] Owner, Dec 25: "the curb then becomes the width of the opening like a threshold." Built: the curb's start and
@@ -1540,7 +1556,9 @@ Discussed Nov 27, 2026. For showing clients the design.
 
 Limits: photo-real renders, exact product libraries, and battery/heat with long
 3D sessions. LiDAR room scanning (Apple RoomPlan) and Bluetooth laser measures
-on iPhone need an App Store app; a web page can't use them.
+on iPhone need an App Store app; a web page can't use them. Room scanning: maybe
+one day, not a headline feature (owner, Dec 28: "I have seen other apps and the
+accuracy just isn't there").
 
 **If it goes to the App Store later:** keep the TypeScript code and wrap it with
 **Capacitor** (a native app shell around the web app, with plugins for LiDAR
@@ -2109,6 +2127,8 @@ aside from ordering and punchlist."
   The archive is the job's master list: Send the archive, Put back on the list,
   or Delete for good.
 - [ ] Punch list: a photo with each item; who it's for (trade); print or send.
+- [ ] **Photos on a job** (owner, Dec 28, after launch): take a picture of existing conditions or a punch item and
+  keep it with the job (camera through the App Store app).
 - [x] Send a list as a text (owner, Nov 30: "an export feature for the current
   punch out list and materials to order that can be sent as a text message
   ... a dash or something to distinguish the items"): Send on the parts list,

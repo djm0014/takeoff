@@ -73,5 +73,5 @@ startBuildHistory();
 window.addEventListener('hashchange', () => void render());
 void render();
 
-// Works offline after the first visit; picks up new versions automatically.
-registerSW({ immediate: true });
+// Works offline after the first visit; picks up new versions automatically. The iPhone app has its files already.
+if (!__NATIVE__) registerSW({ immediate: true });
