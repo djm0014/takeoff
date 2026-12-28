@@ -86,6 +86,11 @@ text) can be done now so the first phone build is ready the day the account is. 
 - [ ] Fix what testers find.
 - [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
 - [ ] Draft the store description and keywords; screenshots of the main screens.
+- [ ] **Sample job on first open** (owner, Dec 28): a finished "Sample bath" on Home (plan, fixtures, walls, MEP
+  points, a set of drawings) so people see what the app makes before measuring anything, and Apple's reviewer
+  sees the drawings without measuring a room. Can be deleted like any job.
+- [ ] **First-time tips** (owner, Dec 28): one line the first time, gone once used (e.g. "Tap + to add a door, tub or
+  toilet" on the first empty plan). A handful, on the floor plan and the walls. No tutorial slideshow.
 
 ## Week 4 · Jan 4–10 · Ready for the store
 

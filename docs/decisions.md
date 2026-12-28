@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 28, 2026
+
+- **Launch with a sample job and first-time tips, no tutorial; photos after launch; room scanning maybe one day**
+  (owner: "add sample job and first time tips. photos on the backlog. I'm not that interested in room scanning as I
+  have seen other apps and the accuracy just isn't there"). No accounts at launch still stands (Dec 14).
+
 ## Dec 27, 2026
 
 - **The iPhone project, and the app is DraftThat everywhere** (owner: "yes lets go ahead and start with the iPhone

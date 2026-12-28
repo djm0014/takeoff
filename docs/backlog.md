@@ -1542,7 +1542,9 @@ Discussed Nov 27, 2026. For showing clients the design.
 
 Limits: photo-real renders, exact product libraries, and battery/heat with long
 3D sessions. LiDAR room scanning (Apple RoomPlan) and Bluetooth laser measures
-on iPhone need an App Store app; a web page can't use them.
+on iPhone need an App Store app; a web page can't use them. Room scanning: maybe
+one day, not a headline feature (owner, Dec 28: "I have seen other apps and the
+accuracy just isn't there").
 
 **If it goes to the App Store later:** keep the TypeScript code and wrap it with
 **Capacitor** (a native app shell around the web app, with plugins for LiDAR
@@ -2111,6 +2113,8 @@ aside from ordering and punchlist."
   The archive is the job's master list: Send the archive, Put back on the list,
   or Delete for good.
 - [ ] Punch list: a photo with each item; who it's for (trade); print or send.
+- [ ] **Photos on a job** (owner, Dec 28, after launch): take a picture of existing conditions or a punch item and
+  keep it with the job (camera through the App Store app).
 - [x] Send a list as a text (owner, Nov 30: "an export feature for the current
   punch out list and materials to order that can be sent as a text message
   ... a dash or something to distinguish the items"): Send on the parts list,
