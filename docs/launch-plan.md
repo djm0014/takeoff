@@ -86,6 +86,9 @@ text) can be done now so the first phone build is ready the day the account is. 
 - [ ] Fix what testers find.
 - [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
 - [ ] Draft the store description and keywords; screenshots of the main screens.
+- [ ] **DraftThat Pro** (owner, Dec 28): Apple's in-app subscription with a free trial (RevenueCat or StoreKit
+  directly), no accounts needed; the free mark on PDFs and prints; one job of your own free (the sample doesn't
+  count). Testers on TestFlight never pay.
 - [ ] **Sample job on first open** (owner, Dec 28): a finished "Sample bath" on Home (plan, fixtures, walls, MEP
   points, a set of drawings) so people see what the app makes before measuring anything, and Apple's reviewer
   sees the drawings without measuring a room. Can be deleted like any job.
@@ -97,7 +100,10 @@ text) can be done now so the first phone build is ready the day the account is. 
 **Owner**
 
 - [ ] Tester feedback: ready or not.
-- [ ] Free or paid.
+- [ ] Free or paid. **Plan (owner, Dec 28):** free to try, pay to deliver. Free: the sample job and one job of
+  your own, every drawing on screen, PDFs marked "Made with DraftThat (free)". DraftThat Pro, a subscription with a
+  free trial: clean PDFs and prints, unlimited jobs; sync, sharing, kitchens and more join Pro later. Price to pick
+  (Dec 28 look around: single-person drawing apps mostly $10–$20 a month or $60–$130 a year).
 - [ ] Submit for review.
 
 **Claude**

@@ -15,6 +15,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   (owner: "add sample job and first time tips. photos on the backlog. I'm not that interested in room scanning as I
   have seen other apps and the accuracy just isn't there"). No accounts at launch still stands (Dec 14).
 
+- **Free to try, pay to deliver** (owner: "you'll have to convince me on free forever with all the tools to draw the
+  bathroom, print, make PDFs ... I guess I don't understand how that is a good idea for the sake of the app as a way
+  to make money"). Free: the sample job and one job, every drawing on screen, PDFs marked as free. DraftThat Pro (a
+  subscription with a free trial, from launch): clean PDFs and prints, unlimited jobs, and later sync, sharing and
+  kitchens. On deleting a job to start another free one: "the second they want to work on a new bathroom while
+  still editing an existing one, they'll probably pay"; the PDF mark is the real line either way.
+
 ## Dec 27, 2026
 
 - **The iPhone project, and the app is DraftThat everywhere** (owner: "yes lets go ahead and start with the iPhone
