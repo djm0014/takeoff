@@ -33,6 +33,23 @@ number, if Apple asks for it) comes after. Everything below that needs the accou
 doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
 text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
 
+## The pitch, for the store page (owner, Dec 28)
+
+In the owner's words: "I see this as a tool that can help fill a gap for the smaller businesses that can't afford
+full drafting software but honestly don't even need it. but who also don't have the time to sit down and make a
+drawing on paper. the only reason people make them on paper is because they can't do it quickly on a computer or a
+phone. drawings help everyone communicate better by having something to look at and point to."
+
+Draft lines from it:
+- The drawing that wasn't getting made: DraftThat makes it in the time it takes to measure the room.
+- Not CAD on your phone. Built by a remodeler, in trade language, for people who work off a tape and a pencil.
+- Something for the plumber, the electrician, the tile setter and the client to look at and point to.
+- For: one- to ten-person remodeling and tile outfits, handymen moving into baths (and kitchens later), kitchen and
+  bath salespeople.
+
+Reaching people (owner, Dec 28, "all imaginary at the moment"): parts list links straight to Home Depot items; a
+demo table at a store's Pro Desk if a manager allows it; affiliate programs; the free mark on PDFs.
+
 ## Week 1 · Dec 14–20 · Set up
 
 **Owner**
