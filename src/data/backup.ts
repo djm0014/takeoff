@@ -40,7 +40,7 @@ export interface Restorable {
 export function readRestorable(text: string): Restorable {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     throw new JobFormatError('That file is not a DraftThat backup or job file.');
   }
