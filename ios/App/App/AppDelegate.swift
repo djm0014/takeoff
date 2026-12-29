@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -40,5 +41,34 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+/// The app's one screen: Capacitor's web view, plus the status bar's height handed to the page (owner, Dec 29:
+/// "in the app the screen is too tall"). Inside the app the page can read the status bar's height as 0 and slide
+/// under the clock; the CSS reads --sa-top first and falls back on env(safe-area-inset-top) in Safari.
+class MainViewController: CAPBridgeViewController {
+    private var sentTop: Int = -1
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        sendTop(force: false)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // The page may still be loading; send again once it's up.
+        for delay in [0.0, 0.5, 1.5, 3.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.sendTop(force: true) }
+        }
+    }
+
+    private func sendTop(force: Bool) {
+        let bar = view.window?.windowScene?.statusBarManager?.statusBarFrame.height ?? 0
+        let top = Int(max(view.safeAreaInsets.top, bar).rounded())
+        if !force && top == sentTop { return }
+        sentTop = top
+        let js = "document.documentElement.style.setProperty('--sa-top', '\(top)px')"
+        webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 }
