@@ -23,6 +23,12 @@ run it again from Xcode. TestFlight and the App Store need the developer account
    ```
 
    If the Mac asks to install "command line developer tools" for git, say Install, then run the line again.
+   If git says `xcrun: error: invalid active developer path` (Dec 29, it happened here): point the Mac at Xcode with
+   `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` (your Mac password; nothing shows as you
+   type), then `sudo xcodebuild -license accept`, then the clone again.
+
+   `npm ci` ends with warnings (deprecated, vulnerabilities, install scripts, a newer npm): all fine to ignore. Don't
+   run `npm audit fix --force`; it changes the app's parts.
 
 ## Every build
 
