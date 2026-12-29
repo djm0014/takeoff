@@ -9,6 +9,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 29, 2026
+
+- **Builds run from Xcode use `app.draftthat.dev`; only the store upload uses `app.draftthat`.** A personal Apple ID
+  (free) team that makes a build registers the bundle id to itself, and Apple can then refuse it to the LLC's
+  developer account. Debug (▶ Run) and Release (Archive) now carry different ids; the dev build can sit next to the
+  store app on the phone later.
+
 ## Dec 28, 2026
 
 - **Launch with a sample job and first-time tips, no tutorial; photos after launch; room scanning maybe one day**

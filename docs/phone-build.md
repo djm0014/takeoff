@@ -11,7 +11,8 @@ run it again from Xcode. TestFlight and the App Store need the developer account
 
 1. **Xcode:** install it from the Mac App Store (a big download). Open it once and let it install its extra parts.
    When it asks which phones to support, iOS is enough.
-2. **Node:** download the LTS installer from nodejs.org and run it. (The app needs version 22 or newer.)
+2. **Node:** download the LTS installer from nodejs.org (a file like `node-v24….pkg` in Downloads) and double-click
+   it to install. To check: in Terminal, type `node -v` and press Return; it should print a version, v22 or newer.
 3. **Get the code.** Open Terminal (Applications → Utilities) and paste these lines one at a time:
 
    ```
@@ -76,7 +77,7 @@ TestFlight testers. Each new build needs a higher **Build** number (App target �
 | | |
 |---|---|
 | App name on the phone | DraftThat |
-| Bundle id | `app.draftthat` (can't change once the app is set up in App Store Connect) |
+| Bundle id | `app.draftthat` for the store (Release, what Archive uploads; can't change once the app is set up in App Store Connect). Builds run from Xcode with ▶ are `app.draftthat.dev` (Debug), so your personal Apple ID never claims the store's id (Dec 29) |
 | Phones | iPhone only for now (no iPad: the store would ask for iPad screenshots and review it there too) |
 | Icon | Yours (Dec 28), in `assets/icon/`: light, dark and tinted, for each look of the iPhone's home screen |
 | Project files | `capacitor.config.ts`, `ios/` (the Xcode project) |
