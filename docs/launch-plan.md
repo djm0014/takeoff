@@ -74,6 +74,11 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 - [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
 - [x] App icon and splash screen at Apple's sizes (Dec 28: the owner's logo, light, dark and tinted, in `assets/icon/`).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
+- [ ] **Reopen where you left off** (owner, Dec 29: "the refresh phenomenon. where you are working on a particular
+  thing in the app and if it is left running in the background for some time idle, the app refreshes and goes back
+  to a home screen"). iPhone shuts idle apps down for memory; work is saved, but the app starts on Home. Remember
+  the last screen (job, wall, view) and reopen it on a fresh start, in viewing (not Build), within 12 hours; Home if
+  that job is gone. Bookmark and app alike. After saving backups and sharing PDFs in the app.
 - [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
 
 ## Week 2 · Dec 21–27 · First build on the phone (light week, holiday)
