@@ -201,6 +201,15 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## The iPhone app, Dec 29, 2026
+
+- [ ] Owner (first build on the phone): "in the app the screen is too tall" (a shower wall's tile view: the top bar
+  under the clock). Likely cause: inside the app the page reads the status bar's height as 0 (in Safari the page
+  starts below the status bar, so it never came up). Fix: the app's screen (`MainViewController` in
+  `ios/App/App/AppDelegate.swift`) hands the status bar's height to the page as `--sa-top`; the CSS reads it before
+  `env(safe-area-inset-top)`. Checked here: every screen fits with the notch space in Chromium; not built in Xcode
+  here.
+
 ## Restore from a file, Dec 28, 2026
 
 - [x] Owner: "I backed up before reinstalling and can see the backup file. but when I press "restore from a file"

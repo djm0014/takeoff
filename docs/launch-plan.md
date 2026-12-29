@@ -41,6 +41,8 @@ drawing on paper. the only reason people make them on paper is because they can'
 phone. drawings help everyone communicate better by having something to look at and point to."
 
 Draft lines from it:
+- Back up every job and your settings in one file; restore it on a new phone and your defaults come with it
+  (owner, Dec 29: "backups include settings. so you can load your defaults").
 - The drawing that wasn't getting made: DraftThat makes it in the time it takes to measure the room.
 - Not CAD on your phone. Built by a remodeler, in trade language, for people who work off a tape and a pencil.
 - Something for the plumber, the electrician, the tile setter and the client to look at and point to.
@@ -59,7 +61,7 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
   number. it exists in the DUNS system. so I'll request that". **On hold** (owner, Dec 20: "I won't have an
   apple account where I'll then open a developer account until the 23rd. Apple is making me wait 5 days"): the Apple
   account opens Dec 23, then the developer enrollment; the iPhone-build steps that need it wait until then.
-- [ ] Install Xcode from the Mac App Store (large download).
+- [x] Install Xcode from the Mac App Store (large download).
 - [x] Settle the name: **DraftThat** (owner, Dec 19–20: no USPTO results, no app by that name; a trademark
   check with an attorney before launch is still worth it).
 - [x] The app's own domain: **draftthat.app** (owner, Dec 20), live with the waitlist (repository
@@ -78,7 +80,7 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 **Owner**
 
-- [ ] First build on your own phone from Xcode.
+- [x] First build on your own phone from Xcode (Dec 29: it opened as an app on the phone).
 - [ ] Restore your jobs from a backup into it (the app and the web version keep separate storage).
 - [ ] Use it on a real job; send notes.
 
@@ -86,7 +88,9 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 - [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
   (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
-- [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting.
+- [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting. (Dec 29, owner: "inside the
+  actual app, the link to home depot and amazon open the actual store apps. that's confirmed." Lowe's not tried
+  yet; the preferred store setting still to do.)
 - [ ] Draft the privacy policy and a support page. They go on the LLC's website (owner, Dec 14:
   "I have one already but it isn't built. it is under my LLC's name"), e.g. `<llc site>/plumb/privacy`
   and `/plumb/support`. Apple only needs the two links; the App Store lists the LLC as the seller.

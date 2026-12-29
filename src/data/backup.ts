@@ -10,7 +10,21 @@ import { JobFormatError, migrate, type JobDoc } from './model';
 export const BACKUP_KIND = 'plumb/backup';
 
 /** Phone-only things that are work, not screen state: kept in the backup. */
-export const BACKUP_KEYS = ['runningParts', 'takeoffPrices', 'titleBlock', 'paper', 'lineWeights', 'bathSettings', 'myNumbers', 'doorSettings', 'partsReminder', 'tileBuilder'] as const;
+export const BACKUP_KEYS = [
+  'runningParts',
+  'takeoffPrices',
+  'titleBlock',
+  'paper',
+  'lineWeights',
+  'bathSettings',
+  'myNumbers',
+  'doorSettings',
+  'partsReminder',
+  'tileBuilder',
+  // Your defaults too (owner, Dec 29): light or dark, Simple or Detailed points.
+  'bathroom-tools:theme',
+  'bathroom-tools:point-detail',
+] as const;
 
 export interface BackupFile {
   kind: typeof BACKUP_KIND;
