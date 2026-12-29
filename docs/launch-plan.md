@@ -41,6 +41,8 @@ drawing on paper. the only reason people make them on paper is because they can'
 phone. drawings help everyone communicate better by having something to look at and point to."
 
 Draft lines from it:
+- Back up every job and your settings in one file; restore it on a new phone and your defaults come with it
+  (owner, Dec 29: "backups include settings. so you can load your defaults").
 - The drawing that wasn't getting made: DraftThat makes it in the time it takes to measure the room.
 - Not CAD on your phone. Built by a remodeler, in trade language, for people who work off a tape and a pencil.
 - Something for the plumber, the electrician, the tile setter and the client to look at and point to.
@@ -86,7 +88,9 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 - [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
   (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
-- [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting.
+- [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting. (Dec 29, owner: "inside the
+  actual app, the link to home depot and amazon open the actual store apps. that's confirmed." Lowe's not tried
+  yet; the preferred store setting still to do.)
 - [ ] Draft the privacy policy and a support page. They go on the LLC's website (owner, Dec 14:
   "I have one already but it isn't built. it is under my LLC's name"), e.g. `<llc site>/plumb/privacy`
   and `/plumb/support`. Apple only needs the two links; the App Store lists the LLC as the seller.
