@@ -59,7 +59,7 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
   number. it exists in the DUNS system. so I'll request that". **On hold** (owner, Dec 20: "I won't have an
   apple account where I'll then open a developer account until the 23rd. Apple is making me wait 5 days"): the Apple
   account opens Dec 23, then the developer enrollment; the iPhone-build steps that need it wait until then.
-- [ ] Install Xcode from the Mac App Store (large download).
+- [x] Install Xcode from the Mac App Store (large download).
 - [x] Settle the name: **DraftThat** (owner, Dec 19–20: no USPTO results, no app by that name; a trademark
   check with an attorney before launch is still worth it).
 - [x] The app's own domain: **draftthat.app** (owner, Dec 20), live with the waitlist (repository
@@ -78,7 +78,7 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 **Owner**
 
-- [ ] First build on your own phone from Xcode.
+- [x] First build on your own phone from Xcode (Dec 29: it opened as an app on the phone).
 - [ ] Restore your jobs from a backup into it (the app and the web version keep separate storage).
 - [ ] Use it on a real job; send notes.
 
