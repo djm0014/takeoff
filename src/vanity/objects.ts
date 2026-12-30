@@ -5,7 +5,11 @@
  * box) start locked; unlocking one changes it on the floor plan too.
  */
 import type { Trade } from '../plan/points';
+import { vanityKind, type VanityKind } from './pics';
 import type { VanityD } from './settings';
+
+const KIND_TITLE: Record<VanityKind, string> = { floor: 'Vanity', float: 'Floating vanity', wall: 'Wall-mounted sink', ped: 'Pedestal sink' };
+export const kindTitle = (D: VanityD) => KIND_TITLE[vanityKind(D)];
 import { optOf, vOf, type VanityResult } from './solve';
 
 export type ObjKey = 'mirror' | 'light' | 'sconce' | 'lightbox' | 'faucet' | 'plumb' | 'vanity' | 'toilet' | 'outlet' | 'bidet' | 'wallout' | 'cab';
@@ -31,7 +35,8 @@ export const OBJECTS: Record<ObjKey, ObjDef> = {
   lightbox: { title: () => 'Existing light box', icon: 'lightBar', locked: ['lbx', 'lbh'], fields: ['lbkeep'], more: ['lset', 'laff'] },
   faucet: { title: () => 'Faucet', icon: 'faucet', locked: [], fields: ['fau', 'fh', 'spout', 'freach'], more: [] },
   plumb: { title: () => 'Sink drain and supplies', icon: 'faucet', locked: ['exdx'], fields: ['drain', 'sup', 'spread'], more: ['plumb'] },
-  vanity: { title: (D) => (D.sink === 'ped' ? 'Pedestal sink' : 'Vanity'), icon: 'vanity', locked: ['vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['vh', 'ctr', 'bs'], more: ['sink', 'sinks', 'space', 'prim'] },
+  // Picked from pictures first (owner, Dec 30); the picture decides the rest.
+  vanity: { title: (D) => KIND_TITLE[vanityKind(D)], icon: 'vanity', locked: ['vw', 'vd', 'ohs', 'ohf', 'pw', 'pd', 'vpos', 'vside', 'vref', 'voff'], fields: ['kind', 'sink', 'vh', 'ctr', 'prim', 'fbox', 'funder', 'bs'], more: ['sinks', 'space', 'frail', 'fbrail'] },
   toilet: { title: () => 'Toilet', icon: 'toilet', locked: ['wcx', 'wcri'], fields: ['wcseat', 'wct', 'wch'], more: ['wcmove', 'wcs'] },
   outlet: { title: () => 'Vanity outlet', icon: 'outlet', locked: [], fields: ['rec', 'recx', 'rech'], more: [] },
   bidet: { title: () => 'Bidet outlet', icon: 'outlet', locked: [], fields: ['bidx', 'bidh'], more: ['bid'] },

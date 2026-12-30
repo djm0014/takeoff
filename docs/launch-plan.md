@@ -74,13 +74,28 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 - [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
 - [x] App icon and splash screen at Apple's sizes (Dec 28: the owner's logo, light, dark and tinted, in `assets/icon/`).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
-- [ ] **The vanity picked from pictures** (owner, Dec 29: "I think it would simplify the measurements and buttons
+- [x] **The vanity picked from pictures** (owner, Dec 29: "I think it would simplify the measurements and buttons
   to press to get a vanity to show up"), like the shower glass. What it is: vanity on the floor (toe kick), floating
   vanity ("12-15" underneath. easy to clean"; Bottom AFF, 12″ to start, can be changed), wall-mounted sink (no
   cabinet), pedestal. No console ("I don't see many console setups"). The sink, where there's a top: undermount,
   drop-in, vessel (integrated maybe). The picture decides the questions that follow. Floating and wall-mounted:
   no toe kick, the bottom dimensioned, blocking in the rough-in schedule and on Framing, the drain and supplies
   checked against the cabinet's bottom.
+  Dec 30: mockup reviewed; a new **Floating vanity** object in the library from the owner's spec sheet (Wyndham
+  WC-5555-36: 36″ × 22″ top 1 ½″ thick, 4″ splash; box 34″ × 21 ¾″ × 23″; sink cutout 17 ¾″ × 11 ¾″, 4 ½″ off the
+  front; faucet hole on center 2 ¾″ off the back; back of the box: 4 ¾″ hanging rail at the top (blocking), open
+  14 ½″ between 3 ¾″ rails (drain and supplies), drawer cut 4 ¾″ wide). Sizes 24″, 30″, 36″, 48″, 60″. Bottom and
+  top AFF linked. Owner's answers (Dec 30): **set by the top height** ("nothing requires the space underneath to be a
+  certain amount ... whatever is leftover after a top height is chosen"): Top AFF is the field, the space under it
+  is shown, not typed. **Blocking shown as the minimum** with a note to follow the manufacturer's mounting
+  instructions ("each vanity is going to be different and some situations inside the wall may require different
+  mounting methods"). Pictures: side views like the drawings (the vanity: top past the front, toe kick, no
+  faucet).
+  Built Dec 30: pictures in the floor plan's vanity card, the vanity zone's card and the setup questions; Top AFF in
+  the plan's card with "Open under it" for a floating vanity; Cabinet height (23″ to start), hanging rail and
+  bottom rail in the zone; blocking (min.) and the open back in the rough-in schedule; blocking (min.) on Framing;
+  checks that the drain and supplies come through the open back; library objects Floating vanity and Wall-mounted
+  sink. The vanity's top now lives on the plan's vanity, so every drawing draws it at the counter height.
 - [ ] **Reopen where you left off** (owner, Dec 29: "the refresh phenomenon. where you are working on a particular
   thing in the app and if it is left running in the background for some time idle, the app refreshes and goes back
   to a home screen"). iPhone shuts idle apps down for memory; work is saved, but the app starts on Home. Remember

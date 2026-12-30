@@ -28,5 +28,11 @@ export function vanityProps(D: VanityD, R: VanityResult): Record<string, unknown
     faucetHigh: R.fTop - R.rim,
     vesselHigh: R.rim - R.counter,
     spout: R.spoutAFF,
+    // Hung on the wall (owner, Dec 30): a floating vanity off the floor (its cabinet's height), a sink with no
+    // cabinet; the top's height for the drawings.
+    mount: R.kind === 'float' || R.kind === 'wall' ? R.kind : undefined,
+    boxHigh: R.kind === 'float' && R.hung ? R.counter - 1.5 - R.hung.bottom : undefined,
+    blockLo: R.hung?.blockLo,
+    blockHi: R.hung?.blockHi,
   };
 }

@@ -113,6 +113,8 @@ export function readVanity(doc: JobDoc, wallId: Id): VanityD {
 
   const v = vanityItemOf(doc, wallId);
   if (v) {
+    // Its top (the counter, or a sink's rim), once the vanity layout has set it.
+    if (typeof v.height === 'number' && v.height > 0) D[D.sink === 'ped' ? 'prim' : 'ctr'] = fmtN(v.height);
     if (D.sink === 'ped') {
       D.pw = fmtN(v.width);
       D.pd = fmtN(v.depth);
@@ -195,6 +197,10 @@ export function writeVanity(doc: JobDoc, wallId: Id, D: VanityD): void {
     if (dep !== null && dep > 0) v.depth = dep;
     // Its look from the vanity builder (sink type, sinks, faucets), for elevations and sections (owner, Dec 19).
     Object.assign(v.props, vanityProps(D, R));
+    for (const k of ['mount', 'boxHigh', 'blockLo', 'blockHi']) if (v.props[k] === undefined) delete v.props[k];
+    // The top's height lives on the plan's vanity, so every drawing draws it there (owner, Dec 30: a floating vanity
+    // is "set by the top height"): the counter, or a sink's rim.
+    if (Number.isFinite(R.counter) && R.counter > 0) v.height = R.counter;
     if (D.sink !== 'ped') {
       const os = num(D.ohs);
       const of = num(D.ohf);

@@ -13,7 +13,7 @@ import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, m
 import { chainRows, mepDims } from './mepDims';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
-import { libraryOf, restyle, trimItem } from './library';
+import { floatBottom, libraryOf, restyle, trimItem } from './library';
 import { syncVanityLooks, vanityExtras } from '../vanity/extras';
 import { readVanity, vanityItemOf, vanityOutletPoints } from '../vanity/bind';
 
@@ -281,11 +281,14 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         // Cabinet in elevation (owner's reference, no bowl), from the object library (Dec 18).
         const top = it.height ?? EXISTING.vanityTop;
         const o = out(it);
-        const leg = 4;
+        // A floating vanity off the floor (owner, Dec 30): its bottom dimensioned too.
+        const fb = floatBottom(it);
+        const leg = fb ?? 4;
         const c = x0 + w / 2;
         s += front(it, o);
-        s += T(c, leg + (top - leg) * 0.42, 'Vanity');
-        heights.push({ at: top, x: x0, label: 'Vanity top' });
+        s += T(c, leg + (top - leg) * 0.42, it.props.mount === 'wall' ? 'Sink' : 'Vanity');
+        heights.push({ at: top, x: x0, label: it.props.mount === 'wall' || it.props.sink === 'ped' ? 'Sink rim' : 'Vanity top' });
+        if (fb !== null && fb > 0) heights.push({ at: fb, x: x0, label: 'Vanity bottom' });
         break;
       }
       case 'toilet': {

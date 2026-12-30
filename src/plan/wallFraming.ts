@@ -101,7 +101,19 @@ export function wallFraming(doc: JobDoc, wall: Wall, ceiling: number): Framing {
   for (const it of items) {
     if (isAccessory(it) && ACCESSORIES[accessoryKind(it)].blocking) block(it.position, it.position + it.width, it.elevation ?? 34, 7.25, `${ACCESSORIES[accessoryKind(it)].name} blocking`);
     if (isPoint(it) && kindOf(it) === 'valve') block(it.position - 4, it.position + 4, it.elevation ?? 30, 5.5, 'Valve blocking');
-    if (it.type === 'vanity' && !isPoint(it)) block(it.position, it.position + it.width, (it.height ?? EXISTING.vanityTop) - 4, 5.5, 'Vanity blocking');
+    if (it.type === 'vanity' && !isPoint(it)) {
+      // Hung on the wall (owner, Dec 30): the blocking band behind its hanging rail or hanger, the minimum, and a note
+      // to follow the manufacturer's mounting instructions.
+      const lo = typeof it.props.blockLo === 'number' ? it.props.blockLo : null;
+      const hi = typeof it.props.blockHi === 'number' ? it.props.blockHi : null;
+      if ((it.props.mount === 'float' || it.props.mount === 'wall') && lo !== null && hi !== null && hi > lo) {
+        const hh = Math.max(5.5, hi - lo);
+        const x0 = it.props.mount === 'wall' ? it.position - 2 : it.position;
+        const x1 = it.props.mount === 'wall' ? it.position + it.width + 2 : it.position + it.width;
+        block(x0, x1, (lo + hi) / 2, hh, `${it.props.mount === 'wall' ? 'Sink' : 'Vanity'} blocking (min.)`);
+        todo.push('Blocking shown is the minimum. Follow the manufacturer’s mounting instructions.');
+      } else block(it.position, it.position + it.width, (it.height ?? EXISTING.vanityTop) - 4, 5.5, 'Vanity blocking');
+    }
   }
   return { members: m, todo };
 }

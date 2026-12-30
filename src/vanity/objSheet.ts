@@ -14,7 +14,7 @@ import type { Id, Item } from '../data/model';
 import { pointDetailBox } from '../screens/pointDetails';
 import { keepVanityOutlet, vanityOutletPoint, type VanityOutletKey } from './bind';
 import { OBJECTS, type ObjKey } from './objects';
-import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type VanityD } from './settings';
+import { FIELDS, HAS, PRESETS, READ_ONLY, SECTIONS, STEPS, optsOf, txt, type ChoiceField, type Field, type NumField, type PicsField, type VanityD } from './settings';
 import { solve, vOf, type VanityResult } from './solve';
 import { canRelink, isVKey, linkedTo, relink, unlink } from './drag';
 import { midway, refsFor, type Ref } from './wallItems';
@@ -47,6 +47,19 @@ export function objOfExtra(id: string, it?: Item | null): ObjKey | null {
   if (id.startsWith('vx-storage-cabinet')) return 'cab';
   if (id.startsWith('vanity-outlet:')) return id.endsWith(':wo') ? 'wallout' : id.endsWith(':bid') ? 'bidet' : 'outlet';
   return null;
+}
+
+/** A row of picture buttons, one picked (the shower glass's look, `.glass-pics`). */
+export function vanityPics(f: PicsField, current: string, onPick: (k: string) => void): HTMLElement {
+  return h(
+    'div',
+    { class: `glass-pics vanity-pics${f.opts.length === 4 ? ' four' : ''}`, role: 'radiogroup', 'aria-label': f.label },
+    f.opts.map(([k, label]) => {
+      const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === current), [`data-${f.id}`]: k, onclick: () => onPick(k) });
+      b.innerHTML = `${f.pic(k)}<span>${label}</span>`;
+      return b;
+    }),
+  );
 }
 
 export const objTitle = (key: ObjKey, D: VanityD) => OBJECTS[key].title(D);
@@ -99,7 +112,27 @@ export function vanityFields(ctx: ObjSheetCtx, onPlan: (id: string) => boolean =
         ),
       );
     }
+    if (f.t === 'pics') return picsField(f);
+    if (f.t === 'note') {
+      const hint = txt(f.hint, D);
+      return h('div', { class: 'field', 'data-note': f.id }, h('span', {}, txt(f.label, D)), h('div', { class: 'readonly' }, f.value(D)), hint ? h('small', { class: 'muted' }, hint) : null);
+    }
     return valueField(f as NumField | ChoiceField);
+  }
+
+  /** Picked from pictures, like the shower's glass (owner, Dec 30). */
+  function picsField(f: PicsField): HTMLElement {
+    const cur = f.get ? f.get(D) : (D[f.id] ?? '');
+    return h(
+      'div',
+      { class: 'field wide' },
+      h('span', {}, f.label),
+      vanityPics(f, cur, (k) => {
+        if (f.set) f.set(D, k);
+        else D[f.id] = k;
+        ctx.changed(true);
+      }),
+    );
   }
 
   function valueField(f: NumField | ChoiceField): HTMLElement {
