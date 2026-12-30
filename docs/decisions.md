@@ -16,6 +16,13 @@ To change a decision, add a new entry that says so. Don't edit the old one.
   developer account. Debug (▶ Run) and Release (Archive) now carry different ids; the dev build can sit next to the
   store app on the phone later.
 
+- **Reopen on the last screen after the phone shuts the app down** (owner: "the refresh phenomenon ... goes back to a
+  home screen"). The screen only, in viewing; within 12 hours; on the launch list.
+
+- **The vanity picked from pictures, before launch** (owner: "it would simplify the measurements and buttons to press
+  to get a vanity to show up"): vanity, floating vanity (bottom 12″ AFF to start; "12-15" underneath. easy to
+  clean"), wall-mounted sink, pedestal; then the sink type. No console sinks ("I don't see many console setups").
+
 ## Dec 28, 2026
 
 - **Launch with a sample job and first-time tips, no tutorial; photos after launch; room scanning maybe one day**

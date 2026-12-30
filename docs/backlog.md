@@ -203,12 +203,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 
 ## The iPhone app, Dec 29, 2026
 
-- [ ] Owner (first build on the phone): "in the app the screen is too tall" (a shower wall's tile view: the top bar
-  under the clock). Likely cause: inside the app the page reads the status bar's height as 0 (in Safari the page
-  starts below the status bar, so it never came up). Fix: the app's screen (`MainViewController` in
-  `ios/App/App/AppDelegate.swift`) hands the status bar's height to the page as `--sa-top`; the CSS reads it before
-  `env(safe-area-inset-top)`. Checked here: every screen fits with the notch space in Chromium; not built in Xcode
-  here.
+- [x] Owner (first build on the phone): "in the app the screen is too tall" (Dec 30: "in build mode the problem is
+  still the same with buttons behind the clock and battery"). Measured with Safari's inspector on the phone: the
+  status bar's room is reported fine (59), but Build hides the top bar and its own top row never left that room (in
+  the bookmark the page starts below the clock, so it never came up). Fix: Build's pinned drawing pads by the
+  status bar's room. The first try (the app handing the height to the page, Dec 29) wasn't needed and is taken
+  out. Tap check `e2e/app-status-bar.spec.ts`.
 
 ## Restore from a file, Dec 28, 2026
 

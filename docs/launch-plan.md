@@ -74,6 +74,18 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 - [x] "Make a phone build" guide for the owner (`docs/phone-build.md`, Dec 27; includes running it on your own phone with a plain Apple ID before the developer account).
 - [x] App icon and splash screen at Apple's sizes (Dec 28: the owner's logo, light, dark and tinted, in `assets/icon/`).
 - [ ] Store-version switch: hide the placeholders (Add-ons, account row, Kitchen settings).
+- [ ] **The vanity picked from pictures** (owner, Dec 29: "I think it would simplify the measurements and buttons
+  to press to get a vanity to show up"), like the shower glass. What it is: vanity on the floor (toe kick), floating
+  vanity ("12-15" underneath. easy to clean"; Bottom AFF, 12″ to start, can be changed), wall-mounted sink (no
+  cabinet), pedestal. No console ("I don't see many console setups"). The sink, where there's a top: undermount,
+  drop-in, vessel (integrated maybe). The picture decides the questions that follow. Floating and wall-mounted:
+  no toe kick, the bottom dimensioned, blocking in the rough-in schedule and on Framing, the drain and supplies
+  checked against the cabinet's bottom.
+- [ ] **Reopen where you left off** (owner, Dec 29: "the refresh phenomenon. where you are working on a particular
+  thing in the app and if it is left running in the background for some time idle, the app refreshes and goes back
+  to a home screen"). iPhone shuts idle apps down for memory; work is saved, but the app starts on Home. Remember
+  the last screen (job, wall, view) and reopen it on a fresh start, in viewing (not Build), within 12 hours; Home if
+  that job is gone. Bookmark and app alike. After saving backups and sharing PDFs in the app.
 - [ ] Fix: the next-wall arrow covers the "Lights" chip in landscape.
 
 ## Week 2 · Dec 21–27 · First build on the phone (light week, holiday)
