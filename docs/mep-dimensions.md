@@ -129,6 +129,25 @@ wall to the nearest corner, door casing or vanity side; "MEP dimensions to finis
 (`src/plan/mepPlan.ts`). Not yet: ceiling and wall registers as their own points, the fan box's own size dimensions,
 the "℄ measured from" choice in a card.
 
+## At the things (Dec 30)
+
+Owner, Dec 30: "right now they are part of the dimensions string at the bottom. but they aren't helpful there. closer
+to what is being measured would be more useful. and with non MEP items being greyed out, I don't think it would be
+too busy." Three ways were mocked up (today, at the thing, tags); the owner picked **at the thing**: "whatever we do
+here is to simplify dimensioning of the MEP elements. make their locations the focus ... the tags can be turned on and
+off if someone wants to read about what it is."
+
+Built on the wall views and the vanity and valve details, with Dims and a trade on:
+- Each point's spot off its master centerline is dimensioned **at the point's height**, just above it (the supplies:
+  4″ and 4″ each side of the sink's ℄ at 22″).
+- Each master centerline's run from its tape point sits **6″ above its highest thing**.
+- Each point's **height AFF runs up from the floor beside it**; a pair at one height (the supplies) gets one, and
+  things on one line (a valve, head and spout) share one run with each height written.
+- Outlets and switches: to the nearest corner, door casing or vanity side, at their own height.
+- Nothing up the left, nothing under the floor. **Tags** (the MEP button's fourth switch on a wall) write each thing's
+  name beside it, a pair as one ("Supplies"); off to start, kept on the phone.
+- The plan (X and Y already at the point) and sections (heights only) are unchanged. The sheets keep the full set.
+
 ## Still open
 
 - Bidet and the vanity's own outlets: likely as the toilet supply and outlets.

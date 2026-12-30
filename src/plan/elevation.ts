@@ -10,7 +10,7 @@ import { formatInches } from '../lib/inches';
 import { defaultBadge, devicePlate, drawWallItems, extent, isAccessory, isDevice } from '../vanity/wallItems';
 import { casingShown, doorSize, roughIn, toiletCenter } from './items';
 import { POINTS, defaultPoints, endWall, isPoint, kindOf, pointInfo, pointsOf, mepHas, mepTrades, type MepOn } from './points';
-import { chainRows, mepDims } from './mepDims';
+import { mepDims, type MepDims as MepDimsT } from './mepDims';
 import { WET_TILE_GRID, tileJoints, tileLook, wetTileOn } from './wetTile';
 import { bulkheadsOn, drawBulkheads } from './bulkheads';
 import { floatBottom, libraryOf, restyle, trimItem } from './library';
@@ -151,6 +151,8 @@ export interface ExistingOpts {
   noFace?: boolean;
   /** MEP dimensions with a trade on (Dec 24); a detail's sheet keeps its own full set. Default on. */
   mepDims?: boolean;
+  /** MEP on with Dims: each thing's name beside it (the MEP button's Tags, owner Dec 30). */
+  mepTags?: boolean;
   zone?: { from: number; to: number; heights?: { at: number; x: number; label: string }[]; stops?: number[]; cls?: number[] };
 }
 
@@ -437,7 +439,13 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   // that aren't there.
   let left = zone ? fs * 0.6 : fs * 1.2;
   let below = zone ? fs * 0.8 : fs * 2.4;
-  if (dims) {
+  if (md) {
+    // MEP on (owner, Dec 30: "make their locations the focus"): each point dimensioned where it is, its spot off its
+    // centerline at its own height and its height up from the floor beside it; nothing up the left or under the floor.
+    s += mepAtThing(md, R0, R1, W, fs, Y, T, !!opts.mepTags);
+    left = fs * 0.8;
+    below = fs * 0.9;
+  } else if (dims) {
     // Heights up the left (Dec 5, as Design's Dims): a tick, the number, a dashed line over to the thing.
     const col = R0 - offL - fs * 1.2;
     // In a zone the heights column stands outside the zone's stretch of wall: kept in its own group, so the zone can
@@ -445,7 +453,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (zone) s += '<g class="dz-col">';
     s += `<line class="ex-dim" x1="${r2(col)}" y1="${r2(Y(0))}" x2="${r2(col)}" y2="${r2(Y(H))}"/>`;
     let last = -Infinity;
-    const all = (md ? md.heights : [...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }])
+    const all = ([...heights, ...(zone?.heights ?? []), { at: H, x: R0, label: 'Ceiling' }])
       .filter((x) => !zone || (x.x >= R0 - 1 && x.x <= R1 + 1))
       .sort((a, b) => a.at - b.at)
       // Two things at one height share its line, both named (Dec 24: the outlet and the faucet top, both 42″).
@@ -468,8 +476,8 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
     if (zone) s += '</g>';
     left = fs * 4.2;
     // Along the floor: each thing's edges and centerlines, then the whole wall (or, in a zone, its sinks' centerlines).
-    const xs = new Set<number>(md ? [] : [R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
-    for (const it of md ? [] : items) {
+    const xs = new Set<number>([R0, R1, ...(zone?.stops ?? [])].map((x) => Math.round(x * 16) / 16));
+    for (const it of items) {
       if (isPoint(it)) {
         if (pointInfo(it).place !== 'ceiling' && mepHas(mep, pointInfo(it).trade)) xs.add(Math.round(it.position * 16) / 16);
         continue;
@@ -493,26 +501,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
         if (nx !== undefined && nx - x >= fs * 1.4) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', size);
       });
     };
-    if (md) {
-      // MEP on: each run on the first row it fits, tape points and centerlines nearest the floor (Dec 24).
-      const clip = md.chains.map((c) => ({ xs: [...new Set(c.xs.filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).map((x) => Math.round(x * 16) / 16))].sort((a, b) => a - b) })).filter((c) => c.xs.length > 1);
-      const rows = chainRows(clip, fs * 0.6);
-      const step = zone || frame ? fs * 1.3 : fs * 1.6;
-      const runText = (xs2: number[], y: number) => {
-        s += `<line class="ex-dim" x1="${r2(xs2[0]!)}" y1="${r2(Y(y))}" x2="${r2(xs2[xs2.length - 1]!)}" y2="${r2(Y(y))}"/>`;
-        xs2.forEach((x, i) => {
-          s += tick(x, y);
-          const nx = xs2[i + 1];
-          // Every length written, small ones too (a supply 4″ off the sink's centerline).
-          if (nx !== undefined) s += T((x + nx) / 2, y + fs * 0.3, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', nx - x >= fs * 1.4 ? fs * 0.55 : fs * 0.42);
-        });
-      };
-      if (opts.plumbLines) for (const x of new Set(clip.flatMap((c) => c.xs))) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(-step))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
-      if (zone) s += '<g class="dz-col">';
-      rows.forEach((row, i) => row.forEach((c) => runText(c.xs, -step * (i + 1))));
-      if (zone) s += '</g>';
-      below = step * Math.max(1, rows.length) + fs * 0.8;
-    } else {
+    {
       if (opts.plumbLines) for (const x of stops) if (x > 0.05 && x < W - 0.05) s += `<line class="ex-lead ex-plumb" x1="${r2(x)}" y1="${r2(Y(y1))}" x2="${r2(x)}" y2="${r2(Y(H))}"/>`;
       if (zone) s += '<g class="dz-col">';
       string(stops, y1, fs * 0.55);
@@ -705,4 +694,67 @@ function vanityOutletsOn(doc: JobDoc, wall: Wall): Item[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * B from the owner's pick (Dec 30): the MEP dimensions at the things. Each run at its height, a little above it (the
+ * points' spots off their centerline, a centerline's tape run above its things); heights AFF up from the floor
+ * beside each point, things on one line stacked on one run with each height written; tags (the things' names) when
+ * switched on.
+ */
+function mepAtThing(md: MepDimsT, R0: number, R1: number, W: number, fs: number, Y: (a: number) => number, T: (x: number, y: number, t: string, cls?: string, anchor?: string, size?: number) => string, tags: boolean): string {
+  let s = '';
+  const q = (x: number) => Math.round(x * 16) / 16;
+  const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.22)}" y1="${r2(y + fs * 0.22)}" x2="${r2(x + fs * 0.22)}" y2="${r2(y - fs * 0.22)}"/>`;
+  const up = fs * 0.75;
+  for (const c of md.chains) {
+    const xs = [...new Set(c.xs.filter((x) => x >= R0 - 0.01 && x <= R1 + 0.01).map(q))].sort((a, b) => a - b);
+    if (xs.length < 2) continue;
+    const y = Y(c.at + up);
+    s += `<line class="ex-dim ex-mepd" x1="${r2(xs[0]!)}" y1="${r2(y)}" x2="${r2(xs[xs.length - 1]!)}" y2="${r2(y)}"/>`;
+    xs.forEach((x, i) => {
+      s += tick(x, y);
+      const nx = xs[i + 1];
+      if (nx !== undefined) s += T((x + nx) / 2, c.at + up + fs * 0.25, formatInches(nx - x, { mark: false }), 'ex-dimt', 'middle', nx - x >= fs * 1.4 ? fs * 0.55 : fs * 0.42);
+    });
+  }
+  // Heights: one per height for things side by side (a pair of supplies), on the right one; things on one line share
+  // a run up from the floor.
+  const hs = md.heights.filter((h) => h.x >= R0 - 0.5 && h.x <= R1 + 0.5).sort((a, b) => b.x - a.x);
+  const kept: typeof hs = [];
+  for (const h of hs) if (!kept.some((k) => Math.abs(k.at - h.at) < 1 / 16 && Math.abs(k.x - h.x) <= 12)) kept.push(h);
+  const stacks: { x: number; ats: number[] }[] = [];
+  for (const h of kept) {
+    const st = stacks.find((x) => Math.abs(x.x - h.x) <= fs * 0.6);
+    if (st) st.ats.push(h.at);
+    else stacks.push({ x: h.x, ats: [h.at] });
+  }
+  for (const st of stacks) {
+    const x = Math.min(W, st.x + fs * 0.9);
+    const ats = [...new Set(st.ats.map(q))].sort((a, b) => a - b);
+    s += `<line class="ex-dim ex-mepd" x1="${r2(x)}" y1="${r2(Y(0))}" x2="${r2(x)}" y2="${r2(Y(ats[ats.length - 1]!))}"/>` + tick(x, Y(0));
+    let last = -Infinity;
+    for (const a of ats) {
+      s += tick(x, Y(a));
+      const ty = Math.max(a - fs * 0.2, last + fs * 0.6);
+      last = ty;
+      s += T(x + fs * 0.3, ty, formatInches(a, { mark: false }), 'ex-dimt', 'start', fs * 0.55);
+    }
+  }
+  // Tags: what each thing is, beside it (owner: "the tags can be turned on and off if someone wants to read about
+  // what it is").
+  // A pair side by side with one name (the supplies) gets one tag, "Supplies", left of the pair.
+  if (tags) {
+    const seen: typeof md.heights = [];
+    for (const h of [...md.heights].filter((x) => x.x >= R0 - 0.5 && x.x <= R1 + 0.5).sort((a, b) => a.x - b.x)) {
+      const twin = seen.find((k) => k.label === h.label && Math.abs(k.at - h.at) < 1 / 16 && Math.abs(k.x - h.x) <= 12);
+      if (twin) {
+        twin.label = h.label.endsWith('y') ? `${h.label.slice(0, -1)}ies` : `${h.label}s`;
+        continue;
+      }
+      seen.push({ ...h });
+    }
+    for (const h of seen) s += T(h.x - fs * 0.55, h.at - fs * 0.15, h.label, 'ex-h ex-tag', 'end', fs * 0.45);
+  }
+  return s;
 }

@@ -15,7 +15,13 @@ test('MEP trades switch on and off together; a tap outside only closes; Dims has
 
   await mep.tap();
   const pill = page.locator('.sw-pill');
-  await expect(pill.locator('button')).toHaveText(['Mechanical', 'Electrical', 'Plumbing']);
+  // On a wall, Tags too (owner, Dec 30: the things' names beside their dimensions, on or off).
+  await expect(pill.locator('button')).toHaveText(['Mechanical', 'Electrical', 'Plumbing', 'Tags']);
+  await expect(pill.locator('button:has-text("Tags")')).toHaveAttribute('aria-pressed', 'false');
+  await pill.locator('button:has-text("Tags")').tap();
+  await expect(pill.locator('button:has-text("Tags")')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('mepTags'))).toBe('on');
+  await pill.locator('button:has-text("Tags")').tap();
   await pill.locator('button:has-text("Plumbing")').tap();
   // Stays open; the drawing shows plumbing.
   await expect(pill).toBeVisible();
@@ -35,7 +41,7 @@ test('MEP trades switch on and off together; a tap outside only closes; Dims has
 
   // Opened again: what's on shows on; Plumbing off leaves Electrical.
   await mep.tap();
-  await expect(pill.locator('button[aria-pressed="true"]')).toHaveText(['Electrical', 'Plumbing']);
+  await expect(pill.locator('button[aria-pressed="true"]')).toHaveText(['Electrical', 'Plumbing']); // Tags off
   await pill.locator('button:has-text("Plumbing")').tap();
   await expect(mep.locator('b.on')).toHaveText(['E']);
   await pill.locator('button:has-text("Electrical")').tap();

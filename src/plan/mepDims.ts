@@ -13,9 +13,15 @@ import { formatInches } from '../lib/inches';
 import { casingShown, toiletCenter } from './items';
 import { VALVE_SET, endSpan, isPoint, kindOf, pointInfo, type PointKind, type Trade } from './points';
 
-/** A run of dimensions along the floor: its stops, left to right. */
+/**
+ * A run of dimensions: its stops, left to right, and the height it's drawn at (owner, Dec 30: "closer to what is
+ * being measured would be more useful"): a point's spot at the point's own height, a master centerline's tape run
+ * just above its things.
+ */
 export interface Chain {
   xs: number[];
+  /** AFF it's drawn at, on the wall. */
+  at: number;
 }
 
 /** A height up the left: AFF, where its dashed line goes, its name. */
@@ -59,6 +65,12 @@ const SHORT: Partial<Record<PointKind, string>> = {
 };
 
 const q = (x: number) => Math.round(x * 16) / 16;
+/** A master centerline's tape run sits this far above the highest of its things. */
+const LIFT = 6;
+interface Spot {
+  x: number;
+  at: number;
+}
 const f = (x: number) => formatInches(q(x));
 
 /**
@@ -88,19 +100,23 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
   const nearest = (x: number, extra: Ref[] = []): Ref =>
     [...refs, ...extra].filter((r) => r.at >= -0.01 && r.at <= W + 0.01).reduce((a, b) => (Math.abs(b.at - x) < Math.abs(a.at - x) ? b : a));
 
-  /** A master centerline from its tape point, and the things off it. */
-  const master = (x: number, name: string, ref: Ref | { a: Ref; b: Ref; words: string }, off: number[]) => {
+  /** A master centerline from its tape point, just above its things, and each height's things off it at that height. */
+  const master = (x: number, name: string, ref: Ref | { a: Ref; b: Ref; words: string }, off: Spot[], above = 0) => {
+    const top = Math.max(above, ...off.map((o) => o.at)) + LIFT;
     if ('words' in ref) {
-      chains.push({ xs: [ref.a.at, x, ref.b.at] });
+      chains.push({ xs: [ref.a.at, x, ref.b.at], at: top });
       cls.push({ x, label: `℄ ${name} ${ref.words}` });
     } else {
-      chains.push({ xs: [ref.at, x] });
+      chains.push({ xs: [ref.at, x].sort((a, b) => a - b), at: top });
       // Off the drawing (a detail zoomed past it): the label says where the tape goes (owner, Dec 24).
       cls.push({ x, label: inView(ref.at) ? `℄ ${name}` : `℄ ${name} ${f(Math.abs(x - ref.at))} from ${ref.label}` });
     }
-    const xs = [...new Set([x, ...off].map(q))].sort((a, b) => a - b);
-    if (xs.length > 1) chains.push({ xs });
+    for (const at of [...new Set(off.map((o) => q(o.at)))]) {
+      const xs = [...new Set([x, ...off.filter((o) => q(o.at) === at).map((o) => o.x)].map(q))].sort((a, b) => a - b);
+      if (xs.length > 1) chains.push({ xs, at });
+    }
   };
+  const spot = (p: Item): Spot => ({ x: p.position, at: p.elevation ?? 0 });
   const height = (p: Item) => {
     const info = pointInfo(p);
     if (info.place === 'wall') heights.push({ at: p.elevation ?? 0, x: p.position, label: SHORT[kindOf(p)] ?? info.name });
@@ -125,7 +141,11 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
     at.forEach((c, i) => {
       const near = mine.filter((p) => at.length === 1 || Math.abs(p.position - c) <= Math.abs(p.position - (at[1 - i] ?? c)));
       const lampsHere = i === 0 ? lamps : [];
-      master(c, at.length > 1 ? `sink ${i + 1}` : 'sink', nearest(c), [...near.map((p) => p.position), ...lampsHere.map((l) => l.position + l.width / 2)]);
+      const top = typeof v.height === 'number' ? v.height : 32;
+      // The light and sconces are far above the drain and supplies: the tape run sits over the sink's own things.
+      const lampSpots = lampsHere.map((l) => ({ x: l.position + l.width / 2, at: l.elevation ?? 0 }));
+      master(c, at.length > 1 ? `sink ${i + 1}` : 'sink', nearest(c), [...near.map(spot), ...(wallFaucet && i === 0 ? [{ x: c, at: v.props.spout as number }] : [])], near.length ? 0 : top);
+      for (const ls of lampSpots) if (Math.abs(ls.x - c) > 1 / 32) chains.push({ xs: [c, ls.x].map(q).sort((a, b) => a - b), at: ls.at });
     });
   }
 
@@ -138,7 +158,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
         claimed.add(p.id);
         height(p);
       }
-      master(c, 'toilet', nearest(c), mine.map((p) => p.position));
+      master(c, 'toilet', nearest(c), mine.filter((p) => pointInfo(p).place === 'wall').map(spot), 12);
     }
   }
 
@@ -173,11 +193,11 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
       const end = fx.type === 'tub' ? 'tub end' : curbSide ? 'curb' : 'shower end';
       const ea: Ref = { at: a, label: curbSide === 'a' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
       const eb: Ref = { at: b, label: curbSide === 'b' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
-      const off = mine.filter((p) => p !== m).map((p) => p.position);
+      const off = mine.filter((p) => p !== m && pointInfo(p).place === 'wall').map(spot);
       if (Math.abs(x - (a + b) / 2) < 0.5) {
         const words = curbSide && fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'centered between curb and wall' : `centered on the ${fx.type}`;
-        master(x, what, { a: ea, b: eb, words }, off);
-      } else master(x, what, nearest(x, [ea, eb]), off);
+        master(x, what, { a: ea, b: eb, words }, off, m.elevation ?? 0);
+      } else master(x, what, nearest(x, [ea, eb]), off, m.elevation ?? 0);
     }
   }
 
@@ -191,26 +211,9 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
     if (claimed.has(p.id)) continue;
     height(p);
     const r = nearest(p.position, sides);
-    if (Math.abs(r.at - p.position) > 1 / 32) chains.push({ xs: [r.at, p.position].sort((x, y) => x - y) });
+    if (Math.abs(r.at - p.position) > 1 / 32) chains.push({ xs: [r.at, p.position].sort((x, y) => x - y), at: p.elevation ?? 0 });
   }
 
   // A detail lists only what's inside its break lines.
   return { heights: heights.filter((h) => inView(h.x)), chains, cls };
-}
-
-/** Rows for the chains along the floor: each goes in the first row it doesn't overlap (with a little room). */
-export function chainRows(chains: Chain[], gap: number): Chain[][] {
-  const rows: Chain[][] = [];
-  const span = (c: Chain) => [Math.min(...c.xs), Math.max(...c.xs)] as const;
-  // Short runs first (the tape points), so the offsets off a centerline land in the row under.
-  for (const c of [...chains].sort((x, y) => span(x)[0] - span(y)[0])) {
-    const [a, b] = span(c);
-    const row = rows.find((r) => r.every((o) => {
-      const [oa, ob] = span(o);
-      return b + gap <= oa || a - gap >= ob;
-    }));
-    if (row) row.push(c);
-    else rows.push([c]);
-  }
-  return rows;
 }
