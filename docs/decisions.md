@@ -11,6 +11,11 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ## Dec 30, 2026
 
+- **MEP dimensions go at the things, not under the floor.** A point's spot is dimensioned at its own height off its
+  centerline, its height up from the floor beside it, each centerline's tape run just above its things. Tags (the
+  things' names) switch on and off with the trades. Owner: "make their locations the focus ... the tags can be
+  turned on and off if someone wants to read about what it is." Written up in `docs/mep-dimensions.md`.
+
 - **The vanity is picked from pictures.** What it is (Vanity, Floating, Wall sink, Pedestal) and the sink
   (Undermount, Drop-in, Vessel), side views like the drawings, in the vanity's card on the floor plan, the vanity
   zone and the setup questions. The picture decides the questions. Owner: "vanity options showing up like the

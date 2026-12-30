@@ -296,6 +296,8 @@ export interface MepTool {
   /** The button in the portrait Build bar. */
   bar: HTMLButtonElement;
   readonly show: MepShow;
+  /** The things' names beside their dimensions (the wall screens' Tags switch, owner Dec 30). */
+  readonly tags: boolean;
   /** 'none' turns every trade off; a trade turns it on (kept for the job, shared by the floor plan and the wall screens), then `onChange`. */
   set(v: MepShow): void;
   paint(): void;
@@ -342,11 +344,18 @@ export function mepTool(jobId: string, onChange: () => void, what = 'plan'): Mep
     t.paint();
     onChange();
   };
+  // Tags (owner, Dec 30: "the tags can be turned on and off if someone wants to read about what it is"): kept on the
+  // phone for every job, off to start; on the wall screens, where the dimensions sit at the things.
+  let tags = (() => {
+    try {
+      return localStorage.getItem('mepTags') === 'on';
+    } catch {
+      return false;
+    }
+  })();
   const pick = (anchor: HTMLElement) =>
-    openSwitches(
-      anchor,
-      'Show MEP',
-      TRADES.map((tr) => ({
+    openSwitches(anchor, 'Show MEP', [
+      ...TRADES.map((tr) => ({
         label: TRADE_NAME[tr],
         cls: `sw-${tr}`,
         on: () => on.has(tr),
@@ -356,7 +365,25 @@ export function mepTool(jobId: string, onChange: () => void, what = 'plan'): Mep
           changed();
         },
       })),
-    );
+      ...(what === 'plan'
+        ? []
+        : [
+            {
+              label: 'Tags',
+              cls: 'sw-tags',
+              on: () => tags,
+              toggle: () => {
+                tags = !tags;
+                try {
+                  localStorage.setItem('mepTags', tags ? 'on' : 'off');
+                } catch {
+                  /* fine without */
+                }
+                onChange();
+              },
+            },
+          ]),
+    ]);
   const row = h('button', { type: 'button', class: 'tool-btn pts-btn', 'aria-haspopup': 'true' }) as HTMLButtonElement;
   row.addEventListener('click', () => pick(row));
   const col = colBtn(ICONS.pointRing, 'MEP', () => pick(col.b));
@@ -369,6 +396,9 @@ export function mepTool(jobId: string, onChange: () => void, what = 'plan'): Mep
     bar,
     get show() {
       return current();
+    },
+    get tags() {
+      return tags;
     },
     set(v: MepShow) {
       // 'none' turns them all off; a trade (tapping one of its points, adding one) turns it on with the others.

@@ -1231,11 +1231,11 @@ export function renderExistingTab(c: WallCtx, view: WallView = 'existing', o: { 
     // One frame for all four views: the wall lands in the same spot at the same size (design rule 1).
     const fr = isFraming ? drawWallFraming(doc, wall, room.ceilingHeight, true) : null;
     const zd = vz
-      ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, plumbLines, defaults: true }, heldZone)
+      ? drawVanityZone(doc, wall, room.ceilingHeight, { tap: true, active: zoneActive(), mep: mep.show, dims, lines, plumbLines, defaults: true, mepTags: mep.tags }, heldZone)
       : valveMode
-        ? drawValveZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, plumbLines, defaults: true }, heldValve)
+        ? drawValveZone(doc, wall, room.ceilingHeight, { tap: true, active, mep: mep.show, dims, lines, plumbLines, defaults: true, mepTags: mep.tags }, heldValve)
         : null;
-    const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, plates: true } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, defaults: true, design: isDesign, tile: tileRun });
+    const d = fr ?? zd ?? drawExisting(doc, wall, room.ceilingHeight, isDemo ? { demo: true, tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, plates: true, mepTags: mep.tags } : { tap: true, active, mep: small() ? 'none' : mep.show, dims: dims && !small(), lines, plumbLines, defaults: true, mepTags: mep.tags, design: isDesign, tile: tileRun });
     const mepCls = !isFraming && mep.show !== 'none' ? ` mep-on${(mepTrades(mep.show) ?? []).map((x) => ` mep-${x}`).join('')}` : '';
     const guide = !drag?.moved ? '' : drag.vk && drag.D && drag.R ? vGuide(drag.D, drag.R, drag.vk, drag.way) : dragGuide(drag.it, drag.way, L, Math.max(room.ceilingHeight, 60));
     svgWrap.innerHTML = `<svg class="ex-svg${mepCls}${build ? ' marking' : ''}" viewBox="${d.vb}" role="img" aria-label="Wall ${number}, ${VIEW_WORD[view].toLowerCase()}">${d.svg}${guide}</svg>`;

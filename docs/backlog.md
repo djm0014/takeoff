@@ -201,6 +201,13 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## MEP dimensions at the things, Dec 30, 2026
+
+- [x] Owner: "right now they are part of the dimensions string at the bottom. but they aren't helpful there. closer to
+  what is being measured would be more useful." Picked B (at the thing) from a mockup, with Tags on and off. Built on
+  the wall views and the vanity and valve details.
+- [ ] Watch on a busy wall (a valve, head, handheld and spout on one line, outlets near the vanity): runs may touch.
+
 ## The vanity from pictures, Dec 30, 2026
 
 - [x] Owner (Dec 29): "what do you think about vanity options showing up like the shower glass options?" Built: the

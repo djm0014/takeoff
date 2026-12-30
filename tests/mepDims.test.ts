@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createJob } from '../src/data/model';
 import { drawExisting } from '../src/plan/elevation';
 import { newPlanItem } from '../src/plan/items';
-import { chainRows, mepDims } from '../src/plan/mepDims';
+import { mepDims } from '../src/plan/mepDims';
 import { defaultPoints, newPoint } from '../src/plan/points';
 import { ensureRoom, makeRectangle, roomWalls } from '../src/plan/room';
 
@@ -27,11 +27,15 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     const { doc, w } = bath();
     const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing']);
     // The sink's ℄ at 35″ from the left corner; the toilet's ℄ from the right corner (it's nearer).
-    expect(d.chains).toContainEqual({ xs: [0, 35] });
+    expect(d.chains).toContainEqual(expect.objectContaining({ xs: [0, 35] }));
     expect(d.cls.map((c) => c.label)).toEqual(['℄ sink', '℄ toilet']);
     // The supplies each side of the sink's ℄, the drain on it.
     const off = d.chains.find((c) => c.xs.includes(35) && c.xs.length > 2)!;
     expect(off.xs.length).toBe(3);
+    // Drawn where they are (owner, Dec 30): the supplies' run at the supplies' height, the ℄'s tape run above them.
+    const sup = d.heights.find((h) => h.label === 'Supply')!.at;
+    expect(off.at).toBe(sup);
+    expect(d.chains.find((c) => c.xs[0] === 0 && c.xs[1] === 35)!.at).toBe(Math.max(...d.heights.filter((h) => h.x >= 20 && h.x <= 50).map((h) => h.at)) + 6);
     // Heights: only plumbing, short names.
     expect([...new Set(d.heights.map((h) => h.label))].sort()).toEqual(['Drain', 'Supply', 'Toilet supply']);
   });
@@ -41,7 +45,7 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     doc.items.push(newPoint('outlet', w[0]!.id, 'new', 56, 42));
     const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['electrical']);
     expect(d.heights.map((h) => h.label)).toEqual(['Outlet']);
-    expect(d.chains).toEqual([{ xs: [50, 56] }]);
+    expect(d.chains).toEqual([{ xs: [50, 56], at: 42 }]);
     expect(d.cls).toEqual([]);
   });
 
@@ -64,22 +68,21 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     doc.items.push(sh, ...defaultPoints(doc, sh, 'new'));
     const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing']);
     expect(d.cls[0]!.label).toBe('℄ valve centered on the shower');
-    expect(d.chains[0]).toEqual({ xs: [0, 24, 48] });
+    expect(d.chains[0]).toEqual(expect.objectContaining({ xs: [0, 24, 48] }));
   });
 
-  it('on the wall view: only the trade’s heights, no Ceiling, no labels beside the points; sheets keep it all', () => {
+  it('on the wall view: at the things, nothing up the left or under the floor; Tags name them; sheets keep it all', () => {
     const { doc, w } = bath();
     const on = drawExisting(doc, w[0]!, 96, { design: true, dims: true, mep: ['plumbing'] }).svg;
     expect(on).not.toContain('>Ceiling<');
     expect(on).not.toContain('>Vanity top<');
-    expect(on).toContain('>Supply<');
+    expect(on).not.toContain('>Supply<');
+    expect(on).toContain('ex-mepd');
     expect(on).not.toContain('℄ drain');
+    const tagged = drawExisting(doc, w[0]!, 96, { design: true, dims: true, mep: ['plumbing'], mepTags: true }).svg;
+    expect(tagged).toContain('>Supplies<'); // the pair, one tag
+    expect(tagged).toContain('>Toilet supply<');
     const sheet = drawExisting(doc, w[0]!, 96, { design: true, dims: true }).svg;
     expect(sheet).toContain('>Ceiling<');
-  });
-
-  it('rows: a run goes on the first row it doesn’t overlap', () => {
-    const rows = chainRows([{ xs: [0, 35] }, { xs: [31, 35, 39] }, { xs: [87, 120] }], 1);
-    expect(rows.map((r) => r.length)).toEqual([2, 1]);
   });
 });
