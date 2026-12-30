@@ -81,6 +81,11 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
   drop-in, vessel (integrated maybe). The picture decides the questions that follow. Floating and wall-mounted:
   no toe kick, the bottom dimensioned, blocking in the rough-in schedule and on Framing, the drain and supplies
   checked against the cabinet's bottom.
+  Dec 30: mockup reviewed; a new **Floating vanity** object in the library from the owner's spec sheet (Wyndham
+  WC-5555-36: 36″ × 22″ top 1 ½″ thick, 4″ splash; box 34″ × 21 ¾″ × 23″; sink cutout 17 ¾″ × 11 ¾″, 4 ½″ off the
+  front; faucet hole on center 2 ¾″ off the back; back of the box: 4 ¾″ hanging rail at the top (blocking), open
+  14 ½″ between 3 ¾″ rails (drain and supplies), drawer cut 4 ¾″ wide). Sizes 24″, 30″, 36″, 48″, 60″. Bottom and
+  top AFF linked.
 - [ ] **Reopen where you left off** (owner, Dec 29: "the refresh phenomenon. where you are working on a particular
   thing in the app and if it is left running in the background for some time idle, the app refreshes and goes back
   to a home screen"). iPhone shuts idle apps down for memory; work is saved, but the app starts on Home. Remember
