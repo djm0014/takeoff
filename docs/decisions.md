@@ -9,6 +9,21 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 30, 2026
+
+- **The vanity is picked from pictures.** What it is (Vanity, Floating, Wall sink, Pedestal) and the sink
+  (Undermount, Drop-in, Vessel), side views like the drawings, in the vanity's card on the floor plan, the vanity
+  zone and the setup questions. The picture decides the questions. Owner: "vanity options showing up like the
+  shower glass options".
+- **A floating vanity is set by its top.** Top AFF is typed; the space under it is shown, not typed (the top less
+  1 ½″ and the cabinet, 23″ to start). Owner: "usually set by the top height. nothing requires the space underneath
+  to be a certain amount".
+- **Blocking is shown as the minimum** behind a floating vanity's hanging rail or a wall sink's hanger, with the
+  note "Blocking shown is the minimum. Follow the manufacturer's mounting instructions." Owner: "leave a note to
+  follow manufacturer's recommendations while still showing blocking. like we do for grab bars and such."
+- **The vanity's top height lives on the plan's vanity** (it was only in the vanity layout, so walls drew 32″
+  whatever the counter was). A measurement lives in one place.
+
 ## Dec 29, 2026
 
 - **Builds run from Xcode use `app.draftthat.dev`; only the store upload uses `app.draftthat`.** A personal Apple ID

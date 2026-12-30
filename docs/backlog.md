@@ -201,6 +201,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## The vanity from pictures, Dec 30, 2026
+
+- [x] Owner (Dec 29): "what do you think about vanity options showing up like the shower glass options?" Built: the
+  pictures, the floating vanity set by its top, blocking (min.) with the manufacturer's note, the open back check,
+  library objects Floating vanity and Wall-mounted sink. Tap check `e2e/vanity-pics.spec.ts`.
+- [ ] Maybe: the same manufacturer's note on grab bar blocking (offered Dec 30, not decided).
+- [ ] Integrated sink (one piece with the top), if it comes up.
+
 ## The iPhone app, Dec 29, 2026
 
 - [x] Owner (first build on the phone): "in the app the screen is too tall" (Dec 30: "in build mode the problem is

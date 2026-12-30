@@ -2591,3 +2591,9 @@ a.tool-btn.dz-build { display: inline-flex; align-items: center; text-decoration
 .build-mode .plan-tools .zone-keep { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
 .build-mode .plan-tools .zone-keep svg { width: 18px; height: 18px; }
 .build-mode .plan-tools .zone-keep[aria-pressed='true'] { border: 2px solid var(--accent); color: var(--accent); background: var(--surface); }
+
+/* The vanity picked from pictures (owner, Dec 30): what it is, four across; the sink, three. Side views like the drawings. */
+.vanity-pics.four { grid-template-columns: repeat(4, 1fr); }
+.vanity-pics svg { width: 48px; height: 36px; }
+.vanity-pics svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vanity-pics svg .vp-wall { stroke: var(--muted); stroke-width: 2.5; }

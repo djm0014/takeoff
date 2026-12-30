@@ -8,7 +8,8 @@
  * heights are above the finished floor (AFF).
  */
 import { formatInches, parseInches } from '../lib/inches';
-import { DEF, type VanityD } from './settings';
+import { DEF, TOP_THICK, type VanityD } from './settings';
+import { vanityKind, type VanityKind } from './pics';
 
 const fmtN = (v: number) => formatInches(v, { mark: false });
 const fmt = (v: number) => formatInches(v);
@@ -71,8 +72,21 @@ export interface Outlet {
   aff: number;
 }
 
+/** Hung on the wall (a floating vanity or a wall sink): its bottom, the blocking band (the minimum), the open back. */
+export interface Hung {
+  bottom: number;
+  blockLo: number;
+  blockHi: number;
+  /** A floating vanity's open back, between the rails: the drain and supplies come through here. */
+  openLo?: number;
+  openHi?: number;
+}
+
 export interface VanityResult {
   ped: boolean;
+  /** What it is (picked from pictures, owner Dec 30). */
+  kind: VanityKind;
+  hung?: Hung;
   vs: 'L' | 'R';
   centered?: { gap: number; ref: string; side: 'L' | 'R' };
   drainX: number | null;
@@ -145,8 +159,19 @@ export function solve(D: VanityD): VanityResult {
   const dep = ped ? v('pd') : v('vd');
   const bx = ped || D.sink === 'vessel' ? dep / 2 + 1 : (dep + 1) / 2 + 0.5;
   const fx = D.fau === 'deck' ? Math.max(1.5, bx - 9.5) : 0;
+  const kind = vanityKind(D);
+  let hung: Hung | undefined;
+  if (kind === 'float') {
+    const under = counter - TOP_THICK;
+    const box = opt('fbox') ?? 23;
+    const rail = opt('frail') ?? 4.75;
+    const bottom = under - box;
+    hung = { bottom, blockLo: under - rail, blockHi: under, openLo: bottom + (opt('fbrail') ?? 3.75), openHi: under - rail };
+  } else if (kind === 'wall') hung = { bottom: rim - 7.5, blockLo: rim - 9, blockHi: rim - 1.5 };
   const R: VanityResult = {
     ped,
+    kind,
+    ...(hung ? { hung } : {}),
     vs,
     centered,
     drainX: exd,
@@ -615,7 +640,23 @@ export function checks(D: VanityD, R: VanityResult): VanityCheck[] {
   else if (R.rim < 30) warn(`Sink rim at ${fmt(R.rim)} is low.`);
   if (v('drain') > R.counter - 12 && D.sink !== 'vessel') warn(`Drain stub at ${fmt(v('drain'))} may be too high for the sink tailpiece and trap.`);
   if (v('sup') < v('drain')) warn('Supplies are below the drain stub.');
-  if (R.ped) {
+  // A floating vanity's back is open only between its rails (owner, Dec 30, the spec sheet): the drain and supplies
+  // have to come through there.
+  const hb = R.hung;
+  if (hb && hb.openLo !== undefined && hb.openHi !== undefined) {
+    const inside = (y: number) => y >= hb.openLo! - 0.01 && y <= hb.openHi! + 0.01;
+    const band = `${fmtN(hb.openLo)}–${fmt(hb.openHi)}`;
+    if (!inside(v('drain')))
+      warn(`Drain stub at ${fmt(v('drain'))} is outside the cabinet’s open back (${band} AFF).`, [
+        [`Set the drain at ${fmt(Math.round((hb.openLo + 2) * 4) / 4)}`, (D) => { D.drain = fmtN(Math.round((hb.openLo! + 2) * 4) / 4); }],
+      ]);
+    if (!inside(v('sup')))
+      warn(`Supplies at ${fmt(v('sup'))} are outside the cabinet’s open back (${band} AFF).`, [
+        [`Set the supplies at ${fmt(Math.round((hb.openHi - 2) * 4) / 4)}`, (D) => { D.sup = fmtN(Math.round((hb.openHi! - 2) * 4) / 4); }],
+      ]);
+    else if (inside(v('drain'))) ok(`Drain and supplies come through the open back (${band} AFF).`);
+  }
+  if (R.ped && R.kind === 'ped') {
     if (v('spread') / 2 > 3.5)
       warn(`Pedestal: supplies ${fmt(v('spread'))} apart will likely show beside the column. Most pedestals want them about 4–6″ apart (check the spec).`, [
         [
@@ -955,7 +996,17 @@ export function schedule(D: VanityD, R: VanityResult): ScheduleRow[] {
     rows.push([D.wcmove === 'move' ? 'Toilet flange (new)' : 'Toilet flange (existing)', `on centerline, ${fmt(v('wcri'))} off finished wall`, 'floor']);
     rows.push(['Toilet supply stop', fmt(R.tc - v('wcs')), fmt(v('wch'))]);
   }
-  if (R.ped) {
+  // Blocking shown is the minimum (owner, Dec 30: "leave a note to follow manufacturer's recommendations while still
+  // showing blocking").
+  const mfr = ' (min.; follow the manufacturer’s mounting instructions)';
+  if (R.kind === 'wall' && R.hung) {
+    rows.push(['Wall-mounted sink', rng(R.x0, R.x1), `${fmt(R.rim)} rim`]);
+    rows.push(['Sink blocking or carrier', rng(R.x0 - 2, R.x1 + 2), rng(R.hung.blockLo, R.hung.blockHi) + mfr]);
+  } else if (R.kind === 'float' && R.hung) {
+    rows.push(['Floating vanity', rng(R.x0, R.x1), `${fmt(R.counter)} top, ${fmt(R.hung.bottom)} bottom`]);
+    rows.push(['Vanity blocking', rng(R.x0, R.x1), rng(R.hung.blockLo, R.hung.blockHi) + mfr]);
+    if (R.hung.openLo !== undefined && R.hung.openHi !== undefined) rows.push(['Open back (drain and supplies)', rng(R.x0, R.x1), rng(R.hung.openLo, R.hung.openHi)]);
+  } else if (R.ped) {
     rows.push(['Pedestal sink', rng(R.x0, R.x1), `${fmt(R.rim)} rim`]);
     rows.push(['Sink hanger blocking', rng(R.x0 - 2, R.x1 + 2), rng(R.rim - 9, R.rim - 1.5) + ' (check bracket height in spec)']);
   } else {

@@ -11,7 +11,7 @@ import { addSection, drawSection } from '../src/plan/sections';
 
 describe('object library (owner, Dec 18)', () => {
   it('every thing on the plan has an entry with standard numbers and all three views', () => {
-    expect(LIBRARY.map((e) => e.type)).toEqual(['toilet', 'vanity', 'tub', 'shower', 'mirror', 'medicine-cabinet', 'door', 'window', 'pedestal-sink', 'vanity-light', 'sconce', 'storage-cabinet', 'valve-trim', 'shower-head', 'handheld', 'tub-spout']);
+    expect(LIBRARY.map((e) => e.type)).toEqual(['toilet', 'vanity', 'floating-vanity', 'tub', 'shower', 'mirror', 'medicine-cabinet', 'door', 'window', 'pedestal-sink', 'wall-sink', 'vanity-light', 'sconce', 'storage-cabinet', 'valve-trim', 'shower-head', 'handheld', 'tub-spout']);
     for (const e of LIBRARY) {
       expect(e.sizes.length).toBeGreaterThan(0);
       for (const v of ['top', 'front', 'side'] as const) {

@@ -58,8 +58,10 @@ import { closing, gapFixes, walkSvg, type GapFix } from '../plan/walk';
 import { openRoomSketch } from './roomSketch';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { feetInches, lengthField, TOO_SHORT } from './feetInches';
-import { freshVanityWall, readVanity } from '../vanity/bind';
-import { STEPS } from '../vanity/settings';
+import { freshVanityWall, readVanity, vanityItemOf, writeVanity } from '../vanity/bind';
+import { FIELDS, STEPS, floatBottom, type PicsField, type VanityD } from '../vanity/settings';
+import { hungKind, setVanityKind, vanityKind, type VanityKind } from '../vanity/pics';
+import { vanityPics } from '../vanity/objSheet';
 import { startOf } from '../settings/myNumbers';
 import { setTape, tapeLength } from '../plan/toTile';
 import { toTileChoice } from './toTileChoice';
@@ -2574,6 +2576,9 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
         glassMore = h('div', { class: 'num-grid' }, numBox(it, 'doorW', label, get, (v) => (it.props.doorW = v)));
       }
     }
+    // The vanity picked from pictures (owner, Dec 30): what it is and the sink; the picture decides what the vanity
+    // zone asks. Its top AFF here too (a floating vanity is set by its top; the space under it shown).
+    const vanityRow = it.type === 'vanity' ? vanityPicsRow(it, gets) : null;
     // Out to the far wall: a beam bulkhead across the room (owner, Dec 17: "the option to fill wall to wall in either direction").
     // An outline: draw it again, or back to a rectangle along its wall.
     const outlineRow =
@@ -2731,6 +2736,7 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
       h('div', { class: 'num-grid' }, boxes),
       curbRow,
       glassRow,
+      vanityRow,
       it.type === 'bulkhead' ? bulkheadNote(it) : null,
       valveWallField(it),
       isFixture(it) ? fixturePoints(it, ws) : null,
@@ -2738,6 +2744,51 @@ export async function renderFloorPlan(root: HTMLElement, jobId: string, startVie
     );
     setTimeout(() => paintSnaps(it), 0);
     return card;
+  }
+
+  /** The vanity's pictures (what it is, the sink) and its top AFF, kept with its wall's vanity layout. */
+  function vanityPicsRow(it: Item, gets: Map<string, () => number>): HTMLElement | null {
+    if (vanityItemOf(doc, it.wallId) !== it) return null;
+    let D: VanityD;
+    try {
+      D = readVanity(doc, it.wallId);
+    } catch {
+      return null;
+    }
+    const save = (f: (D: VanityD) => void) => {
+      const D1 = readVanity(doc, it.wallId);
+      f(D1);
+      writeVanity(doc, it.wallId, D1);
+      changed(true);
+      renderSheet();
+    };
+    const kind = vanityKind(D);
+    const kindF = FIELDS.kind as PicsField;
+    const sinkF = FIELDS.sink as PicsField;
+    const under = h('div', { class: 'readonly' }, formatInches(floatBottom(D)));
+    const topGet = () => it.height ?? (parseInches(D.sink === 'ped' ? (D.prim ?? '') : (D.ctr ?? '')) ?? 34);
+    gets.set('vanityTop', topGet);
+    return h(
+      'div',
+      { class: 'stack glass-box vanity-box', style: 'gap:6px' },
+      h('span', { class: 'small' }, 'What is it?'),
+      vanityPics(kindF, kind, (k) => save((D1) => setVanityKind(D1, k as VanityKind))),
+      D.sink !== 'ped' ? h('span', { class: 'small' }, 'Sink') : null,
+      D.sink !== 'ped' ? vanityPics(sinkF, D.sink ?? 'under', (k) => save((D1) => (D1.sink = k))) : null,
+      h(
+        'div',
+        { class: 'num-grid' },
+        numBox(it, 'vanityTop', D.sink === 'ped' ? 'Rim AFF' : 'Top AFF', topGet, (v) => {
+          // Through the vanity layout, so its faucet and splash follow the top.
+          it.height = v;
+          const D1 = readVanity(doc, it.wallId);
+          writeVanity(doc, it.wallId, D1);
+          under.textContent = formatInches(floatBottom(D1));
+        }),
+        kind === 'float' ? h('div', { class: 'field', 'data-note': 'funder' }, h('span', {}, 'Open under it'), under) : null,
+      ),
+      hungKind(kind) ? h('p', { class: 'small muted', style: 'margin:0' }, 'Blocking shown is the minimum. Follow the manufacturer’s mounting instructions.') : null,
+    );
   }
 
   /** Under a bulkhead's numbers: how far it drops from the ceiling. */

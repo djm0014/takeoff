@@ -6,7 +6,8 @@
  * are read from the shared job record instead of stored here (see bind.ts):
  * wall width, ceiling, studs, finish, the toilet and the vanity's place.
  */
-import { parseInches } from '../lib/inches';
+import { formatInches, parseInches } from '../lib/inches';
+import { SINK_KINDS, VANITY_KINDS, hungKind, kindPic, setVanityKind, sinkPic, vanityKind, type SinkKind, type VanityKind } from './pics';
 
 export type VanityD = Record<string, string>;
 
@@ -17,6 +18,7 @@ export const DEF: VanityD = {
   lt: 'bar', lw: '24', lh: '6', lgap: '3', sw: '5', sh: '12', sgap: '4', saff: '', rec: 'R', rech: '42', drain: '19', sup: '22', spread: '8',
   pw: '24', prim: '34', fig: 'sink', figh: '69', preset: 'comfort', mb: '40', lbkeep: 'move', lbx: '', lbh: '', bid: 'none', bidx: '', bidh: '20',
   wo: 'none', wox: '12', woh: '16', studd: '3.5', wfin: '1/2', vd: '21', pd: '18', freach: '5', mcd: '5', mrd: '3 1/2', ldp: '5', sdp: '7',
+  kind: '', fbox: '23', frail: '4 3/4', fbrail: '3 3/4',
   cab: 'none', cabface: 'front', cabd: '18', cabx: '', cabw: '18', cabh: '34 1/2', cabb: '0', cabn: '4',
   mx: '', lx: '', recx: '',
   wc: 'none', wcx: '18', wcseat: '17', wct: '30', wch: '8', wcs: '6', wcri: '12',
@@ -64,7 +66,29 @@ export interface SpecialField {
   label: string;
   show?: Show;
 }
-export type Field = NumField | ChoiceField | SpecialField;
+/** Picked from pictures (the vanity's kind and sink, owner Dec 30): `pic` draws each choice. */
+export interface PicsField {
+  t: 'pics';
+  id: string;
+  label: string;
+  opts: [string, string][];
+  pic: (k: string) => string;
+  /** Sets the answer (and what follows from it). */
+  set?: (D: VanityD, k: string) => void;
+  /** The answer shown picked. */
+  get?: (D: VanityD) => string;
+  show?: Show;
+}
+/** A line worked out from the answers, shown, not typed (a floating vanity's open space under it). */
+export interface NoteField {
+  t: 'note';
+  id: string;
+  label: Txt;
+  value: (D: VanityD) => string;
+  hint?: Txt;
+  show?: Show;
+}
+export type Field = NumField | ChoiceField | SpecialField | PicsField | NoteField;
 
 const N = (id: string, label: Txt, hint?: Txt, show?: Show): NumField => ({ t: 'num', id, label, hint, show });
 const C = (id: string, label: Txt, opts: Opts, show?: Show): ChoiceField => ({ t: 'choice', id, label, opts, show });
@@ -73,6 +97,15 @@ export const txt = (t: Txt | undefined, D: VanityD): string => (typeof t === 'fu
 export const optsOf = (o: Opts, D: VanityD): [string, string][] => (typeof o === 'function' ? o(D) : o);
 
 const num = (s: string | undefined) => parseInches(String(s ?? '')) ?? NaN;
+
+/** The top's thickness, from the library's standard (a floating vanity's bottom is worked out under it). */
+export const TOP_THICK = 1.5;
+
+/** A floating vanity's bottom AFF: the top, less the top's thickness and the cabinet. */
+export function floatBottom(D: VanityD): number {
+  return num(D.ctr) - TOP_THICK - (Number.isFinite(num(D.fbox)) ? num(D.fbox) : 23);
+}
+export { hungKind, vanityKind };
 
 export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
   { title: 'Bathroom', open: true, fields: [C('preset', 'Who is this bathroom for?', [['tight', 'Tight space'], ['std', 'Standard'], ['comfort', 'Comfort height'], ['aip', 'Aging in place']])] },
@@ -92,7 +125,16 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
     title: 'Vanity and sink',
     open: true,
     fields: [
-      C('sink', 'Sink type', [['under', 'Undermount / drop-in'], ['vessel', 'Vessel'], ['ped', 'Pedestal']]),
+      {
+        t: 'pics',
+        id: 'kind',
+        label: 'What is it?',
+        opts: VANITY_KINDS,
+        pic: (k) => kindPic(k as VanityKind),
+        get: vanityKind,
+        set: (D, k) => setVanityKind(D, k as VanityKind),
+      },
+      { t: 'pics', id: 'sink', label: 'Sink', opts: SINK_KINDS, pic: (k) => sinkPic(k as SinkKind), show: (D) => D.sink !== 'ped' },
       N('vw', 'Vanity width', '', (D) => D.sink !== 'ped'),
       N('vd', 'Vanity depth', 'Cabinet, without the top', (D) => D.sink !== 'ped'),
       // The top past the cabinet (owner, Dec 11): kept on the floor plan's vanity.
@@ -101,6 +143,12 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       N('pw', 'Sink width', 'Widest part of the basin', (D) => D.sink === 'ped'),
       N('pd', 'Sink depth', 'Wall to front edge', (D) => D.sink === 'ped'),
       N('prim', 'Rim height', 'Top of the basin, usually 33–36″', (D) => D.sink === 'ped'),
+      // A floating vanity is set by its top (owner, Dec 30: "usually set by the top height. nothing requires the
+      // space underneath to be a certain amount"): the cabinet's height under the top, the space under it shown.
+      N('fbox', 'Cabinet height', 'The box, under the top', (D) => vanityKind(D) === 'float'),
+      { t: 'note', id: 'funder', label: 'Open under it', value: (D) => formatInches(floatBottom(D)), hint: 'Floor to the bottom of the cabinet', show: (D) => vanityKind(D) === 'float' },
+      N('frail', 'Hanging rail', 'Across the top of the back: the blocking goes behind it', (D) => vanityKind(D) === 'float'),
+      N('fbrail', 'Bottom rail', 'Across the bottom of the back: the drain and supplies go between the rails', (D) => vanityKind(D) === 'float'),
       C('vpos', 'Vanity position', (D) => [
         ['center', 'Centered on wall'],
         ...(D.wc !== 'none' ? ([['beside', 'Centered between toilet and wall'], ['far', 'Tight to the wall']] as [string, string][]) : []),
@@ -110,7 +158,7 @@ export const SECTIONS: { title: string; open?: boolean; fields: Field[] }[] = [
       N('voff', 'Vanity from left wall', '', (D) => D.vpos === 'left'),
       C('vside', 'Vanity is on this side of the toilet', [['L', 'Left'], ['R', 'Right']], (D) => D.wc !== 'none' && (D.vpos === 'beside' || D.vpos === 'far')),
       C('vref', 'Center between the wall and the toilet’s', [['clear', '15″ clearance line'], ['edge', 'Tank edge'], ['cl', 'Centerline']], (D) => D.wc !== 'none' && D.vpos === 'beside'),
-      N('ctr', 'Countertop height', 'Top of counter', (D) => D.sink !== 'ped'),
+      N('ctr', (D) => (vanityKind(D) === 'float' ? 'Top AFF' : 'Countertop height'), 'Top of counter', (D) => D.sink !== 'ped'),
       N('bs', 'Backsplash height', '0 for none', (D) => D.sink !== 'ped'),
       C('sinks', 'Sinks', [['1', 'One'], ['2', 'Two']], (D) => D.sink !== 'ped'),
       N('space', 'Sink spacing', 'Center to center; blank splits the vanity in half', (D) => D.sinks === '2' && D.sink !== 'ped'),
@@ -268,7 +316,7 @@ export const STEPS: Step[] = [
   { t: 'What’s on this wall?', p: (D) => `${fromPlanLine(D)} Pick what goes on this wall besides the vanity.`, f: ['has'] },
   {
     t: 'Vanity or sink',
-    f: ['sink', 'vw', 'pw', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff', 'ctr', 'fau', 'plumb'],
+    f: ['kind', 'sink', 'vw', 'pw', 'sinks', 'space', 'vh', 'vpos', 'vside', 'vref', 'voff', 'ctr', 'prim', 'fbox', 'funder', 'fau', 'plumb'],
     // Keep the drain or start new: only when Existing has a sink drain on this wall.
     when: { plumb: (D) => inPlan(D, 'exdx') },
   },

@@ -91,6 +91,7 @@ export function drawVanityZone(doc: JobDoc, wall: Wall, ceiling: number, o: Exis
   const heights: { at: number; x: number; label: string }[] = [];
   if (R) {
     heights.push({ at: R.counter, x: R.x0, label: R.ped ? 'Sink rim' : 'Counter' });
+    if (R.kind === 'float' && R.hung) heights.push({ at: R.hung.bottom, x: R.x0, label: 'Vanity bottom' });
     if (R.bs > 0) heights.push({ at: R.bsTop, x: R.x0, label: 'Splash' });
     heights.push({ at: R.fTop, x: cls[0]!, label: 'Faucet top' });
   }

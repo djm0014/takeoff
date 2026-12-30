@@ -78,7 +78,7 @@ Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check item
   used by the zone's cards `objSheet.ts`), `wallItems.ts` (`devicePlate`: outlets, switches, light boxes drawn as the
   device when MEP is off, on all four wall views, points when Electrical is on (owner, Dec 5); things added on the
   elevation: outlets and switches as the plan's points, accessories as item type 'accessory' (not drawn on the plan);
-  centering between two lines), `drag.ts` (dragging the vanity's pieces in the zone; overrides `mx`, `lx`, `recx`,
+  centering between two lines), `pics.ts` (owner, Dec 30: the vanity picked from pictures, `D.kind` floor/float/wall/ped via `vanityKind`/`setVanityKind` (a wall sink or pedestal is sink 'ped'; older walls read from the sink), `D.sink` under/dropin/vessel; `kindPic`/`sinkPic`; settings field types `pics` and `note`, drawn by `vanityPics` in `objSheet.ts` and the floor plan's `vanityPicsRow`; a floating vanity set by its top `ctr`, `fbox` 23″, rails `frail`/`fbrail`, `floatBottom`; `solve` `R.kind`/`R.hung` (bottom, blocking band, open back), schedule rows "(min.; follow the manufacturer's mounting instructions)"; on the plan's vanity `props.mount`/`boxHigh`/`blockLo`/`blockHi` and `height` = the counter, read back by `readVanity`; `library.ts` `floatBottom`, entries `floating-vanity`, `wall-sink`; `wallFraming.ts` blocking (min.)), `drag.ts` (dragging the vanity's pieces in the zone; overrides `mx`, `lx`, `recx`,
   blank = the rule; sconces as a pair, height and gap), `extras.ts`, `zoneChecks.ts`.
 - `src/tile/` — tile and niche (the old Niche Rough-In Planner): `settings.ts`
   (answers, old S and IN merged), `solve.ts` (layout, options, cuts, sheets,
