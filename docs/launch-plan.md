@@ -85,7 +85,12 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
   WC-5555-36: 36″ × 22″ top 1 ½″ thick, 4″ splash; box 34″ × 21 ¾″ × 23″; sink cutout 17 ¾″ × 11 ¾″, 4 ½″ off the
   front; faucet hole on center 2 ¾″ off the back; back of the box: 4 ¾″ hanging rail at the top (blocking), open
   14 ½″ between 3 ¾″ rails (drain and supplies), drawer cut 4 ¾″ wide). Sizes 24″, 30″, 36″, 48″, 60″. Bottom and
-  top AFF linked.
+  top AFF linked. Owner's answers (Dec 30): **set by the top height** ("nothing requires the space underneath to be a
+  certain amount ... whatever is leftover after a top height is chosen"): Top AFF is the field, the space under it
+  is shown, not typed. **Blocking shown as the minimum** with a note to follow the manufacturer's mounting
+  instructions ("each vanity is going to be different and some situations inside the wall may require different
+  mounting methods"). Pictures: side views like the drawings (the vanity: top past the front, toe kick, no
+  faucet).
 - [ ] **Reopen where you left off** (owner, Dec 29: "the refresh phenomenon. where you are working on a particular
   thing in the app and if it is left running in the background for some time idle, the app refreshes and goes back
   to a home screen"). iPhone shuts idle apps down for memory; work is saved, but the app starts on Home. Remember
