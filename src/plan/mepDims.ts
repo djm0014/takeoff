@@ -252,7 +252,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
         sayM(words.replace('between curb', 'between the curb'));
       } else {
         const r = nearest(x, [ea, eb]);
-        master(x, what, r, off, m.elevation ?? 0);
+        master(x, what, r, off, m.elevation ?? 0, false); // the valve's own tag says where its ℄ is
         sayM(`${f(Math.abs(x - r.at))} from the ${r.label}`);
       }
       // The rest of the set, off the valve's (or drain's) centerline.

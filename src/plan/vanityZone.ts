@@ -118,7 +118,10 @@ export function zoneFrame(base: { svg: string; vb: string }, z: { from: number; 
   const [vx, vy, vw, vh] = base.vb.split(' ').map(Number) as [number, number, number, number];
   const colRe = /<g class="dz-col">[\s\S]*?<\/g>/g;
   const col = (base.svg.match(colRe) ?? []).join('');
-  const body = base.svg.replace(colRe, '');
+  // MEP tags go over the cutoff (owner, Dec 31: "the tags are getting cutoff by the detail cutoff").
+  const tagRe = /<g class="ex-tags">[\s\S]*?<\/g>/g;
+  const tags = (base.svg.match(tagRe) ?? []).join('');
+  const body = base.svg.replace(colRe, '').replace(tagRe, '');
   // At a corner the wall's end line shows whole; at a break line nothing past it.
   const x0 = z.from > 0.05 ? z.from : z.from - fs * 0.4;
   const x1 = z.to < L - 0.05 ? z.to : z.to + fs * 0.4;
@@ -127,5 +130,5 @@ export function zoneFrame(base: { svg: string; vb: string }, z: { from: number; 
   let edges = '';
   if (z.from > 0.05) edges += brk(z.from);
   if (z.to < L - 0.05) edges += brk(z.to);
-  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${body}</g>${col}${edges}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 0.6))} ${r2(vh)}` };
+  return { svg: `<defs>${clip}</defs><g clip-path="url(#dzClip)">${body}</g>${col}${edges}${tags}`, vb: `${r2(vx)} ${r2(vy)} ${r2(Math.min(vw, z.to - vx + fs * 0.6))} ${r2(vh)}` };
 }

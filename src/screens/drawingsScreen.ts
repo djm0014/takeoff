@@ -264,7 +264,10 @@ export async function renderDrawings(root: HTMLElement, jobId: string, sheetCode
     );
     paintTools();
     if (!paper) {
-      const d = h('div', { class: `dw-screen ${s.wrap}` });
+      // Walls, details and sections on screen with the wall screens' lines: the same width however big the drawing
+      // or how far it's zoomed (owner, Dec 31: "the 'screen' views show odd line weights on some drawings").
+      const wrap = s.wrap === 'ex-wrap' ? 'plan-svg ex-plan ex-wrap' : s.wrap === 'sc-wrap' ? 'plan-svg sc-wrap' : s.wrap;
+      const d = h('div', { class: `dw-screen ${wrap}` });
       d.innerHTML = s.svg;
       const svg = d.querySelector('svg')!;
       layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');

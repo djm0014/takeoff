@@ -167,7 +167,9 @@ Built: with Tags on, a box by each thing, what and how high on the first line, w
 - Outlets and switches: "Outlet is 42″ AFF" "and 6″ from the vanity side".
 - Sconces as a pair, vanity light, wall faucet spout.
 - Each centerline: "Sink ℄ is 35″" "from the left corner", hung under the top.
-Boxes go to the first clear spot around their thing and keep off the other points.
+Boxes go to the first clear spot around their thing and keep off the other points. On a detail they may run past the cutoff to the
+drawing's edge; past that their words wrap (Dec 31). A valve wall has no separate "Valve ℄" box: the valve's own says
+where it is.
 
 ## Still open
 

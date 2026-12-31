@@ -98,4 +98,20 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     const sheet = drawExisting(doc, w[0]!, 96, { design: true, dims: true }).svg;
     expect(sheet).toContain('>Ceiling<');
   });
+
+  it('tags stay inside a narrow detail, past its cutoff a little, and wrap their words (owner, Dec 31)', () => {
+    const { doc, w } = bath();
+    const d = drawExisting(doc, w[0]!, 96, { design: true, dims: true, mep: ['plumbing'], mepTags: true, zone: { from: 22, to: 48, heights: [], stops: [22, 48] } });
+    const [vx, , vw] = d.vb.split(' ').map(Number) as [number, number, number];
+    const boxes = [...d.svg.matchAll(/class="ex-tagbox" x="([\d.-]+)" y="[\d.-]+" width="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const [x, bw] of boxes) {
+      expect(x).toBeGreaterThanOrEqual(vx - 0.01);
+      expect(x + bw).toBeLessThanOrEqual(vx + vw + 0.01);
+    }
+    // "and 8″ apart, centered on the sink ℄" is too long for 26″: on two lines.
+    expect(d.svg).not.toContain('>and 8″ apart, centered on the sink ℄<');
+    expect(d.svg).toContain('>and 8″ apart,<');
+    expect(d.svg).not.toMatch(/>℄</); // never alone on a line
+  });
 });
