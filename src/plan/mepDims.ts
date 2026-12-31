@@ -37,10 +37,21 @@ export interface MasterCl {
   label: string;
 }
 
+/**
+ * A thing said the way a lead would answer "where's the drain going?" (owner, Dec 31: "drain is 19″ AFF and 2″ left
+ * of vanity CL"), for its tag: what and how high, then where along the wall.
+ */
+export interface Say {
+  x: number;
+  at: number;
+  lines: [string, string];
+}
+
 export interface MepDims {
   heights: MepHeight[];
   chains: Chain[];
   cls: MasterCl[];
+  says: Say[];
 }
 
 interface Ref {
@@ -84,6 +95,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
   const heights: MepHeight[] = [];
   const chains: Chain[] = [];
   const cls: MasterCl[] = [];
+  const says: Say[] = [];
   const claimed = new Set<string>();
   const pts = items.filter((it) => isPoint(it) && it.status !== 'remove' && pointInfo(it).place !== 'ceiling' && on(pointInfo(it).trade));
 
@@ -110,6 +122,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
       chains.push({ xs: [ref.at, x].sort((a, b) => a - b), at: top });
       // Off the drawing (a detail zoomed past it): the label says where the tape goes (owner, Dec 24).
       cls.push({ x, label: inView(ref.at) ? `℄ ${name}` : `℄ ${name} ${f(Math.abs(x - ref.at))} from ${ref.label}` });
+      says.push({ x, at: Infinity, lines: [`${name[0]!.toUpperCase()}${name.slice(1)} ℄ is ${f(Math.abs(x - ref.at))}`, `from the ${ref.label}`] });
     }
     for (const at of [...new Set(off.map((o) => q(o.at)))]) {
       const xs = [...new Set([x, ...off.filter((o) => q(o.at) === at).map((o) => o.x)].map(q))].sort((a, b) => a - b);
@@ -117,6 +130,27 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
     }
   };
   const spot = (p: Item): Spot => ({ x: p.position, at: p.elevation ?? 0 });
+  /** Where along the wall, off a centerline: "on the sink ℄", "2″ left of the sink ℄". */
+  const offCl = (x: number, c: number, name: string) => (Math.abs(x - c) < 1 / 32 ? `on the ${name} ℄` : `${f(Math.abs(x - c))} ${x < c ? 'left' : 'right'} of the ${name} ℄`);
+  const say = (x: number, at: number, a: string, b: string) => says.push({ x, at, lines: [a, `and ${b}`] });
+  const high = (p: Item) => (pointInfo(p).place === 'wall' ? `${f(p.elevation ?? 0)} AFF` : 'in the floor');
+  /** A thing off its centerline. A pair at one height with one name (the supplies) said once. */
+  const sayOff = (ps: Item[], c: number, cname: string, nameOf: (p: Item) => string) => {
+    const done = new Set<Item>();
+    for (const p of ps) {
+      if (done.has(p)) continue;
+      const k = kindOf(p);
+      const twin = (k === 'sinkHot' || k === 'sinkCold') && ps.find((o) => o !== p && !done.has(o) && (kindOf(o) === 'sinkHot' || kindOf(o) === 'sinkCold') && Math.abs((o.elevation ?? 0) - (p.elevation ?? 0)) < 1 / 16);
+      if (twin) {
+        done.add(p).add(twin);
+        const mid = (p.position + twin.position) / 2;
+        say(Math.max(p.position, twin.position), p.elevation ?? 0, `Supply lines are ${f(p.elevation ?? 0)} AFF`, `${f(Math.abs(p.position - twin.position))} apart, ${Math.abs(mid - c) < 1 / 32 ? `centered on the ${cname} ℄` : `centered ${offCl(mid, c, cname)}`}`);
+        continue;
+      }
+      done.add(p);
+      say(p.position, p.elevation ?? 0, `${nameOf(p)} is ${high(p)}`, offCl(p.position, c, cname));
+    }
+  };
   const height = (p: Item) => {
     const info = pointInfo(p);
     if (info.place === 'wall') heights.push({ at: p.elevation ?? 0, x: p.position, label: SHORT[kindOf(p)] ?? info.name });
@@ -146,6 +180,15 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
       const lampSpots = lampsHere.map((l) => ({ x: l.position + l.width / 2, at: l.elevation ?? 0 }));
       master(c, at.length > 1 ? `sink ${i + 1}` : 'sink', nearest(c), [...near.map(spot), ...(wallFaucet && i === 0 ? [{ x: c, at: v.props.spout as number }] : [])], near.length ? 0 : top);
       for (const ls of lampSpots) if (Math.abs(ls.x - c) > 1 / 32) chains.push({ xs: [c, ls.x].map(q).sort((a, b) => a - b), at: ls.at });
+      const cname = at.length > 1 ? `sink ${i + 1}` : 'sink';
+      sayOff(near, c, cname, (p) => ({ sinkDrain: 'Drain', sinkHot: 'Hot supply', sinkCold: 'Cold supply', light: 'Light box' })[kindOf(p) as string] ?? pointInfo(p).name);
+      if (wallFaucet && i === 0) say(c, v.props.spout as number, `Wall faucet spout is ${f(v.props.spout as number)} AFF`, `on the ${cname} ℄`);
+      const sconces = lampsHere.filter((l) => (l.type as string) === 'sconce');
+      if (sconces.length === 2) {
+        const [a, b] = sconces.map((l) => l.position + l.width / 2).sort((m, n) => m - n) as [number, number];
+        say(b, sconces[0]!.elevation ?? 0, `Sconces are ${f(sconces[0]!.elevation ?? 0)} AFF`, `${f(b - a)} apart, ${Math.abs((a + b) / 2 - c) < 1 / 32 ? `centered on the ${cname} ℄` : `centered ${offCl((a + b) / 2, c, cname)}`}`);
+      } else for (const l of sconces) say(l.position + l.width / 2, l.elevation ?? 0, `Sconce is ${f(l.elevation ?? 0)} AFF`, offCl(l.position + l.width / 2, c, cname));
+      for (const l of lampsHere.filter((x) => (x.type as string) === 'vanity-light')) say(l.position + l.width / 2, l.elevation ?? 0, `Vanity light is ${f(l.elevation ?? 0)} AFF`, offCl(l.position + l.width / 2, c, cname));
     });
   }
 
@@ -159,6 +202,11 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
         height(p);
       }
       master(c, 'toilet', nearest(c), mine.filter((p) => pointInfo(p).place === 'wall').map(spot), 12);
+      const ri = typeof t.props.roughIn === 'number' ? t.props.roughIn : 12;
+      for (const p of mine) {
+        if (kindOf(p) === 'flange') say(p.position, 0, Math.abs(p.position - c) < 1 / 32 ? 'Toilet flange is on the toilet ℄' : `Toilet flange is ${offCl(p.position, c, 'toilet')}`, `${f(ri)} off the finished wall`);
+        else sayOff([p], c, 'toilet', () => 'Toilet supply');
+      }
     }
   }
 
@@ -194,10 +242,20 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
       const ea: Ref = { at: a, label: curbSide === 'a' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
       const eb: Ref = { at: b, label: curbSide === 'b' ? (fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'curb' : end) : curbSide ? 'tiled wall' : end };
       const off = mine.filter((p) => p !== m && pointInfo(p).place === 'wall').map(spot);
+      const kind = fx.type === 'tub' ? 'Tub' : 'Shower';
+      const nameV = (p: Item) => ({ valve: `${kind} valve`, head: 'Shower head', handheld: 'Handheld', spout: 'Tub spout', tubDrain: 'Tub drain', showerDrain: 'Shower drain' })[kindOf(p) as string] ?? pointInfo(p).name;
+      const sayM = (where: string) => say(m.position, m.elevation ?? 0, `${nameV(m)} is ${high(m)}`, where);
       if (Math.abs(x - (a + b) / 2) < 0.5) {
         const words = curbSide && fx.type === 'shower' && fx.props.curb !== 'curbless' ? 'centered between curb and wall' : `centered on the ${fx.type}`;
         master(x, what, { a: ea, b: eb, words }, off, m.elevation ?? 0);
-      } else master(x, what, nearest(x, [ea, eb]), off, m.elevation ?? 0);
+        sayM(words.replace('between curb', 'between the curb'));
+      } else {
+        const r = nearest(x, [ea, eb]);
+        master(x, what, r, off, m.elevation ?? 0);
+        sayM(`${f(Math.abs(x - r.at))} from the ${r.label}`);
+      }
+      // The rest of the set, off the valve's (or drain's) centerline.
+      sayOff(mine.filter((p) => p !== m), x, what, nameV);
     }
   }
 
@@ -212,8 +270,9 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
     height(p);
     const r = nearest(p.position, sides);
     if (Math.abs(r.at - p.position) > 1 / 32) chains.push({ xs: [r.at, p.position].sort((x, y) => x - y), at: p.elevation ?? 0 });
+    say(p.position, p.elevation ?? 0, `${pointInfo(p).name} is ${high(p)}`, Math.abs(r.at - p.position) < 1 / 32 ? `at the ${r.label}` : `${f(Math.abs(r.at - p.position))} from the ${r.label}`);
   }
 
   // A detail lists only what's inside its break lines.
-  return { heights: heights.filter((h) => inView(h.x)), chains, cls };
+  return { heights: heights.filter((h) => inView(h.x)), chains, cls, says: says.filter((x) => inView(x.x)) };
 }

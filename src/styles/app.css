@@ -2597,3 +2597,11 @@ a.tool-btn.dz-build { display: inline-flex; align-items: center; text-decoration
 .vanity-pics svg { width: 48px; height: 36px; }
 .vanity-pics svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .vanity-pics svg .vp-wall { stroke: var(--muted); stroke-width: 2.5; }
+
+/* MEP tags (owner, Dec 31): a box beside each thing saying where it goes, over the drawing. */
+.ex-svg .ex-tagbox { fill: var(--surface); stroke: #4e8fc0; stroke-width: 0.35; }
+.plan-svg .ex-svg .ex-tagbox { stroke-width: 0.6; }
+.ex-svg .ex-tagline { stroke: #4e8fc0; stroke-width: 0.5; }
+.plan-svg .ex-svg .ex-tagline { stroke-width: 0.9; }
+.ex-svg .ex-tagt1 { fill: var(--ink); font-weight: 700; }
+.ex-svg .ex-tagt2 { fill: var(--ink-2); font-weight: 500; }
