@@ -159,14 +159,17 @@ centered between the curb and wall". The owner left the wording to us, to critiq
 Built: with Tags on, a box by each thing, what and how high on the first line, where along the wall on the second:
 - Drain / hot / cold supply / light box: "Drain is 19″ AFF" "and on the sink ℄" (or "and 2″ left of the sink ℄").
 - The supplies as a pair: "Supply lines are 22″ AFF" "and 8″ apart, centered on the sink ℄".
-- Toilet supply: "Toilet supply is 8″ AFF" "and 6″ left of the toilet ℄". Flange: "Toilet flange is on the toilet ℄"
-  "and 12″ off the finished wall" (the rough-in).
+- Toilet supply: "Toilet supply is 8″ AFF" "and 6″ left of the toilet ℄".
+- The toilet's centerline and flange in one box (owner, Dec 31: "they essentially say the same thing and no one is
+  looking at the flange in elevation"): "Toilet centerline is 40″ from the right corner" "and 12″ off the wall".
 - Valve: "Tub valve is 28″ AFF" "and centered on the tub" (or "… from the left corner"); head, handheld, spout off
   the valve's ℄. A floor drain: "… is in the floor".
 - Outlets and switches: "Outlet is 42″ AFF" "and 6″ from the vanity side".
 - Sconces as a pair, vanity light, wall faucet spout.
 - Each centerline: "Sink ℄ is 35″" "from the left corner", hung under the top.
-Boxes go to the first clear spot around their thing and keep off the other points.
+Boxes go to the first clear spot around their thing and keep off the other points. On a detail they may run past the cutoff to the
+drawing's edge; past that their words wrap (Dec 31). A valve wall has no separate "Valve ℄" box: the valve's own says
+where it is.
 
 ## Still open
 

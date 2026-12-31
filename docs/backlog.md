@@ -206,6 +206,14 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Owner: "in the tag box a simple statement like 'drain is 19″ AFF and 2″ left of vanity CL' ... the statements
   are something a foreman or lead would say." Built; wording waiting on the owner's critique.
 - [ ] Later (owner): the drain's diameter in its sentence.
+- [x] Dec 31, owner: "the tags are getting cutoff by the detail cutoff. they should extend if possible. if not, they
+  should wrap." Tags now draw over a detail's cutoff, up to the drawing's edge, and wrap past that. The valve wall's
+  separate "Valve ℄" tag dropped (the valve's own tag says where it is).
+- [x] Dec 31, owner: "on the drawings tab, the 'screen' views show odd line weights on some drawings. all paper print
+  drawings ... have consistent line weights." Wall, detail and section sheets on Screen now draw with the wall
+  screens' lines (the same width at any size or zoom).
+- [x] Dec 31, owner: "let's combine toilet CL and flange into one box ... that should read 'toilet centerline is 40″
+  from the corner and 12″ off the wall.'"
 
 ## MEP dimensions at the things, Dec 30, 2026
 

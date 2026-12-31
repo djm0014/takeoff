@@ -755,46 +755,78 @@ function mepAtThing(md: MepDimsT, R0: number, R1: number, W: number, H: number, 
  * placed. First line bold (what and how high), the second where along the wall.
  */
 function tagBoxes(says: MepDimsT['says'], R0: number, R1: number, H: number, fs: number, Y: (a: number) => number): string {
-  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const esc = (t: string) => t.replace(/\u00a0/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const s1 = fs * 0.72;
   const s2 = fs * 0.62;
+  const c1 = s1 * 0.58; // a letter's width, about
+  const c2 = s2 * 0.56;
   const pad = fs * 0.35;
-  const hh = s1 + s2 + pad * 2.4;
-  const placed: { x: number; y: number; w: number }[] = [];
+  const lead = 1.25; // line spacing
+  // A box may run a little past what's shown (a detail's cutoff), to the drawing's edge; past that its words wrap
+  // (owner, Dec 31: "they should extend if possible. if not, they should wrap").
+  const lo = R0 - fs * 0.6;
+  const hi = R1 + fs * 0.5;
+  const maxW = hi - lo;
+  const wrap = (t: string, cw: number): string[] => {
+    const room = Math.max(8, Math.floor((maxW - pad * 2) / cw));
+    const out: string[] = [];
+    let line = '';
+    // "℄" and "AFF" stay with the word before them.
+    for (const word of t.replace(/ (℄|AFF)/g, '\u00a0$1').split(' ')) {
+      if (line && (line + ' ' + word).length > room) {
+        out.push(line);
+        line = word;
+      } else line = line ? `${line} ${word}` : word;
+    }
+    if (line) out.push(line);
+    return out;
+  };
+  const placed: { x: number; y: number; w: number; hh: number }[] = [];
   // The points themselves stay clear.
   const dots = says.filter((t) => t.at < H).map((t) => ({ x: t.x, y: Y(t.at) }));
   let out = '';
   // A centerline's own tag (at: Infinity) hangs just under the top, a line up to the ℄.
   for (const t0 of [...says].sort((a, b) => a.at - b.at || a.x - b.x)) {
     const t = { ...t0, at: Math.min(t0.at, H) };
-    const w = Math.max(t.lines[0].length * s1 * 0.56, t.lines[1].length * s2 * 0.54) + pad * 2;
+    const l1 = wrap(t.lines[0], c1);
+    const l2 = wrap(t.lines[1], c2);
+    const w = Math.min(maxW, Math.max(...l1.map((l) => l.length * c1), ...l2.map((l) => l.length * c2)) + pad * 2);
+    const hh = pad * 2.4 + l1.length * s1 * lead + l2.length * s2 * lead - (s1 + s2) * (lead - 1);
     const px = t.x;
     const py = Y(t.at);
     const fit = (x0: number, y0: number) => ({
-      x: Math.max(R0 + fs * 0.2, Math.min(R1 - w - fs * 0.2, x0)),
+      x: Math.max(lo, Math.min(hi - w, x0)),
       y: Math.max(Y(H) + fs * 0.2, Math.min(Y(0) - hh - fs * 0.2, y0)),
     });
     const gap = fs * 0.25;
     const clash = (c: { x: number; y: number }) =>
-      placed.some((o) => c.x < o.x + o.w + gap && c.x + w > o.x - gap && c.y < o.y + hh + gap && c.y + hh > o.y - gap) ||
+      placed.some((o) => c.x < o.x + o.w + gap && c.x + w > o.x - gap && c.y < o.y + o.hh + gap && c.y + hh > o.y - gap) ||
       dots.some((d) => d.x > c.x - fs * 0.5 && d.x < c.x + w + fs * 0.5 && d.y > c.y - fs * 0.5 && d.y < c.y + hh + fs * 0.5);
     // Spots around the thing, nearest first; then further out each way.
     const d = fs * 1.2;
     const tries: { x: number; y: number }[] = [];
     for (let k = 0; k < 8; k++) {
-      const out = k * (hh + gap);
+      const off = k * (hh + gap);
       tries.push(
-        fit(px + d, py - hh - d * 0.4 - out), fit(px - d - w, py - hh - d * 0.4 - out),
-        fit(px + d, py + d * 0.4 + out), fit(px - d - w, py + d * 0.4 + out),
+        fit(px + d, py - hh - d * 0.4 - off), fit(px - d - w, py - hh - d * 0.4 - off),
+        fit(px + d, py + d * 0.4 + off), fit(px - d - w, py + d * 0.4 + off),
       );
     }
     const { x, y } = tries.find((c) => !clash(c)) ?? tries[0]!;
-    placed.push({ x, y, w });
+    placed.push({ x, y, w, hh });
     const lx = x + w / 2 < px ? x + w : x;
     out += `<line class="ex-tagline" x1="${r2(t.x)}" y1="${r2(Y(t.at))}" x2="${r2(lx)}" y2="${r2(y + hh / 2)}"/>`;
     out += `<rect class="ex-tagbox" x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(hh)}" rx="${r2(fs * 0.25)}"/>`;
-    out += `<text class="ex-tagt1" x="${r2(x + pad)}" y="${r2(y + pad + s1 * 0.85)}" font-size="${r2(s1)}">${esc(t.lines[0])}</text>`;
-    out += `<text class="ex-tagt2" x="${r2(x + pad)}" y="${r2(y + pad * 1.4 + s1 + s2 * 0.85)}" font-size="${r2(s2)}">${esc(t.lines[1])}</text>`;
+    let ty = y + pad + s1 * 0.85;
+    for (const l of l1) {
+      out += `<text class="ex-tagt1" x="${r2(x + pad)}" y="${r2(ty)}" font-size="${r2(s1)}">${esc(l)}</text>`;
+      ty += s1 * lead;
+    }
+    ty += pad * 0.4 + s1 * 0.15 + s2 * 0.85 - s1 * lead; // from the last bold line's foot to the second part
+    for (const l of l2) {
+      out += `<text class="ex-tagt2" x="${r2(x + pad)}" y="${r2(ty)}" font-size="${r2(s2)}">${esc(l)}</text>`;
+      ty += s2 * lead;
+    }
   }
   return `<g class="ex-tags">${out}</g>`;
 }
