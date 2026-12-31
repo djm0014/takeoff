@@ -206,6 +206,8 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
 - [x] Owner: "in the tag box a simple statement like 'drain is 19″ AFF and 2″ left of vanity CL' ... the statements
   are something a foreman or lead would say." Built; wording waiting on the owner's critique.
 - [ ] Later (owner): the drain's diameter in its sentence.
+- [x] Dec 31, owner: "let's combine toilet CL and flange into one box ... that should read 'toilet centerline is 40″
+  from the corner and 12″ off the wall.'"
 
 ## MEP dimensions at the things, Dec 30, 2026
 

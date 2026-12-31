@@ -113,7 +113,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
     [...refs, ...extra].filter((r) => r.at >= -0.01 && r.at <= W + 0.01).reduce((a, b) => (Math.abs(b.at - x) < Math.abs(a.at - x) ? b : a));
 
   /** A master centerline from its tape point, just above its things, and each height's things off it at that height. */
-  const master = (x: number, name: string, ref: Ref | { a: Ref; b: Ref; words: string }, off: Spot[], above = 0) => {
+  const master = (x: number, name: string, ref: Ref | { a: Ref; b: Ref; words: string }, off: Spot[], above = 0, ownTag = true) => {
     const top = Math.max(above, ...off.map((o) => o.at)) + LIFT;
     if ('words' in ref) {
       chains.push({ xs: [ref.a.at, x, ref.b.at], at: top });
@@ -122,7 +122,7 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
       chains.push({ xs: [ref.at, x].sort((a, b) => a - b), at: top });
       // Off the drawing (a detail zoomed past it): the label says where the tape goes (owner, Dec 24).
       cls.push({ x, label: inView(ref.at) ? `℄ ${name}` : `℄ ${name} ${f(Math.abs(x - ref.at))} from ${ref.label}` });
-      says.push({ x, at: Infinity, lines: [`${name[0]!.toUpperCase()}${name.slice(1)} ℄ is ${f(Math.abs(x - ref.at))}`, `from the ${ref.label}`] });
+      if (ownTag) says.push({ x, at: Infinity, lines: [`${name[0]!.toUpperCase()}${name.slice(1)} ℄ is ${f(Math.abs(x - ref.at))}`, `from the ${ref.label}`] });
     }
     for (const at of [...new Set(off.map((o) => q(o.at)))]) {
       const xs = [...new Set([x, ...off.filter((o) => q(o.at) === at).map((o) => o.x)].map(q))].sort((a, b) => a - b);
@@ -201,12 +201,13 @@ export function mepDims(doc: JobDoc, wall: Wall, items: Item[], trades: readonly
         claimed.add(p.id);
         height(p);
       }
-      master(c, 'toilet', nearest(c), mine.filter((p) => pointInfo(p).place === 'wall').map(spot), 12);
+      const tr = nearest(c);
+      master(c, 'toilet', tr, mine.filter((p) => pointInfo(p).place === 'wall').map(spot), 12, false);
+      // The centerline and the flange in one (owner, Dec 31: "they essentially say the same thing and no one is looking
+      // at the flange in elevation"): "Toilet centerline is 40″ from the right corner and 12″ off the wall".
       const ri = typeof t.props.roughIn === 'number' ? t.props.roughIn : 12;
-      for (const p of mine) {
-        if (kindOf(p) === 'flange') say(p.position, 0, Math.abs(p.position - c) < 1 / 32 ? 'Toilet flange is on the toilet ℄' : `Toilet flange is ${offCl(p.position, c, 'toilet')}`, `${f(ri)} off the finished wall`);
-        else sayOff([p], c, 'toilet', () => 'Toilet supply');
-      }
+      say(c, 0, `Toilet centerline is ${f(Math.abs(c - tr.at))} from the ${tr.label}`, `${f(ri)} off the wall`);
+      for (const p of mine) if (kindOf(p) !== 'flange') sayOff([p], c, 'toilet', () => 'Toilet supply');
     }
   }
 

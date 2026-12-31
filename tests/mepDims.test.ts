@@ -89,6 +89,11 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     expect(tagged).toContain('apart, centered on the sink ℄');
     expect(tagged).toMatch(/Drain is [\d ⁄/]+″ AFF/);
     expect(tagged).toMatch(/Toilet supply is [\d ⁄/]+″ AFF/);
+    // The toilet's centerline and flange in one box (owner, Dec 31).
+    expect(tagged).toContain('Toilet centerline is 40″ from the right corner');
+    expect(tagged).toContain('and 12″ off the wall');
+    expect(tagged).not.toContain('Toilet flange');
+    expect(tagged).not.toContain('Toilet ℄ is');
     expect(tagged).toMatch(/Sink ℄ is [\d ⁄/]+″/); // the centerline's own tag
     const sheet = drawExisting(doc, w[0]!, 96, { design: true, dims: true }).svg;
     expect(sheet).toContain('>Ceiling<');
