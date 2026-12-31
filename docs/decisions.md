@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Dec 31, 2026
+
+- **MEP tags are sentences, not names.** Each says where the thing goes the way a foreman would answer "where's the
+  drain going?" ("Drain is 19″ AFF and on the sink ℄"), and may cover the drawing, since some will read it on a phone.
+  Owner: "I don't know what the statements are yet. but I figure you can fill them in and I can critique if needed."
+
 ## Dec 30, 2026
 
 - **MEP dimensions go at the things, not under the floor.** A point's spot is dimensioned at its own height off its

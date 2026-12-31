@@ -69,6 +69,9 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     const d = mepDims(doc, w[0]!, doc.items.filter((i) => i.wallId === w[0]!.id), ['plumbing']);
     expect(d.cls[0]!.label).toBe('℄ valve centered on the shower');
     expect(d.chains[0]).toEqual(expect.objectContaining({ xs: [0, 24, 48] }));
+    const valve = d.says.find((x) => x.lines[0].startsWith('Shower valve'))!;
+    expect(valve.lines[1]).toBe('and centered on the shower');
+    expect(d.says.find((x) => x.lines[0].startsWith('Shower head'))!.lines[1]).toBe('and on the valve ℄');
   });
 
   it('on the wall view: at the things, nothing up the left or under the floor; Tags name them; sheets keep it all', () => {
@@ -80,8 +83,13 @@ describe('MEP dimensions (owner, Dec 24, docs/mep-dimensions.md)', () => {
     expect(on).toContain('ex-mepd');
     expect(on).not.toContain('℄ drain');
     const tagged = drawExisting(doc, w[0]!, 96, { design: true, dims: true, mep: ['plumbing'], mepTags: true }).svg;
-    expect(tagged).toContain('>Supplies<'); // the pair, one tag
-    expect(tagged).toContain('>Toilet supply<');
+    // Tags say it the way a lead would (owner, Dec 31).
+    expect(tagged).toContain('ex-tagbox');
+    expect(tagged).toMatch(/Supply lines are [\d ⁄/]+″ AFF/);
+    expect(tagged).toContain('apart, centered on the sink ℄');
+    expect(tagged).toMatch(/Drain is [\d ⁄/]+″ AFF/);
+    expect(tagged).toMatch(/Toilet supply is [\d ⁄/]+″ AFF/);
+    expect(tagged).toMatch(/Sink ℄ is [\d ⁄/]+″/); // the centerline's own tag
     const sheet = drawExisting(doc, w[0]!, 96, { design: true, dims: true }).svg;
     expect(sheet).toContain('>Ceiling<');
   });

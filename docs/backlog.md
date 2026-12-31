@@ -201,6 +201,12 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## MEP tags as sentences, Dec 31, 2026
+
+- [x] Owner: "in the tag box a simple statement like 'drain is 19″ AFF and 2″ left of vanity CL' ... the statements
+  are something a foreman or lead would say." Built; wording waiting on the owner's critique.
+- [ ] Later (owner): the drain's diameter in its sentence.
+
 ## MEP dimensions at the things, Dec 30, 2026
 
 - [x] Owner: "right now they are part of the dimensions string at the bottom. but they aren't helpful there. closer to

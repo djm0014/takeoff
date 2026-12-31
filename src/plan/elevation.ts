@@ -442,7 +442,7 @@ export function drawExisting(doc: JobDoc, wall: Wall, ceiling: number, opts: Exi
   if (md) {
     // MEP on (owner, Dec 30: "make their locations the focus"): each point dimensioned where it is, its spot off its
     // centerline at its own height and its height up from the floor beside it; nothing up the left or under the floor.
-    s += mepAtThing(md, R0, R1, W, fs, Y, T, !!opts.mepTags);
+    s += mepAtThing(md, R0, R1, W, H, fs, Y, T, !!opts.mepTags);
     left = fs * 0.8;
     below = fs * 0.9;
   } else if (dims) {
@@ -702,7 +702,7 @@ function vanityOutletsOn(doc: JobDoc, wall: Wall): Item[] {
  * beside each point, things on one line stacked on one run with each height written; tags (the things' names) when
  * switched on.
  */
-function mepAtThing(md: MepDimsT, R0: number, R1: number, W: number, fs: number, Y: (a: number) => number, T: (x: number, y: number, t: string, cls?: string, anchor?: string, size?: number) => string, tags: boolean): string {
+function mepAtThing(md: MepDimsT, R0: number, R1: number, W: number, H: number, fs: number, Y: (a: number) => number, T: (x: number, y: number, t: string, cls?: string, anchor?: string, size?: number) => string, tags: boolean): string {
   let s = '';
   const q = (x: number) => Math.round(x * 16) / 16;
   const tick = (x: number, y: number) => `<line class="ex-dim" x1="${r2(x - fs * 0.22)}" y1="${r2(y + fs * 0.22)}" x2="${r2(x + fs * 0.22)}" y2="${r2(y - fs * 0.22)}"/>`;
@@ -743,18 +743,58 @@ function mepAtThing(md: MepDimsT, R0: number, R1: number, W: number, fs: number,
   }
   // Tags: what each thing is, beside it (owner: "the tags can be turned on and off if someone wants to read about
   // what it is").
-  // A pair side by side with one name (the supplies) gets one tag, "Supplies", left of the pair.
-  if (tags) {
-    const seen: typeof md.heights = [];
-    for (const h of [...md.heights].filter((x) => x.x >= R0 - 0.5 && x.x <= R1 + 0.5).sort((a, b) => a.x - b.x)) {
-      const twin = seen.find((k) => k.label === h.label && Math.abs(k.at - h.at) < 1 / 16 && Math.abs(k.x - h.x) <= 12);
-      if (twin) {
-        twin.label = h.label.endsWith('y') ? `${h.label.slice(0, -1)}ies` : `${h.label}s`;
-        continue;
-      }
-      seen.push({ ...h });
-    }
-    for (const h of seen) s += T(h.x - fs * 0.55, h.at - fs * 0.15, h.label, 'ex-h ex-tag', 'end', fs * 0.45);
-  }
+  // Tags (owner, Dec 31: "a complete statement about what is being dimensioned ... something a foreman or lead would
+  // say if asked 'where is the drain going to be?'"): a box beside each thing, what and how high, then where along
+  // the wall. It may cover the drawing ("some people may only be viewing this on a phone").
+  if (tags) s += tagBoxes(md.says, R0, R1, H, fs, Y);
   return s;
+}
+
+/**
+ * The tags' boxes: beside each thing, toward the middle of what's shown, a line to it; moved up past one already
+ * placed. First line bold (what and how high), the second where along the wall.
+ */
+function tagBoxes(says: MepDimsT['says'], R0: number, R1: number, H: number, fs: number, Y: (a: number) => number): string {
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const s1 = fs * 0.72;
+  const s2 = fs * 0.62;
+  const pad = fs * 0.35;
+  const hh = s1 + s2 + pad * 2.4;
+  const placed: { x: number; y: number; w: number }[] = [];
+  // The points themselves stay clear.
+  const dots = says.filter((t) => t.at < H).map((t) => ({ x: t.x, y: Y(t.at) }));
+  let out = '';
+  // A centerline's own tag (at: Infinity) hangs just under the top, a line up to the ℄.
+  for (const t0 of [...says].sort((a, b) => a.at - b.at || a.x - b.x)) {
+    const t = { ...t0, at: Math.min(t0.at, H) };
+    const w = Math.max(t.lines[0].length * s1 * 0.56, t.lines[1].length * s2 * 0.54) + pad * 2;
+    const px = t.x;
+    const py = Y(t.at);
+    const fit = (x0: number, y0: number) => ({
+      x: Math.max(R0 + fs * 0.2, Math.min(R1 - w - fs * 0.2, x0)),
+      y: Math.max(Y(H) + fs * 0.2, Math.min(Y(0) - hh - fs * 0.2, y0)),
+    });
+    const gap = fs * 0.25;
+    const clash = (c: { x: number; y: number }) =>
+      placed.some((o) => c.x < o.x + o.w + gap && c.x + w > o.x - gap && c.y < o.y + hh + gap && c.y + hh > o.y - gap) ||
+      dots.some((d) => d.x > c.x - fs * 0.5 && d.x < c.x + w + fs * 0.5 && d.y > c.y - fs * 0.5 && d.y < c.y + hh + fs * 0.5);
+    // Spots around the thing, nearest first; then further out each way.
+    const d = fs * 1.2;
+    const tries: { x: number; y: number }[] = [];
+    for (let k = 0; k < 8; k++) {
+      const out = k * (hh + gap);
+      tries.push(
+        fit(px + d, py - hh - d * 0.4 - out), fit(px - d - w, py - hh - d * 0.4 - out),
+        fit(px + d, py + d * 0.4 + out), fit(px - d - w, py + d * 0.4 + out),
+      );
+    }
+    const { x, y } = tries.find((c) => !clash(c)) ?? tries[0]!;
+    placed.push({ x, y, w });
+    const lx = x + w / 2 < px ? x + w : x;
+    out += `<line class="ex-tagline" x1="${r2(t.x)}" y1="${r2(Y(t.at))}" x2="${r2(lx)}" y2="${r2(y + hh / 2)}"/>`;
+    out += `<rect class="ex-tagbox" x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(hh)}" rx="${r2(fs * 0.25)}"/>`;
+    out += `<text class="ex-tagt1" x="${r2(x + pad)}" y="${r2(y + pad + s1 * 0.85)}" font-size="${r2(s1)}">${esc(t.lines[0])}</text>`;
+    out += `<text class="ex-tagt2" x="${r2(x + pad)}" y="${r2(y + pad * 1.4 + s1 + s2 * 0.85)}" font-size="${r2(s2)}">${esc(t.lines[1])}</text>`;
+  }
+  return `<g class="ex-tags">${out}</g>`;
 }
