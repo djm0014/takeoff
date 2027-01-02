@@ -33,6 +33,10 @@ number, if Apple asks for it) comes after. Everything below that needs the accou
 doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
 text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
 
+**Jan 2: enrolling.** Apple asks for a work email on the organization's domain. The LLC (**Way Better Designs LLC**)
+has no website yet, so enrollment uses **draftthat.app**: the site now names the LLC, and hello@draftthat.app
+forwards to the owner.
+
 **Jan 1: the Apple account for the LLC is open** (owner: "I've got the Apple account for the LLC now which is
 good"). Next: enroll it in the Apple Developer Program ($99/year) with the D-U-N-S number, then App Store Connect and
 TestFlight. The week dates below are the original ones; the order still holds.
@@ -140,9 +144,9 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 - [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting. (Dec 29, owner: "inside the
   actual app, the link to home depot and amazon open the actual store apps. that's confirmed." Lowe's not tried
   yet; the preferred store setting still to do.)
-- [ ] Draft the privacy policy and a support page. They go on the LLC's website (owner, Dec 14:
-  "I have one already but it isn't built. it is under my LLC's name"), e.g. `<llc site>/plumb/privacy`
-  and `/plumb/support`. Apple only needs the two links; the App Store lists the LLC as the seller.
+- [ ] Privacy policy and support page: **on draftthat.app** (Jan 2: `privacy.html` and `support.html` in
+  `djm0014/draftthat-site`, drafts from Dec 19; the site names **Way Better Designs LLC**, the LLC, so Apple's
+  enrollment ties the domain to it). Still to do: update them for the store app (backups, error reporting, Pro).
 
 ## Week 3 · Dec 28 – Jan 3 · TestFlight
 
