@@ -36,6 +36,7 @@ text) can be done now so the first phone build is ready the day the account is. 
 **Jan 2: enrolling.** Apple asks for a work email on the organization's domain. The LLC (**Way Better Designs LLC**)
 has no website yet, so enrollment uses **draftthat.app**: the site now names the LLC, and hello@draftthat.app
 forwards to the owner.
+Jan 2: **enrollment submitted**, in progress with Apple.
 
 **Jan 1: the Apple account for the LLC is open** (owner: "I've got the Apple account for the LLC now which is
 good"). Next: enroll it in the Apple Developer Program ($99/year) with the D-U-N-S number, then App Store Connect and
