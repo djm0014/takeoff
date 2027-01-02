@@ -9,6 +9,12 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Jan 1, 2027
+
+- **A code quality pass before launch,** in the launch plan: a review of saving, backup, restore and shared job
+  files; a big-job speed check; error reporting at launch; cleanup PRs now and then. Owner: "I just want to make sure
+  what gets built is solid."
+
 ## Dec 31, 2026
 
 - **MEP tags are sentences, not names.** Each says where the thing goes the way a foreman would answer "where's the

@@ -33,6 +33,28 @@ number, if Apple asks for it) comes after. Everything below that needs the accou
 doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
 text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
 
+**Jan 1: the Apple account for the LLC is open** (owner: "I've got the Apple account for the LLC now which is
+good"). Next: enroll it in the Apple Developer Program ($99/year) with the D-U-N-S number, then App Store Connect and
+TestFlight. The week dates below are the original ones; the order still holds.
+
+## Solid before launch: a code quality pass (owner, Jan 1)
+
+Owner, Jan 1: "what kind of considerations should we give to the specter of 'vibe coding' and an app that seems to
+work but may have coding that isn't up to snuff for an app? ... I just want to make sure what gets built is solid."
+Already in place: strict type checking, 557 unit tests and 47 tap checks on every push (nothing deploys if they
+fail), the ported math checked against the old tools, one job record with versioned updates. Still to do:
+
+- [ ] **Review pass on the data** (its own PR, no new features): saving, backup and restore, opening a shared job file,
+  old jobs opening after updates, the app killed mid-save. Fix what it finds; tests for old-job upgrades and restore.
+- [ ] **Shared files can't run anything:** a job file or backup from someone else is opened in the app; check that a
+  crafted one can't put code on the page.
+- [ ] **A big job on an older iPhone:** a full bath with 40 points and notes, checked for speed.
+- [ ] **Error reporting** at launch: errors on customers' phones reported back (a small outside service; a line in
+  the privacy policy).
+- [ ] **Cleanup PRs now and then,** no visible change: split the largest screens (`floorPlan.ts` about 3,700 lines,
+  the wall screen about 1,600) so changes stay cheap and don't break things far away.
+- After launch: accounts and sync make security a real design job, planned before it's built, not after.
+
 ## The pitch, for the store page (owner, Dec 28)
 
 In the owner's words: "I see this as a tool that can help fill a gap for the smaller businesses that can't afford
