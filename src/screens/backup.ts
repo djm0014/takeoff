@@ -16,7 +16,8 @@ import {
 } from '../data/backup';
 import { JobFormatError, type JobDoc } from '../data/model';
 import { jobs } from '../data/storage';
-import { downloadText, pickTextFile, toast } from '../lib/dom';
+import { pickTextFile, toast } from '../lib/dom';
+import { shareFile } from '../lib/shareFile';
 
 function phoneValues(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -47,25 +48,16 @@ export function backUpNow(docs: JobDoc[], done?: () => void): void {
   const name = backupFileName();
   const text = toBackup(docs, phoneValues());
   const n = `${docs.length} job${docs.length === 1 ? '' : 's'}`;
-  const file = new File([text], name, { type: 'application/json' });
-  const canShare = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
-  if (canShare) {
-    navigator.share({ files: [file], title: name }).then(
-      () => {
-        markBackedUp();
-        toast(`Backed up ${n}.`);
-        done?.();
-      },
-      (err: Error) => {
-        if (err?.name !== 'AbortError') toast('Couldn’t open the share sheet. Try again.', 'error');
-      },
-    );
-    return;
-  }
-  downloadText(name, text);
-  markBackedUp();
-  toast(`Backed up ${n}: ${name}`);
-  done?.();
+  // The share sheet (in the app, iPhone's own; Save to Files, iCloud Drive, AirDrop, Mail), or a download.
+  shareFile(name, text, 'application/json').then(
+    (how) => {
+      if (how === 'cancelled') return; // closed without saving it anywhere: not backed up
+      markBackedUp();
+      toast(how === 'downloaded' ? `Backed up ${n}: ${name}` : `Backed up ${n}.`);
+      done?.();
+    },
+    () => toast('Couldn’t open the share sheet. Try again.', 'error'),
+  );
 }
 
 /** "Last backup: today" / "No backup yet". */

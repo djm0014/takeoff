@@ -3,6 +3,8 @@
  * and re-render themselves when their data changes.
  */
 
+import { inApp, shareFile } from './shareFile';
+
 type Child = Node | string | number | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | null | undefined | EventListener>;
 
@@ -162,8 +164,12 @@ export function menuButton(label: string, actions: { label: string; danger?: boo
   return wrap;
 }
 
-/** Save text as a file on the device. */
+/** Save text as a file on the device. In the iPhone app, the share sheet (Save to Files, AirDrop, Mail). */
 export function downloadText(fileName: string, text: string, type = 'application/json'): void {
+  if (inApp()) {
+    void shareFile(fileName, text, type).catch(() => toast('Couldn’t open the share sheet. Try again.', 'error'));
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = h('a', { href: url, download: fileName });
   document.body.append(a);

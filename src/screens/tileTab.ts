@@ -8,7 +8,7 @@
  */
 import { onLeaveBuild } from '../lib/buildHistory';
 import { smallHeight, wallMinButton, wallSmall } from './wallMin';
-import { h, icon, ICONS, toast } from '../lib/dom';
+import { downloadText, h, icon, ICONS, toast } from '../lib/dom';
 import { noteSaves, undoStack } from '../lib/undo';
 import { panZoom, type PanZoom, type ViewBox } from '../lib/panzoom';
 import { colBtn, rail, undoTools, viewHead } from './buildRail';
@@ -1311,12 +1311,8 @@ export function renderTileTab(c: WallCtx): void {
     const inner = a2 ? sheetA2(L.S, L.r, L.fr, sheetInfo()) : sheetA1(L.S, L.r, L.fr, sheetInfo());
     const text = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="17in" height="11in" viewBox="0 0 1700 1100"><g class="sheet">${inner}</g></svg>`;
     const name = `${doc.job.name} wall ${number}`.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'tile-wall';
-    const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
-    const a = h('a', { href: url, download: name + (a2 ? '-A2.svg' : '-A1.svg') });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    // The tile builder's sheet (behind Settings → Testing): downloaded, or the share sheet in the app.
+    downloadText(name + (a2 ? '-A2.svg' : '-A1.svg'), text, 'image/svg+xml');
   }
 
   async function copySheet(L: Layout) {

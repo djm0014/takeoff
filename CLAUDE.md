@@ -54,7 +54,7 @@ Read first: `docs/launch-plan.md` (the 4-week App Store plan, Dec 14: check item
   swaps this). Reads wait for saves in progress. `jobfile.ts` export/import.
 - `src/lib/` — `buildHistory.ts` (going into Build adds a history step: the phone's swipe back leaves Build and stays, owner Dec 12), `undo.ts` (Undo/Redo in Build: every save noted, restored in place), `inches.ts` (parse `59 1/2`, `4' 11"`; format to 1/16″),
   `keypad.ts` (the app's own number pad; fields opt in with `keypadAttrs()`),
-  `autosave.ts`, `dom.ts` (`doneButton`: the one way a sheet closes, owner Dec 12; `setToastHost`: a screen can take `toast` messages itself, the floor plan's tool row in Build, Dec 19), `theme.ts`.
+  `autosave.ts`, `shareFile.ts` (Jan 2: sending a file, `shareFile`: in the iPhone app written to the cache with `@capacitor/filesystem` and shared with `@capacitor/share`; on the web the browser's share sheet or a download; the PDF, backups and `downloadText` all go through it; `inApp`), `dom.ts` (`doneButton`: the one way a sheet closes, owner Dec 12; `setToastHost`: a screen can take `toast` messages itself, the floor plan's tool row in Build, Dec 19), `theme.ts`.
 - `src/plan/` — floor plan: `geometry.ts` (walk-the-room → walls, local
   frames), `items.ts` (door, window, tub, shower, toilet, vanity), `checks.ts`,
   `framing.ts`, `draw.ts`, `room.ts` (editing walls), `rules.ts` (numbers tied

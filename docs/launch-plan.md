@@ -141,7 +141,7 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 **Claude**
 
 - [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
-  (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
+  (Capacitor's share tool; **built Jan 2**, `src/lib/shareFile.ts`, waiting on the owner's phone test), screen edges at the notch, the status bar, links that open Safari.
 - [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting. (Dec 29, owner: "inside the
   actual app, the link to home depot and amazon open the actual store apps. that's confirmed." Lowe's not tried
   yet; the preferred store setting still to do.)
