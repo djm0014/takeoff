@@ -155,6 +155,9 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 - [ ] Fix what testers find.
 - [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
+- [ ] **Your rules, not code** (owner, Jan 1): reword the plan checks and Bath settings → My numbers as your own
+  rules ("Your rules. DraftThat doesn't check code; confirm with your local inspector."); the starter numbers labeled
+  a starting point, each editable or off.
 - [ ] Draft the store description and keywords; screenshots of the main screens.
 - [ ] **DraftThat Pro** (owner, Dec 28): Apple's in-app subscription with a free trial (RevenueCat or StoreKit
   directly), no accounts needed; the free mark on PDFs and prints; one job of your own free (the sample doesn't
@@ -179,14 +182,17 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 **Claude**
 
 - [ ] Last fixes and a final pass on every screen; release checklist.
-- [ ] Update the code numbers from the rows of the check list that are done (edition on each).
+- [ ] The starter rules: about 20 common numbers and rules of thumb from the code check list, labeled a starting
+  point, not code (owner, Jan 1: the list is the starter set's source, no longer kept current).
 
 ## After launch, in order
 
 1. Whatever Apple sends back.
 2. Accounts and sync (Milestone 8): jobs on every device, the real fix for lost jobs.
-3. Kitchens.
-4. Store affiliate programs; automatic builds (Xcode Cloud) or live updates (e.g. Capgo).
+3. **Your own rules** (owner, Jan 1): checklist items tied to a fixture or a stage, checked off like the punch list;
+   then shared company rule sets (needs sync; Pro).
+4. Kitchens.
+5. Store affiliate programs; automatic builds (Xcode Cloud) or live updates (e.g. Capgo).
 
 ## How a release works (for reference)
 
