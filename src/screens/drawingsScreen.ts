@@ -9,6 +9,7 @@
  * pinch, drag with one finger, double tap.
  */
 import type { JobDoc } from '../data/model';
+import { canShareFile, inApp, shareFile } from '../lib/shareFile';
 import { jobs } from '../data/storage';
 import { h, icon, toast, doneButton } from '../lib/dom';
 import { autosave } from '../lib/autosave';
@@ -90,20 +91,20 @@ export function offerPdf(svgs: string[], name: string, bar: HTMLElement, restore
     (blob) => {
       const file = new File([blob], name, { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
-      const canShare = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
-      // A second tap shares it: the share sheet only opens straight from a tap.
-      const share = canShare
+      const app = inApp();
+      // A second tap shares it: the share sheet only opens straight from a tap. In the iPhone app, iPhone's own
+      // share sheet (Print, Save to Files, Mail, AirDrop).
+      const share = canShareFile(file)
         ? h('button', {
             class: 'btn primary continue',
             type: 'button',
             onclick: () => {
-              navigator.share({ files: [file], title: name }).catch((err: Error) => {
-                if (err?.name !== 'AbortError') toast('Couldn’t open the share sheet. Try Open the PDF.', 'error');
-              });
+              shareFile(name, blob, 'application/pdf').catch(() => toast(app ? 'Couldn’t open the share sheet. Try again.' : 'Couldn’t open the share sheet. Try Open the PDF.', 'error'));
             },
           }, icon(SHARE), 'Print or send the PDF')
         : null;
-      const open = h('a', { class: `btn${share ? '' : ' primary continue'}`, href: url, download: name, target: '_blank', rel: 'noopener' }, share ? 'Open' : 'Open the PDF');
+      // Open: a new tab on the web; the app has no tabs, so its share sheet does it (Quick Look, Print).
+      const open = app ? null : h('a', { class: `btn${share ? '' : ' primary continue'}`, href: url, download: name, target: '_blank', rel: 'noopener' }, share ? 'Open' : 'Open the PDF');
       const back = h('button', { class: 'btn', type: 'button', onclick: () => { URL.revokeObjectURL(url); restore(); } }, 'Done');
       bar.replaceChildren(...([share, open, back] as (HTMLElement | null)[]).filter((x): x is HTMLElement => !!x));
     },

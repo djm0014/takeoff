@@ -9,6 +9,23 @@ To change a decision, add a new entry that says so. Don't edit the old one.
 
 ---
 
+## Jan 1, 2027
+
+- **Your own rules, not a code book.** DraftThat won't be a "to code" checker. Owner: "I'm wondering now if the
+  better option is simply to make the app easy to add your own building codes, rules of thumb, tricks of the trade
+  etc that help you stay on track. so instead of being a code book, you build in as much as you want or as little as
+  you want or turn it off and fly by the seat of your pants ... we could include 20 universal codes to start and some
+  rules of thumb etc. but this app can't be a 'to code' checker." Two kinds of rules: **number rules** on what the app
+  measures (My numbers grown up) and **checklist items** it can't measure, tied to a fixture or a stage, checked off
+  like the punch list. A starter set of about 20 common numbers and rules of thumb, each editable or deletable,
+  labeled a starting point, not code. Everywhere: "Your rules. DraftThat doesn't check code; confirm with your local
+  inspector." Before launch: reword the checks and My numbers as your rules. After launch (behind sync): checklist
+  items, then shared company rule sets (needs sync; a Pro feature). The code check spreadsheet becomes the source of
+  the starter set, not something to keep current.
+- **A code quality pass before launch,** in the launch plan: a review of saving, backup, restore and shared job
+  files; a big-job speed check; error reporting at launch; cleanup PRs now and then. Owner: "I just want to make sure
+  what gets built is solid."
+
 ## Dec 31, 2026
 
 - **MEP tags are sentences, not names.** Each says where the thing goes the way a foreman would answer "where's the

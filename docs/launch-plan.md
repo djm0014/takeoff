@@ -33,6 +33,33 @@ number, if Apple asks for it) comes after. Everything below that needs the accou
 doesn't need it (the iPhone project, the store-version switch, icons, store links, privacy and support pages, store
 text) can be done now so the first phone build is ready the day the account is. Weeks below are the original dates.
 
+**Jan 2: enrolling.** Apple asks for a work email on the organization's domain. The LLC (**Way Better Designs LLC**)
+has no website yet, so enrollment uses **draftthat.app**: the site now names the LLC, and hello@draftthat.app
+forwards to the owner.
+Jan 2: **enrollment submitted**, in progress with Apple.
+
+**Jan 1: the Apple account for the LLC is open** (owner: "I've got the Apple account for the LLC now which is
+good"). Next: enroll it in the Apple Developer Program ($99/year) with the D-U-N-S number, then App Store Connect and
+TestFlight. The week dates below are the original ones; the order still holds.
+
+## Solid before launch: a code quality pass (owner, Jan 1)
+
+Owner, Jan 1: "what kind of considerations should we give to the specter of 'vibe coding' and an app that seems to
+work but may have coding that isn't up to snuff for an app? ... I just want to make sure what gets built is solid."
+Already in place: strict type checking, 557 unit tests and 47 tap checks on every push (nothing deploys if they
+fail), the ported math checked against the old tools, one job record with versioned updates. Still to do:
+
+- [ ] **Review pass on the data** (its own PR, no new features): saving, backup and restore, opening a shared job file,
+  old jobs opening after updates, the app killed mid-save. Fix what it finds; tests for old-job upgrades and restore.
+- [ ] **Shared files can't run anything:** a job file or backup from someone else is opened in the app; check that a
+  crafted one can't put code on the page.
+- [ ] **A big job on an older iPhone:** a full bath with 40 points and notes, checked for speed.
+- [ ] **Error reporting** at launch: errors on customers' phones reported back (a small outside service; a line in
+  the privacy policy).
+- [ ] **Cleanup PRs now and then,** no visible change: split the largest screens (`floorPlan.ts` about 3,700 lines,
+  the wall screen about 1,600) so changes stay cheap and don't break things far away.
+- After launch: accounts and sync make security a real design job, planned before it's built, not after.
+
 ## The pitch, for the store page (owner, Dec 28)
 
 In the owner's words: "I see this as a tool that can help fill a gap for the smaller businesses that can't afford
@@ -114,13 +141,13 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 **Claude**
 
 - [ ] What works differently inside an app than in Safari: sharing the PDF and the backup file
-  (Capacitor's share tool), screen edges at the notch, the status bar, links that open Safari.
+  (Capacitor's share tool; **built Jan 2**, `src/lib/shareFile.ts`, waiting on the owner's phone test), screen edges at the notch, the status bar, links that open Safari.
 - [ ] Store links open the Home Depot, Lowe's and Amazon apps; preferred store setting. (Dec 29, owner: "inside the
   actual app, the link to home depot and amazon open the actual store apps. that's confirmed." Lowe's not tried
   yet; the preferred store setting still to do.)
-- [ ] Draft the privacy policy and a support page. They go on the LLC's website (owner, Dec 14:
-  "I have one already but it isn't built. it is under my LLC's name"), e.g. `<llc site>/plumb/privacy`
-  and `/plumb/support`. Apple only needs the two links; the App Store lists the LLC as the seller.
+- [ ] Privacy policy and support page: **on draftthat.app** (Jan 2: `privacy.html` and `support.html` in
+  `djm0014/draftthat-site`, drafts from Dec 19; the site names **Way Better Designs LLC**, the LLC, so Apple's
+  enrollment ties the domain to it). Still to do: update them for the store app (backups, error reporting, Pro).
 
 ## Week 3 · Dec 28 – Jan 3 · TestFlight
 
@@ -133,6 +160,9 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 
 - [ ] Fix what testers find.
 - [ ] Terms of use; the "reminders, not a code review" line in the app (My numbers, drawings notes page).
+- [ ] **Your rules, not code** (owner, Jan 1): reword the plan checks and Bath settings → My numbers as your own
+  rules ("Your rules. DraftThat doesn't check code; confirm with your local inspector."); the starter numbers labeled
+  a starting point, each editable or off.
 - [ ] Draft the store description and keywords; screenshots of the main screens.
 - [ ] **DraftThat Pro** (owner, Dec 28): Apple's in-app subscription with a free trial (RevenueCat or StoreKit
   directly), no accounts needed; the free mark on PDFs and prints; one job of your own free (the sample doesn't
@@ -157,14 +187,17 @@ demo table at a store's Pro Desk if a manager allows it; affiliate programs; the
 **Claude**
 
 - [ ] Last fixes and a final pass on every screen; release checklist.
-- [ ] Update the code numbers from the rows of the check list that are done (edition on each).
+- [ ] The starter rules: about 20 common numbers and rules of thumb from the code check list, labeled a starting
+  point, not code (owner, Jan 1: the list is the starter set's source, no longer kept current).
 
 ## After launch, in order
 
 1. Whatever Apple sends back.
 2. Accounts and sync (Milestone 8): jobs on every device, the real fix for lost jobs.
-3. Kitchens.
-4. Store affiliate programs; automatic builds (Xcode Cloud) or live updates (e.g. Capgo).
+3. **Your own rules** (owner, Jan 1): checklist items tied to a fixture or a stage, checked off like the punch list;
+   then shared company rule sets (needs sync; Pro).
+4. Kitchens.
+5. Store affiliate programs; automatic builds (Xcode Cloud) or live updates (e.g. Capgo).
 
 ## How a release works (for reference)
 

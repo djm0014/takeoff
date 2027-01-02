@@ -201,6 +201,13 @@ are in **`docs/focus.md`**; read it first. The sections below keep the history
   photo of a stud sketch on its wall; App Store version (Capacitor); custom
   domain; task list during the job.
 
+## PDFs and backups in the iPhone app, Jan 2, 2027
+
+- [x] From the owner's work list for Jan 2 ("setting up PDF and in app backups"). In the app, "Print or send the PDF",
+  "Back up all jobs", a job's file and the order reminder open iPhone's own share sheet (Print, Save to Files, AirDrop,
+  Mail); the web version unchanged. Closing the share sheet without saving no longer counts as a backup.
+- [ ] Owner to check on the phone: Share on a PDF and the set, Back up all jobs, Restore from a backup in the app.
+
 ## MEP tags as sentences, Dec 31, 2026
 
 - [x] Owner: "in the tag box a simple statement like 'drain is 19″ AFF and 2″ left of vanity CL' ... the statements
